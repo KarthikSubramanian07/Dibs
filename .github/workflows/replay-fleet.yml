@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       repos:
-        description: owner/name[@rev], separated by spaces or commas. Empty for experiments/replay/fleet/repos.txt
+        description: owner/name[@rev] [max=N], separated by spaces or commas; file:experiments/replay/fleet/<list>.txt; empty for repos.txt
         required: false
         default: ''
       mode:
@@ -92,20 +92,31 @@ jobs:
           set -euo pipefail
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, re
-          text = os.environ.get("REPOS", "").strip()
-          if not text:
-              text = "\n".join(l for l in open("experiments/replay/fleet/repos.txt")
-                               if not l.lstrip().startswith("#"))
+          # "file:<path>" reads a list file; empty reads repos.txt. A spec is
+          # owner/name[@rev]; a following max=N caps that repository's merges.
+          text = os.environ.get("REPOS", "").strip() or "file:experiments/replay/fleet/repos.txt"
+          if text.startswith("file:"):
+              path = text[5:]
+              if not re.fullmatch(r"experiments/replay/fleet/[A-Za-z0-9_.-]+\.txt", path):
+                  raise SystemExit(f"list files live in experiments/replay/fleet/: {path!r}")
+              text = "\n".join(l.split("#", 1)[0] for l in open(path))
           specs = [s for s in re.split(r"[\s,]+", text) if s]
           seen, rows = set(), []
           for s in specs:
+              if re.fullmatch(r"max=[0-9]+", s):
+                  if not rows:
+                      raise SystemExit("max=N must follow a repository")
+                  rows[-1]["max"] = s[4:]
+                  continue
               if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(@[A-Za-z0-9_./-]+)?", s):
                   raise SystemExit(f"bad repository spec {s!r}")
               repo, _, rev = s.partition("@")
-              if repo in seen:
+              if repo.lower() in seen:
                   continue
-              seen.add(repo)
-              rows.append({"repo": repo, "rev": rev, "slug": repo.replace("/", "__")})
+              seen.add(repo.lower())
+              rows.append({"repo": repo, "rev": rev, "slug": repo.replace("/", "__"), "max": ""})
+          if len(rows) > 256:
+              raise SystemExit(f"{len(rows)} repositories; a matrix holds at most 256")
           print("matrix=" + json.dumps(rows))
           PY
           cat "$GITHUB_OUTPUT"
@@ -186,7 +197,7 @@ jobs:
       REV: ${{ matrix.rev }}
       SLUG: ${{ matrix.slug }}
       MODE: ${{ inputs.mode }}
-      MAX_MERGES: ${{ inputs.max_merges }}
+      MAX_MERGES: ${{ matrix.max || inputs.max_merges }}
       ENGINE_SAMPLE: ${{ inputs.engine_sample }}
       ENGINES: ${{ inputs.engines }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -253,7 +264,7 @@ jobs:
         if: inputs.mode == 'full'
         with:
           path: ${{ env.WORK }}/corpus
-          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
+          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ matrix.max || inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
 
       - name: Replay ${{ matrix.repo }}
         run: |
@@ -268,7 +279,7 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ env.WORK }}/corpus
-          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
+          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ matrix.max || inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
 
       - name: Summary
         if: always()

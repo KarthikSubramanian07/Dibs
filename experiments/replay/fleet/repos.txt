@@ -1,23 +1,158 @@
-# Default repository list of the replay fleet: owner/name, or owner/name@rev
-# to pin a commit. One per line. Repositories with fewer than MIN_MERGES
-# two-parent merges are counted and dropped by the fleet itself, and the
-# drop is recorded with its count.
+# Default repository list of the replay fleet.
+#
+# One spec per line: owner/name, or owner/name@rev to pin a commit, followed
+# by max=N to replay only the N oldest two-parent merges of a history too
+# large for one runner. The fleet counts every repository and drops those
+# with fewer than MIN_MERGES (500) two-parent merges, recording the count:
+# projects that land changes by rebase or squash have almost none.
+#
+# Languages: dibs splits C, Go, JavaScript, TypeScript, Python and Rust into
+# functions. Files in other languages (C++, for example) count as one unit
+# at function level, so their function-level overlap is an upper bound.
+
+# C
 torvalds/linux
 git/git
-kubernetes/kubernetes
-rust-lang/rust
-golang/go
-nodejs/node
-python/cpython
 redis/redis
-numpy/numpy
 curl/curl
 postgres/postgres
-facebook/react
-microsoft/TypeScript
+sqlite/sqlite
+neovim/neovim
+php/php-src
+systemd/systemd
+qemu/qemu
+valkey-io/valkey
+libuv/libuv
+jqlang/jq
+tmux/tmux
+vim/vim
+obsproject/obs-studio
+mpv-player/mpv
+
+# C++ (file level; function level counts whole files)
+bitcoin/bitcoin
+godotengine/godot
+apache/arrow
+duckdb/duckdb
+ClickHouse/ClickHouse
+electron/electron
+
+# Go
+kubernetes/kubernetes
+golang/go
 moby/moby
 etcd-io/etcd
+hashicorp/terraform
+prometheus/prometheus
+grafana/grafana
+docker/compose
+containerd/containerd
+cockroachdb/cockroach
+pingcap/tidb
+ethereum/go-ethereum
+gohugoio/hugo
+traefik/traefik
+minio/minio
+helm/helm
+istio/istio
+hashicorp/consul
+hashicorp/vault
+gin-gonic/gin
+cli/cli
+caddyserver/caddy
+vitessio/vitess
+argoproj/argo-cd
+syncthing/syncthing
+
+# Rust
+rust-lang/rust
 tokio-rs/tokio
+zed-industries/zed
+astral-sh/ruff
+astral-sh/uv
+rust-lang/cargo
+rust-lang/rust-analyzer
+servo/servo
+denoland/deno
+tauri-apps/tauri
+alacritty/alacritty
+BurntSushi/ripgrep
+bevyengine/bevy
+nushell/nushell
+helix-editor/helix
+meilisearch/meilisearch
+starship/starship
+hyperium/hyper
+serde-rs/serde
+openai/codex
+
+# JavaScript and TypeScript
+nodejs/node
+facebook/react
+microsoft/TypeScript
+microsoft/vscode
+vercel/next.js
+vuejs/core
+sveltejs/svelte
+tailwindlabs/tailwindcss
+oven-sh/bun
+angular/angular
+facebook/react-native
+vitejs/vite
+webpack/webpack
+babel/babel
+eslint/eslint
+prettier/prettier
+microsoft/playwright
+puppeteer/puppeteer
+expressjs/express
+nestjs/nest
+mui/material-ui
+storybookjs/storybook
+withastro/astro
+remix-run/react-router
+mrdoob/three.js
+d3/d3
+chartjs/Chart.js
+jquery/jquery
+axios/axios
+supabase/supabase
+n8n-io/n8n
+excalidraw/excalidraw
+vercel/turborepo
+prisma/prisma
+strapi/strapi
+TryGhost/Ghost
+discordjs/discord.js
+jestjs/jest
+mermaid-js/mermaid
+nuxt/nuxt
+anthropics/claude-code
+
+# Python
+python/cpython
+numpy/numpy
 django/django
 pandas-dev/pandas
-sqlite/sqlite
+pytorch/pytorch
+tensorflow/tensorflow
+huggingface/transformers
+langchain-ai/langchain
+scikit-learn/scikit-learn
+fastapi/fastapi
+pallets/flask
+home-assistant/core
+ansible/ansible
+matplotlib/matplotlib
+scipy/scipy
+psf/requests
+apache/airflow
+sympy/sympy
+ipython/ipython
+pypa/pip
+python-poetry/poetry
+pydantic/pydantic
+celery/celery
+scrapy/scrapy
+ray-project/ray
+streamlit/streamlit
