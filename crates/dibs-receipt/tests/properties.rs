@@ -469,6 +469,15 @@ proptest! {
         prop_assert!(parse_strict(&sloppy(&twice, &noise)).is_err());
     }
 
+}
+
+proptest! {
+    // Each case signs and verifies, which is slow in an unoptimized test
+    // build, so these run fewer cases than the default. Random picks may
+    // miss a field; `changing_each_field_in_turn_breaks_verification` below
+    // walks all of them.
+    #![proptest_config(ProptestConfig::with_cases(96))]
+
     #[test]
     fn a_signed_receipt_verifies_however_its_json_is_written(
         draft in draft(),
@@ -609,5 +618,71 @@ proptest! {
         prop_assert!(report.head.is_none());
         let first = report.first_failure.unwrap();
         prop_assert!(matches!(first.code, FailureCode::SeqGap | FailureCode::PrevMismatch));
+    }
+}
+
+/// The exhaustive counterpart of `changing_any_field_breaks_verification`:
+/// one receipt with every kind of content, every scalar in it changed in
+/// turn, in several ways. No change may go unnoticed.
+#[test]
+fn changing_each_field_in_turn_breaks_verification() {
+    let key = SigningKey::from_bytes(&[42; 32]);
+    let public = key.verifying_key();
+    let receipt = Draft {
+        seq: 7,
+        prev: Digest::of(b"receipt 6"),
+        ts: "2026-12-10T08:15:30Z".into(),
+        agent: "agent-3".into(),
+        intent: "Skip the rebuild".into(),
+        trunk_before: "a".repeat(40),
+        trunk_after: "b".repeat(40),
+        entities: vec![
+            EntityChange {
+                id: "src/a.c#fn:f".into(),
+                change: Change::Body,
+            },
+            EntityChange {
+                id: "src/b.c#fn:g".into(),
+                change: Change::Add,
+            },
+        ],
+        check: Check {
+            cmd: "make check".into(),
+            passed: true,
+            duration_ms: 18_422,
+            log_hash: Digest::of(b"log"),
+        },
+        cost: Cost {
+            model: "test-model".into(),
+            input_tokens: 182_340,
+            output_tokens: 9_120,
+            cache_read_tokens: 1_650_200,
+            micro_usd: 412_000,
+            wall_ms: 301_000,
+        },
+        rejected_before: 1,
+    }
+    .sign(&key)
+    .unwrap();
+    let value = serde_json::to_value(&receipt).unwrap();
+    assert!(verify_receipt_json(&value.to_string(), &public).ok);
+
+    let mut paths = Vec::new();
+    leaf_paths(&value, &mut Vec::new(), &mut paths);
+    // 15 top-level members, of which entities, check and cost hold 4, 4 and 6
+    // scalars: 12 + 4 + 4 + 6.
+    assert_eq!(paths.len(), 26);
+
+    for path in &paths {
+        for pick in 0..100 {
+            let mut changed = value.clone();
+            mutate_leaf(at_path(&mut changed, path), pick);
+            assert_ne!(changed, value);
+            let verdict = verify_receipt_json(&changed.to_string(), &public);
+            assert!(
+                !verdict.ok,
+                "changing {path:?} (pick {pick}) went unnoticed"
+            );
+        }
     }
 }
