@@ -7,11 +7,11 @@ Merges of public repositories replayed on GitHub Actions runners by `.github/wor
 - Candidate repositories counted: 241; replayed: 113; dropped for fewer than 500 two-parent merges: 127; failed: 1; counted but not yet replayed: 0.
 - Two-parent merges in the histories of the replayed repositories: 1,185,864.
 - Merges extracted and given git's verdict: 1,176,290 (70,855 conflicted under git, 6.02%).
-- Merges replayed through the engines: 306,660, holding 148,604 files that git reported as conflicted. Every merge with a both-changed file in 112 repositories; part of the history in 1: ClickHouse/ClickHouse, seeded uniform sample of 2,000 of 37,898 merges. The Engine coverage column below gives each repository.
+- Merges replayed through the engines: 347,960, holding 173,241 files that git reported as conflicted. Every merge with a both-changed file in 113 repositories. The Engine coverage column below gives each repository.
 - git: on git-conflicted files, clean on 23, of which 23 match what the maintainer committed (whitespace ignored) and 0 differ from it.
-- mergiraf: on git-conflicted files, clean on 38,836, of which 24,747 match what the maintainer committed (whitespace ignored) and 14,079 differ from it.
-- weave: on git-conflicted files, clean on 26,024, of which 18,839 match what the maintainer committed (whitespace ignored) and 7,176 differ from it.
-- dibs: on git-conflicted files, clean on 4,715, of which 3,174 match what the maintainer committed (whitespace ignored) and 1,540 differ from it.
+- mergiraf: on git-conflicted files, clean on 45,019, of which 28,492 match what the maintainer committed (whitespace ignored) and 16,517 differ from it.
+- weave: on git-conflicted files, clean on 29,167, of which 20,700 match what the maintainer committed (whitespace ignored) and 8,457 differ from it.
+- dibs: on git-conflicted files, clean on 5,015, of which 3,343 match what the maintainer committed (whitespace ignored) and 1,671 differ from it.
 
 ## Headcount
 
@@ -147,7 +147,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | celery/celery | ok | 972 | 972 | 159 (16.36%) | 320 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | chartjs/Chart.js | ok | 592 | 592 | 30 (5.07%) | 124 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | cli/cli | ok | 3,412 | 3,412 | 219 (6.42%) | 753 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| ClickHouse/ClickHouse | ok | 107,884 | 98,310 (oldest, partial) | 12,466 (12.68%) | 2,000 | seeded uniform sample of 2,000 of 37,898 merges | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| ClickHouse/ClickHouse | ok | 107,884 | 98,310 (oldest, partial) | 12,466 (12.68%) | 43,300 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | cockroachdb/cockroach | ok | 33,972 | 33,972 | 66 (0.19%) | 6,572 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | containerd/containerd | ok | 7,344 | 7,344 | 8 (0.11%) | 1,129 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | d3/d3 | ok | 688 | 688 | 340 (49.42%) | 378 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
@@ -267,7 +267,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | celery/celery | 722 | 0 / 0 / 0 | 204 / 128 / 76 | 128 / 97 / 31 | 25 / 17 / 8 |
 | chartjs/Chart.js | 54 | 0 / 0 / 0 | 20 / 11 / 9 | 5 / 2 / 3 | 1 / 0 / 1 |
 | cli/cli | 330 | 0 / 0 / 0 | 164 / 97 / 67 | 79 / 51 / 28 | 23 / 16 / 7 |
-| ClickHouse/ClickHouse | 1,188 | 0 / 0 / 0 | 307 / 198 / 109 | 156 / 93 / 63 | 15 / 10 / 5 |
+| ClickHouse/ClickHouse | 25,825 | 0 / 0 / 0 | 6490 / 3943 / 2547 | 3299 / 1954 / 1344 | 315 / 179 / 136 |
 | cockroachdb/cockroach | 152 | 0 / 0 / 0 | 53 / 40 / 13 | 24 / 15 / 9 | 12 / 11 / 1 |
 | containerd/containerd | 9 | 0 / 0 / 0 | 3 / 2 / 1 | 3 / 2 / 1 | 1 / 1 / 0 |
 | d3/d3 | 456 | 0 / 0 / 0 | 183 / 144 / 38 | 10 / 4 / 6 | 3 / 2 / 1 |
@@ -385,7 +385,7 @@ Whole merges: of the replayed merges that git reported as conflicted, how many e
 | celery/celery | 0 / 127 | 10 / 41 | 6 / 41 | 3 / 127 |
 | chartjs/Chart.js | 0 / 27 | 8 / 15 | 1 / 15 | 1 / 27 |
 | cli/cli | 0 / 208 | 45 / 93 | 27 / 93 | 15 / 208 |
-| ClickHouse/ClickHouse | 0 / 612 | 35 / 135 | 22 / 135 | 9 / 612 |
+| ClickHouse/ClickHouse | 0 / 13250 | 575 / 2851 | 395 / 2851 | 182 / 13250 |
 | cockroachdb/cockroach | 0 / 51 | 8 / 18 | 5 / 18 | 7 / 51 |
 | containerd/containerd | 0 / 8 | 3 / 7 | 2 / 7 | 1 / 8 |
 | d3/d3 | 0 / 320 | 10 / 50 | 1 / 50 | 0 / 320 |
@@ -629,53 +629,53 @@ Spread across repositories (not pooled: each repository is its own population):
 
 ## What a claim on a function would have caught
 
-Across 112 open-source repositories and 304,660 real merges where both sides changed the same file, git could not merge 147,764 files. Of the 71,074 of those in a language dibs parses, 68,156 (95.9%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 256,832 same-entity overlaps, git merged 188,676 (73.5%) cleanly anyway, work a claim would have held up for nothing.
+Across 113 open-source repositories and 347,960 real merges where both sides changed the same file, git could not merge 173,595 files. Of the 77,114 of those in a language dibs parses, 73,931 (95.9%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 287,353 same-entity overlaps, git merged 213,422 (74.3%) cleanly anyway, work a claim would have held up for nothing.
 
-Pooled over 112 repositories (every merge; 112 repositories replayed over every merge, 1 on a sample so far: ClickHouse/ClickHouse).
+Pooled over 113 repositories (every merge; 113 repositories replayed over every merge).
 
 | | Count |
 | --- | ---: |
-| Merges replayed (two parents, at least one both-changed file) | 304,660 |
-| Both-changed files | 1,867,186 |
-| Files replayed | 861,200 |
-| Real conflicts (git merge-file fails) | 147,764 |
-| Real conflicts in a parsed language | 71,074 |
-| of which both sides changed the same function or entity | 68,156 |
-| of which the sides changed different entities | 2,918 |
-| Same-entity overlaps in parsed files (conflicted or not) | 256,832 |
-| of which git merged cleanly anyway | 188,676 |
+| Merges replayed (two parents, at least one both-changed file) | 347,960 |
+| Both-changed files | 2,037,725 |
+| Files replayed | 1,022,669 |
+| Real conflicts (git merge-file fails) | 173,595 |
+| Real conflicts in a parsed language | 77,114 |
+| of which both sides changed the same function or entity | 73,931 |
+| of which the sides changed different entities | 3,183 |
+| Same-entity overlaps in parsed files (conflicted or not) | 287,353 |
+| of which git merged cleanly anyway | 213,422 |
 | Left out: binary | 2,398 |
-| Left out: deleted on one side | 93,566 |
-| Left out: larger than 2 MiB | 2,970 |
-| Left out: several merge bases | 906,696 |
-| Left out: symbolic link or submodule | 356 |
+| Left out: deleted on one side | 96,503 |
+| Left out: larger than 2 MiB | 2,980 |
+| Left out: several merge bases | 912,613 |
+| Left out: symbolic link or submodule | 562 |
 
-- Share of real conflicts a function claim would have surfaced first: **95.9% (95% interval over repositories 94.4% to 97.2%)**.
-- Share of same-function overlaps git merged cleanly anyway (the cost of claiming): **73.5% (95% interval over repositories 67.4% to 77.8%)**.
+- Share of real conflicts a function claim would have surfaced first: **95.9% (95% interval over repositories 94.5% to 97.2%)**.
+- Share of same-function overlaps git merged cleanly anyway (the cost of claiming): **74.3% (95% interval over repositories 68.6% to 78.3%)**.
 
-On all 147,416 replayed files the recorded merge left conflicted (git merge-tree; 147,393 of them are among the 147,764 real conflicts above), each engine ran on every file, and merged cleanly: git 23 (0.0%), mergiraf 38,529 (26.1%), weave 25,868 (17.5%), dibs 4,700 (3.2%).
+On all 173,241 replayed files the recorded merge left conflicted (git merge-tree; 173,218 of them are among the 173,595 real conflicts above), each engine ran on every file, and merged cleanly: git 23 (0.0%), mergiraf 45,019 (26.0%), weave 29,167 (16.8%), dibs 5,015 (2.9%).
 
-Four engines, pooled, on every replayed file the recorded merge (`git merge-tree` on the two parents) left conflicted: 147,416 files, no cap. This is a different git command from the real-conflict count above (`git merge-file` on the file's three versions): 147,393 files conflict under both, 23 conflict under merge-tree only (git's clean count in the table), and 371 under merge-file only.
+Four engines, pooled, on every replayed file the recorded merge (`git merge-tree` on the two parents) left conflicted: 173,241 files, no cap. This is a different git command from the real-conflict count above (`git merge-file` on the file's three versions): 173,218 files conflict under both, 23 conflict under merge-tree only (git's clean count in the table), and 377 under merge-file only.
 
 | Engine | Clean | Clean and matches the commit | Clean but different | Conflict | Error or timeout |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| git | 23 (0.0%) | 23 (0.0%) | 0 | 147,393 | 0 |
-| mergiraf | 38,529 (26.1%) | 24,549 (16.7%) | 13,970 | 108,882 | 5 |
-| weave | 25,868 (17.5%) | 18,746 (12.7%) | 7,113 | 121,167 | 381 |
-| dibs | 4,700 (3.2%) | 3,164 (2.1%) | 1,535 | 142,716 | 0 |
+| git | 23 (0.0%) | 23 (0.0%) | 0 | 173,218 | 0 |
+| mergiraf | 45,019 (26.0%) | 28,492 (16.4%) | 16,517 | 128,217 | 5 |
+| weave | 29,167 (16.8%) | 20,700 (11.9%) | 8,457 | 143,691 | 383 |
+| dibs | 5,015 (2.9%) | 3,343 (1.9%) | 1,671 | 168,226 | 0 |
 
-Files: 147,416, the denominator of every percentage in this table. Matches means equal to the committed file once whitespace is removed.
+Files: 173,241, the denominator of every percentage in this table. Matches means equal to the committed file once whitespace is removed.
 
 The same engines on files git merged cleanly (seeded 5% sample, every engine on every file of it):
 
 | Engine | Clean | Matches the commit | Clean but different | Conflict |
 | --- | ---: | ---: | ---: | ---: |
-| git | 35,653 | 34,991 | 662 | 12 |
-| mergiraf | 35,564 | 34,711 | 853 | 101 |
-| weave | 34,512 | 33,586 | 926 | 1,107 |
-| dibs | 35,591 | 34,951 | 640 | 74 |
+| git | 42,467 | 41,745 | 722 | 12 |
+| mergiraf | 42,327 | 41,324 | 1,003 | 152 |
+| weave | 41,244 | 40,231 | 1,013 | 1,188 |
+| dibs | 42,398 | 41,700 | 698 | 81 |
 
-Files: 35,665.
+Files: 42,479.
 
 Per repository:
 
@@ -691,7 +691,7 @@ Per repository:
 | celery/celery | every merge | 722 | 535 | 523 | 97.8% | 873 | 350 | 40.1% |
 | chartjs/Chart.js | every merge | 54 | 34 | 34 | 100.0% | 167 | 133 | 79.6% |
 | cli/cli | every merge | 330 | 285 | 273 | 95.8% | 702 | 429 | 61.1% |
-| ClickHouse/ClickHouse | sample | 1,188 | 277 | 264 | 95.3% | 1,487 | 1,223 | 82.2% |
+| ClickHouse/ClickHouse | every merge | 25,831 | 6,040 | 5,775 | 95.6% | 30,521 | 24,746 | 81.1% |
 | cockroachdb/cockroach | every merge | 152 | 124 | 122 | 98.4% | 3,011 | 2,889 | 95.9% |
 | containerd/containerd | every merge | 9 | 3 | 3 | 100.0% | 329 | 326 | 99.1% |
 | d3/d3 | every merge | 456 | 435 | 433 | 99.5% | 775 | 342 | 44.1% |

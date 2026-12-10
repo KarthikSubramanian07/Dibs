@@ -21,6 +21,7 @@
   "commits": 346086,
   "corpus_mb": 19123,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48551514493",
   "engines_seconds": 448,
   "extract": "partial: time budget",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/src.git --out /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/corpus --name ClickHouse --rev 28fd2cd2c9ed656a3a536ee02f743004ebd25498 --workers 4",
@@ -1392,115 +1393,136 @@
    "by_language": {
     "c": {
      "clean": {
-      "dibs": 1395,
-      "git": 1394,
-      "mergiraf": 111,
-      "weave": 86
+      "dibs": 27228,
+      "git": 27277,
+      "mergiraf": 2737,
+      "weave": 2075
      },
      "clean_ws_equal": {
-      "dibs": 1384,
-      "git": 1383,
-      "mergiraf": 92,
-      "weave": 70
+      "dibs": 26907,
+      "git": 26964,
+      "mergiraf": 2051,
+      "weave": 1743
      },
-     "files": 1609
+     "files": 32162
     },
     "javascript": {
      "clean": {
-      "mergiraf": 5
+      "dibs": 62,
+      "git": 63,
+      "mergiraf": 78,
+      "weave": 5
      },
      "clean_ws_equal": {
-      "mergiraf": 3
+      "dibs": 60,
+      "git": 60,
+      "mergiraf": 39,
+      "weave": 4
      },
-     "files": 7
+     "files": 184
     },
     "none": {
      "clean": {
-      "dibs": 4884,
-      "git": 4885,
-      "mergiraf": 475,
-      "weave": 357
+      "dibs": 103078,
+      "git": 103075,
+      "mergiraf": 9882,
+      "weave": 7392
      },
      "clean_ws_equal": {
-      "dibs": 4857,
-      "git": 4857,
-      "mergiraf": 392,
-      "weave": 315
+      "dibs": 102314,
+      "git": 102316,
+      "mergiraf": 8037,
+      "weave": 6456
      },
-     "files": 5796
+     "files": 122866
     },
     "python": {
      "clean": {
-      "dibs": 250,
-      "git": 237,
-      "mergiraf": 28,
-      "weave": 24
+      "dibs": 5471,
+      "git": 5212,
+      "mergiraf": 554,
+      "weave": 558
      },
      "clean_ws_equal": {
-      "dibs": 243,
-      "git": 236,
-      "mergiraf": 19,
-      "weave": 16
+      "dibs": 5304,
+      "git": 5166,
+      "mergiraf": 428,
+      "weave": 395
      },
-     "files": 292
+     "files": 6241
+    },
+    "rust": {
+     "clean": {
+      "dibs": 11,
+      "git": 11,
+      "mergiraf": 2,
+      "weave": 1
+     },
+     "clean_ws_equal": {
+      "dibs": 11,
+      "git": 11,
+      "mergiraf": 1,
+      "weave": 1
+     },
+     "files": 16
     }
    },
    "common": {
     "git_clean_sample": {
-     "files": 313,
+     "files": 6814,
      "per_engine": {
       "dibs": {
-       "clean": 312,
-       "clean_differs": 1,
-       "clean_equal": 311,
+       "clean": 6807,
+       "clean_differs": 58,
+       "clean_equal": 6748,
        "clean_no_result": 0,
-       "clean_ws_equal": 311,
-       "conflict": 1,
+       "clean_ws_equal": 6749,
+       "conflict": 7,
        "error": 0,
        "timeout": 0
       },
       "git": {
-       "clean": 313,
-       "clean_differs": 1,
-       "clean_equal": 312,
+       "clean": 6814,
+       "clean_differs": 60,
+       "clean_equal": 6753,
        "clean_no_result": 0,
-       "clean_ws_equal": 312,
+       "clean_ws_equal": 6754,
        "conflict": 0,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 312,
-       "clean_differs": 4,
-       "clean_equal": 307,
+       "clean": 6763,
+       "clean_differs": 150,
+       "clean_equal": 6572,
        "clean_no_result": 0,
-       "clean_ws_equal": 308,
-       "conflict": 1,
+       "clean_ws_equal": 6613,
+       "conflict": 51,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 311,
-       "clean_differs": 3,
-       "clean_equal": 307,
+       "clean": 6732,
+       "clean_differs": 87,
+       "clean_equal": 6589,
        "clean_no_result": 0,
-       "clean_ws_equal": 308,
-       "conflict": 2,
-       "error": 0,
+       "clean_ws_equal": 6645,
+       "conflict": 81,
+       "error": 1,
        "timeout": 0
       }
      }
     },
     "git_conflict": {
-     "files": 1188,
+     "files": 25825,
      "per_engine": {
       "dibs": {
-       "clean": 15,
-       "clean_differs": 5,
-       "clean_equal": 9,
+       "clean": 315,
+       "clean_differs": 136,
+       "clean_equal": 136,
        "clean_no_result": 0,
-       "clean_ws_equal": 10,
-       "conflict": 1173,
+       "clean_ws_equal": 179,
+       "conflict": 25510,
        "error": 0,
        "timeout": 0
       },
@@ -1510,28 +1532,28 @@
        "clean_equal": 0,
        "clean_no_result": 0,
        "clean_ws_equal": 0,
-       "conflict": 1188,
+       "conflict": 25825,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 307,
-       "clean_differs": 109,
-       "clean_equal": 153,
+       "clean": 6490,
+       "clean_differs": 2547,
+       "clean_equal": 3271,
        "clean_no_result": 0,
-       "clean_ws_equal": 198,
-       "conflict": 881,
+       "clean_ws_equal": 3943,
+       "conflict": 19335,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 156,
-       "clean_differs": 63,
-       "clean_equal": 71,
-       "clean_no_result": 0,
-       "clean_ws_equal": 93,
-       "conflict": 1032,
-       "error": 0,
+       "clean": 3299,
+       "clean_differs": 1344,
+       "clean_equal": 1558,
+       "clean_no_result": 1,
+       "clean_ws_equal": 1954,
+       "conflict": 22524,
+       "error": 2,
        "timeout": 0
       }
      }
@@ -1544,187 +1566,645 @@
     "dibs"
    ],
    "entity_overlap": {
-    "git_clean_with_overlap": 1223,
-    "git_conflict": 277,
-    "git_conflict_with_overlap": 264,
-    "git_conflict_without_overlap": 13,
-    "git_conflict_without_overlap_dibs_clean": 11,
-    "grammar_files": 1908,
-    "overlap": 1487
+    "git_clean_with_overlap": 24746,
+    "git_conflict": 6040,
+    "git_conflict_with_overlap": 5775,
+    "git_conflict_without_overlap": 265,
+    "git_conflict_without_overlap_dibs_clean": 218,
+    "grammar_files": 38603,
+    "overlap": 30521
    },
    "examples": {
     "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "acb99b49df68bd63bee84c3d66250338490e5ad4",
+      "path": "dbms/src/Core/Defines.h"
+     },
+     {
+      "merge": "a5e9449bc3968ad7d0248f53c909dd1973acbfc2",
+      "path": "tests/integration/test_default_compression_codec/test.py"
+     },
+     {
+      "merge": "6902bbce508e1f68561500e463b679b6a0d91595",
+      "path": "tests/integration/test_dictionaries_ddl/test.py"
+     },
+     {
+      "merge": "40209f9ed232b623bff441793a0ef260216e1741",
+      "path": "docker/test/performance-comparison/perf.py"
+     },
+     {
+      "merge": "bfc3be9e43b0f596acb8f7594ffcad8ef4565a91",
+      "path": "src/Core/Defines.h"
+     },
+     {
+      "merge": "6509f1eb391808e7ab55d53a96c82914b5137da2",
+      "path": "src/Core/Defines.h"
+     },
+     {
+      "merge": "0ba712a2d36a394f9af876f4f3204eb21856e349",
+      "path": "tests/integration/test_materialize_mysql_database/test.py"
+     },
+     {
+      "merge": "c59a11f798a6c6090f4fef5595b488bea2e674c2",
+      "path": "tests/integration/test_storage_mysql/test.py"
+     },
+     {
+      "merge": "77ab26e2172ca41560d71d69ffb1f76d3ffea09c",
+      "path": "tests/integration/test_storage_kafka/test.py"
+     },
+     {
+      "merge": "155bb03239b4a8d3f3ea690d0020b172b0280cca",
+      "path": "tests/integration/test_storage_postgresql/test.py"
+     },
+     {
+      "merge": "f17d1bc7a5593ef31db864df6426c995b0787233",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "797f858bc635a05e5d0fd6fa68baaf475e5753a4",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "a4abcae97ea7e7dcfa94ebbb49c5457d28f15339",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "ab6937ee455492377596ed7c49387f5694a12f77",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "ab6937ee455492377596ed7c49387f5694a12f77",
+      "path": "tests/integration/test_storage_mysql/test.py"
+     },
+     {
+      "merge": "b51840a20538d9d06a618f9a95d8e8ee7161caeb",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "b51840a20538d9d06a618f9a95d8e8ee7161caeb",
+      "path": "tests/integration/test_storage_mysql/test.py"
+     },
+     {
+      "merge": "ec11179f91d40109538a9b3db22fa5ea72121ca2",
+      "path": "tests/integration/test_storage_hdfs/test.py"
+     },
+     {
+      "merge": "f18dcd228743725b21df166193d228471b119706",
+      "path": "tests/integration/test_storage_s3/test.py"
+     },
+     {
+      "merge": "ad05f4f30312ecf8f6b82a13db1f122218c862fb",
+      "path": "src/Core/Defines.h"
+     },
+     {
+      "merge": "3bc3a01f09aec3167f1f6567abd4fb7ba73deecb",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
+     {
+      "merge": "26f6a697b5d2ae6f349c961921a43c1a6d073801",
+      "path": "tests/integration/test_postgresql_replica_database_engine/test.py"
+     },
      {
       "merge": "b5b195f4e26f77074e8f60f5bf16727288b8c88e",
       "path": "tests/integration/test_storage_kafka/test.py"
      },
      {
-      "merge": "18ae13923fabf1ce37b93d81595a38e5937dc8a7",
-      "path": "tests/integration/test_refreshable_mv/test.py"
+      "merge": "7aa6068fb21ac659aeffeb8ed7c57ba7508acb78",
+      "path": "src/Core/Defines.h"
      },
      {
-      "merge": "22e8e99c2cf7ea2cf5a51b36561d383220179175",
-      "path": "tests/integration/test_storage_iceberg/test.py"
+      "merge": "ee1e10e7209cdbf8c1610dcf0408da04e9159192",
+      "path": "tests/integration/test_mysql_protocol/test.py"
      },
      {
-      "merge": "7529c939fbbd0db1f4946f6d584e8fc5e83bc1e6",
-      "path": "tests/integration/test_storage_delta/test.py"
+      "merge": "092ec45b47f01856dc469d38a30e5d054032f27c",
+      "path": "tests/integration/test_storage_s3/test.py"
      },
      {
-      "merge": "a9dc32f383d86d77e9fef68f2b9bc3d0fa19e972",
-      "path": "ci/defs/defs.py"
+      "merge": "932e596689fa41393a53d2945ef6789f77a775dd",
+      "path": "tests/integration/test_hive_query/test.py"
+     },
+     {
+      "merge": "25db71a8a33387fd137b8a91621155f0a9ad66e1",
+      "path": "tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "33e43cc6f9dc0181bcc747ea8f8a8beb752a4072",
+      "path": "src/Core/ProtocolDefines.h"
+     },
+     {
+      "merge": "8c3d1f2b5bb3c97d4ff2704c61fff1e8a06b4e94",
+      "path": "src/Core/ProtocolDefines.h"
+     },
+     {
+      "merge": "c980e16345b4bf15fcb6251f658f003299e7f3d6",
+      "path": "tests/integration/test_storage_rabbitmq/test.py"
+     },
+     {
+      "merge": "df1e56b9855c73b9284beecfbba96f31f199f758",
+      "path": "src/Core/ProtocolDefines.h"
+     },
+     {
+      "merge": "4327d707e0dbde45c3e03dd37d389ab502dae3d6",
+      "path": "src/Core/ProtocolDefines.h"
+     },
+     {
+      "merge": "b4f2e4020d9ef6e3113544109ea3e2c74e388f34",
+      "path": "src/Core/ProtocolDefines.h"
+     },
+     {
+      "merge": "a2805f8f449053b655e3f3df741b98cf434d5629",
+      "path": "tests/integration/test_storage_azure_blob_storage/test.py"
+     },
+     {
+      "merge": "2c47679918ff37f5a08407173a895274ea8a260a",
+      "path": "tests/integration/test_storage_azure_blob_storage/test.py"
+     },
+     {
+      "merge": "47050c26057d64921240e7b3d0dd1c1d4979d69d",
+      "path": "src/Storages/S3Queue/S3QueueSource.cpp"
+     },
+     {
+      "merge": "188d4d66c93d9e1efa5cbbea62770b850c0086ab",
+      "path": "tests/integration/test_postgresql_replica_database_engine_2/test.py"
+     },
+     {
+      "merge": "246eeee2dfceb91ee685c42a6b25fbcd853ab3a9",
+      "path": "tests/integration/test_postgresql_replica_database_engine_2/test.py"
+     },
+     {
+      "merge": "de7abe2341d2735da9e8d98512b25aaf7fb0a32a",
+      "path": "tests/integration/test_postgresql_replica_database_engine_2/test.py"
      }
     ],
     "dibs_conflict_git_clean": [
+     {
+      "merge": "0ce006669b78c8032a71f08f96196c524d527452",
+      "path": "website/gulpfile.js"
+     },
+     {
+      "merge": "e7b671ec98212f97112092ff02d75e5e18304ae7",
+      "path": "dbms/src/Interpreters/ExpressionAnalyzer.h"
+     },
+     {
+      "merge": "2016374d203d0d3c7897f06d1ff0c6fad415e142",
+      "path": "dbms/src/Storages/MergeTree/MergeTreeDataSelectExecutor.h"
+     },
+     {
+      "merge": "98c2ed582cd974882e2eec5573fb2dffa1ecb44b",
+      "path": "dbms/src/Storages/MergeTree/MergeTreeDataSelectExecutor.h"
+     },
+     {
+      "merge": "d1713305996b4eea03185b59d958d4cad1f45afb",
+      "path": "dbms/src/Storages/MergeTree/MergeTreeSetSkippingIndex.h"
+     },
+     {
+      "merge": "70ca7f4156a08c32f94f49719fe9825f0c670797",
+      "path": "dbms/src/Storages/Kafka/StorageKafka.cpp"
+     },
+     {
+      "merge": "1813b96f827079eca6b7e7c91e9fed2adf7229df",
+      "path": "dbms/src/Storages/StorageMergeTree.h"
+     },
+     {
+      "merge": "451bace1d50b4c271ce40975a54403fd690262b9",
+      "path": "dbms/src/Storages/MergeTree/MergeTreeData.cpp"
+     },
+     {
+      "merge": "4079636f81f8799e999145670ba10d2f7b7b7121",
+      "path": "src/Storages/MergeTree/ReplicatedMergeTreeQueue.h"
+     },
+     {
+      "merge": "35aba776e5075b116da01f8481f6170059e1b8c8",
+      "path": "src/Core/Field.h"
+     },
+     {
+      "merge": "1b1d90deb82ab336b63935153d0303b99cf69cb4",
+      "path": "src/Databases/DatabaseOrdinary.cpp"
+     },
+     {
+      "merge": "1e102bc1b2fe11ece8b81169d14ddb10570051ff",
+      "path": "src/Processors/Formats/Impl/ORCBlockInputFormat.h"
+     },
+     {
+      "merge": "1e102bc1b2fe11ece8b81169d14ddb10570051ff",
+      "path": "src/Processors/Formats/Impl/ParquetBlockInputFormat.h"
+     },
+     {
+      "merge": "205a23282be4dcc188434dbea12b9be08121a7c6",
+      "path": "src/Storages/MergeTree/MergeTreeDataSelectExecutor.cpp"
+     },
+     {
+      "merge": "e36736b50cc2d3d8d6a956ce7c0a34e3e0e19c9a",
+      "path": "src/Storages/StorageS3.h"
+     },
+     {
+      "merge": "43ed2beb3cd67809ac391a06c6458642da7524a5",
+      "path": "src/Common/FileSegment.h"
+     },
+     {
+      "merge": "1114c548996ba2164ee506f6c864d7c2423e87b8",
+      "path": "programs/local/LocalServer.h"
+     },
+     {
+      "merge": "23290c604759c0aaf0c72aebe0c9c4b97ef85d31",
+      "path": "docs/en/operations/settings/settings.md"
+     },
+     {
+      "merge": "e2c51d581ce3ebbc433c7c89a75ed2f09606aa9b",
+      "path": "src/Storages/HDFS/ReadBufferFromHDFS.h"
+     },
+     {
+      "merge": "57f0dc1f894d893f7c39f1ecff1bcc30318696d4",
+      "path": "src/Processors/Formats/Impl/TSKVRowOutputFormat.h"
+     },
+     {
+      "merge": "8cec00dd6e78aff3a2b919ee646b3210014dd0f9",
+      "path": "src/Processors/QueryPlan/ReadFromMergeTree.cpp"
+     },
+     {
+      "merge": "03f820bc4a5df80de2a62405a670992e3f05ec3b",
+      "path": "src/Core/SettingsEnums.cpp"
+     },
+     {
+      "merge": "05e9fc6f2d5f9a594cc4f198548f3cf95e8beb1e",
+      "path": "src/Common/MemoryTracker.h"
+     },
+     {
+      "merge": "59108f3d96684d3308796ff8b76234a64eeff137",
+      "path": "src/Client/ClientBase.h"
+     },
+     {
+      "merge": "e633f36ce91a2ae335010548638aac79bca3aef9",
+      "path": "src/Storages/MergeTree/MutateTask.cpp"
+     },
+     {
+      "merge": "996bce6bf02528c05519c2e723fb81aaee4cd10b",
+      "path": "src/Interpreters/Cache/WriteBufferToFileSegment.cpp"
+     },
      {
       "merge": "5761f12b83b80c0b2f4500d43a18f7d0d05de874",
       "path": "src/Analyzer/Passes/FunctionToSubcolumnsPass.cpp"
      },
      {
-      "merge": "8be22702d1a6c6f63dac68caa8a6bfbaa91be5c1",
-      "path": "src/Backups/BackupImpl.cpp"
+      "merge": "c0bd2120c89a4c71820e4d4d4b5d0c0a9dc66042",
+      "path": "src/Core/ServerSettings.h"
+     },
+     {
+      "merge": "053285dc1c1bf5c359b6076fc9b3fbbb8d63e04d",
+      "path": "src/Core/ServerSettings.h"
+     },
+     {
+      "merge": "4848ad3fad52046adc96d52d05b8081d36620b3b",
+      "path": "src/Columns/ColumnObject.cpp"
+     },
+     {
+      "merge": "300073f51dd494c812297eb844aa3ffe7934311a",
+      "path": "src/Columns/ColumnObject.cpp"
+     },
+     {
+      "merge": "536e0808e3b0e2ddbf4bd99b5303b422fd081a5d",
+      "path": "src/Processors/QueryPlan/ReadFromMergeTree.h"
+     },
+     {
+      "merge": "90d2d3620929d7b68373a35a8aa86175fe1069af",
+      "path": "src/Core/ServerSettings.h"
+     },
+     {
+      "merge": "5b6a774d89fd54148569861f6510a01f3dd7d097",
+      "path": "src/Core/Settings.h"
+     },
+     {
+      "merge": "f1dd46e940ecbcb81da37ca0bd7351208c3368c0",
+      "path": "src/Core/Settings.h"
+     },
+     {
+      "merge": "1d78d8b3eeace870d6c5be3477ccb58effe36f8f",
+      "path": "src/Core/Settings.h"
+     },
+     {
+      "merge": "246f73e5847e7438b12fedf2ea680f52c4f2d3a4",
+      "path": "src/Storages/ObjectStorage/DataLakes/IcebergMetadata.h"
+     },
+     {
+      "merge": "5914ac252fa48c8339da4aa1c088c88b65a785ca",
+      "path": "src/Analyzer/ConstantNode.h"
+     },
+     {
+      "merge": "2e69d0c5ee40ca7b24ff3f55d62f7c7a1e2f07c2",
+      "path": "src/Storages/MergeTree/MergeTreeIndices.h"
+     },
+     {
+      "merge": "82421b172532b4f5aa5b2b368da2077a1dd88370",
+      "path": "src/Backups/RestoreCoordinationOnCluster.h"
      }
     ],
     "dibs_differs_git_matches": [
      {
+      "merge": "2900c7006eee4d7f510bac584ed27d25af73a035",
+      "path": "tests/integration/test_storage_kafka/test.py"
+     },
+     {
+      "merge": "fceeb0443921ad3ec1e12d0bf3a6d3f36f6c12a2",
+      "path": "tests/integration/test_replicated_database/test.py"
+     },
+     {
       "merge": "f8053c081c529aab4eb6920073d6dcd40474ed42",
       "path": "tests/integration/test_ytsaurus/test_tables.py"
+     },
+     {
+      "merge": "d9c5e7595db781b422c047c8ca0b45ec8dd032c9",
+      "path": "tests/integration/test_storage_s3/test.py"
+     },
+     {
+      "merge": "08795706b882788ea10594689791e60a3667cf4e",
+      "path": "ci/defs/job_configs.py"
+     },
+     {
+      "merge": "7f22e345b31fddb223f31211e0249796e5a12bb7",
+      "path": "ci/defs/defs.py"
+     },
+     {
+      "merge": "8116e0ae6d809bb6c95de15bbe7e9ed8b8d1291b",
+      "path": "src/Server/TCPHandler.cpp"
+     },
+     {
+      "merge": "62098035f1450cd620c42610860f4c09575cb8b0",
+      "path": "tests/integration/test_temporary_data/test.py"
      }
     ],
     "dibs_resolved_git_conflict": [
+     {
+      "merge": "1000328571dc8d952d615156143164e6ae6016eb",
+      "path": "dbms/src/Server/LocalServer.cpp"
+     },
+     {
+      "merge": "7da72261a2e758d8740381b2100b6da773e9e475",
+      "path": "dbms/src/Interpreters/ExpressionAnalyzer.h"
+     },
+     {
+      "merge": "51848b87e0ccc8dc823223922d29327570af9a7e",
+      "path": "dbms/tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "2a43daec5ce0a86f4227f2449ada74bcf4fd2917",
+      "path": "dbms/tests/integration/test_storage_s3/test.py"
+     },
+     {
+      "merge": "7583f8744a780935d2b07952fc53b97cc1dc0cec",
+      "path": "dbms/tests/integration/test_ttl_move/test.py"
+     },
+     {
+      "merge": "7fc9de01f2a8a69bd7a5527b1542515a803f0263",
+      "path": "dbms/programs/copier/ClusterCopier.h"
+     },
+     {
+      "merge": "aa723d245f4288587c8165668aadd9eee00e1dab",
+      "path": "tests/integration/test_polymorphic_parts/test.py"
+     },
+     {
+      "merge": "c90c06ceaff512e0119770937b29ac3c417ec808",
+      "path": "tests/integration/test_postgresql_protocol/test.py"
+     },
+     {
+      "merge": "2886b38c036d25eaa9a336565c7606c10bfcc258",
+      "path": "tests/integration/test_distributed_over_live_view/test.py"
+     },
+     {
+      "merge": "8e9828d2fffbcb3865c40ebdd460aa469c1eb12c",
+      "path": "tests/integration/test_backward_compatibility/test.py"
+     },
+     {
+      "merge": "c7e88087cd85ae67dff34fd5b0340711821bc3d4",
+      "path": "src/Functions/ya.make"
+     },
+     {
+      "merge": "f6a205d64b5e855d3f033b295c7ff83d438d81ce",
+      "path": "tests/integration/test_materialize_mysql_database/materialize_with_ddl.py"
+     },
+     {
+      "merge": "f6a205d64b5e855d3f033b295c7ff83d438d81ce",
+      "path": "tests/integration/test_materialize_mysql_database/test.py"
+     },
+     {
+      "merge": "08d36f862d5c6b85723e8b80d93600fe55202b4a",
+      "path": "tests/integration/test_materialize_mysql_database/materialize_with_ddl.py"
+     },
+     {
+      "merge": "08d36f862d5c6b85723e8b80d93600fe55202b4a",
+      "path": "tests/integration/test_materialize_mysql_database/test.py"
+     },
+     {
+      "merge": "b7151aa7549909047ca06be81d151b58d5495ff1",
+      "path": "src/Disks/DiskDecorator.cpp"
+     },
+     {
+      "merge": "345b572c2ede9060189e96612c1dcc8c33e7a404",
+      "path": "tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "212f68e279b5ec2462bc6e4f019b39111063093a",
+      "path": "tests/integration/test_odbc_interaction/test.py"
+     },
+     {
+      "merge": "bef0ab182ed09e272b53c8cdf3d04f9ac6786e90",
+      "path": "tests/integration/test_materialize_mysql_database/materialize_with_ddl.py"
+     },
+     {
+      "merge": "f9291d762435ae4779cdb2538165ce417ab74149",
+      "path": "tests/integration/test_storage_hdfs/test.py"
+     },
+     {
+      "merge": "21b0f2bf02d7edfec7c3d857e53033490f9ed71e",
+      "path": "tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "5311278c29b4271ea672c18841d8c5b7db33129c",
+      "path": "tests/integration/ci-runner.py"
+     },
+     {
+      "merge": "b31a611e54b95d95fba0a7adc083b8bdb84b0085",
+      "path": "programs/local/LocalServer.cpp"
+     },
+     {
+      "merge": "780ad4a75528878c028a8be146af61948e4010e9",
+      "path": "programs/local/LocalServer.cpp"
+     },
      {
       "merge": "567043113cd0d8e7846a94de1ac85821fd310709",
       "path": "src/Core/Defines.h"
      },
      {
-      "merge": "9f0c324838f84503606bf4ef6affd1fe4520f68f",
-      "path": "docs/en/sql-reference/data-types/aggregatefunction.md"
+      "merge": "0c0bf6633431de1e32ffcb618d5908142ba63837",
+      "path": "tests/integration/test_s3_zero_copy_replication/test.py"
      },
      {
-      "merge": "ec10f6afbcf2462261118bf0f62f9a8f2758bee7",
-      "path": "tests/integration/test_database_iceberg/test.py"
+      "merge": "3342c6411044f3d5e74a76524de49735000292e9",
+      "path": "docs/en/sql-reference/functions/geo/h3.md"
      },
      {
-      "merge": "41bd64ae3a93644222cc48cf7451714ac35b609d",
-      "path": "tests/integration/test_prometheus_protocols/test_evaluation.py"
+      "merge": "a7df9cd53ab8c5677a5ab703be47088be182f461",
+      "path": "tests/integration/test_storage_hdfs/test.py"
      },
      {
-      "merge": "ae07de7360a8bf1b40a467bb3de5a7f4043a2bde",
-      "path": "tests/integration/test_postgresql_replica_database_engine/test_3.py"
+      "merge": "a7df9cd53ab8c5677a5ab703be47088be182f461",
+      "path": "tests/integration/test_storage_s3/test.py"
      },
      {
-      "merge": "d8a6eb0d5bd36f026d857db346eaac0115617e67",
-      "path": "tests/integration/test_postgresql_replica_database_engine/test_3.py"
+      "merge": "dd863ca2a03d766407b511dded625ed41d2e7525",
+      "path": "tests/integration/test_storage_s3/test.py"
      },
      {
-      "merge": "f323a49191df63bea1fceca6f22ff9d85bf81470",
-      "path": "ci/praktika/settings.py"
+      "merge": "61239343e34f2607a9d8e81cb3c7ff43606379c6",
+      "path": "src/Storages/StorageDistributed.cpp"
      },
      {
-      "merge": "4336caf093536661740948678142de43c7ad597a",
-      "path": "ci/jobs/scripts/workflow_hooks/store_data.py"
+      "merge": "759e4a9a05ba21feb6d84673a0d986cfda8c8c2b",
+      "path": "tests/integration/test_storage_hdfs/test.py"
      },
      {
-      "merge": "a9b7cb21eaabde19a79a75a4a04686ae2b45433b",
-      "path": "tests/integration/test_iceberg_rest_catalog_server/test.py"
+      "merge": "4dc064bb607088a285d0e5cf32ad94b1f6132c79",
+      "path": "src/Parsers/ExpressionListParsers.cpp"
      },
      {
-      "merge": "ad7acf30b7be53474b237287dc54ef006e6ebcf7",
-      "path": "ci/jobs/scripts/workflow_hooks/pr_labels_and_category.py"
+      "merge": "2995c6d866ecd187db7c49878bbb2e4742a61b30",
+      "path": "tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "0dd8a61a8ec280b947c250818f77cfecaaa35398",
+      "path": "src/Storages/StorageDeltaLake.h"
+     },
+     {
+      "merge": "0dd8a61a8ec280b947c250818f77cfecaaa35398",
+      "path": "src/Storages/StorageHudi.h"
+     },
+     {
+      "merge": "e05b4e974587d25ad2f31f45c301744a383078cb",
+      "path": "src/IO/S3Common.h"
+     },
+     {
+      "merge": "04b28bf822d93d04e407182f19fe4f87a0e93980",
+      "path": "tests/integration/test_storage_s3/test.py"
+     },
+     {
+      "merge": "6f53784f22444c17385e1afc7e6f681379155eb5",
+      "path": "tests/integration/helpers/cluster.py"
+     },
+     {
+      "merge": "7957752128f29d5a7369c94a3bbb829622dfdd00",
+      "path": "src/Core/ProtocolDefines.h"
      }
     ],
-    "errors": []
+    "errors": [
+     {
+      "merge": "9d3eb0dffc8aabaa9928894a7f0f8821a2c19507",
+      "note": "weave error",
+      "path": "libs/libcommon/src/tests/json_test.cpp"
+     },
+     {
+      "merge": "b05268555cb24431dde7b35d24d105e15ce08d3d",
+      "note": "weave error",
+      "path": "libs/libcommon/src/tests/json_test.cpp"
+     },
+     {
+      "merge": "d9aea20e898a8e9c195af5bfd667d9666b474c5c",
+      "note": "weave error",
+      "path": "tests/queries/0_stateless/00900_long_parquet_load_2.reference"
+     }
+    ]
    },
-   "files_add_add": 7,
-   "files_replayed": 7704,
+   "files_add_add": 316,
+   "files_replayed": 161469,
    "files_skipped": {
-    "deleted on one side": 145,
-    "several merge bases": 182,
-    "symbolic link or submodule": 11
+    "deleted on one side": 2937,
+    "larger than 2 MiB": 10,
+    "several merge bases": 5917,
+    "symbolic link or submodule": 206
    },
-   "files_total": 8042,
-   "git_agrees_with_corpus": 7704,
-   "git_disagrees_with_corpus": 0,
+   "files_total": 170539,
+   "git_agrees_with_corpus": 161463,
+   "git_disagrees_with_corpus": 6,
    "merges": {
-    "complete": 1902,
-    "complete_git_clean": 1290,
-    "complete_git_conflicted": 612,
+    "complete": 41459,
+    "complete_git_clean": 28209,
+    "complete_git_conflicted": 13250,
     "conflicted_where_git_clean": {
-     "dibs": 1,
-     "mergiraf": 1,
-     "weave": 2
+     "dibs": 31,
+     "git": 1,
+     "mergiraf": 8,
+     "weave": 9
     },
     "considered": {
-     "dibs": 1902,
-     "git": 1902,
-     "mergiraf": 174,
-     "weave": 174
+     "dibs": 41459,
+     "git": 41459,
+     "mergiraf": 3604,
+     "weave": 3604
     },
     "considered_git_conflicted": {
-     "dibs": 612,
-     "git": 612,
-     "mergiraf": 135,
-     "weave": 135
+     "dibs": 13250,
+     "git": 13250,
+     "mergiraf": 2851,
+     "weave": 2851
     },
-    "merges": 2000,
+    "merges": 43300,
     "resolved_git_conflicted": {
-     "dibs": 9,
-     "mergiraf": 35,
-     "weave": 22
+     "dibs": 182,
+     "mergiraf": 575,
+     "weave": 395
     },
     "resolved_git_conflicted_ws_equal": {
-     "dibs": 6,
-     "mergiraf": 19,
-     "weave": 15
+     "dibs": 101,
+     "mergiraf": 329,
+     "weave": 238
     }
    },
    "per_engine": {
     "dibs": {
-     "calls": 7704,
-     "clean": 6529,
-     "clean_differs": 45,
-     "clean_equal": 6483,
-     "clean_with_result": 6529,
-     "clean_ws_equal": 6484,
-     "conflict": 1175,
+     "calls": 161469,
+     "clean": 135850,
+     "clean_differs": 1254,
+     "clean_equal": 134538,
+     "clean_with_result": 135850,
+     "clean_ws_equal": 134596,
+     "conflict": 25619,
      "error": 0,
      "time": {
-      "calls": 7704,
-      "max_ms": 730.001,
-      "mean_ms": 16.508,
-      "median_ms": 2.404,
-      "p90_ms": 36.152,
-      "p99_ms": 218.29,
-      "total_s": 127.181
+      "calls": 161469,
+      "max_ms": 820.668,
+      "mean_ms": 10.98,
+      "median_ms": 1.893,
+      "p90_ms": 23.57,
+      "p99_ms": 147.186,
+      "total_s": 1772.962
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 2,
-      "git_conflict_this_clean": 15,
-      "git_conflict_this_clean_differs": 5,
-      "git_conflict_this_clean_equal": 9,
-      "git_conflict_this_clean_ws_equal": 10,
-      "git_equal_this_clean_not_equal": 1,
-      "git_ws_equal_this_clean_ws_differs": 1
+      "git_clean_this_conflict": 103,
+      "git_conflict_this_clean": 315,
+      "git_conflict_this_clean_differs": 136,
+      "git_conflict_this_clean_equal": 136,
+      "git_conflict_this_clean_ws_equal": 179,
+      "git_equal_this_clean_not_equal": 11,
+      "git_ws_equal_this_clean_ws_differs": 8
      }
     },
     "git": {
-     "calls": 7704,
-     "clean": 6516,
-     "clean_differs": 40,
-     "clean_equal": 6476,
-     "clean_with_result": 6516,
-     "clean_ws_equal": 6476,
-     "conflict": 1188,
+     "calls": 161469,
+     "clean": 135638,
+     "clean_differs": 1121,
+     "clean_equal": 134505,
+     "clean_with_result": 135638,
+     "clean_ws_equal": 134517,
+     "conflict": 25831,
      "error": 0,
      "time": {
-      "calls": 7704,
-      "max_ms": 75.795,
-      "mean_ms": 4.256,
-      "median_ms": 3.208,
-      "p90_ms": 7.867,
-      "p99_ms": 15.556,
-      "total_s": 32.787
+      "calls": 161469,
+      "max_ms": 56.271,
+      "mean_ms": 2.635,
+      "median_ms": 2.024,
+      "p90_ms": 4.791,
+      "p99_ms": 9.857,
+      "total_s": 425.518
      },
      "timeout": 0,
      "vs_git": {
@@ -1738,61 +2218,61 @@
      }
     },
     "mergiraf": {
-     "calls": 1501,
-     "clean": 619,
-     "clean_differs": 113,
-     "clean_equal": 460,
-     "clean_with_result": 619,
-     "clean_ws_equal": 506,
-     "conflict": 882,
+     "calls": 32639,
+     "clean": 13253,
+     "clean_differs": 2697,
+     "clean_equal": 9843,
+     "clean_with_result": 13253,
+     "clean_ws_equal": 10556,
+     "conflict": 19386,
      "error": 0,
      "time": {
-      "calls": 1501,
-      "max_ms": 11687.315,
-      "mean_ms": 565.697,
-      "median_ms": 163.996,
-      "p90_ms": 1327.741,
-      "p99_ms": 7306.654,
-      "total_s": 849.111
+      "calls": 32639,
+      "max_ms": 12737.083,
+      "mean_ms": 394.357,
+      "median_ms": 86.833,
+      "p90_ms": 857.003,
+      "p99_ms": 5753.099,
+      "total_s": 12871.426
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 1,
-      "git_conflict_this_clean": 307,
-      "git_conflict_this_clean_differs": 109,
-      "git_conflict_this_clean_equal": 153,
-      "git_conflict_this_clean_ws_equal": 198,
-      "git_equal_this_clean_not_equal": 4,
-      "git_ws_equal_this_clean_ws_differs": 3
+      "git_clean_this_conflict": 51,
+      "git_conflict_this_clean": 6490,
+      "git_conflict_this_clean_differs": 2547,
+      "git_conflict_this_clean_equal": 3271,
+      "git_conflict_this_clean_ws_equal": 3943,
+      "git_equal_this_clean_not_equal": 132,
+      "git_ws_equal_this_clean_ws_differs": 92
      }
     },
     "weave": {
-     "calls": 1501,
-     "clean": 467,
-     "clean_differs": 66,
-     "clean_equal": 378,
-     "clean_with_result": 467,
-     "clean_ws_equal": 401,
-     "conflict": 1034,
-     "error": 0,
+     "calls": 32639,
+     "clean": 10031,
+     "clean_differs": 1431,
+     "clean_equal": 8147,
+     "clean_with_result": 10030,
+     "clean_ws_equal": 8599,
+     "conflict": 22605,
+     "error": 3,
      "time": {
-      "calls": 1501,
-      "max_ms": 10089.299,
-      "mean_ms": 278.715,
-      "median_ms": 114.453,
-      "p90_ms": 574.015,
-      "p99_ms": 2296.286,
-      "total_s": 418.352
+      "calls": 32639,
+      "max_ms": 12643.218,
+      "mean_ms": 191.534,
+      "median_ms": 71.629,
+      "p90_ms": 394.954,
+      "p99_ms": 1704.547,
+      "total_s": 6251.494
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 2,
-      "git_conflict_this_clean": 156,
-      "git_conflict_this_clean_differs": 63,
-      "git_conflict_this_clean_equal": 71,
-      "git_conflict_this_clean_ws_equal": 93,
-      "git_equal_this_clean_not_equal": 3,
-      "git_ws_equal_this_clean_ws_differs": 2
+      "git_clean_this_conflict": 81,
+      "git_conflict_this_clean": 3299,
+      "git_conflict_this_clean_differs": 1344,
+      "git_conflict_this_clean_equal": 1558,
+      "git_conflict_this_clean_ws_equal": 1954,
+      "git_equal_this_clean_not_equal": 85,
+      "git_ws_equal_this_clean_ws_differs": 30
      }
     }
    }
@@ -1813,8 +2293,8 @@
   "progress": {
    "complete": true,
    "merges_from_checkpoint": 0,
-   "merges_replayed": 2000,
-   "merges_wanted": 2000,
+   "merges_replayed": 43300,
+   "merges_wanted": 43300,
    "stopped_early": false
   },
   "provenance": {
@@ -1915,15 +2395,73 @@
    "wall_seconds": 447.708,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/src.git --name ClickHouse --out /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/result/engines.json --checkpoint /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 6600",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/ClickHouse__ClickHouse/corpus/merges.jsonl",
+    "records": 107884,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/src.git --out /home/runner/work/_temp/fleet/ClickHouse__ClickHouse/corpus --name ClickHouse --rev 28fd2cd2c9ed656a3a536ee02f743004ebd25498 --workers 4",
+     "corpus_bytes": 27730638907,
+     "corpus_sha256": "a3fdd16863e6b8c830cdbc76ff44e2e9e021eee538152627f1d5f3de2a7c3590",
+     "counts": {
+      "clean_hand_edited": 145,
+      "git_clean": 93378,
+      "git_conflicted": 14506,
+      "lossy_paths": 0,
+      "mainline": 50793,
+      "merge_tree_failed": 0,
+      "merges_total": 107887,
+      "multi_base": 878,
+      "no_base": 5,
+      "octopus_skipped": 3,
+      "records": 107884,
+      "with_attributes": {
+       "clean_hand_edited": 455,
+       "differ": 2480,
+       "git_clean": 95390,
+       "git_conflicted": 12494,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 43300
+     },
+     "extracted_at": "2026-12-10T13:27:07Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "28fd2cd2c9ed656a3a536ee02f743004ebd25498",
+     "repo": "ClickHouse"
+    }
+   },
+   "date": "2026-12-10T13:28:54Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "28fd2cd2c9ed656a3a536ee02f743004ebd25498",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 5959.997,
+   "workers": 4
+  },
   "repo": "ClickHouse",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 98310,
-   "records_with_both": 37898,
-   "sampled": 2000,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
