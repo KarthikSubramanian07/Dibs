@@ -302,8 +302,14 @@ class Cell:
         settings: dict = {"includeCoAuthoredBy": False, "attribution": {"commit": "", "pr": ""},
                           "autoMemoryEnabled": False}
         if self.claims_on:
-            settings["hooks"] = {"PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
-                                                 "hooks": [{"type": "command", "command": self.hook_command()}]}]}
+            dibs = shlex.quote(str(self.cfg.dibs))
+            settings["hooks"] = {
+                "PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
+                                "hooks": [{"type": "command", "command": self.hook_command()}]}],
+                # Files changed through the shell are checked after the command.
+                "PostToolUse": [{"matcher": "Bash",
+                                 "hooks": [{"type": "command", "command": f"{dibs} hook post-command --auto-claim"}]}],
+            }
         path = adir / "settings.json"
         path.write_text(json.dumps(settings, indent=2))
         cmd += ["--settings", str(path)]

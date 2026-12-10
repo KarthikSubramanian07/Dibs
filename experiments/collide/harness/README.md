@@ -19,12 +19,12 @@ Two switches, so each one can be measured on its own:
 | arm      | claims (simon + editor hook) | how work reaches the trunk |
 |----------|------------------------------|----------------------------|
 | `none`   | no                           | plain `git merge` in the order agents finish; the check runs after the merge and a failure is reverted |
-| `claims` | yes, `dibs hook pre-edit --auto-claim` on every Edit, Write and MultiEdit | plain `git merge`, exactly as in `none` (simon runs with `--no-gate`) |
+| `claims` | yes: `dibs hook pre-edit --auto-claim` before every Edit, Write and MultiEdit, and `dibs hook post-command --auto-claim` after every shell command | plain `git merge`, exactly as in `none` (simon runs with `--no-gate`) |
 | `gate`   | no (simon runs with `--no-claims`) | `dibs land`: simon merges onto the trunk and runs the check before the trunk moves |
 | `both`   | yes                          | `dibs land` through the gate |
 
 The task text is the same in every arm. Only a short coordination section of
-at most six lines differs, and the `none` arm has none
+at most seven lines differs, and the `none` arm has none
 ([collide/prompt.py](collide/prompt.py)). The task paraphrases the public
 instruction of Replit's OptimizationBench task `git-history-change-summary`
 (tag `optimbench-v1.0.0`).
@@ -113,6 +113,7 @@ uv run --no-project python -m unittest discover -s tests
    |
    |-- N x claude -p --output-format stream-json ...    or the scripted fake agent
    |      |  PreToolUse hook: dibs hook pre-edit --auto-claim   (claims, both)
+   |      |  PostToolUse hook on Bash: dibs hook post-command   (claims, both)
    |      |  dibs land / dibs sync                              (gate, both)
    |      '--> stream.jsonl --> Meter: tokens, cost, denials --> POST /v1/cost
    |

@@ -44,6 +44,7 @@ Coordination: this team uses dibs, which gives one engineer at a time the right 
 - Before you change a function, call dibs on it: dibs call <function> -m "<what you will change>"
 - If you are denied, do not wait: the answer names who has it and lists free functions nearby. Pick other work.
 - Edits to functions someone else holds are blocked by an editor hook that explains why. Editing a free function claims it for you.
+- Files you change from the shell are checked after each command; if you changed something someone else holds, you will be asked to undo it.
 - dibs map shows who holds what. dibs release <function> gives one back when you change your mind.
 """,
     "gate": """\
@@ -60,6 +61,7 @@ and a gate that checks every change before it reaches the shared trunk.
 - Before you change a function, call dibs on it: dibs call <function> -m "<what you will change>"
 - If you are denied, do not wait: the answer names who has it and lists free functions nearby. Pick other work.
 - Edits to functions someone else holds are blocked by an editor hook that explains why. Editing a free function claims it for you.
+- Files you change from the shell are checked after each command; if you changed something someone else holds, you will be asked to undo it.
 - When a change is ready, run: dibs land -m "<one line>"   (commits for you, checks, and gives your dibs back)
 - If it is rejected as stale, run dibs sync and redo the change on the new code. dibs map shows who holds what.
 """,
