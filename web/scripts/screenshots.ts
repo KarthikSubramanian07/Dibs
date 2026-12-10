@@ -48,6 +48,9 @@ const SIZES = [
 
 const THEMES = ['light', 'dark'] as const;
 
+/** Tallest picture taken of a long page, in CSS pixels. */
+const MAX_HEIGHT = 2400;
+
 function flag(name: string): string | undefined {
   const at = process.argv.indexOf(`--${name}`);
   return at >= 0 ? process.argv[at + 1] : undefined;
@@ -95,7 +98,13 @@ async function take(browser: Browser, base: string, out: string, only: string | 
         await page.waitForTimeout(350);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 0) problems.push(`${label}: the page is ${overflow}px wider than the screen`);
-        await page.screenshot({ path: join(out, `${label}.png`), fullPage: shot.full === true });
+        if (shot.full) {
+          // A whole page, up to a limit: the ledger is thirty tickets long and one screenful of them says enough.
+          const height = Math.min(MAX_HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight));
+          await page.screenshot({ path: join(out, `${label}.png`), fullPage: true, clip: { x: 0, y: 0, width: size.width, height } });
+        } else {
+          await page.screenshot({ path: join(out, `${label}.png`) });
+        }
         await context.close();
       }
     }

@@ -379,6 +379,47 @@ svg {
   flex: none;
 }
 
+/* The bar above a view: the run picker, the stamp and whatever the view adds. */
+
+.runbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  min-height: 2.5rem;
+}
+
+.runbar--loose {
+  margin-bottom: 1rem;
+}
+
+.runbar__note {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+.runbar__live {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.runbar__live i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.runbar__live--live i {
+  background: var(--good);
+}
+
+.runbar__live--lost i {
+  background: var(--bad);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

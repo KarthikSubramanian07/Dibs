@@ -1,0 +1,192 @@
+# DIBS on the web
+
+The dashboard and the public site, in one app. It shows who has called dibs on
+which function, what the gate is checking, and the receipt each landing
+prints. It runs from plain static files, and it runs live when the coordinator
+serves it.
+
+`vite` `react` `typescript` `svg` `d3-scale` `vitest` `playwright` `webassembly`
+
+![The seating chart during a simulated run](docs/screenshots/chart-desktop-light.png)
+
+## Run it
+
+```sh
+pnpm install
+pnpm dev          # http://localhost:5173, replays the bundled simulated runs
+pnpm check        # tsc, eslint and the unit tests
+pnpm build        # writes dist/: one page per route, robots.txt, sitemap.xml
+pnpm preview      # serves dist/ on http://localhost:4173 the way a static host would
+pnpm e2e          # builds, serves dist/ and loads every route in Chromium
+```
+
+Needs Node 24 or later (the scripts are TypeScript and Node runs them as they
+are) and pnpm. The first `pnpm e2e` on a machine needs
+`pnpm exec playwright install chromium`.
+
+Other commands:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm simulate` | Rewrites the two simulated runs in `public/data/runs/`. Same seed, same bytes. |
+| `pnpm wasm` | Builds the receipt verifier from `crates/dibs-wasm` into `src/wasm/dibs_wasm/`. Needs Rust and wasm-pack. |
+| `pnpm brand` | Redraws the favicon, the touch icons and the social card from the wordmark. |
+| `pnpm screenshots` | Retakes every picture in `docs/screenshots/` from `dist/`. |
+| `DIBS_URL=http://localhost:7420 pnpm dev` | Proxies `/v1` to a running coordinator, for live mode during development. |
+| `SITE_URL=https://example.org pnpm build` | Sets the address used in canonical links, the social card and the sitemap. |
+
+## The views
+
+| Route | What is there |
+| --- | --- |
+| `/` | The pitch, a looping replay of the seating chart, and the three guarantees. |
+| `/chart` | The seating chart: one lane per file, one block per function, sized by lines. The pass, the agents and the latest receipt sit beside it. |
+| `/compare` | The same tasks twice on one clock: agents on plain Git, and agents that call dibs. |
+| `/receipts` | The ledger as printed tickets. The browser verifies every one, and you can edit a receipt and watch it fail. |
+| `/results` | Collision curves and conflict outcomes from replayed history. Empty until the result files exist. |
+| `/model` | The scaling law with two sliders, and published data points when the file holds them. |
+
+Query parameters on `/chart` and `/compare`:
+
+- `?run=<id>` picks a recorded run. `?run=live` follows the coordinator.
+- `?pair=<id>` picks a pair of runs on `/compare`.
+- `?t=<seconds>` opens the run paused at that moment. A link with `?t=` points
+  at one exact frame, which is also how the screenshots stay the same every time.
+
+## How it is put together
+
+```
+events (PROTOCOL section 8)
+   │
+   ├── live:   GET /v1/map, then EventSource /v1/events?after=<seq>
+   └── replay: data/runs/<id>/meta.json + events.jsonl
+                     │
+               state/reducer.ts      pure: (ViewState, Event) -> ViewState
+                     │
+               state/selectors.ts    lanes, holders, totals
+                     │
+        chart/  views/  viz/         SVG drawn by hand
+```
+
+One reducer drives both modes. Live mode feeds it events as they arrive.
+Replay mode folds a file through it, keeps a checkpoint every 64 events, and
+moves a cursor so that scrubbing backwards costs at most 64 steps.
+
+| Folder | Holds |
+| --- | --- |
+| `src/protocol/` | The wire types, a decoder that tolerates fields it does not know, and canonical JSON for receipts. |
+| `src/state/` | The reducer, selectors, and the sentences the ticker prints. No React. |
+| `src/playback/` | The timeline with checkpoints, the shared clock, and the live connection. |
+| `src/chart/` | The seating chart, the pass, the agents table, the ticker and the tickets. |
+| `src/viz/` | A line chart with a legend, end labels, a crosshair readout, arrow keys and a table of the numbers. |
+| `src/model/` | The scaling law as plain functions. |
+| `src/verify/` | The loader for the WebAssembly verifier. |
+| `src/views/` | One file per route. |
+| `src/styles/` | Design tokens and base styles. Plain CSS with custom properties, no kit. |
+| `scripts/` | The simulator, the page writer, the static server, the brand assets and the screenshots. |
+| `tests/` | Browser smoke tests and the hand-written fixtures they use. |
+
+Routing is by path. The build writes a copy of the shell for each route with
+its own title, description and canonical link, so every address answers as a
+static file, plus a `404.html` for the rest.
+
+## Data and honesty
+
+The site draws a dataset only when its file exists and decodes. A missing file
+gets a plain empty state that says which file is missing. Nothing is filled in.
+
+Every dataset carries its provenance:
+
+```json
+{ "kind": "recorded", "source": "...", "commit": "...", "date": "...", "command": "..." }
+```
+
+When `kind` is `"synthetic"`, a red SIMULATED stamp appears wherever that data
+is drawn, and receipts print "simulated run" on the ticket itself.
+
+| File | Shape |
+| --- | --- |
+| `public/data/runs/index.json` | `RunIndex`: the runs, and pairs of runs for Compare. |
+| `public/data/runs/<id>/meta.json` | `RunMeta`: task, provenance, the starting map, and the public key of the receipts. |
+| `public/data/runs/<id>/events.jsonl` | One protocol event per line, in `seq` order. |
+| `public/data/results/collisions.json` | `CollisionResult` |
+| `public/data/results/conflicts.json` | `ConflictResult` |
+| `public/data/results/summary.json` | `SummaryResult`: headline numbers for the home page. |
+| `public/data/results/model.json` | `ModelData`: published points and fits. |
+
+The shapes are in [`src/data/schema.ts`](src/data/schema.ts). Two files are
+written for you:
+
+- `data/results/index.json` lists the result files that exist. The build
+  writes it from the contents of `public/data/results/`, and the dev server
+  answers it the same way. The site asks for a result only when the list names
+  it, so a missing result never shows up as a failed request.
+- `public/v1/healthz` holds `{"static":true}`. The site asks `/v1/healthz` to
+  learn whether a coordinator is behind it. A static host answers with this
+  file and the site stays in replay mode. The coordinator answers with its own
+  body and the site offers the live chart.
+
+The two bundled runs come from `scripts/simulate-run.ts`. Its agents, tasks,
+timings and costs are invented from a seed. Its mechanics follow the protocol:
+claims are exclusive, denials name the holder and suggest free work, and the
+receipts are hashed with BLAKE3 and signed with Ed25519 over canonical JSON.
+The Rust verifier accepts them, which is a useful check that two
+implementations agree on the format. The signing key is derived from the seed
+and is a fixture, not a secret.
+
+## The verifier
+
+Receipts are checked by the Rust crate `crates/dibs-wasm`, compiled to
+WebAssembly. The build output is not committed. Run `pnpm wasm` before
+`pnpm build` to include it.
+
+Without it the build still succeeds and the Receipts view says "Verifier not
+loaded", stamps every ticket NOT CHECKED, and makes no claim about any
+receipt. There is no second verifier in JavaScript, on purpose: a fallback
+that could disagree with the real one would be worse than none.
+
+## Design
+
+The base is steel and ink, like the pass in a kitchen. One color is loud, the
+yellow of a sticky tag (`#ffd21f`), and it means one thing: claimed. It is
+never used for a button or a heading. Receipts are the only white paper, in
+both themes.
+
+Type is self-hosted and open licensed (SIL OFL, licenses in `public/fonts/`):
+Big Shoulders for display, Atkinson Hyperlegible Next for text, Atkinson
+Hyperlegible Mono for code and numbers.
+
+Each agent gets one of eight colors, assigned in order of first appearance
+and never reused for anything else. The set was found by search and measured,
+not picked by eye. Distances are OKLab times 100, over all 28 pairs:
+
+| Theme | Smallest distance, normal vision | Smallest distance, simulated protanopia and deuteranopia |
+| --- | --- | --- |
+| Light | 17.1 | 13.7 |
+| Dark | 17.0 | 10.1 |
+
+Color is never the only signal. Held blocks carry the agent's number and a
+yellow tab, the plain Git chart hatches blocks that two agents edited, and
+every chart has a table of its numbers.
+
+The app honors `prefers-reduced-motion`: the home replay stands still on a
+busy moment, and tickets, notes and denials appear without movement. Every
+block of the seating chart can be reached with the arrow keys.
+
+## Screenshots
+
+`docs/screenshots/` holds every view at 1280x720 and at phone width, in both
+themes. The files named `-fixture` show Results, Model and the home page
+filled from the hand-written fixtures in `tests/fixtures/results/`. Those
+numbers are made up to exercise the layout. They are labeled synthetic and
+the pictures carry the SIMULATED stamp.
+
+## Serving it
+
+Any static host works. Serve `dist/`, answer `/chart` with `chart/index.html`
+or `chart.html` in the usual way, and answer unknown paths with `404.html`.
+
+Behind the coordinator, the API must win over the files: route `/v1/*` to the
+handlers first, then fall back to `dist/`.
+
+MIT licensed. Built by Karthik Subramanian.

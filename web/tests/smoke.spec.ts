@@ -91,7 +91,7 @@ test('the home page shows headline numbers once a summary exists', async ({ page
   await expect(results.locator('.stamp')).toHaveText('Simulated');
 });
 
-test('the seating chart replays a run: claims, a denial with suggestions, the pass, agents and a receipt', async ({ page }) => {
+test('the seating chart replays a run: claims, a denial with suggestions, the gate, agents and a receipt', async ({ page }) => {
   await page.goto('/chart?run=sim-dibs&t=137');
   await expect(page.locator('.runbar .stamp')).toHaveText('Simulated');
   await expect(page.locator('.board__chart .chart__seat')).toHaveCount(150);
@@ -178,6 +178,8 @@ test('compare puts both arms on one clock with running totals', async ({ page })
 test('receipts are shown as tickets', async ({ page }) => {
   await page.goto('/receipts?run=sim-dibs');
   await expect(page.locator('.roll .ticket')).toHaveCount(32);
+  // The bar is styled by a shared sheet. Opening this page first must still load it.
+  await expect(page.locator('.receipts__bar')).toHaveCSS('display', 'flex');
   await expect(page.locator('.forge__ticket')).toContainText('No.');
   await expect(page.locator('.forge__ticket')).toContainText('simulated run');
 });
