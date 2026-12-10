@@ -525,3 +525,48 @@ func TestRejectedLandingAndFailedIndex(t *testing.T) {
 		t.Fatalf("the index did not recover: trunk %s, index %s", m.Trunk, m.IndexRev)
 	}
 }
+
+// TestLazyExpiryWithoutTicker is the host that freezes the process between
+// requests: no background sweep runs at all, the clock jumps far past the
+// lease, and the next request of any kind sees the claim gone.
+func TestLazyExpiryWithoutTicker(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	join(t, r, "ann")
+	bob := join(t, r, "bob")
+	mustClaim(t, r, "ann", alpha)
+
+	r.Clock.Advance(10 * testrig.Lease)
+	start := r.Log.Seq()
+	// A read is enough to notice the expiry.
+	if w, err := r.Coord.Who(alpha); err != nil || w.Holder != nil {
+		t.Fatalf("who after the pause: %+v %v", w, err)
+	}
+	evs := r.Events(t, start)
+	if len(evs) != 1 || evs[0].Type != events.ClaimExpired || evs[0].Agent != "ann" {
+		t.Fatalf("events after the pause: %+v", evs)
+	}
+	// Bob's own request also sweeps first, then renews only Bob.
+	if _, ok := r.Coord.Authenticate(bob.Token); !ok {
+		t.Fatal("token refused")
+	}
+	mustClaim(t, r, "bob", alpha)
+	for _, h := range r.Coord.Map("").Holders {
+		if h.Agent == "ann" {
+			t.Fatalf("ann still holds %s", h.Entity)
+		}
+	}
+}
+
+// An agent that comes back after its lease ran out does not get its claims
+// back by authenticating: expiry is judged before the request renews.
+func TestExpiryIsJudgedBeforeRenewal(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	ann := join(t, r, "ann")
+	join(t, r, "bob")
+	mustClaim(t, r, "ann", alpha)
+	r.Clock.Advance(testrig.Lease + time.Millisecond)
+	if _, ok := r.Coord.Authenticate(ann.Token); !ok {
+		t.Fatal("token refused")
+	}
+	mustClaim(t, r, "bob", alpha)
+}

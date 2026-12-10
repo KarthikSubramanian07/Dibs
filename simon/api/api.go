@@ -112,6 +112,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.static(w, r)
 		return
 	}
+	// Leases are judged against the clock on every request. A host that
+	// pauses the process between requests runs no ticker in the meantime,
+	// so the first request after a pause is where an expiry is noticed,
+	// and it has to be noticed before anything is read or decided.
+	s.c.Sweep()
 	var allowed []string
 	for _, rt := range s.routes {
 		param, ok := match(rt.path, r.URL.Path)
@@ -507,6 +512,9 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, _ string) {
 		select {
 		case <-wake:
 		case <-heartbeat.C:
+			// A reader that only listens still sees leases run out on
+			// a host that has no ticker.
+			s.c.Sweep()
 			if _, err := io.WriteString(w, ": heartbeat\n\n"); err != nil || flusher.Flush() != nil {
 				return
 			}

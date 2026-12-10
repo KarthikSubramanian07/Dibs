@@ -55,6 +55,7 @@ in progress, and exits. A second Ctrl-C does not wait.
 | `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
 | `--merge-driver` | `dibs` | `dibs` for the entity merge, `git` for Git's line merge, or a merge driver command with `%O %A %B %P`. |
 | `--keep-scratch` | off | Reuse one scratch worktree for all landings, so an incremental build stays warm. |
+| `--sweep-every` | `1s` | How often leases are expired in the background. `0` turns the ticker off. Expiry never depends on it: every request, and every heartbeat of an open event stream, judges leases against the clock first, so a host that pauses the process between requests loses nothing. |
 
 `SIMON_SIGNING_SEED` supplies the Ed25519 seed as 64 hex digits or as
 base64. Without it, a key is made on first start and stored in the data

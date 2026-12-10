@@ -592,3 +592,27 @@ func TestEventStream(t *testing.T) {
 		}
 	}
 }
+
+// TestLazyExpiryOverHTTP has no ticker: the rig never calls Sweep. A read
+// after a long pause must already show the lease gone, in the map and in
+// the event stream.
+func TestLazyExpiryOverHTTP(t *testing.T) {
+	s := serve(t, api.Options{})
+	ann := s.join("ann")
+	s.want(s.claim(ann, false, alpha), 200)
+	s.rig.Clock.Advance(10 * testrig.Lease)
+
+	m := s.want(s.call("GET", "/v1/map", "", nil), 200)
+	if holders, _ := m.Body["holders"].([]any); len(holders) != 0 {
+		t.Fatalf("holders after the pause: %v", holders)
+	}
+	found := false
+	for _, ev := range s.rig.Events(t, 0) {
+		if ev.Type == events.ClaimExpired && ev.Agent == "ann" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("no claim.expired event after a read past the lease")
+	}
+}

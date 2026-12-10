@@ -74,6 +74,7 @@ type settings struct {
 	dibs         string
 	mergeDriver  string
 	keepScratch  bool
+	sweepEvery   time.Duration
 }
 
 func parse(args []string, out io.Writer) (settings, error) {
@@ -91,6 +92,7 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.StringVar(&s.dibs, "dibs", "", "path of the dibs binary (default: $DIBS_BIN, then dibs on PATH)")
 	fs.StringVar(&s.mergeDriver, "merge-driver", "dibs", `how the gate merges files: "dibs" for the entity merge, "git" for Git's line merge, or a merge driver command with %O %A %B %P`)
 	fs.BoolVar(&s.keepScratch, "keep-scratch", false, "reuse one scratch worktree for every landing, so an incremental build stays warm")
+	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
 	fs.Usage = func() {
 		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n\n")
 		fs.PrintDefaults()
@@ -207,7 +209,9 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 
 	sweeping, stopSweeping := context.WithCancel(context.Background())
 	defer stopSweeping()
-	go c.Run(sweeping, time.Second)
+	if s.sweepEvery > 0 {
+		go c.Run(sweeping, s.sweepEvery)
+	}
 
 	logger.Info("simon is serving",
 		"address", listener.Addr().String(), "repo", repo, "trunk", s.trunk,

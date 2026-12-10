@@ -164,9 +164,10 @@ func (c *Coordinator) Close() {
 }
 
 // Run expires leases on time until ctx is done. Expiry does not depend on
-// it: every operation sweeps before it reads the table. Run only makes sure
-// that the claim.expired event goes out when the lease ends and not when
-// the next request happens to arrive.
+// it: every operation, and every HTTP request, sweeps before it reads the
+// table, against the clock. A host that freezes the process between
+// requests loses nothing. Run only makes sure that the claim.expired event
+// goes out when the lease ends and not when the next request arrives.
 func (c *Coordinator) Run(ctx context.Context, every time.Duration) {
 	ticker := time.NewTicker(every)
 	defer ticker.Stop()
