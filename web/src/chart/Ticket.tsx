@@ -85,7 +85,7 @@ export function Ticket({ receipt, color, check, simulated = false, compact = fal
     return (
       <article className={`ticket ticket--compact${className ? ` ${className}` : ''}`} aria-label={`Receipt ${receipt.seq}`}>
         <header className="ticket__head">
-          <Wordmark claimed={false} className="ticket__mark" title="DIBS" />
+          <Wordmark className="ticket__mark" />
           <span className="ticket__no">
             No. <b>{receipt.seq}</b>
           </span>
@@ -115,7 +115,7 @@ export function Ticket({ receipt, color, check, simulated = false, compact = fal
   return (
     <article className={`ticket${className ? ` ${className}` : ''}`} aria-label={`Receipt ${receipt.seq}`}>
       <header className="ticket__head">
-        <Wordmark claimed={false} className="ticket__mark" title="DIBS" />
+        <Wordmark className="ticket__mark" />
         <span className="ticket__no">
           No. <b>{receipt.seq}</b>
         </span>

@@ -1,23 +1,20 @@
 /*
- * Receipts are the only white paper on the site, in both themes. A ticket
- * keeps its own ink so it reads the same on the dark page as on the light.
+ * A receipt: a plain card with hairline rules, set in the mono face because
+ * every line on it is data.
  */
 
 .ticket {
-  --scallop: 5px;
   position: relative;
   width: 100%;
   max-width: 23rem;
-  padding: 1.15rem 1.1rem 1.25rem;
+  padding: 1.1rem 1.1rem 1.2rem;
   background: var(--ticket);
   color: var(--ticket-ink);
+  border: 1px solid var(--ticket-rule);
+  border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.45;
-  /* Torn perforations along the top and bottom edges. */
-  mask:
-    radial-gradient(var(--scallop) at 7px 0, #0000 97%, #000) 0 0 / 14px 51% repeat-x,
-    radial-gradient(var(--scallop) at 7px 100%, #0000 97%, #000) 0 100% / 14px 51% repeat-x;
 }
 
 .ticket__head {
@@ -28,8 +25,7 @@
 }
 
 .ticket__mark {
-  height: 1.5rem;
-  width: auto;
+  font-size: 1.375rem;
   color: var(--ticket-ink);
 }
 
@@ -39,9 +35,10 @@
 
 .ticket__no b {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 650;
   font-size: 1.9rem;
   line-height: 0.8;
+  letter-spacing: -0.02em;
   margin-left: 0.15em;
 }
 
@@ -55,10 +52,8 @@
 }
 
 .ticket__sim {
-  color: #b3262e;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--bad);
+  font-weight: 600;
 }
 
 .ticket__who {
@@ -67,8 +62,8 @@
   gap: 0.45rem;
   margin-top: 0.8rem;
   padding-top: 0.7rem;
-  border-top: 1px dashed var(--ticket-rule);
-  font-weight: 700;
+  border-top: 1px solid var(--ticket-rule);
+  font-weight: 600;
 }
 
 .ticket__intent {
@@ -82,7 +77,7 @@
 .ticket__section {
   margin-top: 0.7rem;
   padding-top: 0.7rem;
-  border-top: 1px dashed var(--ticket-rule);
+  border-top: 1px solid var(--ticket-rule);
 }
 
 .ticket__items {
@@ -97,7 +92,7 @@
 }
 
 .ticket__item-name {
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -137,54 +132,50 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 500;
 }
 
 .ticket__total b {
-  font-family: var(--font-text);
+  font-family: var(--font-display);
+  font-weight: 650;
   font-size: 1.5rem;
   line-height: 1;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .ticket__bars {
   display: block;
   width: 100%;
-  height: 1.6rem;
+  height: 1.1rem;
   margin-top: 0.8rem;
-  fill: var(--ticket-ink);
+  fill: var(--ticket-ink-2);
 }
 
 .ticket__stamp {
   position: absolute;
   right: 0.9rem;
   bottom: 0.95rem;
-  padding: 0.15em 0.5em 0.1em;
-  border: 2.5px solid currentColor;
-  border-radius: 3px;
+  padding: 0.25em 0.65em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
   background: var(--ticket);
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.15rem;
-  line-height: 1.05;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: rotate(-7deg);
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .ticket__stamp--verified {
-  color: #177a41;
+  color: var(--good);
 }
 
 .ticket__stamp--failed {
-  color: #c92f37;
+  color: var(--bad);
 }
 
 .ticket__stamp--unchecked {
-  color: #6b748a;
+  color: var(--ticket-ink-2);
   border-style: dashed;
 }
 
@@ -194,7 +185,7 @@
 }
 
 .ticket--compact .ticket__mark {
-  height: 1rem;
+  font-size: 1rem;
 }
 
 .ticket--compact .ticket__no b {
@@ -232,8 +223,6 @@
 
 .ticket--compact .ticket__total {
   font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .ticket--compact .ticket__total span {

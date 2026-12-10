@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Link, ROUTES, type RouteInfo } from '../router';
+import { REPO_URL } from '../site';
 import { Wordmark } from './Wordmark';
 
 type Theme = 'light' | 'dark';
@@ -52,7 +53,7 @@ export function Shell({ current, children }: ShellProps) {
       </a>
       <header className="topbar">
         <Link to="/" className="topbar__brand" aria-label="DIBS home">
-          <Wordmark claimed={false} />
+          <Wordmark />
         </Link>
         <nav className="topbar__nav" aria-label="Main" ref={nav}>
           {ROUTES.filter((route) => route.id !== 'home').map((route) => (
@@ -62,6 +63,9 @@ export function Shell({ current, children }: ShellProps) {
           ))}
         </nav>
         <div className="topbar__tools">
+          <a className="topbar__source" href={REPO_URL}>
+            GitHub
+          </a>
           <ThemeToggle />
         </div>
       </header>

@@ -1,12 +1,15 @@
 /**
- * Draws the favicon, the touch icon and the social card from the wordmark,
- * and writes them to public/. Run it again whenever the wordmark or the
- * palette changes:
+ * Draws the favicon, the touch icons and the social card, and writes them to
+ * public/. Run it again whenever the wordmark or the palette changes:
  *
  *   node scripts/make-brand-assets.ts
  *
- * The SVG favicon is written directly. The PNG files are rendered with the
- * Chromium that Playwright installs, using the site's own fonts.
+ * The icon is the wordmark's first letter, a lowercase d in Bricolage
+ * Grotesque 700, white on the accent. Its outline is below so the SVG
+ * favicon needs no font. It was read from public/fonts/bricolage.woff2 with
+ * fontTools (instantiateVariableFont at wght 700, opsz 96, then SVGPathPen
+ * with the y axis flipped). The PNG files and the social card are rendered
+ * with the Chromium that Playwright installs, using the site's own fonts.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -14,72 +17,44 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
-import { B, D, I, S } from '../src/components/wordmark-paths.ts';
-import { rng } from './simulate-run.ts';
+/** Keep in step with --accent in src/styles/tokens.css. */
+const ACCENT = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8').match(/--accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? '#f03a0e';
+const INK = '#111111';
+const GREY = '#737370';
+const RULE = '#e4e4e1';
 
-const INK = '#0d1936';
-const PAPER = '#e9edf2';
-const DIBS = '#ffd21f';
-const SEAT = '#bcc5d3';
-const AGENTS = ['#dd7600', '#214cb2', '#33ce9d', '#931965', '#69b8fe', '#955005', '#8173e8', '#c85b8d'];
+/** The letter d, Bricolage Grotesque 700, in font units with the baseline at y = 0. Bounds x 24.7 to 530.3, y -695 to 13.7. */
+const D_PATH = 'M226.7 13.7Q170 13.7 124.3 -16.7Q78.7 -47 51.7 -109.3Q24.7 -171.7 24.7 -267.3Q24.7 -358 49.2 -418.3Q73.7 -478.7 118 -508.8Q162.3 -539 221.3 -539Q269 -539 305 -519Q341 -499 364 -456.7Q387 -414.3 396 -347.7H405.3Q400 -385 395.2 -419Q390.3 -453 387.8 -483.8Q385.3 -514.7 385.3 -541.3V-695H530L529.7 -196.3L530.3 0H403L405.7 -166.3H398.3Q386.7 -106.7 363.8 -66.5Q341 -26.3 307 -6.3Q273 13.7 226.7 13.7ZM274.3 -102.7Q298.3 -102.7 319 -113.8Q339.7 -125 354.5 -146Q369.3 -167 377.8 -195.2Q386.3 -223.3 386.3 -257.3V-264.7Q386.3 -291.3 380.7 -314.8Q375 -338.3 365 -357.2Q355 -376 341 -389.5Q327 -403 310 -410.2Q293 -417.3 274.3 -417.3Q241 -417.3 217.7 -395.8Q194.3 -374.3 182.7 -338.5Q171 -302.7 171 -258.3Q171 -214.7 183 -179.2Q195 -143.7 218.2 -123.2Q241.3 -102.7 274.3 -102.7Z';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 
-/** The mark at small sizes: the D alone, in its yellow slot. */
 function icon(size: number, rounded: boolean): string {
+  // Fit the letter's ink box (506 by 709 units) into the middle of a 128 square.
+  const scale = 76 / 709;
+  const x = 64 - ((24.7 + 530.3) / 2) * scale;
+  const y = 64 + ((695 - 13.7) / 2) * scale;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 128 128">
-  <rect width="128" height="128" ${rounded ? 'rx="14" ' : ''}fill="${DIBS}"/>
-  <path transform="translate(32 20) scale(0.88)" d="${D}" fill="${INK}"/>
+  <rect width="128" height="128" ${rounded ? 'rx="28" ' : ''}fill="${ACCENT}"/>
+  <path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(5)})" d="${D_PATH}" fill="#ffffff"/>
 </svg>
 `;
 }
 
-function wordmark(x: number, y: number, height: number): string {
-  const scale = height / 100;
-  const pad = 14;
-  return `<g transform="translate(${x + pad * scale} ${y + pad * scale}) scale(${scale})">
-    <rect x="${-pad}" y="${-pad}" width="${76 + pad * 2}" height="${100 + pad * 2}" fill="${DIBS}"/>
-    <path d="${D}${I}${B}${S}" fill="${INK}"/>
-  </g>`;
-}
-
-/** A few lanes of blocks, some of them claimed, as on the map. Drawn from a fixed seed. */
-function lanes(x: number, y: number, width: number, rows: number): string {
-  const random = rng(7);
-  const out: string[] = [];
-  for (let row = 0; row < rows; row += 1) {
-    const top = y + row * 34;
-    let left = x;
-    const end = x + width * (0.55 + random() * 0.45);
-    while (left < end) {
-      const w = Math.min(18 + Math.floor(random() * 90), end - left);
-      const claimed = random() < 0.2;
-      const color = claimed ? AGENTS[Math.floor(random() * AGENTS.length)] : SEAT;
-      out.push(`<rect x="${left}" y="${top}" width="${w}" height="20" rx="1.5" fill="${color}"/>`);
-      if (claimed) out.push(`<rect x="${left}" y="${top - 5}" width="${Math.min(w, 13)}" height="5" fill="${DIBS}"/>`);
-      left += w + 3;
-    }
-  }
-  return out.join('\n    ');
-}
-
-function card(fontUrl: string): string {
+function card(display: string, text: string): string {
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
-  @font-face { font-family: 'Big Shoulders'; src: url('${fontUrl}') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Bricolage Grotesque'; src: url('${display}') format('woff2'); font-weight: 500 800; }
+  @font-face { font-family: 'Inter'; src: url('${text}') format('woff2'); font-weight: 400 700; }
   html, body { margin: 0; }
-  body { width: 1200px; height: 630px; background: ${PAPER}; overflow: hidden; }
-  svg { display: block; }
-  text { font-family: 'Big Shoulders', sans-serif; fill: ${INK}; }
+  body { width: 1200px; height: 630px; background: #ffffff; color: ${INK}; overflow: hidden; box-sizing: border-box; padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Inter', sans-serif; }
+  .mark { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 52px; line-height: 1; letter-spacing: -0.01em; }
+  h1 { margin: 0; font-family: 'Bricolage Grotesque'; font-weight: 650; font-size: 104px; line-height: 0.95; letter-spacing: -0.045em; }
+  h1 span { color: ${ACCENT}; }
+  .foot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 22px; border-top: 1px solid ${RULE}; font-size: 24px; color: ${GREY}; }
 </style></head><body>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  ${wordmark(64, 56, 132)}
-  <text x="64" y="346" font-size="100" font-weight="800">Git has no concept of dibs.</text>
-  <text x="66" y="402" font-size="38" font-weight="600" fill-opacity="0.72">Version control for teams of AI agents.</text>
-  <g>
-    ${lanes(64, 474, 1072, 4)}
-  </g>
-</svg>
+  <div class="mark">dibs</div>
+  <h1>It is not the model.<br><span>It is the protocol.</span></h1>
+  <div class="foot"><span>Version control for teams of AI agents</span><span>Claims, a gate, signed receipts</span></div>
 </body></html>`;
 }
 
@@ -99,10 +74,11 @@ function iconPage(size: number, rounded: boolean): string {
   return `<!doctype html><html><body style="margin:0;background:transparent">${icon(size, rounded)}</body></html>`;
 }
 
+const font = (file: string) => `data:font/woff2;base64,${readFileSync(new URL(`fonts/${file}`, PUBLIC)).toString('base64')}`;
+
 writeFileSync(new URL('favicon.svg', PUBLIC), icon(128, true));
 await png(iconPage(32, true), 32, 32, 'favicon-32.png');
 await png(iconPage(180, false), 180, 180, 'apple-touch-icon.png');
 await png(iconPage(512, false), 512, 512, 'icon-512.png');
-const font = `data:font/woff2;base64,${readFileSync(new URL('fonts/big-shoulders.woff2', PUBLIC)).toString('base64')}`;
-await png(card(font), 1200, 630, 'og.png');
+await png(card(font('bricolage.woff2'), font('inter.woff2')), 1200, 630, 'og.png');
 console.log('wrote favicon.svg, favicon-32.png, apple-touch-icon.png, icon-512.png and og.png to public/');

@@ -186,27 +186,34 @@ that could disagree with the real one would be worse than none.
 
 ## Design
 
-The base is steel and ink. One color is loud, the
-yellow of a sticky tag (`#ffd21f`), and it means one thing: claimed. It is
-never used for a button or a heading. Receipts are the only white paper, in
-both themes.
+White, near black, one grey and one accent, `#F03A0E`. The accent is a single
+token, `--accent` in `src/styles/tokens.css`, and the brand assets read it
+from there. It marks the one thing to look at: the second line of the
+headline, the published numbers, the try-it button. Accent on white is 3.95
+to 1, so it is used for large type and solid fills, never for small text. The
+dark theme is the same system inverted.
 
 Type is self-hosted and open licensed (SIL OFL, licenses in `public/fonts/`):
-Big Shoulders for display, Atkinson Hyperlegible Next for text, Atkinson
-Hyperlegible Mono for code and numbers.
+Bricolage Grotesque for the wordmark, headlines and big numbers, Inter for
+text, Geist Mono for code and data only. The wordmark is the word `dibs` set
+in Bricolage Grotesque 700 with its letters untouched, tracked so no two
+letters touch at any size used.
 
 Each agent gets one of eight colors, assigned in order of first appearance
 and never reused for anything else. The set was found by search and measured,
-not picked by eye. Distances are OKLab times 100, over all 28 pairs:
+not picked by eye, with orange and red hues left out so no agent can be
+mistaken for the accent. `node scripts/palette.ts` measures it, and
+`scripts/palette.test.ts` fails the build if it drifts. Distances are OKLab
+times 100, smallest over all 28 pairs:
 
-| Theme | Smallest distance, normal vision | Smallest distance, simulated protanopia and deuteranopia |
-| --- | --- | --- |
-| Light | 17.1 | 13.7 |
-| Dark | 17.0 | 10.1 |
+| Theme | Normal vision | Protanopia | Deuteranopia | Nearest agent to the accent | Grey label on paper |
+| --- | --- | --- | --- | --- | --- |
+| Light | 13.7 | 13.1 | 12.7 | 27.6 | 4.47 to 1 |
+| Dark | 15.0 | 12.1 | 11.2 | 19.3 | 4.80 to 1 |
 
-Color is never the only signal. Held blocks carry the agent's number and a
-yellow tab, the plain Git chart hatches blocks that two agents edited, and
-every chart has a table of its numbers.
+Color is never the only signal. Held blocks carry the holder's name, the
+plain Git chart hatches blocks that two agents edited, and every chart has a
+table of its numbers.
 
 The app honors `prefers-reduced-motion`: the home replay stands still on a
 busy moment, and tickets, notes and denials appear without movement. Every
