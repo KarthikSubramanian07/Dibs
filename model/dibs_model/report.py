@@ -28,8 +28,8 @@ import numpy as np
 import scipy
 
 from . import __version__
+from . import capacity as cap
 from . import frontier as fr
-from .replay import load_replay
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO_ROOT / "results" / "model"
@@ -105,53 +105,47 @@ def check_source(curves: list[fr.Curve], offline: bool) -> dict[str, Any]:
 def overlaps_from_replay(path: Path, repo: str) -> dict[str, Any]:
     """Pair overlap of one repository at file and function level.
 
-    Prefers ``pair_random`` (two changes drawn from anywhere in the history),
-    then the ``n = 2`` point of the collision curve (two changes next to each
-    other on the mainline).
+    Headline: two changes next to each other on the mainline (the ``n = 2``
+    window), the closest the history gets to two agents working at once.
+    Sensitivity: two changes drawn at random from the whole history
+    (``pair_random``), when the file has it.
     """
-    parsed = load_replay(path)  # validates the file
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    entry = next((r for r in raw["repositories"] if r["repo"].lower() == repo.lower()), None)
-    if entry is None:
-        names = [r["repo"] for r in raw["repositories"]]
+    found = [r for r in cap.read_overlaps(path) if r.repo.lower() == repo.lower()]
+    if not found:
+        names = [r.repo for r in cap.read_overlaps(path)]
         raise SystemExit(f"{path}: no repository named {repo!r} (found {names})")
-    model_repo = next(r for r in parsed.repositories if r.repo == entry["repo"])
+    r = found[0]
     out: dict[str, Any] = {
         "path": _rel(path),
-        "synthetic": parsed.synthetic,
-        "provenance": parsed.provenance,
-        "repo": entry["repo"],
-        "revision": entry.get("revision"),
-        "changes": entry.get("changes"),
+        "synthetic": r.synthetic,
+        "provenance": r.provenance,
+        "repo": r.repo,
+        "revision": r.revision,
+        "changes": r.changes,
     }
     for grain in ("file", "function"):
-        body = entry["granularities"].get(grain)
-        if body is None:
-            raise SystemExit(f"{path}: {entry['repo']} has no {grain} granularity")
-        rnd = body.get("pair_random")
-        if isinstance(rnd, dict) and rnd.get("pairs"):
-            ov = fr.Overlap(
-                float(rnd["p"]),
-                float(rnd["lo"]),
-                float(rnd["hi"]),
-                f"pair_random: {rnd['overlapped']} of {rnd['pairs']} random pairs",
-            )
-        else:
-            pt = next((p for p in model_repo.granularities[grain].collisions if p.n == 2), None)
-            if pt is None:
-                raise SystemExit(f"{path}: {grain} has neither pair_random nor an n=2 point")
-            ov = fr.Overlap(
-                pt.p, pt.lo, pt.hi, f"collisions n=2: {pt.collided} of {pt.trials} adjacent pairs"
-            )
-        out[grain] = ov
+        g = r.grains.get(grain)
+        if g is None or g.adjacent is None:
+            raise SystemExit(f"{path}: {r.repo} has no n=2 point at {grain} level")
+        out[grain] = g.adjacent
+        if g.random is not None:
+            out[f"random_{grain}"] = g.random
     return out
+
+
+def default_replay(repo: str) -> Path:
+    """The replay summary when it exists, else the repository's collision file."""
+    for p in (REPLAY_SUMMARY, REPLAY_SUMMARY.parent / f"{repo}.collide.json"):
+        if p.exists():
+            return p
+    return REPLAY_SUMMARY
 
 
 def prediction_block(
     curves: list[fr.Curve], noise_var: float, replay: Path | None, repo: str, draws: int
 ) -> dict[str, Any]:
     git_curves = [c for c in curves if c.task == "git"]
-    source = replay or REPLAY_SUMMARY
+    source = replay or default_replay(repo)
     block: dict[str, Any] = {
         "label": "MODEL PREDICTION, not a measurement",
         "question": "Speedup of the Git task at 8, 16 and 32 agents under file-level "
@@ -190,6 +184,21 @@ def prediction_block(
         )
         for c in git_curves
     ]
+    if "random_file" in ov and "random_function" in ov:
+        block["sensitivity_random_pairs"] = {
+            "label": "Same prediction, pair overlap of random pairs from the whole history.",
+            "curves": [
+                fr.ownership_prediction(
+                    c,
+                    ov["random_file"],
+                    ov["random_function"],
+                    noise_var,
+                    PREDICTION_SIZES,
+                    draws=draws,
+                )
+                for c in git_curves
+            ],
+        }
     return block
 
 
