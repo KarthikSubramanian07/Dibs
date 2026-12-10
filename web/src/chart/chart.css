@@ -1,0 +1,344 @@
+/* The seating chart. */
+
+.chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.chart__svg {
+  display: block;
+  overflow: visible;
+  outline-offset: 6px;
+}
+
+.chart__rail {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+
+.chart__file {
+  fill: var(--ink);
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.chart--compact .chart__file {
+  font-size: 11.5px;
+}
+
+.chart__dir {
+  fill: var(--ink-3);
+  font-weight: 400;
+}
+
+.chart__filehold {
+  fill: none;
+  stroke-width: 2;
+}
+
+.chart__block {
+  fill: var(--seat);
+  transition: fill 240ms var(--ease);
+}
+
+.chart__seat {
+  outline: none;
+}
+
+.chart__tab {
+  fill: var(--dibs);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: chart-tab 420ms var(--ease) both;
+}
+
+@keyframes chart-tab {
+  0% {
+    transform: translateY(-9px) scaleY(2.4);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(1px) scaleY(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.chart__glyph {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.chart--compact .chart__glyph {
+  font-size: 9.5px;
+}
+
+.chart__edit {
+  fill: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: chart-edit 620ms ease-out;
+}
+
+@keyframes chart-edit {
+  0% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.chart__hatch {
+  fill: var(--bad);
+}
+
+.chart__overlap {
+  stroke: var(--bad);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.chart__inpass {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.chart__suggest {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+  animation: chart-march 900ms linear infinite;
+}
+
+@keyframes chart-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.chart__waiting {
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.chart__bounce {
+  fill: none;
+  stroke-width: 2.5;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chart-bounce 900ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+/* The claim comes down, meets a held block and is turned away. */
+@keyframes chart-bounce {
+  0% {
+    transform: translateY(-22px) scale(1.25);
+    opacity: 0;
+  }
+  28% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  44% {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) rotate(0);
+  }
+  74% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-26px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.is-contested .chart__block {
+  animation: chart-shake 420ms 240ms ease-in-out;
+}
+
+@keyframes chart-shake {
+  25% {
+    transform: translateX(-1.5px);
+  }
+  75% {
+    transform: translateX(1.5px);
+  }
+}
+
+.chart__link {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+  animation: chart-link 600ms ease-out both;
+}
+
+@keyframes chart-link {
+  from {
+    opacity: 0;
+    stroke-width: 4;
+  }
+}
+
+.chart__focus {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.chart__svg:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--ink);
+}
+
+/* Notes: the hover readout and the denial callout. */
+
+.chart__note {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.chart__note-name {
+  font-weight: 700;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.chart__note-meta {
+  opacity: 0.78;
+}
+
+.chart__note-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.chart__note-line .tag {
+  position: relative;
+  top: 0.1em;
+}
+
+.chart__note--denial {
+  background: var(--ticket);
+  color: var(--ticket-ink);
+  border: 2px solid var(--ticket-ink);
+  box-shadow: 4px 4px 0 var(--ticket-ink);
+  font-size: 0.875rem;
+  animation: chart-note 380ms var(--ease) both;
+}
+
+.chart__note-try {
+  color: var(--ticket-ink-2);
+}
+
+.chart__note-try .mono {
+  color: var(--ticket-ink);
+  font-weight: 700;
+}
+
+@keyframes chart-note {
+  from {
+    opacity: 0;
+    transform: translateY(6px) rotate(-1.5deg);
+  }
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.chart-legend__seat {
+  position: relative;
+  width: 18px;
+  height: 11px;
+  border-radius: 1.5px;
+  background: var(--seat);
+}
+
+.chart-legend__seat--held {
+  background: var(--agent-1);
+}
+
+.chart-legend__seat--held::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 8px;
+  height: 4px;
+  background: var(--dibs);
+}
+
+.chart-legend__seat--edited {
+  background: var(--agent-1);
+}
+
+.chart-legend__seat--overlap {
+  background: repeating-linear-gradient(45deg, var(--bad) 0 2px, var(--agent-1) 2px 5px);
+  outline: 2px solid var(--bad);
+}
+
+.chart-legend__seat--pass {
+  background: var(--agent-2);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.chart-legend__seat--suggest {
+  outline: 1.5px dashed var(--ink);
+  outline-offset: 1px;
+}
+
+.chart-legend__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--agent-3);
+}
+
+.chart-legend__link {
+  width: 20px;
+  border-top: 2px dotted var(--ink);
+}
