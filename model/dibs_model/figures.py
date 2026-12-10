@@ -4,6 +4,8 @@ law and per model."""
 
 from __future__ import annotations
 
+import logging
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .frontier import TASK_TITLES, TASKS, capacity
+
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 INK = "#191919"
 INK_2 = "#666666"
@@ -39,7 +43,7 @@ def _style() -> None:
             "axes.labelcolor": INK_2,
             "axes.titlecolor": INK,
             "axes.titlesize": 9,
-            "axes.titleweight": "semibold",
+            "axes.titleweight": "bold",
             "axes.facecolor": SURFACE,
             "axes.grid": True,
             "axes.spines.top": False,
@@ -63,7 +67,9 @@ def _style() -> None:
 
 def _save(fig: plt.Figure, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, format="svg", bbox_inches="tight", metadata={"Date": None})
+    fmt = path.suffix.lstrip(".")
+    meta = {"Date": None} if fmt == "svg" else {}
+    fig.savefig(path, format=fmt, bbox_inches="tight", metadata=meta, dpi=150)
     plt.close(fig)
 
 
@@ -75,7 +81,8 @@ def _xaxis(ax: plt.Axes) -> None:
 
 
 def _caption(fig: plt.Figure, text: str, y: float = -0.01) -> None:
-    fig.text(0.01, y, text, ha="left", va="top", color=INK_2, fontsize=7.5, wrap=True)
+    width = int(fig.get_figwidth() * 17)
+    fig.text(0.01, y, textwrap.fill(text, width), ha="left", va="top", color=INK_2, fontsize=7.5)
 
 
 def fits_grid(fits: dict[str, Any], path: Path) -> None:
@@ -108,7 +115,14 @@ def fits_grid(fits: dict[str, Any], path: Path) -> None:
             )
             ax.axhline(1.0, color=AXIS, lw=0.8, ls=(0, (2, 2)), zorder=0)
             _xaxis(ax)
-            lo, hi = min(c["speedup"]), max(c["speedup"])
+            fitted = [
+                v
+                for law in LAW_STYLE
+                for v in c["laws"][law]["single"]
+                * capacity(dense, c["laws"][law]["sigma"], c["laws"][law]["kappa"])
+            ]
+            lo = min(min(c["speedup"]), min(fitted))
+            hi = max(max(c["speedup"]), max(fitted))
             pad = max(0.08 * (hi - lo), 0.04 * hi)
             ax.set_ylim(min(lo - pad, 0.97), hi + pad)
             if r == 0:
@@ -126,7 +140,7 @@ def fits_grid(fits: dict[str, Any], path: Path) -> None:
         ha="left",
         color=INK,
         fontsize=12,
-        fontweight="semibold",
+        fontweight="bold",
     )
     fig.tight_layout()
     _caption(
@@ -169,7 +183,8 @@ def held_out(fits: dict[str, Any], path: Path) -> None:
         )
     ax.axvline(0, color=INK, lw=0.9)
     ax.set_yticks(y)
-    ax.set_yticklabels([r["curve"].replace("/", ", ") for r in rows])
+    titles = {c["curve"]: f"{TASK_TITLES[c['task']]}, {c['model']}" for c in fits["curves"]}
+    ax.set_yticklabels([titles[r["curve"]] for r in rows])
     ax.set_xlabel(
         "error of the predicted median speedup at 32 agents, percent (clipped to -60..100)"
     )
@@ -199,7 +214,7 @@ def cost(fits: dict[str, Any], path: Path) -> None:
             names[key] = pts[0]["model"]
             ax.plot(
                 [r["agents"] for r in pts],
-                [r["dollars_per_x"] for r in pts],
+                [r["dollars_per_unit_gain"] or np.nan for r in pts],
                 color=SLOTS[i],
                 marker=MODEL_MARKERS[i],
                 ms=4.5,
@@ -212,28 +227,29 @@ def cost(fits: dict[str, Any], path: Path) -> None:
         ax.set_yscale("log")
         ax.set_title(TASK_TITLES[task], loc="left")
         ax.set_xlabel("agents")
-    axes[0].set_ylabel("dollars per 1x of median speedup")
+    axes[0].set_ylabel("dollars per 1x of speedup gained")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.07))
     fig.suptitle(
-        "Cost per unit of speedup, by team size",
+        "Cost per unit of speedup gained, by team size",
         x=0.01,
         y=1.16,
         ha="left",
         fontsize=12,
-        fontweight="semibold",
+        fontweight="bold",
         color=INK,
     )
     fig.tight_layout()
     _caption(
         fig,
-        "Published dollar cost of each run divided by its published median "
-        "speedup. Log scale. One run per point.",
+        "Published dollar cost of each run divided by the speedup it gained over the "
+        "original code (median speedup minus 1). Log scale. One run per point. A missing "
+        "point is a run whose median speedup was 1 or less: nothing gained, no price.",
     )
     _save(fig, path)
 
 
-def prediction(pred: dict[str, Any], path: Path) -> None:
+def prediction(pred: dict[str, Any], path: Path, fits_curves: list[dict[str, Any]]) -> None:
     fig, ax = plt.subplots(figsize=(7.0, 4.2))
     stamp = ""
     if "curves" in pred:
@@ -267,40 +283,54 @@ def prediction(pred: dict[str, Any], path: Path) -> None:
     else:
         rows = pred["conditional_on_assumed_R"]["curves"]["git/opus"]
         for i, r in enumerate(rows):
-            sizes = sorted(int(k) for k in r["speedup"])
             ax.plot(
-                sizes,
-                [r["speedup"][k] for k in sizes],
+                [p["agents"] for p in r["points"]],
+                [p["speedup"] for p in r["points"]],
                 color=SLOTS[i],
                 marker="o",
                 ms=4,
                 label=f"assumed R = {r['assumed_R']:.2f}",
             )
+        obs = next(c for c in fits_curves if c["curve"] == "git/opus")
+        ax.scatter(
+            obs["agents"], obs["speedup"], color=INK, zorder=5, s=22, label="Published (Replit)"
+        )
         title = "Git, Claude Opus 5.5: prediction conditional on an assumed R"
-        stamp = "CONDITIONAL: R is assumed, not measured. "
+        stamp = (
+            "CONDITIONAL: R = c_function / c_file is assumed, not measured; the replay "
+            "measurement replaces it. Cautious reading: only the coherence term scales with R. "
+        )
     _xaxis(ax)
     ax.set_xticks([1, 8, 16, 32])
     ax.set_xlabel("agents")
     ax.set_ylabel("median speedup")
-    ax.legend(loc="lower left")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
     ax.set_title(title, loc="left", fontsize=10.5)
     _caption(
         fig,
-        stamp + "MODEL PREDICTION, not a measurement. Bands: 95 percent "
-        "parametric bootstrap over the fit and the measured overlaps. Cautious: "
-        "contention unchanged. Generous: contention shrinks with R too.",
+        stamp
+        + "MODEL PREDICTION, not a measurement."
+        + (
+            " Bands: 95 percent parametric bootstrap over the fit and the measured "
+            "overlaps. Cautious: contention unchanged. Generous: contention shrinks with R too."
+            if "curves" in pred
+            else ""
+        ),
         y=0.0,
     )
     _save(fig, path)
 
 
-def render_all(fits: dict[str, Any], pred: dict[str, Any], out: Path) -> list[Path]:
+def render_all(
+    fits: dict[str, Any], pred: dict[str, Any], out: Path, fmt: str = "svg"
+) -> list[Path]:
+    """Draw every figure. ``fmt="png"`` is for looking at them while editing."""
     _style()
     paths = {
-        "fits.svg": lambda p: fits_grid(fits, p),
-        "held_out.svg": lambda p: held_out(fits, p),
-        "cost.svg": lambda p: cost(fits, p),
-        "prediction.svg": lambda p: prediction(pred, p),
+        f"fits.{fmt}": lambda p: fits_grid(fits, p),
+        f"held_out.{fmt}": lambda p: held_out(fits, p),
+        f"cost.{fmt}": lambda p: cost(fits, p),
+        f"prediction.{fmt}": lambda p: prediction(pred, p, fits["curves"]),
     }
     written = []
     for name, draw in paths.items():

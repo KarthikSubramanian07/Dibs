@@ -218,32 +218,30 @@ def cost_highlights(rows: list[dict[str, Any]]) -> dict[str, Any]:
     def pick(curve: str, n: int) -> dict[str, Any]:
         return next(r for r in rows if r["curve"] == curve and r["agents"] == n)
 
+    keys = ("speedup", "cost_usd", "dollars_per_unit_gain")
     out: dict[str, Any] = {}
     for curve in ("git/opus", "numpy/opus", "numpy/astra62"):
         solo, team = pick(curve, 1), pick(curve, 32)
         out[curve] = {
-            "solo": {k: solo[k] for k in ("speedup", "cost_usd", "dollars_per_x")},
-            "32_agents": {
-                k: team[k]
-                for k in ("speedup", "cost_usd", "dollars_per_x", "marginal_dollars_per_x")
-            },
+            "solo": {k: solo[k] for k in keys},
+            "32_agents": {k: team[k] for k in (*keys, "marginal_dollars_per_unit_gain")},
             "speedup_over_solo": team["speedup_over_solo"],
             "cost_over_solo": team["cost_over_solo"],
         }
     cheapest = {}
     for task in fr.TASKS:
-        best = min((r for r in rows if r["task"] == task), key=lambda r: r["dollars_per_x"])
-        cheapest[task] = {
-            k: best[k] for k in ("model", "agents", "speedup", "cost_usd", "dollars_per_x")
-        }
-    out["cheapest_dollars_per_x_by_task"] = cheapest
-    beat = [r for r in rows if r["agents"] > 1]
-    out["team_configurations"] = len(beat)
-    out["team_configurations_that_beat_solo"] = sum(r["speedup_over_solo"] > 1 for r in beat)
-    out["team_configurations_cheaper_per_x_than_solo"] = sum(
-        r["dollars_per_x"]
-        < next(s["dollars_per_x"] for s in rows if s["curve"] == r["curve"] and s["agents"] == 1)
-        for r in beat
+        priced = [r for r in rows if r["task"] == task and r["dollars_per_unit_gain"]]
+        best = min(priced, key=lambda r: r["dollars_per_unit_gain"])
+        cheapest[task] = {k: best[k] for k in ("model", "agents", *keys)}
+    out["cheapest_dollars_per_unit_gain_by_task"] = cheapest
+    teams = [r for r in rows if r["agents"] > 1]
+    solo_price = {r["curve"]: r["dollars_per_unit_gain"] for r in rows if r["agents"] == 1}
+    out["team_configurations"] = len(teams)
+    out["team_configurations_that_beat_solo"] = sum(r["speedup_over_solo"] > 1 for r in teams)
+    out["team_configurations_cheaper_per_unit_gain_than_solo"] = sum(
+        r["dollars_per_unit_gain"] is not None
+        and (solo_price[r["curve"]] is None or r["dollars_per_unit_gain"] < solo_price[r["curve"]])
+        for r in teams
     )
     return out
 
@@ -256,7 +254,21 @@ def build(argv: list[str]) -> int:
     ap.add_argument("--repo", default="git")
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--no-figures", action="store_true")
+    ap.add_argument(
+        "--figures-only",
+        action="store_true",
+        help="redraw the figures from the fits.json and prediction.json already in --out",
+    )
     args = ap.parse_args(argv)
+
+    if args.figures_only:
+        from . import figures
+
+        fits_doc = json.loads((args.out / "fits.json").read_text(encoding="utf-8"))
+        pred = json.loads((args.out / "prediction.json").read_text(encoding="utf-8"))
+        figures.render_all(fits_doc, pred, args.out / "figures")
+        print(f"redrew {args.out / 'figures'}", file=sys.stderr)
+        return 0
 
     curves = fr.load_frontier()
     prov = provenance(argv, fr.FRONTIER_PATH)
@@ -276,7 +288,7 @@ def build(argv: list[str]) -> int:
     costs = fr.cost_table(curves)
     print("ownership prediction...", file=sys.stderr)
     pred = prediction_block(
-        curves, fits["noise"]["usl"]["var_log"], args.replay, args.repo, args.draws
+        curves, fits["noise_by_task"]["usl"]["git"]["var_log"], args.replay, args.repo, args.draws
     )
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -292,8 +304,10 @@ def build(argv: list[str]) -> int:
             "collision": "USL shape with kappa[task, model] = beta[model] * gamma[task], "
             "gamma[git] = 1; s1 and sigma per curve; one joint fit over all 24 curves",
         },
-        "error_model": "Least squares on log S. Intervals: 95 percent profile likelihood "
-        "with the log noise variance pooled over the residuals of the same law.",
+        "error_model": "Least squares on log S. Intervals: 95 percent profile likelihood. "
+        "Per-curve fits use the log noise variance pooled over the six curves of the same "
+        "task under the same law (noise_by_task); the joint fit uses the variance pooled "
+        "over all 24 curves (noise.collision).",
         **fits,
         "held_out": held,
         "cost": costs,

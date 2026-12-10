@@ -77,6 +77,12 @@ def test_amdahl_has_no_coherence_and_cannot_fit_a_decline_exactly():
     assert u.rss < a.rss
 
 
+def test_profile_grid_reaches_the_cap_even_for_a_zero_estimate():
+    grid = fr._grid_around(1e-40, fr.KAPPA_MAX)
+    assert grid[0] == 0.0 and grid[-1] == fr.KAPPA_MAX
+    assert np.max(np.diff(np.log10(grid[1:]))) < 0.5
+
+
 def test_held_values_are_respected():
     c = BY_ID["git/opus"]
     f = fr.fit_curve(c.agents, c.speedup, "usl", {"kappa": 0.01})
@@ -115,10 +121,15 @@ def test_cost_table():
     solo, team = rows[("git/opus", 1)], rows[("git/opus", 32)]
     assert solo["dollars_per_x"] == pytest.approx(5.25 / 1.269058)
     assert team["cost_over_solo"] == pytest.approx(202.75 / 5.25)
-    assert team["marginal_dollars_per_x"] == pytest.approx((202.75 - 5.25) / (1.287441 - 1.269058))
-    assert solo["marginal_dollars_per_x"] is None
+    assert team["marginal_dollars_per_unit_gain"] == pytest.approx(
+        (202.75 - 5.25) / (1.287441 - 1.269058)
+    )
+    assert solo["marginal_dollars_per_unit_gain"] is None
+    assert solo["dollars_per_unit_gain"] == pytest.approx(5.25 / 0.269058)
+    # GPT-6 Luna on Git made the code slower: there is no gain to price.
+    assert rows[("git/luna", 1)]["dollars_per_unit_gain"] is None
     # GPT-6.2 Astra on NumPy got worse with 32 agents: no marginal price for a loss.
-    assert rows[("numpy/astra62", 32)]["marginal_dollars_per_x"] is None
+    assert rows[("numpy/astra62", 32)]["marginal_dollars_per_unit_gain"] is None
 
 
 def test_prediction_is_labelled_and_neutral_when_overlap_does_not_change():

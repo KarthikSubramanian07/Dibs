@@ -29,9 +29,11 @@ Three laws are fitted, all in log space (least squares on ``log S``):
   is testable: the joint fit has 15 fewer parameters than 24 USL fits.
 
 Intervals are profile likelihood intervals under a Gaussian error on
-``log S`` whose variance is estimated from the pooled residuals of the same
-law. Replit publishes one run per point and no spread, so that variance is
-the only noise estimate there is.
+``log S``. For per-curve fits its variance is pooled over the residuals of
+the same law on the six curves of the same task (the scatter of NumPy is
+about six times that of Git); for the joint fit it is pooled over all 24.
+Replit publishes one run per point and no spread, so residual scatter is the
+only noise estimate there is.
 """
 
 from __future__ import annotations
@@ -474,11 +476,11 @@ def profile_joint(
 
 
 def _grid_around(hat: float, cap: float, points: int = 41) -> Array:
-    """A grid from 0 to ``cap``, dense in log space around the estimate."""
-    centre = max(hat, 1e-6)
-    lo = np.geomspace(max(centre * 1e-3, 1e-7), centre, points // 2, endpoint=False)
-    hi = np.geomspace(centre, min(cap, centre * 1e3), points - points // 2)
-    return np.unique(np.concatenate([[0.0], lo, hi, [cap]]))
+    """A grid from 0 to ``cap``: log-spaced over the whole range, denser near the estimate."""
+    wide = np.geomspace(1e-7, cap, points)
+    centre = max(hat, 1e-7)
+    near = np.geomspace(max(centre / 30.0, 1e-7), min(centre * 30.0, cap), points // 2)
+    return np.unique(np.concatenate([[0.0], wide, near, [cap]]))
 
 
 # --------------------------------------------------------------------------
@@ -601,9 +603,17 @@ def held_out(curves: Sequence[Curve], train_upto: int = 16, target: int = 32) ->
 def cost_table(curves: Sequence[Curve]) -> list[dict[str, Any]]:
     """Dollars per unit of speedup for every configuration.
 
-    ``dollars_per_x`` is cost over median speedup. ``marginal_dollars_per_x``
-    is the extra cost over the solo run divided by the extra speedup over the
-    solo run, and is null when the team did not beat its solo run.
+    A median speedup of 1 means the code got no faster, so the unit that is
+    paid for is the improvement ``S - 1``:
+
+    * ``dollars_per_unit_gain`` is ``cost / (S - 1)``: dollars per 1x of
+      speedup gained over the original code. Null when ``S <= 1``.
+    * ``marginal_dollars_per_unit_gain`` is the extra cost over the solo run
+      divided by the extra speedup over the solo run: what the team, as
+      opposed to one agent, paid per 1x it added. Null when the team did not
+      beat its solo run.
+    * ``dollars_per_x`` is plain ``cost / S``, kept for completeness. It
+      rewards runs that achieved nothing cheaply and should not be ranked on.
     """
     rows = []
     for c in curves:
@@ -619,9 +629,10 @@ def cost_table(curves: Sequence[Curve]) -> list[dict[str, Any]]:
                     "speedup": float(s),
                     "cost_usd": float(cost),
                     "dollars_per_x": float(cost / s),
+                    "dollars_per_unit_gain": float(cost / (s - 1.0)) if s > 1.0 else None,
                     "speedup_over_solo": float(s / s1),
                     "cost_over_solo": float(cost / c1),
-                    "marginal_dollars_per_x": (
+                    "marginal_dollars_per_unit_gain": (
                         float((cost - c1) / gain) if n > 1 and gain > 0 else None
                     ),
                 }
@@ -757,12 +768,12 @@ def conditional_prediction(
     return [
         {
             "assumed_R": float(r),
-            "speedup": {
-                int(k): float(v)
+            "points": [
+                {"agents": int(k), "speedup": float(v)}
                 for k, v in zip(
                     sizes, fit.single * capacity(n, fit.sigma, fit.kappa * r), strict=True
                 )
-            },
+            ],
         }
         for r in ratios
     ]
@@ -797,6 +808,15 @@ def fit_all(curves: Sequence[Curve], profiles: bool = True) -> dict[str, Any]:
         for law in per:
             per[law][c.id] = fit_curve(c.agents, c.speedup, law)
     noise = {law: pooled_noise(list(per[law].values())) for law in per}
+    # The scatter differs a lot between tasks (NumPy's medians jump, Git's barely
+    # move), so per-curve intervals use the pooled variance of the curve's own task.
+    by_task = {
+        law: {
+            t: pooled_noise([per[law][c.id] for c in curves if c.task == t])
+            for t in dict.fromkeys(c.task for c in curves)
+        }
+        for law in per
+    }
     joint = fit_joint(curves)
     joint_dof = joint.points - joint.params
     noise["collision"] = (joint.rss / joint_dof, joint_dof)
@@ -823,10 +843,14 @@ def fit_all(curves: Sequence[Curve], profiles: bool = True) -> dict[str, Any]:
                 "fitted": [float(v) for v in f.predict(c.agents)],
             }
             if law == "usl":
-                usl_peak = math.sqrt((1.0 - f.sigma) / f.kappa) if f.kappa > 0 else None
-                law_out["peak_agents"] = usl_peak
+                # A peak needs a coherence cost and room to grow; below these
+                # thresholds the "peak" is a numerical artifact, not a finding.
+                has_peak = f.kappa > 1e-9 and f.sigma < 1.0 - 1e-9
+                law_out["peak_agents"] = math.sqrt((1.0 - f.sigma) / f.kappa) if has_peak else None
             if profiles:
-                law_out["intervals"] = profile_curve(c.agents, c.speedup, law, f, noise[law][0])
+                law_out["intervals"] = profile_curve(
+                    c.agents, c.speedup, law, f, by_task[law][c.task][0]
+                )
             entry["laws"][law] = law_out
         entry["laws"]["collision"] = {
             "single": joint.single[c.id],
@@ -857,4 +881,8 @@ def fit_all(curves: Sequence[Curve], profiles: bool = True) -> dict[str, Any]:
         "joint": joint_out,
         "comparison": comparison,
         "noise": {k: {"var_log": v, "dof": d} for k, (v, d) in noise.items()},
+        "noise_by_task": {
+            law: {t: {"var_log": v, "sd_log": math.sqrt(v), "dof": d} for t, (v, d) in m.items()}
+            for law, m in by_task.items()
+        },
     }
