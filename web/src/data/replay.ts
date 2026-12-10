@@ -165,3 +165,34 @@ export interface CollideDigest {
   cells: CollideCell[];
   from: Source;
 }
+
+/** A mean over the counted runs of one arm at one team size, with the lowest and highest run. */
+export interface Spread {
+  mean: number;
+  min: number;
+  max: number;
+}
+
+/** One arm at one team size in the second team experiment. */
+export interface CollideRun2Arm {
+  arm: string;
+  agents: number;
+  /** Counted runs behind each mean. */
+  runs: number;
+  wasted_share: Spread | null;
+  usd_per_landed_change: Spread | null;
+  landed_changes: Spread | null;
+}
+
+export interface CollideRun2Digest {
+  kind: 'derived';
+  schema: 'dibs-web/collide-run2-digest/v1';
+  /** The verdict the scorer gave under the rule written down before the run. */
+  verdict: string | null;
+  /** When the predictions were recorded, ISO 8601. */
+  prereg_recorded_at: string | null;
+  /** Runs that finished but are not counted; the README says why. */
+  left_out: number;
+  arms: CollideRun2Arm[];
+  from: Source;
+}

@@ -364,7 +364,10 @@ test('results list every codebase, the table opened in full', async ({ page }) =
   await expect(section.getByRole('heading', { name: 'Every codebase' })).toBeVisible();
   await expect(section.getByRole('button', { name: 'Show the top 8' })).toBeVisible();
   // The eight-agent experiment has its own section, which the receipts page links to.
-  await expect(page.locator('#collide .collide__table tbody tr')).toHaveCount(4);
+  // Two tables of four arms each: the second run's means, then the first run's cells.
+  await expect(page.locator('#collide .collide__table')).toHaveCount(2);
+  await expect(page.locator('#collide .collide__table tbody tr')).toHaveCount(8);
+  await expect(page.locator('#collide-run2-caption')).toContainText('Run 2');
   expect(await section.locator('.share__table tbody tr').count()).toBeGreaterThan(8);
 });
 

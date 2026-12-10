@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { collideDigest, conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
+import { collideDigest, collideRun2Digest, conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
 
 const from = { file: 'results/replay/summary.json', sha256: 'a'.repeat(64), bytes: 10 };
 
@@ -193,5 +193,34 @@ describe('collideDigest', () => {
       { arm: 'none', agents: 8, seed: 1, model: 'sonnet', landed_agents: 4, wasted_share: 0.5478, micro_usd_spent: 10, micro_usd_wasted: 0 },
     ]);
     expect(digest.schema).toBe('dibs-web/collide-digest/v1');
+  });
+});
+
+describe('collideRun2Digest', () => {
+  it('copies the mean and range of each arm at each team size', () => {
+    const stat = (mean: number, min: number, max: number) => ({ mean, min, max, sd: 0, n: 3 });
+    const digest = collideRun2Digest(
+      {
+        verdict: 'supported',
+        prereg_recorded_at: '2026-12-10T11:56:15Z',
+        cells_left_out: [{ run_id: 'a' }, { run_id: 'b' }],
+        by_arm_and_n: {
+          'none N=8': { cells: ['a', 'b', 'c'], wasted_share: stat(0.479, 0.39, 0.54), usd_per_landed_change: stat(0.149, 0.12, 0.18), landed_changes: stat(23.3, 21, 27) },
+          'both N=8': { cells: ['a', 'b', 'c'], wasted_share: stat(0.218, 0.18, 0.24), usd_per_landed_change: stat(0.138, 0.11, 0.15) },
+          'not an arm': { cells: [] },
+        },
+      },
+      from,
+    );
+    expect(digest.verdict).toBe('supported');
+    expect(digest.left_out).toBe(2);
+    expect(digest.arms).toEqual([
+      { arm: 'none', agents: 8, runs: 3, wasted_share: { mean: 0.479, min: 0.39, max: 0.54 }, usd_per_landed_change: { mean: 0.149, min: 0.12, max: 0.18 }, landed_changes: { mean: 23.3, min: 21, max: 27 } },
+      { arm: 'both', agents: 8, runs: 3, wasted_share: { mean: 0.218, min: 0.18, max: 0.24 }, usd_per_landed_change: { mean: 0.138, min: 0.11, max: 0.15 }, landed_changes: null },
+    ]);
+  });
+
+  it('is empty when the summary has no arms', () => {
+    expect(collideRun2Digest({}, from).arms).toEqual([]);
   });
 });

@@ -12,6 +12,8 @@
 import type {
   CollideCell,
   CollideDigest,
+  CollideRun2Arm,
+  CollideRun2Digest,
   ConflictsDigest,
   ConflictsPool,
   EngineCounts,
@@ -21,11 +23,12 @@ import type {
   ReplayDigest,
   ReplayRepo,
   Source,
+  Spread,
   TaskSurfaceDigest,
   TaskSurfaceTask,
 } from '../src/data/replay.ts';
 
-export type { CollideDigest, ConflictsDigest, EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
+export type { CollideDigest, CollideRun2Digest, ConflictsDigest, EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
 
 type Bag = Record<string, unknown>;
 
@@ -227,4 +230,40 @@ export function collideDigest(doc: unknown, source: Source): CollideDigest {
     ];
   });
   return { kind: 'derived', schema: 'dibs-web/collide-digest/v1', cells, from: source };
+}
+
+function spread(value: unknown): Spread | null {
+  const mean = num(bag(value)['mean']);
+  const min = num(bag(value)['min']);
+  const max = num(bag(value)['max']);
+  return mean === null || min === null || max === null ? null : { mean, min, max };
+}
+
+/** The second team experiment: the mean and range of each arm at each team size, as its summary file states them. */
+export function collideRun2Digest(doc: unknown, source: Source): CollideRun2Digest {
+  const root = bag(doc);
+  const arms = Object.entries(bag(root['by_arm_and_n'])).flatMap(([key, value]): CollideRun2Arm[] => {
+    const match = /^([a-z]+) N=(\d+)$/.exec(key);
+    if (!match) return [];
+    const stats = bag(value);
+    return [
+      {
+        arm: match[1] ?? '',
+        agents: Number(match[2]),
+        runs: list(stats['cells']).length,
+        wasted_share: spread(stats['wasted_share']),
+        usd_per_landed_change: spread(stats['usd_per_landed_change']),
+        landed_changes: spread(stats['landed_changes']),
+      },
+    ];
+  });
+  return {
+    kind: 'derived',
+    schema: 'dibs-web/collide-run2-digest/v1',
+    verdict: str(root['verdict']),
+    prereg_recorded_at: str(root['prereg_recorded_at']),
+    left_out: list(root['cells_left_out']).length,
+    arms,
+    from: source,
+  };
 }

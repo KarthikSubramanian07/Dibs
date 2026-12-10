@@ -12,8 +12,9 @@ import { formatCount, formatPercent } from '../format';
 import { type ChartSeries, LineChart } from '../viz/LineChart';
 import { useEffect } from 'react';
 
-import type { CollideDigest } from '../data/replay';
+import type { CollideDigest, CollideRun2Digest } from '../data/replay';
 import { Collide } from './landing/Collide';
+import { CollideRun2 } from './landing/CollideRun2';
 import { collideTable } from './landing/data';
 import { ShareBody } from './landing/Share';
 import { useDigest } from './landing/useDigest';
@@ -139,13 +140,15 @@ function EightAgents() {
   const index = useMeasuredIndex();
   const files = index.status === 'ok' ? index.data.files : [];
   const table = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
-  if (!table) return null;
+  const run2 = useDigest<CollideRun2Digest>(files, 'collide/run2-digest.json');
+  if (!table && !run2) return null;
   return (
     <section className="results__section" id="collide" aria-labelledby="collide-title">
       <h2 className="section-title" id="collide-title">
         Real agents, with and without dibs
       </h2>
-      <Collide table={table} />
+      {run2 && <CollideRun2 digest={run2} />}
+      {table && <Collide table={table} />}
     </section>
   );
 }
