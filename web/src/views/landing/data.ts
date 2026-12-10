@@ -5,7 +5,7 @@
  * number.
  */
 
-import type { FleetDigest, RepoDigest, ReplayDigest } from '../../data/replay';
+import type { ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest } from '../../data/replay';
 import { formatCount } from '../../format';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -403,4 +403,42 @@ export function scaleFacts(fleet: FleetDigest | null, tla: unknown, repo: RepoDi
     });
   }
   return facts;
+}
+
+/** A share as a percentage with one decimal, so 0.9576 reads 95.8%. */
+export function percentOne(fraction: number): string {
+  return `${(fraction * 100).toFixed(1)}%`;
+}
+
+export interface ConflictFacts {
+  /** Of the real conflicts in files dibs parses, the share that were two changes to one function or other named entity. */
+  share: number;
+  same: number;
+  parsed: number;
+  repos: number;
+  /** Repositories whose merges were sampled rather than replayed in full; above zero, the figure is preliminary. */
+  sampled: number;
+  /** The same share over only the repositories replayed merge by merge. */
+  inFull: { share: number; repos: number } | null;
+  /** When both sides changed one entity, how often Git merged it cleanly anyway. */
+  gitClean: { share: number; clean: number; overlaps: number } | null;
+}
+
+/** The same-function share of real conflicts, widest pool first, or null when the digest has neither pool. */
+export function conflictFacts(digest: ConflictsDigest | null): ConflictFacts | null {
+  const pool = digest?.with_samples ?? digest?.every_merge ?? null;
+  if (!digest || !pool || pool.real_conflicts_parsed <= 0) return null;
+  const full = digest.every_merge;
+  return {
+    share: pool.real_conflicts_same_entity / pool.real_conflicts_parsed,
+    same: pool.real_conflicts_same_entity,
+    parsed: pool.real_conflicts_parsed,
+    repos: pool.repos,
+    sampled: pool === digest.with_samples ? digest.repos_sampled : 0,
+    inFull: full && full !== pool && full.real_conflicts_parsed > 0 ? { share: full.real_conflicts_same_entity / full.real_conflicts_parsed, repos: full.repos } : null,
+    gitClean:
+      pool.same_entity_overlaps > 0
+        ? { share: pool.same_entity_overlaps_git_clean / pool.same_entity_overlaps, clean: pool.same_entity_overlaps_git_clean, overlaps: pool.same_entity_overlaps }
+        : null,
+  };
 }

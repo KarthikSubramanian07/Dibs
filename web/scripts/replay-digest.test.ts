@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
+import { conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
 
 const from = { file: 'results/replay/summary.json', sha256: 'a'.repeat(64), bytes: 10 };
 
@@ -125,5 +125,61 @@ describe('taskSurfaceDigest', () => {
       verdict: null,
       summary: null,
     });
+  });
+
+  it('keeps each task with its surface and headcount, and drops a task without them', () => {
+    const doc = {
+      tasks: [
+        { name: 'git', bench_task: 'git-history', surface_functions: 100, headcount_50: 3, published_speedup_32: 1.287, extra: [1, 2] },
+        { name: 'numpy', surface_functions: 24711, headcount_50: 46, after_correction: { surface_functions: 24292, headcount_50: 44 } },
+        { name: 'broken', surface_functions: 'many' },
+      ],
+    };
+    expect(taskSurfaceDigest(doc, undefined, { summary: from, prereg: null }).tasks).toEqual([
+      { name: 'git', bench_task: 'git-history', surface_functions: 100, headcount_50: 3, published_speedup_32: 1.287, after_correction: null },
+      {
+        name: 'numpy',
+        bench_task: null,
+        surface_functions: 24711,
+        headcount_50: 46,
+        published_speedup_32: null,
+        after_correction: { surface_functions: 24292, headcount_50: 44 },
+      },
+    ]);
+  });
+});
+
+describe('conflictsDigest', () => {
+  const pool = (repos: number, parsed: number, same: number) => ({
+    repos,
+    merges_replayed: 10,
+    real_conflicts_parsed: parsed,
+    real_conflicts_same_entity: same,
+    share_of_parsed_conflicts_same_entity_interval: [0.9, 0.97],
+    same_entity_overlaps: 50,
+    same_entity_overlaps_git_clean: 35,
+    engines_on_real_conflicts: { files: 1 },
+  });
+
+  it('copies both pools and counts the repositories replayed in full and sampled', () => {
+    const digest = conflictsDigest({ pooled: pool(32, 100, 95), pooled_including_samples: pool(112, 400, 383), repos_every_merge: 32, repos_sampled: ['a', 'b'] }, from);
+    expect(digest.with_samples).toEqual({
+      repos: 112,
+      merges_replayed: 10,
+      real_conflicts_parsed: 400,
+      real_conflicts_same_entity: 383,
+      share_lo: 0.9,
+      share_hi: 0.97,
+      same_entity_overlaps: 50,
+      same_entity_overlaps_git_clean: 35,
+    });
+    expect(digest.every_merge?.repos).toBe(32);
+    expect(digest).toMatchObject({ repos_every_merge: 32, repos_sampled: 2, schema: 'dibs-web/conflicts-digest/v1', from });
+  });
+
+  it('leaves a pool out when it has no parsed conflicts to divide by', () => {
+    const digest = conflictsDigest({ pooled: pool(32, 0, 0) }, from);
+    expect(digest.every_merge).toBeNull();
+    expect(digest.with_samples).toBeNull();
   });
 });

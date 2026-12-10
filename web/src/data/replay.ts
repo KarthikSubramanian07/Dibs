@@ -82,6 +82,8 @@ export interface TaskSurfaceDigest {
   verdict: string | null;
   /** The experiment's own one sentence summary of the result, copied as written. */
   one_line: string | null;
+  /** Each benchmark task as the experiment measured it, before any later correction. */
+  tasks: TaskSurfaceTask[];
   /** When the plan was preregistered, from prereg.json. */
   prereg_recorded_at: string | null;
   summary: Source | null;
@@ -99,4 +101,45 @@ export interface RepoDigest {
   tests_total: number;
   lines: { rust: number; go: number; typescript: number; python: number; tla: number };
   lines_total: number;
+}
+
+/** One benchmark task in the task overlap experiment. */
+export interface TaskSurfaceTask {
+  name: string;
+  bench_task: string | null;
+  /** Functions a team could edit on the task. */
+  surface_functions: number;
+  /** Agents at which two of them more likely than not share a function. */
+  headcount_50: number;
+  /** The published speedup of thirty-two agents. */
+  published_speedup_32: number | null;
+  /** The same two counts after a correction made once the run was over, reported beside the run and never instead of it. */
+  after_correction: { surface_functions: number; headcount_50: number } | null;
+}
+
+/** The same-function share of real conflicts, from results/replay/fleet/conflicts.json. */
+export interface ConflictsPool {
+  repos: number;
+  merges_replayed: number;
+  /** Files Git could not merge, in a language dibs parses. */
+  real_conflicts_parsed: number;
+  /** Of those, the ones where both sides changed the same function or other named entity. */
+  real_conflicts_same_entity: number;
+  share_lo: number | null;
+  share_hi: number | null;
+  /** Times both sides changed one entity, and how many of those Git merged cleanly anyway. */
+  same_entity_overlaps: number;
+  same_entity_overlaps_git_clean: number;
+}
+
+export interface ConflictsDigest {
+  kind: 'derived';
+  schema: 'dibs-web/conflicts-digest/v1';
+  /** Every merge of the repositories replayed in full. */
+  every_merge: ConflictsPool | null;
+  /** Those, with a sample of merges from the rest: preliminary until every repository is replayed in full. */
+  with_samples: ConflictsPool | null;
+  repos_every_merge: number;
+  repos_sampled: number;
+  from: Source;
 }

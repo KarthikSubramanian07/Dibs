@@ -9,9 +9,21 @@
  * copied here. Each digest names its source file and that file's SHA-256.
  */
 
-import type { EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest } from '../src/data/replay.ts';
+import type {
+  ConflictsDigest,
+  ConflictsPool,
+  EngineCounts,
+  FleetDigest,
+  FleetRepo,
+  Point,
+  ReplayDigest,
+  ReplayRepo,
+  Source,
+  TaskSurfaceDigest,
+  TaskSurfaceTask,
+} from '../src/data/replay.ts';
 
-export type { EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
+export type { ConflictsDigest, EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
 
 type Bag = Record<string, unknown>;
 
@@ -131,8 +143,62 @@ export function taskSurfaceDigest(summary: unknown, prereg: unknown, sources: { 
     schema: 'dibs-web/tasksurface-digest/v1',
     verdict,
     one_line: str(root['one_line']) ?? str(bag(root['result'])['one_line']),
+    tasks: list(root['tasks']).flatMap((item): TaskSurfaceTask[] => {
+      const task = bag(item);
+      const name = str(task['name']);
+      const surface = num(task['surface_functions']);
+      const headcount = num(task['headcount_50']);
+      if (name === null || surface === null || headcount === null) return [];
+      const after = bag(task['after_correction']);
+      const afterSurface = num(after['surface_functions']);
+      const afterHeadcount = num(after['headcount_50']);
+      return [
+        {
+          name,
+          bench_task: str(task['bench_task']),
+          surface_functions: surface,
+          headcount_50: headcount,
+          published_speedup_32: num(task['published_speedup_32']),
+          after_correction: afterSurface === null || afterHeadcount === null ? null : { surface_functions: afterSurface, headcount_50: afterHeadcount },
+        },
+      ];
+    }),
     prereg_recorded_at: str(bag(prereg)['recorded_at']),
     summary: sources.summary,
     prereg: sources.prereg,
+  };
+}
+
+function pool(value: unknown): ConflictsPool | null {
+  const p = bag(value);
+  const repos = num(p['repos']);
+  const parsed = num(p['real_conflicts_parsed']);
+  const same = num(p['real_conflicts_same_entity']);
+  if (repos === null || parsed === null || same === null || parsed === 0) return null;
+  const [lo, hi] = list(p['share_of_parsed_conflicts_same_entity_interval']);
+  return {
+    repos,
+    merges_replayed: num(p['merges_replayed']) ?? 0,
+    real_conflicts_parsed: parsed,
+    real_conflicts_same_entity: same,
+    share_lo: num(lo),
+    share_hi: num(hi),
+    same_entity_overlaps: num(p['same_entity_overlaps']) ?? 0,
+    same_entity_overlaps_git_clean: num(p['same_entity_overlaps_git_clean']) ?? 0,
+  };
+}
+
+/** The same-function share of real conflicts, pooled over every merge and with the sampled repositories added. */
+export function conflictsDigest(doc: unknown, source: Source): ConflictsDigest {
+  const root = bag(doc);
+  const count = (value: unknown) => (Array.isArray(value) ? value.length : (num(value) ?? 0));
+  return {
+    kind: 'derived',
+    schema: 'dibs-web/conflicts-digest/v1',
+    every_merge: pool(root['pooled']),
+    with_samples: pool(root['pooled_including_samples']),
+    repos_every_merge: count(root['repos_every_merge']),
+    repos_sampled: count(root['repos_sampled']),
+    from: source,
   };
 }

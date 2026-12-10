@@ -132,7 +132,8 @@ SHA-256, and copies numbers; it never computes new ones.
 | --- | --- | --- |
 | `replay/digest.json` | `replay/summary.json` | engine counts on Git-conflicted files, same-function overlap, collision curves, counts |
 | `replay/fleet/digest.json` | `replay/fleet/summary.json` | fleet totals, summed engine counts, each repository's curves |
-| `tasksurface/digest.json` | `tasksurface/summary.json`, `prereg.json` | the experiment's verdict and one line summary in its own words, and when it was preregistered |
+| `replay/fleet/conflicts-digest.json` | `replay/fleet/conflicts.json` | of the real conflicts in parsed languages, how many sat inside one function, pooled over the full replays and with the sampled repositories, and how often Git merged a same-function overlap cleanly anyway |
+| `tasksurface/digest.json` | `tasksurface/summary.json`, `prereg.json` | the experiment's verdict and one line summary in its own words, each task's editable functions, the team it holds and its published speedup, and when it was preregistered |
 | `repo/digest.json` | the Git checkout itself | tests and lines of source, counted by `scripts/repo-digest.ts` under rules written into the digest, and the commit they were counted at |
 
 Results reads only that index. A file that is not there gives a "not run yet"

@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import type { FleetDigest, RepoDigest } from '../../data/replay';
+import type { ConflictsDigest, ConflictsPool, FleetDigest, RepoDigest } from '../../data/replay';
 import { frontierJson } from '../../../scripts/sync-results';
 import {
   BILL,
   benchHeadline,
   capacityRow,
+  conflictFacts,
   engineRow,
   headcount,
   headcountRows,
@@ -18,6 +19,7 @@ import {
   scaleFacts,
   tlaHeadline,
   tlaStates,
+  percentOne,
 } from './data';
 
 const csv = readFileSync(new URL('../../../../model/data/frontier_headcount.csv', import.meta.url), 'utf8');
@@ -204,5 +206,42 @@ describe('the scale numbers', () => {
     expect(scaleFacts(null, null, null)).toEqual([]);
     expect(tlaStates({ configurations: [{ configuration: 'Dibs', distinct_states: 5, result: 'ok', as_expected: false }] })).toBeNull();
     expect(scaleFacts(null, tla, null).map((fact) => fact.key)).toEqual(['states']);
+  });
+});
+
+describe('the share of real conflicts inside one function', () => {
+  const pool = (repos: number, parsed: number, same: number, overlaps = 100, clean = 70): ConflictsPool => ({
+    repos,
+    merges_replayed: 1,
+    real_conflicts_parsed: parsed,
+    real_conflicts_same_entity: same,
+    share_lo: null,
+    share_hi: null,
+    same_entity_overlaps: overlaps,
+    same_entity_overlaps_git_clean: clean,
+  });
+  const from = { file: 'results/replay/fleet/conflicts.json', sha256: 'a'.repeat(64), bytes: 1 };
+  const digest = (every: ConflictsPool | null, withSamples: ConflictsPool | null): ConflictsDigest => ({
+    kind: 'derived',
+    schema: 'dibs-web/conflicts-digest/v1',
+    every_merge: every,
+    with_samples: withSamples,
+    repos_every_merge: 32,
+    repos_sampled: 80,
+    from,
+  });
+
+  it('reads the widest pool, marks it preliminary by its sampled repositories, and keeps the full replays beside it', () => {
+    const facts = conflictFacts(digest(pool(32, 12912, 12205), pool(112, 38284, 36660, 125845, 89185)));
+    expect(facts).toMatchObject({ same: 36660, parsed: 38284, repos: 112, sampled: 80 });
+    expect(percentOne(facts?.share ?? 0)).toBe('95.8%');
+    expect(percentOne(facts?.inFull?.share ?? 0)).toBe('94.5%');
+    expect(percentOne(facts?.gitClean?.share ?? 0)).toBe('70.9%');
+  });
+
+  it('is not preliminary when only the full replays exist, and is absent without parsed conflicts', () => {
+    expect(conflictFacts(digest(pool(32, 10, 9), null))).toMatchObject({ sampled: 0, inFull: null, repos: 32 });
+    expect(conflictFacts(digest(pool(32, 0, 0), null))).toBeNull();
+    expect(conflictFacts(null)).toBeNull();
   });
 });

@@ -13,12 +13,12 @@ import type { ReactNode } from 'react';
 
 import { Stamp } from '../components/Provenance';
 import { MEASURED, useMeasured, useMeasuredIndex } from '../data/load';
-import type { FleetDigest, Point, ReplayDigest } from '../data/replay';
+import type { ConflictsDigest, FleetDigest, Point, ReplayDigest } from '../data/replay';
 import type { BenchResult, MeasuredFile } from '../data/schema';
-import { formatCount } from '../format';
+import { formatCount, formatExact } from '../format';
 import { type FrontierFits, type ModelSummary, isFits, isSummary } from '../model/frontier';
 import { HeldOut } from './HeldOut';
-import { engineRows } from './landing/data';
+import { conflictFacts, engineRows, percentOne } from './landing/data';
 import './measured.css';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -644,6 +644,37 @@ function FleetView({ data, file }: { data: Json; file: MeasuredFile }) {
   );
 }
 
+function isConflictsDigest(data: Json): boolean {
+  return isObject(data) && data['schema'] === 'dibs-web/conflicts-digest/v1';
+}
+
+function ConflictsView({ data, file }: { data: Json; file: MeasuredFile }) {
+  const facts = isObject(data) ? conflictFacts(data as unknown as ConflictsDigest) : null;
+  if (!isObject(data) || !facts) return <FactSheet data={data} file={file} />;
+  const rows: Array<[string, string]> = [
+    ['Real conflicts in parsed languages', formatExact(facts.parsed)],
+    ['Inside one function or other named entity', `${formatExact(facts.same)} (${percentOne(facts.share)})`],
+    ['Codebases', facts.sampled > 0 ? `${facts.repos}, of which ${facts.sampled} sampled` : String(facts.repos)],
+  ];
+  if (facts.inFull) rows.push([`The same share over the ${facts.inFull.repos} replayed in full`, percentOne(facts.inFull.share)]);
+  if (facts.gitClean)
+    rows.push(['Same-entity overlaps Git merged cleanly anyway', `${formatExact(facts.gitClean.clean)} of ${formatExact(facts.gitClean.overlaps)} (${percentOne(facts.gitClean.share)})`]);
+  return (
+    <>
+      <DigestSource data={data} />
+      <dl className="measured__facts">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className="num">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
 interface Family {
   id: string;
   kicker: string;
@@ -664,12 +695,20 @@ const FAMILIES: Family[] = [
     kicker: 'History replay',
     title: 'Real merges, replayed',
     what: 'Merges from real project histories, merged again by Git, Mergiraf, weave and dibs, with the outcomes counted, and how often changes in flight share a file or a function.',
-    match: (path) => path === 'replay/digest.json' || path === 'replay/fleet/digest.json',
+    match: (path) => path === 'replay/digest.json' || path === 'replay/fleet/digest.json' || path === 'replay/fleet/conflicts-digest.json',
     command: 'results/replay/summary.json',
     render: (data, file) =>
-      isReplayDigest(data) ? <ReplayView data={data} file={file} /> : isFleetDigest(data) ? <FleetView data={data} file={file} /> : <FactSheet data={data} file={file} />,
+      isReplayDigest(data) ? (
+        <ReplayView data={data} file={file} />
+      ) : isFleetDigest(data) ? (
+        <FleetView data={data} file={file} />
+      ) : isConflictsDigest(data) ? (
+        <ConflictsView data={data} file={file} />
+      ) : (
+        <FactSheet data={data} file={file} />
+      ),
     unit: ['file', 'files'],
-    order: ['replay/digest.json', 'replay/fleet/digest.json'],
+    order: ['replay/digest.json', 'replay/fleet/digest.json', 'replay/fleet/conflicts-digest.json'],
   },
   {
     id: 'tla',
