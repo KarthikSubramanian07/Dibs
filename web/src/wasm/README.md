@@ -9,11 +9,15 @@ web/src/wasm/dibs_wasm/dibs_wasm.js
 web/src/wasm/dibs_wasm/dibs_wasm_bg.wasm
 ```
 
-Build it from the repository root:
+Build it from `web/`:
 
 ```sh
-wasm-pack build crates/dibs-wasm --target web --out-dir ../../web/src/wasm/dibs_wasm
+pnpm wasm
 ```
+
+That runs `crates/dibs-wasm/build.sh` with this folder as the output. It
+needs a Rust toolchain with the `wasm32-unknown-unknown` target, and
+wasm-pack. The output is not committed.
 
 If the package is not here when the site is built, the build still succeeds
 and the Receipts view shows "verifier not loaded". It never reports a
