@@ -524,6 +524,13 @@ def do_fleet_conflicts() -> None:
     # Four engines on every real conflict, and on the seeded sample of files git merged cleanly.
     rc = pl["engines_on_real_conflicts"]
     put("conflicts.eng.files", comma(rc["files"]), C, "pooled.engines_on_real_conflicts.files")
+    ov = pl["engine_row_vs_real_conflicts"]
+    put("conflicts.eng.in_real", comma(ov["in_both"]), C, "pooled.engine_row_vs_real_conflicts.in_both")
+    put("conflicts.eng.row_only", comma(ov["engine_row_only"]), C, "pooled.engine_row_vs_real_conflicts.engine_row_only")
+    put("conflicts.eng.real_only", comma(ov["real_conflicts_only"]), C, "pooled.engine_row_vs_real_conflicts.real_conflicts_only")
+    partial = d.get("repos_partial_history", {})
+    put("conflicts.partial", str(len(partial)), C, "repos_partial_history (length)")
+    put("conflicts.partial.note", "; ".join(f"{k.split('/')[1]}: {v}" for k, v in partial.items()), C, "repos_partial_history")
     rows = []
     for e in ENGINES:
         x = rc["per_engine"][e]
