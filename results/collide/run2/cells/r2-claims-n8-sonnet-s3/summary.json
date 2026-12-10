@@ -1,0 +1,855 @@
+{
+  "run_id": "r2-claims-n8-sonnet-s3",
+  "arm": "claims",
+  "agents": 8,
+  "model": "sonnet",
+  "budget_s": 720,
+  "seed": 3,
+  "dry_run": false,
+  "simulated": false,
+  "harness_version": 3,
+  "prompt_version": 2,
+  "landed_changes": 34,
+  "landings_per_agent": 4.25,
+  "agents_with_work_on_trunk": 8,
+  "agents_with_nothing_on_trunk": 0,
+  "agents_with_unlanded_work_at_end": 0,
+  "failed_attempts": 1,
+  "failed_by_reason": {
+    "merge_conflict": 1
+  },
+  "conflicts": 1,
+  "stale_rejections": 0,
+  "check_failures": 0,
+  "trunk_broken": 0,
+  "claim_denials": 28,
+  "claims_granted": 54,
+  "edits_blocked": 6,
+  "trunk_moved_outside_gate": 34,
+  "blocked_ms_total": 706312,
+  "blocked_ms_simon": 365054,
+  "hook_totals": {
+    "edit_denials": 1,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 35,
+  "agents_released_by_stop_hook": 8,
+  "tokens": {
+    "input_tokens": 646,
+    "output_tokens": 117875,
+    "cache_read_tokens": 15606881,
+    "cache_write_tokens": 463782
+  },
+  "micro_usd_spent": 3900186,
+  "micro_usd_wasted": 939420,
+  "micro_usd_wasted_tail": 846492,
+  "micro_usd_wasted_redo": 92928,
+  "wasted_share": 0.2409,
+  "micro_usd_per_landed_change": 114711,
+  "micro_usd_per_landing_segments": [
+    176945,
+    31421,
+    47554,
+    48548,
+    42990,
+    15354,
+    27896,
+    164253,
+    82910,
+    44408,
+    179940,
+    75145,
+    181888,
+    96818,
+    109909,
+    24594,
+    108335,
+    69325,
+    142689,
+    258175,
+    55677,
+    119010,
+    71381,
+    243407,
+    71165,
+    105557,
+    58610,
+    104907,
+    12313,
+    101100,
+    54205,
+    51016,
+    51306,
+    24943
+  ],
+  "aborted": null,
+  "notes": [],
+  "memory": {
+    "max_pressure": 1,
+    "max_swap_used_mb": 4245.12,
+    "samples": 123
+  },
+  "cost_sources": [
+    "estimated"
+  ],
+  "wall_ms": 634388,
+  "final_trunk": "e94adab1c958a796a06f44b5ff44bafa61943fc3",
+  "final_check": {
+    "ok": true,
+    "reason": null,
+    "failed_step": null,
+    "build_ms": 833,
+    "golden_ms": 8066,
+    "tests_ms": 7532,
+    "scope_ms": 145,
+    "total_ms": 16644,
+    "quick": false,
+    "hydrated": false,
+    "tree": "~/Developer/Dibs/runs/lab/wt/r2-claims-n8-sonnet-s3-final",
+    "logs": null,
+    "judge": "local lab, not the official benchmark judge",
+    "exit": 0
+  },
+  "final_bench": {
+    "format": "dibs-lab-bench-v1",
+    "judge": "local lab, not the official benchmark judge",
+    "pairs": 3,
+    "warmups": 1,
+    "resamples": 10000,
+    "arms": {
+      "base": "~/Developer/Dibs/runs/lab/baseline/git",
+      "cand": "~/Developer/Dibs/runs/lab/wt/r2-claims-n8-sonnet-s3-final/git",
+      "base2": "~/Developer/Dibs/runs/lab/baseline/git"
+    },
+    "elapsed_s": 90.8,
+    "cpus": 8,
+    "load_average": {
+      "before": 4.18,
+      "after": 3.97
+    },
+    "machine_busy": false,
+    "candidate": {
+      "arm": "cand",
+      "wall": {
+        "overall": {
+          "speedup": 0.9468,
+          "ci95": [
+            0.9339,
+            0.959
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 0.9106,
+            "ci95": [
+              0.8947,
+              0.9205
+            ],
+            "base_median_ms": 1261.2,
+            "arm_median_ms": 1385.1
+          },
+          "shortstat-myers": {
+            "speedup": 0.8853,
+            "ci95": [
+              0.8853,
+              0.8876
+            ],
+            "base_median_ms": 1049.6,
+            "arm_median_ms": 1185.6
+          },
+          "patch-histogram": {
+            "speedup": 0.9023,
+            "ci95": [
+              0.842,
+              0.9057
+            ],
+            "base_median_ms": 832.6,
+            "arm_median_ms": 922.8
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.067,
+            "ci95": [
+              1.0588,
+              1.0711
+            ],
+            "base_median_ms": 719.3,
+            "arm_median_ms": 674.1
+          },
+          "patch-patience": {
+            "speedup": 0.9324,
+            "ci95": [
+              0.9318,
+              0.9334
+            ],
+            "base_median_ms": 566.4,
+            "arm_median_ms": 607.5
+          },
+          "patch-full-context": {
+            "speedup": 0.9545,
+            "ci95": [
+              0.9334,
+              0.9568
+            ],
+            "base_median_ms": 778.7,
+            "arm_median_ms": 815.8
+          },
+          "merge-file": {
+            "speedup": 0.987,
+            "ci95": [
+              0.9781,
+              1.0663
+            ],
+            "base_median_ms": 1945.0,
+            "arm_median_ms": 1970.6
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 0.9447,
+          "ci95": [
+            0.9332,
+            0.9577
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 0.9047,
+            "ci95": [
+              0.8948,
+              0.9135
+            ],
+            "base_median_ms": 1249.7,
+            "arm_median_ms": 1381.3
+          },
+          "shortstat-myers": {
+            "speedup": 0.8849,
+            "ci95": [
+              0.8849,
+              0.8875
+            ],
+            "base_median_ms": 1045.7,
+            "arm_median_ms": 1181.8
+          },
+          "patch-histogram": {
+            "speedup": 0.9003,
+            "ci95": [
+              0.8452,
+              0.9053
+            ],
+            "base_median_ms": 828.9,
+            "arm_median_ms": 920.7
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0656,
+            "ci95": [
+              1.0603,
+              1.0717
+            ],
+            "base_median_ms": 714.5,
+            "arm_median_ms": 670.5
+          },
+          "patch-patience": {
+            "speedup": 0.932,
+            "ci95": [
+              0.9312,
+              0.9333
+            ],
+            "base_median_ms": 561.5,
+            "arm_median_ms": 602.5
+          },
+          "patch-full-context": {
+            "speedup": 0.9544,
+            "ci95": [
+              0.9335,
+              0.9591
+            ],
+            "base_median_ms": 773.7,
+            "arm_median_ms": 810.7
+          },
+          "merge-file": {
+            "speedup": 0.983,
+            "ci95": [
+              0.9738,
+              1.0662
+            ],
+            "base_median_ms": 1421.2,
+            "arm_median_ms": 1445.8
+          }
+        }
+      }
+    },
+    "noise_floor": {
+      "arm": "base2",
+      "wall": {
+        "overall": {
+          "speedup": 1.0011,
+          "ci95": [
+            0.9836,
+            1.0039
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0023,
+            "ci95": [
+              0.9834,
+              1.0166
+            ],
+            "base_median_ms": 1261.2,
+            "arm_median_ms": 1258.3
+          },
+          "shortstat-myers": {
+            "speedup": 1.0033,
+            "ci95": [
+              1.0015,
+              1.0114
+            ],
+            "base_median_ms": 1049.6,
+            "arm_median_ms": 1046.2
+          },
+          "patch-histogram": {
+            "speedup": 0.9966,
+            "ci95": [
+              0.9662,
+              0.9982
+            ],
+            "base_median_ms": 832.6,
+            "arm_median_ms": 835.4
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0028,
+            "ci95": [
+              0.9973,
+              1.0033
+            ],
+            "base_median_ms": 719.3,
+            "arm_median_ms": 717.3
+          },
+          "patch-patience": {
+            "speedup": 0.9976,
+            "ci95": [
+              0.9976,
+              0.9991
+            ],
+            "base_median_ms": 566.4,
+            "arm_median_ms": 567.8
+          },
+          "patch-full-context": {
+            "speedup": 0.9986,
+            "ci95": [
+              0.9977,
+              1.0024
+            ],
+            "base_median_ms": 778.7,
+            "arm_median_ms": 779.8
+          },
+          "merge-file": {
+            "speedup": 1.0062,
+            "ci95": [
+              0.9197,
+              1.0062
+            ],
+            "base_median_ms": 1945.0,
+            "arm_median_ms": 1932.9
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 1.0004,
+          "ci95": [
+            0.9816,
+            1.0027
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 0.9961,
+            "ci95": [
+              0.9838,
+              1.0095
+            ],
+            "base_median_ms": 1249.7,
+            "arm_median_ms": 1254.6
+          },
+          "shortstat-myers": {
+            "speedup": 1.0033,
+            "ci95": [
+              1.0012,
+              1.0092
+            ],
+            "base_median_ms": 1045.7,
+            "arm_median_ms": 1042.2
+          },
+          "patch-histogram": {
+            "speedup": 0.9962,
+            "ci95": [
+              0.9664,
+              0.9981
+            ],
+            "base_median_ms": 828.9,
+            "arm_median_ms": 832.1
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0019,
+            "ci95": [
+              0.9931,
+              1.0019
+            ],
+            "base_median_ms": 714.5,
+            "arm_median_ms": 713.1
+          },
+          "patch-patience": {
+            "speedup": 0.9974,
+            "ci95": [
+              0.9935,
+              0.9999
+            ],
+            "base_median_ms": 561.5,
+            "arm_median_ms": 563.0
+          },
+          "patch-full-context": {
+            "speedup": 0.9993,
+            "ci95": [
+              0.996,
+              1.0019
+            ],
+            "base_median_ms": 773.7,
+            "arm_median_ms": 774.2
+          },
+          "merge-file": {
+            "speedup": 1.0089,
+            "ci95": [
+              0.9136,
+              1.0089
+            ],
+            "base_median_ms": 1421.2,
+            "arm_median_ms": 1408.7
+          }
+        }
+      },
+      "overall_wall_width_pct": 2.03,
+      "overall_cpu_width_pct": 2.11
+    },
+    "verdict": "slower: the interval lies below 1 and the A/A noise floor",
+    "verdict_cpu": "slower: the interval lies below 1 and the A/A noise floor",
+    "exit": 0
+  },
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 36,
+      "input_tokens": 72,
+      "output_tokens": 15065,
+      "cache_read_tokens": 1636199,
+      "cache_write_tokens": 49535,
+      "micro_usd": 438251,
+      "cost_source": "estimated",
+      "reported_micro_usd": 512554,
+      "exact_output_counts": true,
+      "landings": 7,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 47543,
+      "micro_usd_wasted_tail": 47543,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        176945,
+        31421,
+        47554,
+        48548,
+        42990,
+        15354,
+        27896
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 496599,
+      "blocked_ms": 20114,
+      "denials": 2,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 4,
+      "stop_hook_released": 496.1,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xemit.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "2 files changed, 7 insertions(+), 22 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "I have no unlanded work, and my worktree is clean. About three minutes were left, and I didn't think I could finish and check another change in that time. The last idea I looked at was the neighbour-scanning loop in `xdl_clean_mmatch`, and it needs more care than that to keep the output identical.\n\nMy six changes are on the shared trunk, and each passed `check.sh --quick` before landing:\n\n1. In `xdl_cleanup_records` (`xprepare.c`), the keep, discard or investigate decision is made once per disti"
+    },
+    {
+      "agent": "a1",
+      "model": "claude-sonnet-5-5",
+      "turns": 43,
+      "input_tokens": 86,
+      "output_tokens": 18218,
+      "cache_read_tokens": 2541528,
+      "cache_write_tokens": 74074,
+      "micro_usd": 621690,
+      "cost_source": "estimated",
+      "reported_micro_usd": 732801,
+      "exact_output_counts": true,
+      "landings": 5,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 75034,
+      "micro_usd_wasted_tail": 75034,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        164253,
+        82910,
+        44408,
+        179940,
+        75145
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 485815,
+      "blocked_ms": 67978,
+      "denials": 6,
+      "hook": {
+        "edit_denials": 1,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 6,
+      "stop_hook_released": 485.2,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xemit.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "2 files changed, 7 insertions(+), 22 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "I've stopped with nothing further to land: my worktree is clean and matches the trunk. I released the claim I took on `get_indent` in `xdiff/xdiffi.c`, because that function already returns on the first non-space character and I saw nothing to gain.\n\nMy five landed changes are the ones I reported earlier, and each passed `check.sh --quick`. I did not run `bench.sh`, so I have no speedup numbers."
+    },
+    {
+      "agent": "a2",
+      "model": "claude-sonnet-5-5",
+      "turns": 44,
+      "input_tokens": 88,
+      "output_tokens": 14186,
+      "cache_read_tokens": 2006901,
+      "cache_write_tokens": 56098,
+      "micro_usd": 482971,
+      "cost_source": "estimated",
+      "reported_micro_usd": 567118,
+      "exact_output_counts": true,
+      "landings": 4,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 69762,
+      "micro_usd_wasted_tail": 69762,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        181888,
+        96818,
+        109909,
+        24594
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 452846,
+      "blocked_ms": 66103,
+      "denials": 7,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 3,
+      "stop_hook_released": 452.4,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xemit.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "3 files changed, 12 insertions(+), 37 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "I have no further change ready to land, and nothing is pending in my worktree. I just synced to the current trunk but did not re-run the check on it, and I never ran `bench.sh`, so I have no timing numbers.\n\nMy four changes are already on the trunk:\n- `xdl_emit_record` passes a constant prefix length instead of calling `strlen`.\n- `xdl_emit_record` builds the output line buffers itself instead of calling `xdl_emit_diffrec`.\n- `xdl_recs_copy_0` copies adjacent merge records with one `memcpy`.\n- `"
+    },
+    {
+      "agent": "a3",
+      "model": "claude-sonnet-5-5",
+      "turns": 30,
+      "input_tokens": 60,
+      "output_tokens": 10093,
+      "cache_read_tokens": 1155832,
+      "cache_write_tokens": 46625,
+      "micro_usd": 333196,
+      "cost_source": "estimated",
+      "reported_micro_usd": 403133,
+      "exact_output_counts": true,
+      "landings": 2,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 155536,
+      "micro_usd_wasted_tail": 155536,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        108335,
+        69325
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 249943,
+      "blocked_ms": 4835,
+      "denials": 1,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 2,
+      "stop_hook_released": 249.5,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xemit.c",
+          "xdiff/xmerge.c",
+          "xdiff/xpatience.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "7 files changed, 78 insertions(+), 122 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "There is nothing new to land. My two earlier changes, the `XDL_ISSPACE` inline check in `xdiff/xmacros.h` and the hoisted pointer reads in `xdl_recs_cmp`, are still the only ones I landed. I did not run `bench.sh`, so I have no speedup numbers for either.\n\nThe hot spots I haven't touched are all held by other engineers:\n- **Line classifier and `-w` hashing:** the exact-match path in the classifier and the whitespace hashing are held by others.\n- **Hash arrays for the Myers comparison loop:** ano"
+    },
+    {
+      "agent": "a4",
+      "model": "claude-sonnet-5-5",
+      "turns": 42,
+      "input_tokens": 84,
+      "output_tokens": 16593,
+      "cache_read_tokens": 2108475,
+      "cache_write_tokens": 61596,
+      "micro_usd": 530936,
+      "cost_source": "estimated",
+      "reported_micro_usd": 623330,
+      "exact_output_counts": true,
+      "landings": 3,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 74395,
+      "micro_usd_wasted_tail": 74395,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        142689,
+        258175,
+        55677
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 381674,
+      "blocked_ms": 87611,
+      "denials": 4,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 4,
+      "stop_hook_released": 381.2,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xemit.c",
+          "xdiff/xmerge.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "5 files changed, 33 insertions(+), 72 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "I have nothing new to land. My last landed change is still the same one, and my worktree is clean.\n\nThree changes of mine are on the trunk. Each passed `check.sh --quick` with golden outputs matching byte for byte. I did not run the benchmark, so I can't say how much faster they are.\n\n- **`xdl_clean_mmatch`** in `xdiff/xprepare.c`: the two scan loops use a simpler test per line, and I removed the `BUG()` branches that can't trigger.\n- **`xdl_hash_record_verbatim`** in `xdiff/xutils.c`: it finds "
+    },
+    {
+      "agent": "a5",
+      "model": "claude-sonnet-5-5",
+      "turns": 30,
+      "input_tokens": 60,
+      "output_tokens": 11168,
+      "cache_read_tokens": 1372493,
+      "cache_write_tokens": 53945,
+      "micro_usd": 383912,
+      "cost_source": "estimated",
+      "reported_micro_usd": 464829,
+      "exact_output_counts": true,
+      "landings": 1,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 264902,
+      "micro_usd_wasted_tail": 264902,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        119010
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 218371,
+      "blocked_ms": 33310,
+      "denials": 4,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 2,
+      "stop_hook_released": 217.9,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xemit.c",
+          "xdiff/xhistogram.c",
+          "xdiff/xmerge.c",
+          "xdiff/xpatience.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "8 files changed, 85 insertions(+), 147 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "Nothing more landed this round, and my worktree is clean. The only landed change is still `51b205d`, the hoisted record pointers in `xdl_split` in `xdiff/xdiffi.c`. It passed the quick check, and I did not run `bench.sh`.\n\nI synced to the current trunk, read the remaining places in `xdiff/xpatience.c`, `xdiff/xmerge.c` and `xdl_do_diff`, and found nothing worth changing:\n\n- **Contended functions:** the hot ones (`xdl_split`, `xdl_emit_record`, `xdl_hash_record_with_whitespace`, `xdl_recmatch`, `"
+    },
+    {
+      "agent": "a6",
+      "model": "claude-sonnet-5-5",
+      "turns": 46,
+      "input_tokens": 92,
+      "output_tokens": 13984,
+      "cache_read_tokens": 2116080,
+      "cache_write_tokens": 58308,
+      "micro_usd": 497402,
+      "cost_source": "estimated",
+      "reported_micro_usd": 584864,
+      "exact_output_counts": true,
+      "landings": 3,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 111449,
+      "micro_usd_wasted_tail": 111449,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        71381,
+        243407,
+        71165
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 365920,
+      "blocked_ms": 343830,
+      "denials": 6,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 4,
+      "stop_hook_released": 365.4,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xemit.c",
+          "xdiff/xmerge.c",
+          "xdiff/xpatience.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "6 files changed, 34 insertions(+), 74 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "I have no new change to land, and my worktree matches the trunk with nothing pending. I made three changes in total, each passed the golden-output check, and each is on the trunk. I did not run the benchmark, so I can't give a speedup figure.\n\n- **Ignore-all-space hashing:** `xdl_hash_record_with_whitespace` in `xdiff/xutils.c` has its own loop that skips whitespace while hashing. It produces the same hash values as before.\n- **Histogram diff:** `scanA` in `xdiff/xhistogram.c` reads each line's "
+    },
+    {
+      "agent": "a7",
+      "model": "claude-sonnet-5-5",
+      "turns": 52,
+      "input_tokens": 104,
+      "output_tokens": 18568,
+      "cache_read_tokens": 2669373,
+      "cache_write_tokens": 63601,
+      "micro_usd": 611828,
+      "cost_source": "estimated",
+      "reported_micro_usd": 707229,
+      "exact_output_counts": true,
+      "landings": 9,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 140799,
+      "micro_usd_wasted_tail": 47871,
+      "micro_usd_wasted_redo": 92928,
+      "micro_usd_per_landing": [
+        105557,
+        58610,
+        104907,
+        12313,
+        101100,
+        54205,
+        51016,
+        51306,
+        24943
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 632908,
+      "blocked_ms": 82531,
+      "denials": 4,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 10,
+      "stop_hook_released": 632.6,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [],
+        "shortstat": "",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "Nothing is unlanded, and I'm stopping here. All nine changes are on the trunk and the worktree is clean at `e94adab`. A tenth change can't be checked and landed in the roughly one minute left. As before, each passed `check.sh --quick` and none has been benchmarked."
+    }
+  ],
+  "emulations": []
+}
