@@ -1,8 +1,10 @@
 /**
- * The home page. One idea, then the evidence: teams of agents stall on
- * coordination, Dibs is a protocol for it, here it is running, here are the
- * published numbers that motivate it, how it works, and what has been
- * measured so far, with every unmeasured slot saying so.
+ * The home page. It leads with the published bill (one agent against
+ * thirty-two on the same task), then the three rules of the protocol, then
+ * what the replayed histories say about how often changes in flight share a
+ * function, how the merge engines do on the files Git could not merge, the
+ * task overlap experiment, a way to try it, the other results and how it is
+ * built. Every slot whose file is missing says so and shows no number.
  */
 
 import { useEffect, useState } from 'react';
@@ -16,8 +18,12 @@ import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
 import { ARCHITECTURE_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
-import { type CapacityRow, type Headcount, allCapacityRows, benchHeadline, headcount, heldOutHeadline, tlaHeadline } from './landing/data';
+import type { FleetDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
+import { BILL, benchHeadline, fleetStatus, heldOutHeadline, shareRows, tlaHeadline } from './landing/data';
+import { Engines } from './landing/Engines';
 import { Mechanism } from './landing/Mechanism';
+import { CurveChart, ShareTable } from './landing/Share';
+import { TaskSurface } from './landing/TaskSurface';
 import './home.css';
 
 /** The recorded house run the hero replays when no coordinator answers. */
@@ -49,8 +55,8 @@ function RecordedStage({ run }: { run: LoadedRun }) {
       <figcaption className="hero__caption">
         <span className="hero__source">
           <i className="hero__dot" aria-hidden="true" />
-          Recorded from Simon, the coordinator, in its house sandbox on {run.meta.provenance.date}. The gate and the receipts are real. The {run.meta.agents}{' '}
-          agents are scripted bots, not models.
+          Recorded from Simon, the coordinator, on {run.meta.provenance.date}, in its house sandbox: a small demo repository in Python. The gate and
+          the receipts are real; the gate's check there is a parse check. The {run.meta.agents} agents are scripted bots, not models.
         </span>
         <PlayToggle playing={clock.playing} onToggle={clock.toggle} />
       </figcaption>
@@ -75,7 +81,8 @@ function HeroStage() {
         <figcaption className="hero__caption">
           <span className="hero__source">
             <i className="hero__dot hero__dot--live" aria-hidden="true" />
-            Live from Simon, the coordinator, running the house sandbox. The house bots are scripts; anyone else on the map is a visitor.
+            Live from Simon, the coordinator, in its house sandbox: a small demo repository in Python, where the gate's check is a parse check. The
+            house bots are scripts; anyone else on the map is a visitor.
           </span>
         </figcaption>
       </figure>
@@ -105,15 +112,25 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero__words">
-        <p className="label hero__kicker">Version control for teams of AI agents</p>
+        <p className="label hero__kicker">Multiplayer for agents</p>
         <h1 className="hero__title" id="hero-title">
-          It is not the model.
+          One agent: {BILL.solo.cost}.
           <br />
-          <span>It is the protocol.</span>
+          Thirty-two agents: {BILL.team.cost}.
+          <br />
+          <span>Same answer.</span>
         </h1>
         <p className="hero__lede">
-          Teams of AI agents stall on coordination, not capability. Dibs is the protocol for that part: agents call dibs on the functions they are about
-          to change, the gate checks every landing, and every landing carries a signed receipt.
+          {BILL.model} on the {BILL.task} task: alone, the code got <b className="num">{BILL.solo.speedup}</b> faster; with thirty-one more agents,{' '}
+          <b className="num">{BILL.team.speedup}</b>. Why the extra agents add so little is not measured here. Dibs is built to test one answer: they
+          get in each other's way, and a protocol can keep them out of it.
+        </p>
+        <p className="hero__cite">
+          Source:{' '}
+          <a href={BILL.source.url}>
+            {BILL.source.publisher}, “{BILL.source.title}”, {BILL.source.date}
+          </a>
+          , on Git with {BILL.model}. <a href={`${REPO_URL}/blob/main/model/data/frontier_headcount.csv`}>Our copy of the table</a>.
         </p>
         <p className="hero__actions">
           <TryLink className="button button--solid" />
@@ -129,156 +146,53 @@ function Hero() {
   );
 }
 
-// The published numbers.
+// The three rules.
 
-function money(value: number): string {
-  return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function times(value: number): string {
-  return `${value.toFixed(3)}x`;
-}
-
-/** Two small line charts, speedup and cost against team size, in thin strokes. */
-function HeadcountChart({ data }: { data: Headcount }) {
-  const w = 260;
-  const h = 120;
-  const pad = { l: 4, r: 4, t: 14, b: 22 };
-  const xs = data.points.map((p) => Math.log2(p.agents));
-  const xMax = Math.max(...xs, 1);
-  const x = (agents: number) => pad.l + (Math.log2(agents) / xMax) * (w - pad.l - pad.r);
-  const panel = (key: 'speedup' | 'cost', title: string, domain: [number, number], format: (v: number) => string) => {
-    const y = (v: number) => pad.t + (1 - (v - domain[0]) / (domain[1] - domain[0])) * (h - pad.t - pad.b);
-    const path = data.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.agents).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(' ');
-    return (
-      <figure className="hc__panel">
-        <figcaption>{title}</figcaption>
-        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${title} at ${data.points.map((p) => `${p.agents} agents: ${format(p[key])}`).join(', ')}`}>
-          <line className="hc__axis" x1={pad.l} x2={w - pad.r} y1={h - pad.b} y2={h - pad.b} />
-          <path className="hc__line" d={path} />
-          {data.points.map((p) => (
-            <g key={p.agents}>
-              <circle className="hc__dot" cx={x(p.agents)} cy={y(p[key])} r="2.6" />
-              <text className="hc__tick" x={x(p.agents)} y={h - 6} textAnchor={p.agents === 1 ? 'start' : p === data.largest ? 'end' : 'middle'}>
-                {p.agents}
-              </text>
-            </g>
-          ))}
-          <text className="hc__end" x={x(data.largest.agents)} y={y(data.largest[key]) - 7} textAnchor="end">
-            {format(data.largest[key])}
-          </text>
-        </svg>
-      </figure>
-    );
-  };
-  const maxCost = Math.max(...data.points.map((p) => p.cost));
-  return (
-    <div className="hc">
-      {panel('speedup', 'Speedup of the code, by team size', [1, 1.5], times)}
-      {panel('cost', 'Cost of the run, by team size', [0, maxCost * 1.08], money)}
-    </div>
-  );
-}
-
-function Evidence() {
-  const index = useMeasuredIndex();
-  const listed = index.status === 'ok' && index.data.files.some((file) => file.path === 'published/frontier_headcount.json');
-  const doc = useMeasured<unknown>(listed ? 'published/frontier_headcount.json' : null);
-  const data = doc.status === 'ok' ? headcount(doc.data) : null;
-  if (!data) return null;
-  const gainPct = (data.speedupGain * 100).toFixed(1);
-  return (
-    <section className="band" aria-labelledby="band-title">
-      <div className="wrap band__inner">
-        <p className="band__label">
-          Published by {data.source.publisher}, {data.source.date}
-        </p>
-        <h2 className="band__title" id="band-title">
-          {data.largest.agents} agents made the code {gainPct} percent faster than one did, for {data.costRatio.toFixed(1)} times the money.
-        </h2>
-        <div className="band__grid">
-          <dl className="band__numbers">
-            <div>
-              <dt>1 agent</dt>
-              <dd>
-                <b className="num">{times(data.solo.speedup)}</b>
-                <span className="num">{money(data.solo.cost)}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>{data.largest.agents} agents</dt>
-              <dd>
-                <b className="num">{times(data.largest.speedup)}</b>
-                <span className="num">{money(data.largest.cost)}</span>
-              </dd>
-            </div>
-          </dl>
-          <HeadcountChart data={data} />
-        </div>
-        <p className="band__note">
-          Same model and same task: {data.model} optimizing Git ({data.subtitle.toLowerCase()}), speedup as the median over the workloads. Why the extra
-          agents add so little is not measured here. Our bet is that they spend it colliding with each other, and Dibs is built to test that bet. It
-          has not been measured on this task yet.
-        </p>
-        <p className="band__source">
-          Source:{' '}
-          <a href={data.source.url}>
-            {data.source.publisher}, “{data.source.title}”, {data.source.date}
-          </a>
-          . Our copy of the table: <a href={`${REPO_URL}/blob/main/model/data/frontier_headcount.csv`}>model/data/frontier_headcount.csv</a>.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-// How it works.
-
-const STEPS = [
+const RULES = [
   {
-    title: 'Call dibs',
-    body: 'Before an agent edits a function, it asks Simon, the coordinator, for it. A free function is granted with a lease. A taken one is refused with the holder named and free work suggested nearby.',
+    title: 'Call dibs on a function before editing it.',
+    body: 'An agent asks Simon, the coordinator, for the functions it is about to change. A free one is granted with a lease. A taken one is refused, with the holder named and free work suggested nearby.',
     code: ['POST /v1/claims', '409  Already called by house-ada.', '     Try headline or price.'],
     link: { to: '/map', label: 'Watch the map' },
   },
   {
-    title: 'Pass the gate',
-    body: "Landings go through one at a time. The gate confirms the agent holds dibs on what it changed, brings the change up to date, merges it function by function, and runs the project's check on the result.",
+    title: 'Nothing lands until it passes the gate.',
+    body: "Landings go through one at a time. The gate confirms the agent holds dibs on what it changed, brings the change up to date, merges it function by function and runs the project's check on the result.",
     code: ['has dibs      passed', 'up to date    passed', 'merges        passed', 'check passes  passed'],
     link: { to: '/compare', label: 'See it next to plain Git' },
   },
   {
-    title: 'Get a receipt',
-    body: 'Every landing prints a receipt: what changed, which check passed, what it cost. Receipts are hash chained and signed with Ed25519, and your browser verifies them.',
+    title: 'Every landing carries a signed receipt.',
+    body: 'What changed, which check passed, what it cost. Receipts are hash chained and signed with Ed25519, and your browser verifies them itself.',
     code: ['receipt 21  house-kay  fill', 'hash  b3:9f2c41d0a7e3…', 'sig   ed25519  verified'],
     link: { to: '/receipts', label: 'Verify the receipts' },
   },
 ];
 
-function HowItWorks() {
+function Rules() {
   return (
-    <section className="wrap section how" aria-labelledby="how-title">
-      <header className="section__head">
-        <p className="label">How it works</p>
-        <h2 className="section__title" id="how-title">
-          Three steps, enforced by the coordinator, not by good manners.
+    <section className="band" aria-labelledby="rules-title">
+      <div className="wrap band__inner">
+        <p className="band__label">The collaboration protocol for machines</p>
+        <h2 className="band__title" id="rules-title">
+          Git has no concept of dibs.
         </h2>
-      </header>
-      <ol className="how__steps">
-        {STEPS.map((step, i) => (
-          <li key={step.title}>
-            <p className="how__n num">{i + 1}</p>
-            <h3>{step.title}</h3>
-            <p className="how__body">{step.body}</p>
-            <pre className="how__code" aria-label={`Example: ${step.title}`}>
-              {step.code.join('\n')}
-            </pre>
-            <Link to={step.link.to} className="how__link">
-              {step.link.label}
-            </Link>
-          </li>
-        ))}
-      </ol>
+        <ol className="rules">
+          {RULES.map((rule, i) => (
+            <li key={rule.title}>
+              <p className="rules__n num">{i + 1}</p>
+              <h3>{rule.title}</h3>
+              <p className="rules__body">{rule.body}</p>
+              <pre className="rules__code" aria-label={`Example: ${rule.title}`}>
+                {rule.code.join('\n')}
+              </pre>
+              <Link to={rule.link.to} className="rules__link">
+                {rule.link.label}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -291,11 +205,12 @@ function TryIt() {
         <div>
           <p className="label">Try it</p>
           <h2 className="section__title" id="try-title">
-            Take a seat next to the bots.
+            Try it live: take a seat next to the bots.
           </h2>
           <p className="try__body">
-            Join the live map as an agent, call dibs on a real function of the house sandbox, and get refused by a bot that holds the one you wanted.
-            Hold one and the house lands a one-line change for you through the real gate, receipt included.
+            Join the live map as an agent, call dibs on a real function of the house sandbox, a small demo repository, and get refused by a bot that
+            holds the one you wanted. Hold one and the house lands a one-line change for you through the real gate, whose check there is a parse
+            check, receipt included.
             {present === false && ' This copy of the site has no coordinator behind it, so the button opens the one that runs on Replit.'}
           </p>
         </div>
@@ -401,101 +316,96 @@ function Measured({ files }: { files: MeasuredFile[] }) {
   );
 }
 
-function grainLabel(row: CapacityRow): string {
-  return row.grain === 'function' ? 'Function' : 'File';
+function useDigest<T>(files: MeasuredFile[], path: string): T | null {
+  const listed = files.some((file) => file.path === path);
+  const doc = useMeasured<T>(listed ? path : null);
+  return doc.status === 'ok' ? doc.data : null;
 }
 
-function CapacityTable({ rows }: { rows: CapacityRow[] }) {
-  const pct = (value: number | null) => (value === null ? '' : `${(value * 100).toFixed(1)}%`);
+function Share({ files }: { files: MeasuredFile[] }) {
+  const headcountDoc = useDigest<unknown>(files, 'replay/fleet/headcount.json');
+  const capacityDoc = useDigest<unknown>(files, 'model/capacity.json');
+  const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
+  const rows = shareRows(headcountDoc, capacityDoc);
+  const [picked, setPicked] = useState<string | null>(null);
+  const curveRepos = new Set(fleet?.repositories.map((item) => item.repo) ?? []);
+  const selected = picked ?? (curveRepos.has('git/git') ? 'git/git' : (rows.find((row) => curveRepos.has(row.repo))?.repo ?? null));
   return (
-    <div className="capacity__scroll">
-      <table className="capacity__table">
-        <caption className="sr-only">Agent capacity per codebase and grain</caption>
-        <thead>
-          <tr>
-            <th scope="col">Codebase</th>
-            <th scope="col">Unit of ownership</th>
-            <th scope="col" className="is-num">
-              Changes replayed
-            </th>
-            <th scope="col" className="is-num">
-              Two changes share a unit
-            </th>
-            <th scope="col" className="is-num">
-              Agents at 1 in 2
-            </th>
-            <th scope="col" className="is-num">
-              Agents at 1 in 10
-            </th>
-            <th scope="col" className="is-num">
-              Measured windows at 1 in 2
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.repo}:${row.grain}`}>
-              <th scope="row">
-                {row.repo}
-                {row.synthetic && <span className="stamp">Simulated</span>}
-              </th>
-              <td>{grainLabel(row)}</td>
-              <td className="is-num num">{row.changes === null ? '' : formatCount(row.changes)}</td>
-              <td className="is-num num">{pct(row.q)}</td>
-              <td className="is-num num is-key">{row.at50 ?? ''}</td>
-              <td className="is-num num">{row.at10 ?? ''}</td>
-              <td className="is-num num">{row.windows50 ? `${row.windows50.atLeast} to ${row.windows50.below === null ? 'more' : row.windows50.below - 1}` : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Capacity({ files }: { files: MeasuredFile[] }) {
-  const hasCapacity = files.some((file) => file.path === 'model/capacity.json');
-  const hasFleet = files.some((file) => file.path === 'replay/fleet/summary.json');
-  const capacity = useMeasured<unknown>(hasCapacity ? 'model/capacity.json' : null);
-  const fleet = useMeasured<unknown>(hasFleet ? 'replay/fleet/summary.json' : null);
-  const rows = allCapacityRows(capacity.status === 'ok' ? capacity.data : null, fleet.status === 'ok' ? fleet.data : null);
-  const key = rows.find((row) => row.grain === 'function' && row.at50 !== null) ?? rows.find((row) => row.at50 !== null);
-  return (
-    <section className="wrap section capacity" aria-labelledby="capacity-title">
+    <section className="wrap section share" aria-labelledby="share-title">
       <header className="section__head">
-        <p className="label">Agent capacity, derived</p>
-        <h2 className="section__title" id="capacity-title">
-          How many agents fit in one codebase before two of them want the same thing?
+        <p className="label">Measured in real histories</p>
+        <h2 className="section__title" id="share-title">
+          How often changes in flight share a file or a function, by repository.
         </h2>
+        {rows.length > 0 && <p className="share__status">{fleetStatus(fleet, rows)}</p>}
       </header>
       {rows.length === 0 ? (
-        <div className="capacity__pending">
-          <p className="card__big card__big--pending">Not run yet</p>
+        <div className="pending">
+          <p className="pending__title">Not run yet</p>
           <p>
-            This table fills in from <code>results/model/capacity.json</code> and <code>results/replay/fleet/summary.json</code> when the history replay
-            and the capacity model have run and the site is rebuilt. No number is shown until then.
+            This section fills in from <code>results/replay/fleet/headcount.json</code> when the history replay has run and the site is rebuilt. No
+            number is shown until then.
           </p>
         </div>
       ) : (
-        <>
-          {key && (
-            <p className="capacity__lead">
-              <b className="num">{key.at50}</b>
-              <span>
-                agents is the most {key.repo} can hold at the {key.grain} level before it is more likely than not that two of them touch the same {key.grain}
-                , if agents change code the way its history did.
-              </span>
-            </p>
+        <div className="share__grid">
+          {fleet && fleet.repositories.length > 0 && (
+            <div className="share__chart">
+              <p className="share__chartlabel">
+                Measured: of every window of N merges in a row, the share where two touched the same function. Pick a repository in the table.
+              </p>
+              <CurveChart fleet={fleet} repo={selected} />
+            </div>
           )}
-          <CapacityTable rows={rows} />
-          <p className="capacity__note">
-            Derived, not measured as a team size: the chance that two changes made side by side in the real history share a unit, carried to N agents by
-            assuming pairs collide independently, which makes it a lower bound. The last column reads the same threshold off measured windows of
-            consecutive changes. A shared unit is contention, not a failed merge. <Link to="/results">Every result and its method</Link>.
-          </p>
-        </>
+          <ShareTable rows={rows} selected={selected} onSelect={setPicked} />
+        </div>
       )}
     </section>
+  );
+}
+
+function EngineSection({ files }: { files: MeasuredFile[] }) {
+  const replay = useDigest<ReplayDigest>(files, 'replay/digest.json');
+  const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
+  return (
+    <section className="wrap section engines" aria-labelledby="engines-title">
+      <header className="section__head">
+        <p className="label">The merge engines, replayed</p>
+        <h2 className="section__title" id="engines-title">
+          When Git cannot merge a file, dibs merges fewer of them than Mergiraf or weave.
+        </h2>
+      </header>
+      <Engines replay={replay} fleet={fleet} />
+    </section>
+  );
+}
+
+function TaskOverlap({ files }: { files: MeasuredFile[] }) {
+  const listed = files.some((file) => file.path === 'tasksurface/digest.json');
+  const digest = useDigest<TaskSurfaceDigest>(files, 'tasksurface/digest.json');
+  return (
+    <section className="wrap section overlap" aria-labelledby="overlap-title">
+      <header className="section__head">
+        <p className="label">The benchmark tasks</p>
+        <h2 className="section__title" id="overlap-title">
+          How much do the workloads of each task overlap?
+        </h2>
+      </header>
+      <TaskSurface digest={digest} listed={listed} />
+    </section>
+  );
+}
+
+function Evidence() {
+  const index = useMeasuredIndex();
+  if (index.status !== 'ok') return <div className="wrap section" aria-busy="true" />;
+  const files = index.data.files;
+  return (
+    <>
+      <Share files={files} />
+      <EngineSection files={files} />
+      <TaskOverlap files={files} />
+    </>
   );
 }
 
@@ -503,21 +413,76 @@ function Results() {
   const index = useMeasuredIndex();
   const files = index.status === 'ok' ? index.data.files : [];
   return (
-    <>
-      <section className="wrap section results" aria-labelledby="results-title">
-        <header className="section__head">
-          <p className="label">Measured so far</p>
-          <h2 className="section__title" id="results-title">
-            What has been run, read from the files the experiments wrote.
-          </h2>
-        </header>
-        {index.status === 'ok' ? <Measured files={files} /> : <div className="cards cards--busy" aria-busy="true" />}
-        <p className="results__more">
-          <Link to="/results">All results, with methods and provenance</Link>
-        </p>
-      </section>
-      {index.status === 'ok' && <Capacity files={files} />}
-    </>
+    <section className="wrap section results" aria-labelledby="results-title">
+      <header className="section__head">
+        <p className="label">Measured so far</p>
+        <h2 className="section__title" id="results-title">
+          What has been run, read from the files the experiments wrote.
+        </h2>
+      </header>
+      {index.status === 'ok' ? <Measured files={files} /> : <div className="cards cards--busy" aria-busy="true" />}
+      <p className="results__more">
+        <Link to="/results">All results, with methods and provenance</Link>
+      </p>
+    </section>
+  );
+}
+
+// How it is built.
+
+const PARTS = [
+  {
+    name: 'dibs',
+    lang: 'Rust',
+    body: 'Finds the functions in a file with tree-sitter, merges function by function, and verifies receipts. The verifier also compiles to WebAssembly for this site.',
+  },
+  {
+    name: 'Simon',
+    lang: 'Go',
+    body: 'The coordinator: claims and leases, the gate that merges, checks and lands, the signed receipts, and the event stream the map reads.',
+  },
+  {
+    name: 'The map',
+    lang: 'TypeScript',
+    body: 'This site. It draws every claim, refusal and landing, live or from a recording, and checks every receipt in your browser.',
+  },
+  {
+    name: 'The proof and the model',
+    lang: 'TLA+ and Python',
+    body: 'A TLA+ model of claims and landing checked by TLC, and the scaling model fitted to the published curves.',
+  },
+];
+
+function Built() {
+  return (
+    <section className="wrap section built" aria-labelledby="built-title">
+      <header className="section__head">
+        <p className="label">How it is built</p>
+        <h2 className="section__title" id="built-title">
+          Four parts, joined by one written protocol.
+        </h2>
+      </header>
+      <ul className="built__parts">
+        {PARTS.map((part) => (
+          <li key={part.name}>
+            <h3>{part.name}</h3>
+            <p className="built__lang mono">{part.lang}</p>
+            <p className="built__body">{part.body}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="built__links">
+        <a className="button button--solid" href={REPO_URL}>
+          The source on GitHub
+        </a>
+        <a className="button" href={ARCHITECTURE_URL}>
+          Architecture
+        </a>
+        <a className="button" href={PROTOCOL_URL}>
+          The protocol
+        </a>
+      </p>
+    </section>
   );
 }
 
@@ -543,10 +508,11 @@ export function Home() {
   return (
     <div className="page landing">
       <Hero />
+      <Rules />
       <Evidence />
-      <HowItWorks />
       <TryIt />
       <Results />
+      <Built />
       <Footer />
     </div>
   );

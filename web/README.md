@@ -39,7 +39,7 @@ Other commands:
 
 | Route | What is there |
 | --- | --- |
-| `/` | The pitch, a looping replay of the map, and the three guarantees. |
+| `/` | The published bill (one agent $5.25, thirty-two agents $202.75, same answer) with its source, a replay of the map, the three rules, how often changes in flight share a file or a function in each replayed repository (searchable, ranked, with the measured curves), how the merge engines did on files Git could not merge, a pending slot for the task overlap experiment, the other results and how it is built. |
 | `/map` | The map: one lane per file, one block per function, sized by lines. The gate, the agents, the meters for spend and blocked time, and the latest receipt sit beside it. `/chart` still answers. |
 | `/compare` | The same tasks twice on one clock: agents on plain Git, and agents that call dibs. |
 | `/receipts` | The ledger as printed tickets. The browser verifies every one, and you can edit a receipt and watch it fail. |
@@ -117,11 +117,22 @@ files the experiments write under `../results/` into `public/data/measured/`
 
 | Copied | From |
 | --- | --- |
-| `replay/summary.json` | the history replay |
+| `replay/fleet/headcount.json` | derived headcounts of each replayed repository |
 | `tla/summary.json` | the TLC model check |
 | `model/*.json` | the scaling model fits (`model/dibs_model`) |
 | `bench/*.json` | OptimizationBench runs |
 | `runs/index.json`, `runs/<id>/meta.json`, `runs/<id>/events.jsonl` | recorded runs, listed ahead of the bundled simulated ones |
+
+Three result files are too large or too detailed for a browser (the history
+replay summary is about 13 MB), so `scripts/replay-digest.ts` writes a small
+digest of each instead. A digest names its source file and that file's
+SHA-256, and copies numbers; it never computes new ones.
+
+| Digest | From | Holds |
+| --- | --- | --- |
+| `replay/digest.json` | `replay/summary.json` | engine counts on Git-conflicted files, same-function overlap, collision curves, counts |
+| `replay/fleet/digest.json` | `replay/fleet/summary.json` | fleet totals, summed engine counts, each repository's curves |
+| `tasksurface/digest.json` | `tasksurface/summary.json`, `prereg.json` | the experiment's verdict in its own words, and when it was preregistered |
 
 Results reads only that index. A file that is not there gives a "not run yet"
 card, never a number. Set `DIBS_RESULTS_DIR` to sync from somewhere else.

@@ -5,6 +5,9 @@
  * number.
  */
 
+import type { FleetDigest, ReplayDigest } from '../../data/replay';
+import { formatCount } from '../../format';
+
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type JsonObject = { [key: string]: Json };
 
@@ -74,115 +77,232 @@ export function headcount(doc: unknown, task = 'git', modelKey = 'opus'): Headco
   };
 }
 
-// Agent capacity.
+/**
+ * The published bill the page leads with, written out so the headline is in
+ * the prerendered HTML. data.test.ts checks every figure against
+ * model/data/frontier_headcount.csv, so it cannot drift from the source.
+ */
+export const BILL = {
+  solo: { agents: 1, speedup: '1.269x', cost: '$5.25' },
+  team: { agents: 32, speedup: '1.287x', cost: '$202.75' },
+  model: 'Claude Opus 5.5',
+  task: 'Git',
+  source: {
+    publisher: 'Replit Frontier',
+    title: 'Throwing Headcount at the Problem',
+    date: '2026-11-19',
+    url: 'https://frontier.replit.com/throwing-headcount-at-the-problem/',
+  },
+} as const;
+
+// How often changes in flight share a unit, by repository.
 
 export type Grain = 'file' | 'function';
 
-export interface CapacityRow {
-  repo: string;
-  grain: Grain;
-  /** Changes in the replayed history, when known. */
-  changes: number | null;
-  /** Pair overlap: chance that two changes made at the same time share a unit. */
+export interface GrainHeadcount {
+  /** Largest team for which the chance that some two share a unit stays at or below one in two. */
+  at50: number;
+  at10: number;
+  /** Range of at50 over the interval of the pair overlap. */
+  range50: [number, number] | null;
+  range10: [number, number] | null;
+  /** Measured chance that two changes merged next to each other share a unit. */
   q: number | null;
-  /** Largest team below a 50 percent chance that some pair collides, closed form. */
-  at50: number | null;
-  /** Largest team below a 10 percent chance, closed form. */
-  at10: number | null;
-  /** From measured windows of real history: at least this many, fewer than `below`. */
-  windows50: { atLeast: number; below: number | null } | null;
-  /** Where the row came from: the capacity model or the replay fleet's measured curve only. */
-  basis: 'derived' | 'measured windows';
-  synthetic: boolean;
 }
 
-function capacityAgents(capacity: unknown, key: string): number | null {
-  return num(obj(obj(capacity)?.[key])?.['agents']);
+export interface ShareRow {
+  repo: string;
+  /** Mainline merges replayed into the curves. */
+  merges: number | null;
+  /** All merges in the history, when known. */
+  mergesInHistory: number | null;
+  /** Whether the whole history was replayed, or a sample. */
+  wholeHistory: boolean | null;
+  sampleNote: string | null;
+  span: [string, string] | null;
+  runUrl: string | null;
+  file: GrainHeadcount | null;
+  function: GrainHeadcount | null;
+  /** Which file the row came from. */
+  basis: 'fleet' | 'capacity';
 }
 
-/** Rows of results/model/capacity.json, one per repository and grain. */
-export function capacityRows(doc: unknown): CapacityRow[] {
+function pair(value: unknown): [number, number] | null {
+  if (!Array.isArray(value)) return null;
+  const [a, b] = value as unknown[];
+  const lo = num(a);
+  const hi = num(b);
+  return lo === null || hi === null ? null : [lo, hi];
+}
+
+function spanOf(value: unknown): [string, string] | null {
+  if (!Array.isArray(value)) return null;
+  const [a, b] = value as unknown[];
+  const from = str(a);
+  const to = str(b);
+  return from && to ? [from, to] : null;
+}
+
+function grainOf(value: unknown): GrainHeadcount | null {
+  const g = obj(value);
+  const at50 = num(g?.['headcount_50']);
+  const at10 = num(g?.['headcount_10']);
+  if (!g || at50 === null || at10 === null) return null;
+  return { at50, at10, range50: pair(g['headcount_50_range']), range10: pair(g['headcount_10_range']), q: num(g['pair_overlap']) };
+}
+
+/** Rows of results/replay/fleet/headcount.json, one per replayed repository. */
+export function headcountRows(doc: unknown): ShareRow[] {
   const repos = obj(doc)?.['repositories'];
   if (!Array.isArray(repos)) return [];
-  const rows: CapacityRow[] = [];
-  for (const item of repos) {
+  return repos.flatMap((item): ShareRow[] => {
     const repo = obj(item);
     const name = str(repo?.['repo']);
-    const grains = obj(repo?.['grains']);
-    if (!repo || !name || !grains) continue;
-    for (const grain of ['file', 'function'] as const) {
-      const g = obj(grains[grain]);
-      const headline = obj(g?.['headline']);
-      if (!g || !headline) continue;
-      const cap = headline['capacity'];
-      const windows = obj(obj(obj(g['measured_windows'])?.['capacity'])?.['50%']);
-      const atLeast = num(windows?.['at_least']);
-      rows.push({
+    if (!repo || !name) return [];
+    const file = grainOf(repo['file']);
+    const fn = grainOf(repo['function']);
+    if (!file && !fn) return [];
+    return [
+      {
         repo: name,
-        grain,
-        changes: num(repo['changes']),
-        q: num(headline['q']),
-        at50: capacityAgents(cap, '50%'),
-        at10: capacityAgents(cap, '10%'),
-        windows50: atLeast === null ? null : { atLeast, below: num(windows?.['below']) },
-        basis: 'derived',
-        synthetic: repo['synthetic'] === true,
-      });
-    }
-  }
-  return rows;
+        merges: num(repo['mainline_topics_in_curves']) ?? num(repo['mainline_merges_extracted']) ?? num(repo['topics_used']),
+        mergesInHistory: num(repo['merges_in_history']),
+        wholeHistory: typeof repo['whole_history'] === 'boolean' ? repo['whole_history'] : null,
+        sampleNote: str(repo['sample_note']),
+        span: spanOf(repo['span']),
+        runUrl: str(repo['run_url']),
+        file,
+        function: fn,
+        basis: 'fleet',
+      },
+    ];
+  });
 }
+
+function capacityGrain(value: unknown): GrainHeadcount | null {
+  const headline = obj(obj(value)?.['headline']);
+  const cap = obj(headline?.['capacity']);
+  const at50 = num(obj(cap?.['50%'])?.['agents']);
+  const at10 = num(obj(cap?.['10%'])?.['agents']);
+  if (!headline || at50 === null || at10 === null) return null;
+  return { at50, at10, range50: pair(obj(cap?.['50%'])?.['range']), range10: pair(obj(cap?.['10%'])?.['range']), q: num(headline['q']) };
+}
+
+/** The Git entry of results/model/capacity.json, as a row, for when the fleet has not reported yet. */
+export function capacityRow(doc: unknown, repoName = 'git'): ShareRow | null {
+  const repos = obj(doc)?.['repositories'];
+  if (!Array.isArray(repos)) return null;
+  const repo = repos.map(obj).find((item) => item !== null && item['repo'] === repoName);
+  if (!repo || repo['synthetic'] === true) return null;
+  const grains = obj(repo['grains']);
+  const file = capacityGrain(grains?.['file']);
+  const fn = capacityGrain(grains?.['function']);
+  if (!file && !fn) return null;
+  return {
+    repo: repoName,
+    merges: num(repo['changes']),
+    mergesInHistory: null,
+    wholeHistory: null,
+    sampleNote: null,
+    span: null,
+    runUrl: null,
+    file,
+    function: fn,
+    basis: 'capacity',
+  };
+}
+
+/** The fleet rows when there are any, the capacity model's Git row otherwise. */
+export function shareRows(headcount: unknown, capacity: unknown): ShareRow[] {
+  const fleet = headcountRows(headcount);
+  if (fleet.length > 0) return fleet;
+  const git = capacityRow(capacity);
+  return git ? [git] : [];
+}
+
+export type ShareSort = 'function' | 'file' | 'merges' | 'repo';
 
 /**
- * The largest measured team size whose chance of a collision stays at or
- * below `threshold`, and the next measured size, from a fleet curve keyed by
- * team size. Null when even the smallest size is above it.
+ * Rows matching the query, ranked. By default the repository where the most
+ * agents fit at the function level comes first; ties go to the larger history.
  */
-export function windowCapacity(curve: unknown, threshold = 0.5): { atLeast: number; below: number | null } | null {
-  const points = Object.entries(obj(curve) ?? {})
-    .map(([n, point]) => ({ n: Number(n), p: num(obj(point)?.['p']) }))
-    .filter((point): point is { n: number; p: number } => Number.isFinite(point.n) && point.p !== null)
-    .sort((a, b) => a.n - b.n);
-  let atLeast: number | null = null;
-  let below: number | null = null;
-  for (const point of points) {
-    if (point.p <= threshold) atLeast = point.n;
-    else {
-      below = point.n;
-      break;
-    }
-  }
-  return atLeast === null ? null : { atLeast, below };
+export function rankRows(rows: ShareRow[], query = '', sort: ShareSort = 'function'): ShareRow[] {
+  const needle = query.trim().toLowerCase();
+  const kept = needle === '' ? rows : rows.filter((row) => row.repo.toLowerCase().includes(needle));
+  const merges = (row: ShareRow) => row.merges ?? -1;
+  const by = (grain: Grain) => (a: ShareRow, b: ShareRow) =>
+    (b[grain]?.at50 ?? -1) - (a[grain]?.at50 ?? -1) || (b[grain]?.at10 ?? -1) - (a[grain]?.at10 ?? -1) || merges(b) - merges(a);
+  const order: Record<ShareSort, (a: ShareRow, b: ShareRow) => number> = {
+    function: by('function'),
+    file: by('file'),
+    merges: (a, b) => merges(b) - merges(a),
+    repo: (a, b) => a.repo.localeCompare(b.repo),
+  };
+  return [...kept].sort((a, b) => order[sort](a, b) || a.repo.localeCompare(b.repo));
 }
 
-/** Rows of results/replay/fleet/summary.json: the measured collision curves of each repository. */
-export function fleetRows(doc: unknown): CapacityRow[] {
-  const repos = obj(doc)?.['repos'];
-  if (!Array.isArray(repos)) return [];
-  const rows: CapacityRow[] = [];
-  for (const item of repos) {
-    const repo = obj(item);
-    const name = str(repo?.['repo']);
-    const collisions = obj(repo?.['collisions']);
-    if (!repo || !name || !collisions) continue;
-    const changes = num(obj(repo['git'])?.['records']) ?? num(repo['merges_extracted']);
-    for (const grain of ['file', 'function'] as const) {
-      const curve = obj(collisions[grain]);
-      const two = num(obj(curve?.['2'])?.['p']);
-      const windows = windowCapacity(curve);
-      if (!curve || (two === null && !windows)) continue;
-      rows.push({ repo: name, grain, changes, q: two, at50: null, at10: null, windows50: windows, basis: 'measured windows', synthetic: false });
-    }
+/** The short name of a repository: git/git is git, numpy/numpy is numpy. */
+export function shortName(repo: string): string {
+  return repo.replace(/^.*\//, '').toLowerCase();
+}
+
+/** One line on how much of the fleet is in. */
+export function fleetStatus(fleet: FleetDigest | null, rows: ShareRow[]): string {
+  if (rows.length > 0 && rows.every((row) => row.basis === 'capacity'))
+    return 'Only Git so far, from the capacity model. The replay fleet has not reported yet.';
+  const t = fleet?.totals;
+  if (!t || t.replayed === null) return `${rows.length} ${rows.length === 1 ? 'repository' : 'repositories'} replayed so far.`;
+  const parts = [`${t.replayed} of ${t.listed ?? '?'} listed repositories are in`];
+  if (t.merges !== null) parts[0] += `, ${formatCount(t.merges)} merges extracted`;
+  const rest: string[] = [];
+  if (t.counted_only) rest.push(`${t.counted_only} more are counted and not yet replayed`);
+  if (t.dropped) rest.push(`${t.dropped} were dropped, each with its reason in the fleet summary`);
+  if (t.failed) rest.push(`${t.failed} failed`);
+  return `${parts.join('')}. ${rest.length > 0 ? `${rest.join(', ')}. ` : ''}The site shows whatever had finished when it was built.`;
+}
+
+// The merge engines on the files Git could not merge.
+
+export interface EngineRow {
+  repo: string;
+  files: number;
+  /** Clean merges by engine, in the order the page shows them. */
+  engines: { engine: string; clean: number; matched: number; share: number }[];
+  /** Files in languages dibs parses, and how many had the same function changed on both sides. */
+  sameFunction: { files: number; bothSides: number; share: number } | null;
+}
+
+const ENGINE_ORDER = ['mergiraf', 'weave', 'dibs'];
+
+export function engineRow(
+  repo: string,
+  counts: { files: number; clean: Record<string, number>; matched: Record<string, number> } | null,
+  same: { files: number; both_sides: number } | null = null,
+): EngineRow | null {
+  if (!counts || counts.files <= 0) return null;
+  const engines = ENGINE_ORDER.filter((engine) => counts.clean[engine] !== undefined).map((engine) => {
+    const clean = counts.clean[engine] ?? 0;
+    return { engine, clean, matched: counts.matched[engine] ?? 0, share: clean / counts.files };
+  });
+  if (engines.length === 0) return null;
+  return {
+    repo,
+    files: counts.files,
+    engines,
+    sameFunction: same && same.files > 0 ? { files: same.files, bothSides: same.both_sides, share: same.both_sides / same.files } : null,
+  };
+}
+
+/** One row per repository of the replay digest, then the fleet's total. */
+export function engineRows(replay: ReplayDigest | null, fleet: FleetDigest | null): EngineRow[] {
+  const rows: EngineRow[] = [];
+  for (const repo of replay?.repositories ?? []) {
+    const row = engineRow(repo.repo, repo.engines, repo.same_function);
+    if (row) rows.push(row);
   }
+  const all = fleet ? engineRow(`All ${fleet.totals.replayed ?? fleet.repositories.length} fleet repositories`, fleet.engines) : null;
+  if (all) rows.push(all);
   return rows;
-}
-
-/** Capacity rows from both files; a repository the capacity model covers is not repeated from the fleet. */
-export function allCapacityRows(capacity: unknown, fleet: unknown): CapacityRow[] {
-  const derived = capacityRows(capacity);
-  const covered = new Set(derived.map((row) => row.repo.replace(/^.*\//, '').toLowerCase()));
-  const measured = fleetRows(fleet).filter((row) => !covered.has(row.repo.replace(/^.*\//, '').toLowerCase()));
-  return [...derived, ...measured];
 }
 
 // Small headlines for the results strip.
@@ -209,6 +329,8 @@ export function heldOutHeadline(doc: unknown): { law: string; medianPct: number 
 /** Benchmark runs that passed the task's own public check, and how many runs there are. */
 export function benchHeadline(docs: unknown[]): { passed: number; total: number } | null {
   if (docs.length === 0) return null;
-  const passed = docs.filter((doc) => obj(obj(doc)?.['image_check'])?.['public_check_passed'] === true || obj(obj(doc)?.['score'])?.['correct'] === true).length;
+  const passed = docs.filter(
+    (doc) => obj(obj(doc)?.['image_check'])?.['public_check_passed'] === true || obj(obj(doc)?.['score'])?.['correct'] === true,
+  ).length;
   return { passed, total: docs.length };
 }

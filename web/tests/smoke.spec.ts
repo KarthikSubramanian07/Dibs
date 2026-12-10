@@ -67,29 +67,32 @@ test('an unknown address answers 404 with a way home', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Nobody has dibs on this page.' })).toBeVisible();
   await page.getByRole('link', { name: 'Go to the home page' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('It is not the model.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('One agent: $5.25.');
 });
 
-test('the home page replays the real mechanism and quotes the published numbers with their source', async ({ page }) => {
+test('the home page leads with the published bill, replays the real mechanism and states the three rules', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/');
   await expect(page.getByRole('img', { name: 'DIBS' }).first()).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/It is not the model\.\s*It is the protocol\./);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/One agent: \$5\.25\.\s*Thirty-two agents: \$202\.75\.\s*Same answer\./);
+  const hero = page.locator('.hero');
+  for (const text of ['1.269x', '1.287x']) await expect(hero.getByText(text, { exact: true })).toBeVisible();
+  await expect(hero.getByRole('link', { name: /Throwing Headcount at the Problem/ })).toHaveAttribute('href', /frontier\.replit\.com/);
+  await expect(hero).toContainText('not measured here');
   // The hero is the recorded house run, held still under reduced motion: files, functions, holders, the gate and a receipt.
   const stage = page.locator('.hero__stage');
   await expect(stage.locator('.mech__file')).toHaveCount(4);
   await expect(stage.locator('.mech__fn.is-held').first()).toBeVisible();
   await expect(stage.getByRole('region', { name: 'The gate' })).toBeVisible();
   await expect(stage.locator('.mech__receipt')).toContainText('No.');
-  await expect(page.locator('.hero__caption')).toContainText('scripted bots');
-  // The published headline, every number from the table, and the source beside it.
+  const caption = page.locator('.hero__caption');
+  for (const text of ['scripted bots', 'small demo repository', 'parse check']) await expect(caption).toContainText(text);
+  // The three rules, once, in the band.
   const band = page.locator('.band');
-  for (const text of ['1.269x', '$5.25', '1.287x', '$202.75']) await expect(band.getByText(text, { exact: true }).first()).toBeVisible();
-  await expect(band.getByRole('link', { name: /Throwing Headcount at the Problem/ })).toHaveAttribute('href', /frontier\.replit\.com/);
-  await expect(band).toContainText('has not been measured');
-  // A way in as an agent, and the three steps.
+  await expect(band.getByRole('heading', { level: 2 })).toHaveText('Git has no concept of dibs.');
+  await expect(band.locator('.rules > li')).toHaveCount(3);
+  await expect(page.getByText('Git has no concept of dibs.')).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Join the live map as an agent' }).first()).toBeVisible();
-  await expect(page.locator('.how__steps > li')).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 
@@ -100,18 +103,41 @@ test('the home page says not run yet, and shows no number, for every result whos
   await expect(cards).toHaveCount(4);
   await expect(page.locator('.card--pending')).toHaveCount(4);
   await expect(cards.locator('.card__big:not(.card__big--pending)')).toHaveCount(0);
-  await expect(page.locator('.capacity__pending')).toContainText('Not run yet');
-  await expect(page.locator('.capacity__table')).toHaveCount(0);
-  // Without the published table the band is not drawn at all, rather than drawn with numbers from nowhere.
-  await expect(page.locator('.band')).toHaveCount(0);
+  await expect(page.locator('.share .pending')).toContainText('Not run yet');
+  await expect(page.locator('.share__table')).toHaveCount(0);
+  await expect(page.locator('.curves')).toHaveCount(0);
+  await expect(page.locator('.engines .pending')).toContainText('Not run yet');
+  await expect(page.locator('.engines__bars')).toHaveCount(0);
+  await expect(page.locator('.overlap .pending')).toContainText('Being measured');
 });
 
-test('the home page fills the capacity table from the capacity file', async ({ page }) => {
+test('the home page ranks the replayed repositories, filters them and draws the chosen one', async ({ page }) => {
+  const problems = watch(page);
   await page.goto('/');
-  const table = page.locator('.capacity__table');
-  await expect(table).toBeVisible();
-  await expect(table.locator('tbody tr').first()).toBeVisible();
-  await expect(page.locator('.capacity__lead .num')).toHaveText(/^\d+$/);
+  const table = page.locator('.share .share__table');
+  const rows = table.locator('tbody tr');
+  await expect(rows.first()).toBeVisible();
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(0);
+  // Ranked: agents at one in two by function never rise going down the table.
+  const key = (await table.locator('tbody td.is-key').allInnerTexts()).map((text) => Number.parseInt(text, 10));
+  expect(key).toEqual([...key].sort((a, b) => b - a));
+  await page.getByRole('searchbox', { name: 'Find a repository' }).fill('numpy');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('numpy/numpy');
+  await page.getByRole('button', { name: 'numpy/numpy' }).click();
+  await expect(page.locator('.curves__key')).toContainText('numpy by function');
+  await page.getByRole('searchbox', { name: 'Find a repository' }).fill('no such repository');
+  await expect(table).toContainText('No replayed repository matches');
+  await page.getByRole('searchbox', { name: 'Find a repository' }).fill('');
+  await page.getByRole('button', { name: 'Name', exact: true }).click();
+  await expect(rows).toHaveCount(total);
+  await expect(page.locator('.share__method').first().getByRole('link', { name: /docs\/MODEL\.md/ })).toHaveAttribute('href', /docs\/MODEL\.md/);
+  // The engines, as they came out: dibs is drawn and trails.
+  const bars = page.locator('.engines__bars li');
+  await expect(bars).toHaveCount(3);
+  await expect(page.locator('.engines__text')).toContainText('dibs trails');
+  expect(problems).toEqual([]);
 });
 
 test('the map replays a run: claims, a denial with suggestions, the gate, agents and a receipt', async ({ page }) => {

@@ -3,7 +3,19 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { frontierJson } from '../../../scripts/sync-results';
-import { allCapacityRows, benchHeadline, capacityRows, fleetRows, headcount, heldOutHeadline, tlaHeadline, windowCapacity } from './data';
+import {
+  BILL,
+  benchHeadline,
+  capacityRow,
+  engineRow,
+  headcount,
+  headcountRows,
+  heldOutHeadline,
+  rankRows,
+  shareRows,
+  shortName,
+  tlaHeadline,
+} from './data';
 
 const csv = readFileSync(new URL('../../../../model/data/frontier_headcount.csv', import.meta.url), 'utf8');
 
@@ -21,6 +33,16 @@ describe('the published headcount numbers', () => {
     expect(git?.source.date).toBe('2026-11-19');
   });
 
+  it('are the figures the headline prints', () => {
+    expect(BILL.solo.speedup).toBe(`${git?.solo.speedup.toFixed(3)}x`);
+    expect(BILL.team.speedup).toBe(`${git?.largest.speedup.toFixed(3)}x`);
+    expect(BILL.solo.cost).toBe(`$${git?.solo.cost.toFixed(2)}`);
+    expect(BILL.team.cost).toBe(`$${git?.largest.cost.toFixed(2)}`);
+    expect(BILL.team.agents).toBe(git?.largest.agents);
+    expect(BILL.model).toBe(git?.model);
+    expect(BILL.source).toEqual(git?.source);
+  });
+
   it('are null when the file or the task is missing, never a stand-in', () => {
     expect(headcount(null)).toBeNull();
     expect(headcount({ rows: [] })).toBeNull();
@@ -35,46 +57,101 @@ const capacity = {
       changes: 15885,
       synthetic: false,
       grains: {
-        file: { headline: { q: 0.09, capacity: { '50%': { agents: 4 }, '10%': { agents: 2 } } } },
-        function: {
-          headline: { q: 0.067, capacity: { '50%': { agents: 4 }, '10%': { agents: 2 } } },
-          measured_windows: { capacity: { '50%': { at_least: 6, below: 8 } } },
-        },
+        file: { headline: { q: 0.09, capacity: { '50%': { agents: 4, range: [4, 4] }, '10%': { agents: 2 } } } },
+        function: { headline: { q: 0.067, capacity: { '50%': { agents: 4, range: [4, 5] }, '10%': { agents: 2 } } } },
       },
     },
+    { repo: 'toy', synthetic: true, grains: { file: { headline: { capacity: { '50%': { agents: 9 }, '10%': { agents: 3 } } } } } },
   ],
 };
 
 const fleet = {
-  repos: [
-    { repo: 'git/git', git: { records: 900 }, collisions: { file: { '2': { p: 0.1 }, '4': { p: 0.4 }, '8': { p: 0.7 } } } },
-    { repo: 'redis/redis', git: { records: 300 }, collisions: { function: { '2': { p: 0.05 }, '4': { p: 0.2 }, '8': { p: 0.45 }, '16': { p: 0.8 } } } },
-    { repo: 'tiny/repo', status: 'dropped' },
+  repositories: [
+    {
+      repo: 'git/git',
+      mainline_merges_extracted: 15888,
+      merges_in_history: 21544,
+      whole_history: true,
+      sample_note: null,
+      span: ['2005-04-18T19:12:00Z', '2026-12-10T01:45:11Z'],
+      run_url: 'https://example.test/run',
+      file: { headcount_50: 4, headcount_10: 2, headcount_50_range: [4, 4], pair_overlap: 0.092 },
+      function: { headcount_50: 4, headcount_10: 2, headcount_50_range: [4, 5], pair_overlap: 0.067 },
+    },
+    {
+      repo: 'kubernetes/kubernetes',
+      mainline_merges_extracted: 58856,
+      mainline_topics_in_curves: 43851,
+      merges_in_history: 59098,
+      whole_history: false,
+      sample_note: 'Sample: the oldest 43,851 mainline merges. Not the full history.',
+      file: { headcount_50: 7, headcount_10: 3 },
+      function: { headcount_50: 8, headcount_10: 3 },
+    },
+    {
+      repo: 'sqlite/sqlite',
+      mainline_merges_extracted: 1320,
+      file: { headcount_50: 1, headcount_10: 1 },
+      function: { headcount_50: 1, headcount_10: 1 },
+    },
+    {
+      repo: 'numpy/numpy',
+      mainline_merges_extracted: 10011,
+      file: { headcount_50: 4, headcount_10: 2 },
+      function: { headcount_50: 5, headcount_10: 2 },
+    },
+    { repo: 'broken/repo' },
   ],
 };
 
-describe('agent capacity', () => {
-  it('reads the derived capacity per grain, with the measured windows next to it', () => {
-    const rows = capacityRows(capacity);
-    expect(rows).toHaveLength(2);
-    expect(rows[1]).toMatchObject({ repo: 'git', grain: 'function', at50: 4, at10: 2, windows50: { atLeast: 6, below: 8 }, basis: 'derived' });
+describe('how often changes in flight share a unit', () => {
+  it('reads one row per replayed repository and skips rows without a headcount', () => {
+    const rows = headcountRows(fleet);
+    expect(rows.map((row) => row.repo)).toEqual(['git/git', 'kubernetes/kubernetes', 'sqlite/sqlite', 'numpy/numpy']);
+    expect(rows[0]).toMatchObject({
+      merges: 15888,
+      mergesInHistory: 21544,
+      wholeHistory: true,
+      basis: 'fleet',
+      function: { at50: 4, at10: 2, range50: [4, 5], range10: null, q: 0.067 },
+    });
   });
 
-  it('reads the largest measured team size below the threshold from a curve', () => {
-    expect(windowCapacity({ '2': { p: 0.1 }, '4': { p: 0.4 }, '8': { p: 0.7 } })).toEqual({ atLeast: 4, below: 8 });
-    expect(windowCapacity({ '2': { p: 0.6 } })).toBeNull();
-    expect(windowCapacity({ '2': { p: 0.1 }, '16': { p: 0.2 } })).toEqual({ atLeast: 16, below: null });
+  it('falls back to the Git entry of the capacity model, never to a simulated one', () => {
+    expect(capacityRow(capacity)).toMatchObject({ repo: 'git', merges: 15885, basis: 'capacity', file: { at50: 4, range50: [4, 4] } });
+    expect(capacityRow(capacity, 'toy')).toBeNull();
+    expect(shareRows(null, capacity).map((row) => row.basis)).toEqual(['capacity']);
+    expect(shareRows(fleet, capacity)).toHaveLength(4);
+    expect(shareRows(null, null)).toEqual([]);
   });
 
-  it('takes fleet rows only for repositories the capacity model does not cover', () => {
-    expect(fleetRows(fleet)).toHaveLength(2);
-    const rows = allCapacityRows(capacity, fleet);
-    expect(rows.map((row) => `${row.repo}:${row.grain}`)).toEqual(['git:file', 'git:function', 'redis/redis:function']);
-    expect(rows[2]).toMatchObject({ basis: 'measured windows', windows50: { atLeast: 8, below: 16 }, at50: null, changes: 300 });
+  it('ranks by agents at one in two by function, then by the size of the history, and filters by name', () => {
+    const rows = headcountRows(fleet);
+    expect(rankRows(rows).map((row) => shortName(row.repo))).toEqual(['kubernetes', 'numpy', 'git', 'sqlite']);
+    expect(rankRows(rows, '', 'file').map((row) => shortName(row.repo))).toEqual(['kubernetes', 'git', 'numpy', 'sqlite']);
+    expect(rankRows(rows, '', 'merges')[0]?.repo).toBe('kubernetes/kubernetes');
+    expect(rows[1]).toMatchObject({ merges: 43851, mergesInHistory: 59098, wholeHistory: false });
+    expect(rankRows(rows, '', 'repo')[0]?.repo).toBe('git/git');
+    expect(rankRows(rows, '  NUM ').map((row) => row.repo)).toEqual(['numpy/numpy']);
+    expect(rankRows(rows, 'nothing')).toEqual([]);
+  });
+});
+
+describe('the merge engines', () => {
+  it('reads clean merges as shares of the files Git could not merge, with dibs as it is', () => {
+    const row = engineRow(
+      'git',
+      { files: 3211, clean: { dibs: 218, mergiraf: 1016, weave: 399, git: 0 }, matched: { dibs: 172, mergiraf: 813, weave: 275 } },
+      { files: 1662, both_sides: 1492 },
+    );
+    expect(row?.engines.map((e) => e.engine)).toEqual(['mergiraf', 'weave', 'dibs']);
+    expect(row?.engines.map((e) => (e.share * 100).toFixed(1))).toEqual(['31.6', '12.4', '6.8']);
+    expect(((row?.sameFunction?.share ?? 0) * 100).toFixed(1)).toBe('89.8');
   });
 
-  it('is empty when neither file exists', () => {
-    expect(allCapacityRows(null, null)).toEqual([]);
+  it('is null without counts', () => {
+    expect(engineRow('x', null)).toBeNull();
+    expect(engineRow('x', { files: 0, clean: {}, matched: {} })).toBeNull();
   });
 });
 
