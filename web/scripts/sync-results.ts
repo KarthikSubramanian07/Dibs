@@ -7,12 +7,18 @@
  * OUT_DIR to public/data/measured. Only these files are copied, and only when
  * they exist:
  *
- *   replay/summary.json      the history replay
- *   model/*.json             fits of the scaling model
- *   tla/summary.json         the TLA+ model check
- *   bench/*.json             benchmark runs
- *   replay/fleet/summary.json the history replay across many repositories
- *   runs/index.json          recorded runs, with runs/<id>/meta.json and events.jsonl
+ *   model/*.json                 fits of the scaling model
+ *   tla/summary.json             the TLA+ model check
+ *   bench/*.json                 benchmark runs
+ *   replay/fleet/headcount.json  derived headcounts of each replayed repository
+ *   runs/index.json              recorded runs, with runs/<id>/meta.json and events.jsonl
+ *
+ * Three result files are too large or too detailed to send to a browser, so
+ * the site gets a small digest of each instead (see replay-digest.ts):
+ *
+ *   replay/summary.json        becomes replay/digest.json
+ *   replay/fleet/summary.json  becomes replay/fleet/digest.json
+ *   tasksurface/summary.json   becomes tasksurface/digest.json, with prereg.json
  *
  * It also turns the published table the scaling model reads,
  * model/data/frontier_headcount.csv next to RESULTS_DIR, into
@@ -32,6 +38,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { type Source, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest.ts';
+
 export interface MeasuredFile {
   /** Path under the results folder, with forward slashes. */
   path: string;
@@ -49,7 +57,7 @@ export interface MeasuredIndex {
 
 /** Which files under the results folder the site reads. */
 export function wanted(path: string): boolean {
-  if (path === 'replay/summary.json' || path === 'replay/fleet/summary.json' || path === 'tla/summary.json' || path === 'runs/index.json') return true;
+  if (path === 'replay/fleet/headcount.json' || path === 'tla/summary.json' || path === 'runs/index.json') return true;
   if (/^(model|bench)\/[^/]+\.json$/.test(path)) return true;
   return /^runs\/[A-Za-z0-9][A-Za-z0-9._-]*\/(meta\.json|events\.jsonl)$/.test(path);
 }
@@ -136,6 +144,43 @@ function record(outDir: string, path: string, body: Buffer, modified: Date): Mea
   return { path, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex'), modified: modified.toISOString() };
 }
 
+function parsed(full: string): { doc: unknown; source: Source; modified: Date } | null {
+  if (!existsSync(full)) return null;
+  const body = readFileSync(full);
+  try {
+    const doc: unknown = JSON.parse(body.toString('utf8'));
+    return { doc, source: { file: '', sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length }, modified: statSync(full).mtime };
+  } catch {
+    return null;
+  }
+}
+
+/** Writes the small digests of the large result files. A source that is missing is skipped; one that does not parse is reported. */
+export function digests(resultsDir: string, outDir: string, skipped: string[] = []): MeasuredFile[] {
+  const files: MeasuredFile[] = [];
+  const write = (path: string, value: unknown, modified: Date) =>
+    files.push(record(outDir, path, Buffer.from(`${JSON.stringify(value)}\n`), modified));
+  const load = (path: string) => {
+    const full = join(resultsDir, path);
+    const got = parsed(full);
+    if (got) got.source.file = `results/${path}`;
+    else if (existsSync(full)) skipped.push(path);
+    return got;
+  };
+  const replay = load('replay/summary.json');
+  if (replay) write('replay/digest.json', replayDigest(replay.doc, replay.source), replay.modified);
+  const fleet = load('replay/fleet/summary.json');
+  if (fleet) write('replay/fleet/digest.json', fleetDigest(fleet.doc, fleet.source), fleet.modified);
+  const summary = load('tasksurface/summary.json');
+  const prereg = load('tasksurface/prereg.json');
+  const surface = summary ?? prereg;
+  if (surface) {
+    const doc = taskSurfaceDigest(summary?.doc, prereg?.doc, { summary: summary?.source ?? null, prereg: prereg?.source ?? null });
+    write('tasksurface/digest.json', doc, surface.modified);
+  }
+  return files;
+}
+
 export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex; skipped: string[] } {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
@@ -154,6 +199,7 @@ export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex
     const body = Buffer.from(`${JSON.stringify(frontierJson(readFileSync(csv, 'utf8')), null, 1)}\n`);
     files.push(record(outDir, 'published/frontier_headcount.json', body, statSync(csv).mtime));
   }
+  files.push(...digests(resultsDir, outDir, skipped));
   const index: MeasuredIndex = { synced_at: new Date().toISOString(), files };
   writeFileSync(join(outDir, 'index.json'), `${JSON.stringify(index, null, 1)}\n`);
   return { index, skipped };
