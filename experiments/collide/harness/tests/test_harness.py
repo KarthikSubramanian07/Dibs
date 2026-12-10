@@ -217,3 +217,45 @@ class PlainMergeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VsPreregTest(unittest.TestCase):
+    PREREG = json.loads((Path(__file__).resolve().parents[4] / "results" / "model" / "prereg.json").read_text())
+
+    @staticmethod
+    def row(arm, n, conflicts=0, mc=0, rejected=0, broken=0, wasted=0.1, blocked=0, speed=(1.0, (0.95, 1.05))):
+        return {"run_id": f"{arm}-{n}", "arm": arm, "agents": n, "simulated": False, "aborted": None,
+                "conflicts": conflicts, "rejected_landings": rejected, "rejected_by_reason": {"merge_conflict": mc},
+                "trunk_broken": broken, "wasted_share": wasted, "blocked_ms_total": blocked,
+                "speedup": speed[0], "speedup_ci95": list(speed[1])}
+
+    def test_only_n4_is_inconclusive(self):
+        from collide.vs_prereg import compare
+        rows = [self.row(a, 4) for a in ARMS]
+        doc = compare(self.PREREG, rows)
+        self.assertEqual(doc["summary"]["failed"], 0)
+        self.assertEqual(doc["team_sizes_run"], [4])
+        self.assertTrue(all(p["verdict"] == "inconclusive" for p in doc["predictions"]), doc["summary"])
+
+    def test_counts_against_fires(self):
+        from collide.vs_prereg import compare
+        rows = [self.row(a, 4, conflicts=1) for a in ARMS] + [
+            self.row("none", 8, conflicts=0), self.row("claims", 8, conflicts=2),
+            self.row("gate", 8, conflicts=1, broken=1), self.row("both", 8)]
+        doc = compare(self.PREREG, rows)
+        by = {p["metric"]: p for p in doc["predictions"]}
+        self.assertEqual(by["conflicts"]["verdict"], "failed")
+        self.assertEqual(by["trunk broken"]["verdict"], "failed")
+
+    def test_predicted_pattern_holds(self):
+        from collide.vs_prereg import compare
+        rows = [self.row("none", 4, conflicts=1, wasted=0.1), self.row("gate", 4, mc=1, rejected=1, wasted=0.1),
+                self.row("claims", 4, blocked=1000, wasted=0.05), self.row("both", 4, blocked=1000, rejected=1, wasted=0.04),
+                self.row("none", 8, conflicts=3, broken=1, wasted=0.3), self.row("gate", 8, conflicts=3, mc=3, rejected=4, wasted=0.3),
+                self.row("claims", 8, blocked=5000, wasted=0.1), self.row("both", 8, blocked=5000, rejected=2, wasted=0.08)]
+        doc = compare(self.PREREG, rows)
+        by = {p["metric"]: p["verdict"] for p in doc["predictions"]}
+        self.assertEqual(by["conflicts"], "held")
+        self.assertEqual(by["wasted spend"], "held")
+        self.assertEqual(by["blocked time"], "held")
+        self.assertEqual(by["final trunk speedup"], "held")
