@@ -76,6 +76,7 @@ for n in 4 8; do
 done
 ```
 
+`--effort` sets the agents' effort (default `high`).
 `--max-usd-per-agent 5` passes a spending cap to `claude --max-budget-usd`.
 `--check full` makes every merge and landing run the upstream tests too, which
 is slower. `--bench-runs 0` and `--no-final-check` skip the end of cell
@@ -98,7 +99,7 @@ uv run --no-project python -m unittest discover -s tests
 | `summary.json` | the numbers: landed changes, conflicts, rejected landings by reason, check failures, claim denials, blocked edits, blocked time, tokens, `micro_usd_spent`, `micro_usd_wasted`, wall time, final trunk commit, final check, final bench, and one row per agent |
 | `meta.json` | provenance: the command, repository commit and dirty flag, dibs and simon versions and arguments, `claude --version`, the lab baseline, the full prompt, the hook, the price table and its source |
 | `simon-events.jsonl`, `receipts.jsonl` | simon's raw log and its signed receipts, untouched (arms with simon) |
-| `agents/<name>/` | `stream.jsonl` (the agent's whole stream-json transcript), `stderr.log`, `command.json`, `prompt.txt` and `settings.json` (the hook) |
+| `agents/<name>/` | `stream.jsonl` (the agent's whole stream-json transcript), `stderr.log`, `command.json`, `prompt.txt` and `settings.json` (attribution and auto-memory off, plus the hook in arms with claims) |
 | `logs/` | simon, worktree creation, every merge check, the final check and the bench |
 
 ## How it works
@@ -116,6 +117,7 @@ uv run --no-project python -m unittest discover -s tests
    |      '--> stream.jsonl --> Meter: tokens, cost, denials --> POST /v1/cost
    |
    |-- time budget: SIGTERM to the agent's process group, SIGKILL 15 s later
+   |-- memory: macOS pressure sampled every 5 s; 30 s at critical stops the cell
    |
    |-- as each agent finishes, one at a time, in finishing order:
    |      none, claims: commit leftovers, git merge into cell/<run-id>,
@@ -136,6 +138,7 @@ The modules, all standard library:
 - [events.py](collide/events.py) writes events and merges the two logs.
 - [fake_agent.py](collide/fake_agent.py) is the dry run's agent. It makes real edits and goes through the real hook, `dibs land` and `dibs sync`. Agents 0 and 1 (and 4 and 5) aim at the same function on purpose. Agent 3 writes a line that does not compile.
 - [prompt.py](collide/prompt.py) holds the task and the coordination notes.
+- [export.py](collide/export.py) copies finished cells to `results/collide`, rewrites machine paths, runs `simon check-trace` on every trace and keeps the table of cells.
 
 ## Limits, stated plainly
 
@@ -146,11 +149,20 @@ The modules, all standard library:
 - **One seed is one sample.** A cell at N=4 has four agents and a handful of
   merges. Differences between arms need repeats before they mean much.
 - **Agents are not fully isolated from the machine.** Each `claude` runs with
-  `--setting-sources project,local --strict-mcp-config --no-session-persistence`,
-  so it gets no user settings, user hooks or MCP servers. Claude Code may still
+  `--setting-sources project,local --strict-mcp-config --no-session-persistence
+  --effort high` and a settings file that turns off auto-memory and commit
+  attribution. It gets no user settings, user hooks or MCP servers, none of the
+  environment of the session that started the harness, and no API key (it runs
+  on the signed-in plan). It commits under its own name. Claude Code may still
   read the user's own `CLAUDE.md`. That is the same in every arm, but it is
   there. `--bare` and `--safe-mode` would remove it and would also remove the
   dibs hook, so they are not used.
+- **Effort and wording matter more than they look.** In the first real cell,
+  run at the default effort with a prompt that said "about 12 minutes" and
+  "rather than many risky ones", three of four Sonnet agents stopped within
+  ten seconds without a change. That cell was stopped and kept only as a pilot.
+  The prompt now says to use the whole time and try another idea when one
+  fails, and agents run at `--effort high`.
 - **The claims arm ends with plain merges.** It measures what claims alone
   change. Anything that slips past the claims, such as two edits to coupled
   functions, still meets `git merge` and the check after the fact.
