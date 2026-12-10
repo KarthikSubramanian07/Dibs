@@ -1,0 +1,27 @@
+[package]
+name = "dibs-wasm"
+version = "0.1.0"
+description = "Dibs receipt verifier for the browser, compiled to WebAssembly"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["receipt", "ed25519", "blake3", "wasm", "verifier"]
+categories = ["cryptography", "wasm"]
+
+[lib]
+# cdylib is the WebAssembly module. rlib lets the plain Rust layer be tested
+# natively with `cargo test`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Without the default `fast` feature: no precomputed curve tables. Measured on
+# this crate, the tables add about 8.5 kB to the linked module, and the tables
+# do not compress.
+dibs-receipt = { path = "../dibs-receipt", default-features = false }
+js-sys = "0.3"
+serde_json = "1.0"
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Os", "--strip-producers"]
