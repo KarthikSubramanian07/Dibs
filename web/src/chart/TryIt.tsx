@@ -14,7 +14,8 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { AgentTag } from '../components/AgentTag';
 import * as decode from '../protocol/decode';
 import type { HolderRecord } from '../protocol/types';
-import { CROSS_ORIGIN, api } from '../playback/api';
+import { CROSS_ORIGIN } from '../playback/api';
+import { call, errorOf } from '../playback/http';
 import type { ViewState } from '../state/reducer';
 
 interface Seat {
@@ -57,26 +58,6 @@ function saveSeat(seat: Seat | null): void {
   } catch {
     // Storage may be refused. The seat lasts until the page reloads.
   }
-}
-
-async function call(method: string, path: string, body: unknown, token?: string): Promise<{ status: number; data: Record<string, unknown> }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-  const response = await fetch(api(path), { method, headers, body: body === undefined ? null : JSON.stringify(body), signal: AbortSignal.timeout(8000) });
-  const text = await response.text();
-  let data: Record<string, unknown> = {};
-  try {
-    const parsed = JSON.parse(text) as unknown;
-    if (typeof parsed === 'object' && parsed !== null) data = parsed as Record<string, unknown>;
-  } catch {
-    // Not JSON. The status code still says what happened.
-  }
-  return { status: response.status, data };
-}
-
-function errorOf(data: Record<string, unknown>): { code: string; message: string; bag: Record<string, unknown> } {
-  const bag = typeof data['error'] === 'object' && data['error'] !== null ? (data['error'] as Record<string, unknown>) : data;
-  return { code: String(bag['code'] ?? ''), message: String(bag['message'] ?? 'Simon said no.'), bag };
 }
 
 function randomName(): string {

@@ -1,0 +1,477 @@
+/*
+ * Presentation mode: one frame, no navigation, everything larger. Built to
+ * read at 1280 by 720 after a video call has compressed it.
+ */
+
+html[data-present] {
+  font-size: 18px;
+}
+
+.present {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-height: 100dvh;
+  padding: 1.25rem 1.5rem;
+  background: var(--paper);
+}
+
+.present__banner {
+  grid-column: 1 / -1;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.present__banner b {
+  font-weight: 650;
+}
+
+.present__map {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.present__sandbox {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.present__map .mech {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* The code map, at reading size. */
+.present .mech__map {
+  gap: 0.8rem;
+  padding: 1.1rem 1.3rem;
+}
+
+.present .mech__agents {
+  font-size: 0.9rem;
+}
+
+.present .mech__path {
+  font-size: 0.9rem;
+}
+
+.present .mech__fn {
+  min-height: 3.3rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.present .mech__name {
+  font-size: 1rem;
+}
+
+.present .mech__holder {
+  font-size: 0.8rem;
+}
+
+.present .mech__refusal {
+  font-size: 0.8rem;
+}
+
+.present .mech__now {
+  font-size: 0.9rem;
+}
+
+/* The guide: steps, what the newest one did, and the one control. */
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.guide__steps {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.guide__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-3);
+}
+
+.guide__steps li.is-done {
+  color: var(--ink);
+}
+
+.guide__steps li.is-running,
+.guide__steps li[aria-current='step'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.guide__steps li.is-running .guide__mark {
+  color: var(--accent);
+  animation: guide-pulse 1s var(--ease-out) infinite alternate;
+}
+
+.guide__steps li.is-failed {
+  color: var(--bad);
+}
+
+.guide__mark {
+  flex: none;
+}
+
+@keyframes guide-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+.guide__result {
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.1rem;
+}
+
+.guide__card {
+  display: grid;
+  gap: 0.75rem;
+  animation: guide-in 320ms var(--ease-out) both;
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.guide__big {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.guide__text {
+  font-size: 1.1rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.guide__text b,
+.guide__text code {
+  color: var(--ink);
+}
+
+.guide__text code {
+  font-size: 0.95em;
+}
+
+.guide__card--refused .guide__big {
+  color: var(--accent);
+}
+
+.guide__card--failed .guide__big {
+  color: var(--bad);
+}
+
+.guide__card--granted .guide__big,
+.guide__card--landed .guide__big {
+  color: var(--ink);
+}
+
+.guide__stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.guide__stages li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guide__stages li::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-3);
+}
+
+.guide__stages li.is-pending::before {
+  animation: guide-pulse 0.9s var(--ease-out) infinite alternate;
+}
+
+.guide__stages li.is-passed {
+  color: var(--good);
+}
+
+.guide__stages li.is-passed::before {
+  border-color: var(--good);
+  background: var(--good)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3L12.5 5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+
+.guide__ticket {
+  width: 100%;
+  max-width: 100%;
+}
+
+.guide__controls {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.guide__next {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  min-height: 3.8rem;
+  padding-inline: 1.25rem;
+  text-align: left;
+}
+
+.guide__next-label {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.guide__next-label b {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.guide__next-label small {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.guide__next kbd {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--on-accent) 55%, transparent);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.guide__next:disabled {
+  opacity: 1;
+  background: var(--surface);
+  border-color: var(--rule);
+  color: var(--ink-3);
+}
+
+.guide__next:disabled kbd {
+  border-color: var(--rule);
+}
+
+.guide__restart {
+  flex: none;
+  min-height: 3.8rem;
+  padding-inline: 1.1rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .present {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    height: 100dvh;
+  }
+
+  .present__map,
+  .guide {
+    grid-row: 2;
+    min-height: 0;
+  }
+
+  .present:not(.present--recorded) .present__map,
+  .present:not(.present--recorded) .guide {
+    grid-row: 1 / -1;
+  }
+
+  .present__map {
+    overflow: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide__card,
+  .guide__steps li.is-running .guide__mark,
+  .guide__stages li.is-pending::before {
+    animation: none;
+  }
+}
+
+/* Receipts: the ticket large on one side, the verdict and the forge on the other. */
+.present--receipts {
+  align-items: center;
+}
+
+.forgery__ticket {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.forgery__card.ticket {
+  zoom: 1.45;
+  max-width: 22rem;
+}
+
+.forgery {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.forgery__verdict {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  animation: guide-in 260ms var(--ease-out) both;
+}
+
+.forgery__verdict--ok {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+
+/* A forgery is the loudest thing on the page: a solid block in the failure colour. */
+.forgery__verdict--bad {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: #fff;
+}
+
+.forgery__answer {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.forgery__verdict--ok .forgery__answer {
+  color: var(--good);
+}
+
+.forgery__why {
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.forgery__verdict--ok .forgery__why {
+  color: var(--ink-2);
+}
+
+.forgery__facts {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 1rem;
+}
+
+.forgery__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.forgery__facts dt {
+  color: var(--ink-3);
+}
+
+.forgery__facts dd {
+  font-weight: 600;
+}
+
+.forgery__facts dd.is-forged,
+.forgery__facts dd.is-different {
+  color: var(--bad);
+}
+
+.forgery__facts dd.is-same {
+  color: var(--good);
+}
+
+.forgery__controls {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.forgery__forge {
+  flex: 1;
+  min-height: 4rem;
+  font-size: 1.25rem;
+}
+
+.forgery__forge:disabled {
+  opacity: 1;
+  background: var(--surface);
+  border-color: var(--rule);
+  color: var(--ink-3);
+}
+
+.forgery__reset {
+  min-height: 4rem;
+  padding-inline: 1.4rem;
+  font-size: 1.05rem;
+}
+
+@media (min-width: 56rem) {
+  .present--receipts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-inline: 3rem;
+  }
+
+  .present--receipts .forgery__ticket,
+  .present--receipts .forgery {
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
+  .present--receipts.present--recorded .forgery__ticket,
+  .present--receipts.present--recorded .forgery {
+    grid-row: 2;
+  }
+}

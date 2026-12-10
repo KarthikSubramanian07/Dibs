@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { usePresentMode } from '../present/flag';
 import { Link, ROUTES, type RouteInfo } from '../router';
 import { REPO_URL } from '../site';
 import { Wordmark } from './Wordmark';
@@ -39,6 +40,8 @@ interface ShellProps {
 
 export function Shell({ current, children }: ShellProps) {
   const nav = useRef<HTMLElement>(null);
+  // Presentation mode is for the map and the receipts. Anywhere else the flag is ignored.
+  const present = usePresentMode(current === 'chart' || current === 'receipts');
   // On a phone the navigation scrolls sideways. Keep the current page's link in sight.
   useEffect(() => {
     const bar = nav.current;
@@ -46,6 +49,7 @@ export function Shell({ current, children }: ShellProps) {
     if (!bar || !link) return;
     bar.scrollTo({ left: link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2 });
   }, [current]);
+  if (present) return <main id="main">{children}</main>;
   return (
     <>
       <a className="skip" href="#main">

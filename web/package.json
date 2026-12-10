@@ -19,6 +19,7 @@
     "simulate": "node scripts/simulate-run.ts",
     "brand": "node scripts/make-brand-assets.ts",
     "e2e": "playwright test",
+    "e2e:house": "playwright test --config playwright.house.config.ts",
     "screenshots": "node scripts/screenshots.ts",
     "wasm": "sh ../crates/dibs-wasm/build.sh src/wasm/dibs_wasm",
     "check": "pnpm typecheck && pnpm lint && pnpm test",

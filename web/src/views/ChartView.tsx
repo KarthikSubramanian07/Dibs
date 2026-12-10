@@ -22,6 +22,8 @@ import type { RunSummary } from '../data/schema';
 import { prefersReducedMotion, useClock } from '../playback/useClock';
 import { type Live, useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, timelineMarks, useReplayState } from '../playback/useReplay';
+import { usePresentMode } from '../present/flag';
+import { PresentMap } from '../present/PresentMap';
 import { useQueryParam } from '../router';
 import type { ViewState } from '../state/reducer';
 import './chartview.css';
@@ -163,6 +165,10 @@ function LiveBoard({ live, picker }: { live: Live; picker: ReactNode }) {
 }
 
 export function ChartView() {
+  return usePresentMode() ? <PresentMap /> : <MapView />;
+}
+
+function MapView() {
   const [runParam, setRunParam] = useQueryParam('run');
   const [timeParam] = useQueryParam('t');
   const index = useRunIndex();

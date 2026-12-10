@@ -33,7 +33,7 @@ Other commands:
 | `pnpm brand` | Redraws the favicon, the touch icons and the social card from the wordmark. |
 | `pnpm screenshots` | Retakes every picture in `docs/screenshots/` from `dist/`. |
 | `DIBS_URL=http://localhost:7420 pnpm dev` | Proxies `/v1` to a running coordinator, for live mode during development. |
-| `SITE_URL=https://example.org pnpm build` | Sets the address used in canonical links, the social card and the sitemap. |
+| `SITE_URL=https://example.org pnpm build` | Sets the public address used in canonical links, Open Graph, the sitemap, robots.txt and the live-map links. The default is https://dibs-vc.replit.app, set once in `src/origin.ts`. |
 
 ## The views
 
@@ -218,6 +218,39 @@ table of its numbers.
 The app honors `prefers-reduced-motion`: the home replay stands still on a
 busy moment, and tickets, notes and denials appear without movement. Every
 block of the map can be reached with the arrow keys.
+
+## Presentation mode
+
+Two pages have a mode for showing Dibs on a call or a stage, sized to read at
+1280 by 720 after video compression. The navigation is hidden and the type
+is larger.
+
+| Address | What it does |
+| --- | --- |
+| `/map?present=1` | Five steps, one per press of next: join as an agent, call dibs on a function a bot holds and be refused by name, call dibs on a free one, land it through the gate, read its receipt. |
+| `/receipts?present=1` | The newest receipt, checked in the browser, one large "Forge the cost" button that makes the check fail, and Reset. |
+
+Next is the button, the N key, the right arrow, or a message from the page
+that frames this one, from any origin:
+
+```js
+frame.contentWindow.postMessage({ type: 'dibs-present', action: 'next' }, '*');
+```
+
+Restart leaves Simon, which releases every claim, and starts over. The steps
+pick their functions from the live map at the moment they run, and retry
+when the house moves under them: a bot that lets go a moment before the call,
+another visitor who takes the free function first, a lease that ran out
+while the presenter talked, or the house's limit of one landing per visitor
+every 10 seconds. The presenter joins as `visitor-wren`, or a numbered form
+of it when someone else has that name. When no coordinator answers, both
+pages run on the recorded house run under a banner that says so. The pages
+send no `X-Frame-Options` or `frame-ancestors`, so another origin can frame
+them.
+
+`pnpm e2e:house` runs the sequence against a real `simon house`, including two
+presenters at once. It needs Go and the release `dibs` binary (see
+`scripts/house-server.ts`).
 
 ## Screenshots
 

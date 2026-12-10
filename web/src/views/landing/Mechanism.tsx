@@ -11,6 +11,7 @@ import { memo } from 'react';
 import { PASS_STAGES, type PassStage, stageResults } from '../../state/selectors';
 import { describe, shortName } from '../../state/describe';
 import type { Landing, ViewState } from '../../state/reducer';
+import './mechanism.css';
 
 const STAGE_LABEL: Record<PassStage, string> = {
   claims: 'Has dibs',
@@ -108,9 +109,15 @@ interface MechanismProps {
   state: ViewState;
   now: number;
   effectMs: number;
+  /** Show the gate and the newest receipt beside the map. */
+  side?: boolean;
+  /** An agent to pick out: its blocks are outlined and its name is marked in the list. */
+  me?: string | null;
+  /** The word beside that agent's name. */
+  meLabel?: string;
 }
 
-export const Mechanism = memo(function Mechanism({ state, now, effectMs }: MechanismProps) {
+export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = true, me = null, meLabel = 'you' }: MechanismProps) {
   const files = rows(state);
   const refused = new Map<string, string>();
   for (const denial of state.denials) {
@@ -125,13 +132,14 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs }: Mecha
   const held = Object.keys(state.holders).length;
 
   return (
-    <div className="mech">
+    <div className={side ? 'mech' : 'mech mech--solo'}>
       <div className="mech__map">
         <ul className="mech__agents" aria-label="Agents">
           {present.map((name) => (
-            <li key={name} style={agentStyle(state, name)}>
+            <li key={name} style={agentStyle(state, name)} className={name === me ? 'is-me' : undefined}>
               <i aria-hidden="true" />
               {name}
+              {name === me && <span className="mech__you">{meLabel}</span>}
             </li>
           ))}
         </ul>
@@ -145,7 +153,7 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs }: Mecha
               {file.entities.map((entity) => {
                 const claim = state.holders[entity.id];
                 const wanted = refused.get(entity.id);
-                const classes = ['mech__fn', claim ? 'is-held' : '', wanted ? 'is-refused' : '', atGate.has(entity.id) ? 'is-gate' : '', landed.has(entity.id) ? 'is-landed' : '']
+                const classes = ['mech__fn', claim ? 'is-held' : '', wanted ? 'is-refused' : '', atGate.has(entity.id) ? 'is-gate' : '', landed.has(entity.id) ? 'is-landed' : '', me && claim?.agent === me ? 'is-mine' : '']
                   .filter(Boolean)
                   .join(' ');
                 return (
@@ -164,10 +172,12 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs }: Mecha
           </div>
         ))}
       </div>
-      <div className="mech__side">
-        <Gate state={state} landing={landing} />
-        <ReceiptCard state={state} />
-      </div>
+      {side && (
+        <div className="mech__side">
+          <Gate state={state} landing={landing} />
+          <ReceiptCard state={state} />
+        </div>
+      )}
       <p className="mech__now" aria-live="off">
         <span className="mech__line">{lastLine(state)}</span>
         <span className="mech__counts num">
