@@ -17,4 +17,14 @@ export default tseslint.config(
     files: ['scripts/**/*.ts', 'tests/**/*.ts', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // The view state keeps records keyed by entity id. Removing a key from a fresh copy is how an entry leaves one.
+    files: ['src/state/**/*.ts'],
+    rules: { '@typescript-eslint/no-dynamic-delete': 'off' },
+  },
+  {
+    // A test that indexes into a list it has just built may say so.
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
 );
