@@ -46,7 +46,7 @@ export function compareCodePoints(a: string, b: string): number {
   const right = Array.from(b);
   const length = Math.min(left.length, right.length);
   for (let i = 0; i < length; i += 1) {
-    const diff = (left[i] as string).codePointAt(0)! - (right[i] as string).codePointAt(0)!;
+    const diff = ((left[i] as string).codePointAt(0) ?? 0) - ((right[i] as string).codePointAt(0) ?? 0);
     if (diff !== 0) return diff;
   }
   return left.length - right.length;

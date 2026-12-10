@@ -7,11 +7,7 @@
  * font being loaded.
  */
 
-const D = 'M0 0H26A50 50 0 0 1 26 100H0Z';
-const I = 'M92 0H122V100H92Z';
-const B = 'M138 0H176A24 24 0 0 1 176 48A26 26 0 0 1 176 100H138Z';
-const S =
-  'M246 0H292V22H246A8.5 8.5 0 0 0 246 39H262A30.5 30.5 0 0 1 262 100H218V78H262A8.5 8.5 0 0 0 262 61H246A30.5 30.5 0 0 1 246 0Z';
+import { B, D, I, S } from './wordmark-paths';
 
 interface WordmarkProps {
   /** Draw the yellow slot behind the D. */
