@@ -143,6 +143,12 @@ describe('protocol rules in the Dibs arm', () => {
     expect(waiting).toHaveLength(0);
   });
 
+  it('announces the lease in run.start, as simon check-trace requires, and only in the Dibs arm', () => {
+    const lease = (events: DibsEvent[]) => (events[0]?.data as Record<string, unknown> | undefined)?.['lease_ms'];
+    expect(lease(dibs.events)).toBe(120_000);
+    expect(lease(plain.events)).toBeUndefined();
+  });
+
   it('releases a stalled claim when its lease runs out', () => {
     const expired = dibs.events.find((event) => event.type === 'claim.expired')!;
     const granted = [...dibs.events]

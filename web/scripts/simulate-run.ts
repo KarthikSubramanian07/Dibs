@@ -469,7 +469,7 @@ export function simulate(options: SimOptions): SimResult {
   const footprintOf = (sim: AgentSim): FootprintEntry[] => sim.current.map((id) => ({ id, change: 'body' }));
 
   // Opening events.
-  emit('run.start', undefined, undefined, { arm, agents: agentCount, repo: 'larder', trunk });
+  emit('run.start', undefined, undefined, { arm, agents: agentCount, repo: 'larder', trunk, ...(arm === 'dibs' ? { lease_ms: LEASE_MS } : {}) });
   for (const sim of sims) {
     now += int(rand, 150, 600);
     emit('agent.join', sim.name, undefined, { name: sim.name, color: sim.index, model: MODEL });
