@@ -1,0 +1,377 @@
+{
+ "schema": "dibs-tasksurface/prereg/v1",
+ "label": "PREDICTION recorded before the metrics below were computed for all four tasks. Not a measurement.",
+ "recorded_at": "2026-12-10T10:31:09Z",
+ "hypothesis": "How far a team of agents can split one of Replit's optimization tasks is set by the task's own editable surface: how much the code reachable from the task's separately timed workloads overlaps. Tasks whose workloads reach more separate code should have more effective independent workloads and a larger task headcount, and should be the tasks where Replit's published team speedups grow most.",
+ "why_this_test": "The whole-history pair overlap of results/model/capacity.json is nearly the same for the NumPy and Git repositories, so it cannot explain why 32 agents reached about 18.9x on NumPy and stayed near 1.29x on Git. This test measures the benchmark task itself instead of the repository's history.",
+ "what_ran_before_this_file": [
+  "Exploratory: the full pipeline (index, call graph, footprints, every metric below) on the Git task only, to debug it. Git result seen before this file: 7 workloads, 100 surface functions, n_eff_jaccard 1.214, n_eff_spectral 1.235, n_eff_union 1.549, q_team(k=3) 0.121, headcount_50 3.",
+  "Step 1 only on NumPy, SQLite and SQLGlot: surface file and function counts, and a check that every entry name in this file resolves to a surface function (type names such as sqlite3_stmt do not, and ufunc names subtract and abs do not resolve on NumPy because ufuncs are generated at build time). No footprint, overlap, n_eff, q or headcount was computed for these three tasks before this file was committed.",
+  "Counts seen in step 1: surface files and functions (callables): Git 15 and 100; SQLGlot 183 and 3,191; SQLite 229 and 6,985; NumPy 1,007 and 24,711."
+ ],
+ "inputs": {
+  "benchmark": {
+   "repository": "https://github.com/replit/optimization-bench.git",
+   "tag": "optimbench-v1.0.0",
+   "commit": "c119e10b36b824a244ee01aa879b99ebfccf5bc8"
+  },
+  "sources": {
+   "git": {
+    "url": "https://codeload.github.com/git/git/tar.gz/a018953688f1b10bddf91bff8747068f5f4746a4",
+    "sha256": "898ecd505bcec4390b3b7b2c1882509af3f11f3b62c56147d19f01e2a4e81355",
+    "version": "Git 2.56.0 (a018953)"
+   },
+   "sqlite": {
+    "url": "https://codeload.github.com/sqlite/sqlite/tar.gz/57520227c95396ce39ba6ecaac8d475b78dd3964",
+    "sha256": "11e88a37e198edb4895357a160651017da0fe9cf83e4a988503e35d9bb2d97b8",
+    "version": "SQLite 57520227"
+   },
+   "sqlglot": {
+    "url": "https://codeload.github.com/tobymao/sqlglot/tar.gz/5d16fa83bfb8f3582eaffa4b99c7d05a061d8a76",
+    "sha256": "d553b6eddad6e7bdeb55b05a54e722e230b3a0cf2c3ce06cdd8558677d5dadd9",
+    "version": "SQLGlot 30.21.0 (5d16fa8)"
+   },
+   "numpy": {
+    "url": "https://files.pythonhosted.org/packages/95/b0/c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e/numpy-2.5.4.tar.gz",
+    "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a",
+    "version": "NumPy 2.5.4 sdist"
+   }
+  },
+  "published_curves": {
+   "path": "model/data/frontier_headcount.csv",
+   "sha256": "e7cb9cdf8debe08297001d5d6221b4b44a6b05d3e371f4ed151de9dd00aeb4d3"
+  },
+  "code_sha256_at_prereg": {
+   "experiments/tasksurface/tasksurface/graph.py": "cd06738a1caba814898bff0c4b342706125a51dc1936949c90ebfd9b40a25983",
+   "experiments/tasksurface/tasksurface/index.py": "aa3efa1d1d9184aa7d5571abb31294a79d0bc4517b3695d4763f21b1005c0533",
+   "experiments/tasksurface/tasksurface/metrics.py": "6a54911b61488140e5af229abd65acfb2a5c4a971d3d78adb7ee68e8f13d598b",
+   "experiments/tasksurface/tasksurface/run.py": "92087faeed0bc475ee1b2551a2ad5a0119c99ecb6a252d42e4a49ef7956125b5",
+   "experiments/tasksurface/tasksurface/sources.py": "90773c14185dbc52505e152b1b406a042037de9f53e2488e3f0a9b9e179a872f",
+   "experiments/tasksurface/tasksurface/surface.py": "44a22ee6da1d865d3b7055f0e2bd6100030b9fb562ecd4a1e70bcf92b33cbdb0",
+   "experiments/tasksurface/tasksurface/workloads.py": "9cb5e22f77f6fd704d0f996fe862b0dfdd9384fb4fb6a1fbfcbf1512541b8f88"
+  },
+  "dibs_index": "target/release/dibs index --json (tree-sitter C and Python), with the fallback extractors in experiments/tasksurface/tasksurface/index.py for C++, NumPy .src templates, Cython and C definitions tree-sitter misses"
+ },
+ "definitions": {
+  "surface": "The files the task's release.json source_policy allows the agent to edit (judge/source_policy.py allowed(), restated as data), walked over the pinned upstream source. Functions: every callable (C or C++ function, Python function or method, Cython def/cdef/cpdef) defined in those files.",
+  "workloads_primary": "The separately timed units of the pinned task: tests/judge.json performance_units for NumPy (7), SQLite (11) and Git (7); the four equally weighted families of task.json for SQLGlot (4).",
+  "workload_counts_note": "The article reports 13 NumPy and 12 SQLite workloads; the pinned v1.0.0 task times 7 and 11. SQLGlot (4) and Git (7) match. The primary test uses the pinned task, the only definition that can be read from code. Sensitivity variants (reported, not part of the verdict): SQLite with its correctness-only plant-facets batch as a 12th workload; NumPy with one workload per operation in task.json's operations list (15, excluding the two correctness-only batches), a reconstruction and not the article's 13.",
+  "entry_rule": "The entry set of a workload is the set of surface callables named by the calls the protected driver makes inside the timed region (Python-visible names also resolve through C method tables {\"name\", cfunc}), plus, where the library selects an implementation by a fixed string option stated in the task (SQLGlot transpile: read=bigquery, write=duckdb), every callable of the modules that implement that option. SQLite: the sqlite3_* API names in the unit's driver file and the local headers it includes, plus the functions implementing the SQL features its statements name.",
+  "option_pruning_rule": "Where surface code tests a fixed workload option to choose between alternative surface functions, the unchosen alternatives are removed with what is reachable only through them. Identified at function level for Git only (diff algorithm: xdl_do_patience_diff, xdl_do_histogram_diff; whitespace hashing: xdl_hash_record_with_whitespace, xdl_hash_record_verbatim).",
+  "call_graph": "u -> v when v's name occurs as an identifier token in u's body after comments and string literals are blanked; same-file definitions win when a name is defined in the reference's own file, else all same-named definitions are linked; file-scope tables, macros and Python module or class level assignments are pass-through nodes (traversed, not counted); a Python class name links to its __init__, __new__, __post_init__; a C method-table entry {\"name\", cfunc} links the token name to cfunc. Over-approximates (same names, every #if branch, every option branch) and under-approximates (run-time function pointers, getattr with computed names, generated ufunc loops).",
+  "footprint_primary": "R_w = surface callables reachable from the entry set of w in the call graph (full reach).",
+  "footprint_secondary": "Reach limited to 3 call steps from the entry set (pass-through nodes add no depth). Reported, not part of the verdict.",
+  "jaccard": "J(a,b) = |R_a & R_b| / |R_a | R_b|",
+  "shared_share": "|R_a & R_b| / |R_a|",
+  "n_eff_jaccard_PRIMARY": "W / (1 + (W - 1) * mean pairwise J) over the W(W-1)/2 pairs. 1 when all footprints are equal, W when disjoint.",
+  "n_eff_spectral": "W^2 / sum_ij C_ij^2 with C_ij = |R_i & R_j| / sqrt(|R_i| |R_j|) and C_ii = 1 (participation ratio of the overlap matrix).",
+  "n_eff_union": "|union of R_w| / mean |R_w|.",
+  "edit_model": "An agent assigned workload w edits k functions drawn uniformly without replacement from R_w. Primary k = 3 (the per-change footprint assumed in results/model/prereg.json); sensitivity k = 1 and 10.",
+  "q_pair": "P(two agents' edit sets intersect), exact hypergeometric, for workloads a and b.",
+  "q_diff": "Mean q over unordered pairs of distinct workloads (two agents on different workloads).",
+  "q_team_PRIMARY_for_headcount": "Mean q over workload pairs (u, v) drawn independently and uniformly, including u = v (agents assigned to workloads at random).",
+  "headcount": "Largest N with 1 - (1 - q_team)^(N(N-1)/2) <= 0.5: the closed form of model/dibs_model/capacity.py capacity(q, 0.5), applied to q_team with k = 3."
+ },
+ "workloads": {
+  "numpy": {
+   "warm-batch": {
+    "entries": [
+     "quantile",
+     "asarray"
+    ],
+    "driver": "task.py:188 np.asarray(np.quantile(array, **args))"
+   },
+   "interp-equalize": {
+    "entries": [
+     "interp",
+     "reshape"
+    ],
+    "driver": "textio.py _interp_run: np.interp(img.flat, xp, fp).reshape(img.shape)"
+   },
+   "busday-calendar": {
+    "entries": [
+     "busday_count",
+     "busday_offset",
+     "is_busday"
+    ],
+    "driver": "textio.py _busday_run"
+   },
+   "random-dists": {
+    "entries": [
+     "Generator",
+     "PCG64",
+     "binomial",
+     "gamma",
+     "poisson",
+     "normal",
+     "sqrt",
+     "abs"
+    ],
+    "driver": "textio.py _random_run"
+   },
+   "loadtxt-csv": {
+    "entries": [
+     "loadtxt"
+    ],
+    "driver": "textio.py _loadtxt_run"
+   },
+   "datetime-iso": {
+    "entries": [
+     "astype",
+     "subtract"
+    ],
+    "driver": "textio.py _datetime_run: astype('datetime64[ms]'), (de - ds), astype('timedelta64[s]'), astype('datetime64[D]'), astype('S')"
+   },
+   "float-format": {
+    "entries": [
+     "astype"
+    ],
+    "driver": "textio.py _float_run: x64.astype(str), x32.astype(str)"
+   }
+  },
+  "sqlite": {
+   "ranked-documents": {
+    "driver": "search.c",
+    "features": [
+     "sqlite3Fts5Init"
+    ],
+    "sql": "FTS5 MATCH ... ORDER BY rank"
+   },
+   "integrity-check": {
+    "driver": "ichk.c",
+    "features": [
+     "sqlite3Pragma",
+     "sqlite3BtreeIntegrityCheck"
+    ],
+    "sql": "PRAGMA integrity_check"
+   },
+   "tatoeba-create-index": {
+    "driver": "cidx.c",
+    "features": [
+     "sqlite3CreateIndex"
+    ],
+    "sql": "CREATE INDEX x3"
+   },
+   "usgs-geojson-json": {
+    "driver": "usgs.c",
+    "features": [
+     "sqlite3RegisterJsonFunctions",
+     "sqlite3JsonVtabRegister"
+    ],
+    "sql": "->>, json_each, json_group_array, json_object, json_array_length"
+   },
+   "storms-printf-report": {
+    "driver": "storms.c",
+    "features": [
+     "printfFunc",
+     "sqlite3_str_vappendf"
+    ],
+    "sql": "printf(), format()"
+   },
+   "geonames-rtree": {
+    "driver": "rtree.c",
+    "features": [
+     "sqlite3RtreeInit"
+    ],
+    "sql": "R*Tree join"
+   },
+   "decimal-ledger": {
+    "driver": "dec.c",
+    "features": [
+     "sqlite3_decimal_init"
+    ],
+    "sql": "decimal_sum, decimal_mul"
+   },
+   "percentile": {
+    "driver": "pct.c",
+    "features": [
+     "percentStep",
+     "percentFinal",
+     "percentValue",
+     "percentInverse",
+     "percentCompute",
+     "percentSort"
+    ],
+    "sql": "median, percentile, percentile_cont, percentile_disc"
+   },
+   "fkey-cascade": {
+    "driver": "fkc.c",
+    "features": [
+     "sqlite3FkCheck",
+     "sqlite3FkActions",
+     "sqlite3CodeRowTrigger"
+    ],
+    "sql": "DELETE with ON DELETE CASCADE and triggers on a deserialized image"
+   },
+   "gtfs-departure-join": {
+    "driver": "gtfs.c",
+    "features": [
+     "sqlite3WhereBegin",
+     "sqlite3CodeRhsOfIN"
+    ],
+    "sql": "four-way JOIN, NOT IN subquery"
+   },
+   "ghcn-window-series": {
+    "driver": "ghcn.c",
+    "features": [
+     "sqlite3WindowCodeStep",
+     "sqlite3WindowFunctions"
+    ],
+    "sql": "avg/max/sum/rank/ntile/lag OVER windows"
+   }
+  },
+  "sqlglot": {
+   "transpile": {
+    "entries": [
+     "transpile"
+    ],
+    "modules": [
+     "sqlglot/dialects/bigquery.py",
+     "sqlglot/parsers/bigquery.py",
+     "sqlglot/dialects/duckdb.py",
+     "sqlglot/generators/duckdb.py"
+    ],
+    "driver": "child.py: sqlglot.transpile(text, read='bigquery', write='duckdb', ...)"
+   },
+   "optimizer": {
+    "entries": [
+     "parse_one",
+     "normalize_identifiers",
+     "quote_identifiers",
+     "optimize",
+     "sql"
+    ],
+    "modules": [],
+    "driver": "optimizer.py: parse_one, normalize_identifiers, quote_identifiers, optimize(rules=RULES), .sql()"
+   },
+   "lineage": {
+    "entries": [
+     "parse_one",
+     "copy",
+     "qualify",
+     "build_scope",
+     "lineage"
+    ],
+    "modules": [],
+    "driver": "analysis_lineage.py: parse_one, copy, qualify, build_scope, lineage"
+   },
+   "diff": {
+    "entries": [
+     "transpile",
+     "parse_one",
+     "diff"
+    ],
+    "modules": [],
+    "driver": "analysis_diff.py: transpile(read=d, write=d), parse_one, diff"
+   }
+  },
+  "git": {
+   "patch-myers": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "diff-tree --stdin -p --diff-algorithm=myers"
+   },
+   "shortstat-myers": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "diff-tree --stdin --shortstat --diff-algorithm=myers"
+   },
+   "patch-histogram": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "diff-tree --stdin -p --diff-algorithm=histogram"
+   },
+   "patch-ignore-all-space": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_verbatim"
+    ],
+    "driver": "diff-tree --stdin -p --diff-algorithm=myers --ignore-all-space"
+   },
+   "patch-patience": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "diff-tree --stdin -p --diff-algorithm=patience"
+   },
+   "patch-full-context": {
+    "entries": [
+     "xdl_diff"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "diff-tree --stdin -p --diff-algorithm=myers -U32767"
+   },
+   "merge-file": {
+    "entries": [
+     "xdl_merge"
+    ],
+    "banned": [
+     "xdl_do_patience_diff",
+     "xdl_do_histogram_diff",
+     "xdl_hash_record_with_whitespace"
+    ],
+    "driver": "merge-file -p -L ours -L base -L theirs (default algorithm myers)"
+   }
+  }
+ },
+ "prediction": {
+  "derived_from": "Replit's published curves only (model/data/frontier_headcount.csv), Claude models only, because the article reports that Anthropic swarms' speedups tracked how much independent work each codebase offered while OpenAI swarms showed no similar correlation. Two summaries of the curves give the same order: (a) the 32-agent speedup over solo, mean of Opus and Sonnet: NumPy 4.592, SQLite 1.335, SQLGlot 1.211, Git 1.027; (b) the Amdahl contention sigma fitted per curve in results/model/fits.json, mean of Opus and Sonnet: NumPy 0.210, SQLite 0.765, SQLGlot 0.844, Git 0.961 (lower sigma, more parallel). For the record, the mean over all six models of (a) gives the same order: 2.227, 1.156, 1.037, 0.993.",
+  "order_by_effective_independent_workloads": [
+   "numpy",
+   "sqlite",
+   "sqlglot",
+   "git"
+  ],
+  "order_by_headcount": [
+   "numpy",
+   "sqlite",
+   "sqlglot",
+   "git"
+  ],
+  "direction": "First is largest."
+ },
+ "test": {
+  "primary": "Order of the four tasks by n_eff_jaccard (full reach, primary workloads) against the predicted order.",
+  "secondary": "Order by headcount (q_team, k = 3); orders by n_eff_spectral and n_eff_union; Spearman and Kendall rank correlation of n_eff_jaccard and of headcount with (a) and with 1 - sigma of (b).",
+  "verdict_rules": {
+   "holds": "The n_eff_jaccard order equals the predicted order exactly.",
+   "partial": "Not exact, but NumPy is ranked first and Git last (the two tasks the hypothesis was built to separate).",
+   "fails": "NumPy is not first or Git is not last by n_eff_jaccard."
+  },
+  "ties": "Tasks whose n_eff_jaccard agree to 3 decimals count as tied; a tie is not a match for the pair it involves. Headcount ties (integers) are reported as ties.",
+  "chance": "Under a uniformly random order of four tasks: exact match 1/24 (0.0417); NumPy first and Git last 2/24 (0.0833); Spearman >= 0.8 (exact or one adjacent swap) 4/24.",
+  "robustness": "The conclusion is reported for all three n_eff definitions; if they disagree on the order, that is stated.",
+  "not_a_proof": "Four tasks give one ordering. A full match is a consistency check at about the 4% level, not a proof of mechanism."
+ },
+ "validation_plan": "Where feasible, compare static footprints with dynamic ones (functions actually executed by a workload on the baseline code): Git (coverage build of Git 2.56.0, the seven commands on small inputs) and SQLGlot (Python tracing of the four families on public inputs). Agreement (precision, recall, and n_eff from dynamic footprints) is reported; it does not change the verdict.",
+ "post_hoc_rule": "Any analysis choice made after this file is labelled post hoc in the results and never replaces the primary test."
+}
