@@ -59,6 +59,7 @@ OUTCOME = [
     ("conflict", "Conflict", "#d9d9d9"),
     ("error", "Error or time limit", "#6a4ce2"),
 ]
+MIN_TOPICS = 200
 ENGINE_NAME = {"git": "git merge-file", "mergiraf": "Mergiraf", "weave": "weave", "dibs": "dibs"}
 
 
@@ -181,8 +182,9 @@ def fig_pairs(docs: dict[str, dict], out: Path) -> None:
         ax.text(max(adj["p"], rnd["p"]) + 0.01, i, f"{adj['p']:.1%} next to each other, {rnd['p']:.1%} at random",
                 va="center", fontsize=7.5, color=INK)
     ax.set_yticks(range(len(rows)), [f"{r}, {g}" for r, g, _, _ in reversed(rows)])
-    ax.set_xlim(0, max(max(a["p"], b["p"]) for _, _, a, b in rows) * 1.9 + 0.02)
-    ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.02))
+    xmax = max(max(a["p"], b["p"]) for _, _, a, b in rows) * 1.9 + 0.02
+    ax.set_xlim(0, xmax)
+    ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.02 if xmax < 0.16 else 0.05))
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.grid(True, axis="x")
@@ -203,6 +205,9 @@ def main(argv: list[str]) -> int:
     if not docs:
         print(f"no reports in {results}", file=sys.stderr)
         return 1
+    # A collision curve needs a long history; fewer topics than this give
+    # intervals that mean nothing.
+    docs = {r: d for r, d in docs.items() if (d.get("collide") or {}).get("topics", 0) >= MIN_TOPICS}
     for repo, doc in docs.items():
         if doc.get("collide"):
             fig_collisions(repo, doc, out)

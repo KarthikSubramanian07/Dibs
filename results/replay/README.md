@@ -8,7 +8,7 @@ files in this directory. The commands that made them are at the end.
 | File | What it holds |
 | --- | --- |
 | `<repo>.json` | Full report for one repository: provenance, engine outcomes, collision curves, example cases. |
-| `summary.json` | Compact version of all reports. It follows the model loader format `dibs-model/replay-input/v0` (`model/dibs_model/replay.py`) and adds engine tables for the web app. |
+| `summary.json` | Compact version of the git, redis and numpy reports (`curl.json` is left out, see below). It follows the model loader format `dibs-model/replay-input/v0` (`model/dibs_model/replay.py`) and adds engine tables for the web app. |
 | `figures/` | SVG figures drawn by `experiments/replay/analysis/figures.py`. |
 
 ## git.git
@@ -157,6 +157,85 @@ What this says, and what it does not:
 ![Engines on the same files](figures/engines_git.svg)
 ![Neighbouring and random pairs](figures/pairs.svg)
 
+Figures for the other repositories: `figures/collisions_redis.svg`,
+`figures/collisions_numpy.svg`, `figures/engines_redis.svg`,
+`figures/engines_numpy.svg`.
+
+## redis and numpy
+
+The same two measurements on two more histories. Both use the default plan:
+git and dibs on every replayed file, Mergiraf and weave on every file git
+could not merge and a seeded 5 % of the rest.
+
+| | redis | numpy |
+| --- | ---: | ---: |
+| Two-parent merges in the corpus | 1,445 | 10,359 |
+| Merges with a both-changed file | 531 | 1,921 |
+| Both-changed files replayed | 870 of 1,152 | 3,475 of 3,815 |
+| Skipped: deleted on one side / several merge bases | 278 / 4 | 332 / 8 |
+| `git merge-file` agrees with the corpus | 870 of 870 | 3,475 of 3,475 |
+| Mainline topics in the curves | 1,049 (2009 to 2026) | 10,010 (2004 to 2026) |
+
+**Files git could not merge, every engine on every file:**
+
+| Engine | redis: 96 files, clean / matches / differs | numpy: 182 files, clean / matches / differs |
+| --- | --- | --- |
+| Mergiraf | 14 / 12 / 2 | 43 / 23 / 20 |
+| weave | 9 / 4 / 5 | 30 / 18 / 12 |
+| dibs | 12 / 7 / 5 | 12 / 8 / 4 |
+
+**Files git merged cleanly (seeded sample):** on redis (43 files) every
+engine is clean and matches the commit. On numpy (153 files) git and dibs
+are clean on all and match on 152; Mergiraf conflicts on 1 and differs on 4,
+weave conflicts on 3 and differs on 2.
+
+**dibs against git on every replayed file:** redis, no file where git was
+clean and dibs conflicted. numpy, 2 such files, and 6 more where git's
+clean result matched the commit and dibs's did not.
+
+**Collisions:**
+
+| | redis, same file | redis, same function | numpy, same file | numpy, same function |
+| --- | ---: | ---: | ---: | ---: |
+| Pair next to each other (N = 2) | 18.5 % (13.9 to 21.4) | 7.8 % (4.9 to 9.7) | 8.5 % (7.6 to 9.3) | 5.7 % (4.9 to 6.3) |
+| N = 4 | 57.1 % | 26.9 % | 32.4 % | 22.6 % |
+| N = 8 | 93.3 % | 57.5 % | 72.6 % | 57.8 % |
+| Pair drawn at random | 8.2 % | 2.4 % | 1.9 % | 0.8 % |
+
+The function grain helps most on redis, whose busiest files are a few
+large C files (`src/server.c` is touched by 119 of the 1,049 topics,
+`src/module.c` by 103): the pair rate falls from 18.5 % to 7.8 %. On numpy it falls by a third, about as on git.git. On both, git
+itself rarely failed to merge into the main line (24 of 1,049 redis topics,
+16 of 10,010 numpy topics). A likely reason, not measured here, is that
+pull requests are brought up to date before they are merged, so the
+textual conflict column describes the workflow as much as the code.
+
+## curl
+
+curl lands almost everything by rebasing: its history has 24 merges, 2 of
+them with a both-changed file. `curl.json` holds the run, but 24 topics are
+too few for a collision curve (the bootstrap interval collapses to a point),
+so curl is not in `summary.json` or the figures.
+
+## A bug the replay found, and the fix
+
+On the first redis run dibs reported a conflict on 17 files that git merged
+cleanly, all of them `src/redismodule.h`. Redis declares its module API as
+`int REDISMODULE_API_FUNC(RedisModule_Alloc)(size_t bytes);`. The C indexer
+named every such declaration after the macro and told them apart by
+position (`decl:REDISMODULE_API_FUNC~28`), so an insertion on one side
+renumbered every declaration after it, and the line merge rescue then
+refused git's clean result because the merged file seemed to define one
+name too many times. Commit 20edc7b names such declarations after the
+wrapped name (`decl:RedisModule_Alloc`), with an index test and a merge
+test. Rerun with the fix, redis has no such file left, and dibs merges 12
+instead of 10 of the files git could not merge.
+
+Which dibs-core each report used: redis was rerun after 20edc7b. git.git and
+numpy ran on the core before it (the binaries were built from 52acd16); the
+pattern is a C macro idiom, and on git.git all 7 files where git was clean
+and dibs was not are listed in `git.json`, none of them of this shape.
+
 ## Reproduce
 
 Build, then run the two halves and join them (paths as in this checkout;
@@ -172,7 +251,13 @@ $B run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git \
     --out corpus/git/parts/git.collide.json --no-engines --workers 2
 $B combine --out results/replay/git.json \
     --engines corpus/git/parts/git.engines.json --collide corpus/git/parts/git.collide.json
-$B summary --out results/replay/summary.json results/replay/*.json
+for r in redis numpy curl; do
+  $B run --corpus corpus/$r/merges.jsonl --git-dir corpus/$r/work.git \
+      --out results/replay/$r.json --checkpoint corpus/$r/replay-checkpoint.jsonl \
+      --calls corpus/$r/replay-calls.jsonl --workers 2
+done
+$B summary --out results/replay/summary.json \
+    results/replay/git.json results/replay/redis.json results/replay/numpy.json
 uv run --project model python -m dibs_model.replay check results/replay/summary.json
 uv run --project experiments/replay/analysis python experiments/replay/analysis/figures.py results/replay
 ```
