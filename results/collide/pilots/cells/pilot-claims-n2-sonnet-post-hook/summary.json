@@ -1,0 +1,113 @@
+{
+  "run_id": "pilot-claims-n2-sonnet-post-hook",
+  "arm": "claims",
+  "agents": 2,
+  "model": "sonnet",
+  "budget_s": 180,
+  "seed": 3,
+  "dry_run": false,
+  "simulated": false,
+  "landed_changes": 2,
+  "agents_with_work_on_trunk": 2,
+  "agents_with_nothing_on_trunk": 0,
+  "conflicts": 0,
+  "stale_rejections": 0,
+  "check_failures": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 28,
+    "output_tokens": 4241,
+    "cache_read_tokens": 334481,
+    "cache_write_tokens": 36233
+  },
+  "micro_usd_spent": 220846,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "aborted": null,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2518.44,
+    "samples": 10
+  },
+  "cost_sources": [
+    "reported"
+  ],
+  "wall_ms": 70242,
+  "final_trunk": "d840ae2160840728bc6a08752b8b528b7c55d73d",
+  "final_check": null,
+  "final_bench": null,
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 8,
+      "input_tokens": 16,
+      "output_tokens": 2390,
+      "cache_read_tokens": 201304,
+      "cache_write_tokens": 21894,
+      "micro_usd": 131638,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 47291,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "clean",
+        "committed_leftovers": true,
+        "files": [
+          "xdiff/xprepare.c"
+        ],
+        "trunk_before": "babcf6e679290fa490ddf4012e6024a5ab40cc62",
+        "trunk_after": "d840ae2160840728bc6a08752b8b528b7c55d73d"
+      },
+      "is_error": false,
+      "result_text": "I made one small change in `xdiff/xprepare.c`. It passes `check.sh --quick`, but I did not run `bench.sh`, so I can't say how much faster it is, if at all.\n\n`xdl_prepare_ctx` used to decide per line whether to call the verbatim or the whitespace-ignoring hash function. It now decides once before the loop and calls the matching function directly. Output is unchanged. The check built the tree and the golden outputs matched.\n\nI never called dibs on `xdl_prepare_ctx`. Every dibs call failed with \"ca"
+    },
+    {
+      "agent": "a1",
+      "model": "claude-sonnet-5-5",
+      "turns": 6,
+      "input_tokens": 12,
+      "output_tokens": 1851,
+      "cache_read_tokens": 133177,
+      "cache_write_tokens": 14339,
+      "micro_usd": 89208,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 35921,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "clean",
+        "committed_leftovers": false,
+        "files": [
+          "xdiff/xprepare.c"
+        ],
+        "trunk_before": "7542e1c4cd74e997df7846fae116954ed617e83d",
+        "trunk_after": "babcf6e679290fa490ddf4012e6024a5ab40cc62"
+      },
+      "is_error": false,
+      "result_text": "I made one small change and it passes the quick check, but I didn't benchmark it and I didn't get a dibs claim on the function I edited.\n\n**The change:** In `xdl_classify_record` in `xdiff/xprepare.c`, I added a shortcut for the case where no whitespace-ignoring flags are set. It now compares line sizes and runs `memcmp` directly, instead of calling `xdl_recmatch` for every candidate in the hash chain. The whitespace modes still go through `xdl_recmatch` unchanged. It is committed on this branch"
+    }
+  ],
+  "emulations": []
+}

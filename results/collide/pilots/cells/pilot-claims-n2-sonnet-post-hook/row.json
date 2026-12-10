@@ -1,0 +1,74 @@
+{
+  "run_id": "pilot-claims-n2-sonnet-post-hook",
+  "arm": "claims",
+  "agents": 2,
+  "model": "sonnet",
+  "seed": 3,
+  "simulated": false,
+  "budget_s": 180,
+  "wall_ms": 70242,
+  "aborted": null,
+  "conflicts": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "landed_changes": 2,
+  "agents_with_work_on_trunk": 2,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 28,
+    "output_tokens": 4241,
+    "cache_read_tokens": 334481,
+    "cache_write_tokens": 36233
+  },
+  "tokens_total": 374983,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 220846,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "cost_sources": [
+    "reported"
+  ],
+  "final_trunk": "d840ae2160840728bc6a08752b8b528b7c55d73d",
+  "final_trunk_moved": true,
+  "final_build_ok": null,
+  "final_tests_ok": null,
+  "final_check_reason": null,
+  "speedup": null,
+  "speedup_ci95": null,
+  "noise_floor": null,
+  "noise_floor_ci95": null,
+  "bench_verdict": null,
+  "bench_pairs": null,
+  "machine_busy": null,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2518.44,
+    "samples": 10
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 28 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 24 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "dir": "cells/pilot-claims-n2-sonnet-post-hook"
+}

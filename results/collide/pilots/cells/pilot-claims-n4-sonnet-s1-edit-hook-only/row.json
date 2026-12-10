@@ -1,0 +1,80 @@
+{
+  "run_id": "claims-n4-sonnet-s1",
+  "arm": "claims",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 1,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 86739,
+  "aborted": null,
+  "conflicts": 2,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "landed_changes": 2,
+  "agents_with_work_on_trunk": 2,
+  "claim_denials": 1,
+  "edits_blocked": 1,
+  "blocked_ms_total": 56421,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 82,
+    "output_tokens": 16396,
+    "cache_read_tokens": 1181958,
+    "cache_write_tokens": 96798
+  },
+  "tokens_total": 1295234,
+  "tokens_wasted": {
+    "input_tokens": 50,
+    "output_tokens": 10774,
+    "cache_read_tokens": 755382,
+    "cache_write_tokens": 55326
+  },
+  "tokens_wasted_total": 821532,
+  "micro_usd_spent": 669513,
+  "micro_usd_wasted": 404683,
+  "wasted_share": 0.6044,
+  "cost_sources": [
+    "reported"
+  ],
+  "final_trunk": "b0b6e3ce8a5f7c9355fb7d5fed90bba07f0b5c59",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 1.0503,
+  "speedup_ci95": [
+    0.8857,
+    1.123
+  ],
+  "noise_floor": 0.9716,
+  "noise_floor_ci95": [
+    0.866,
+    1.0937
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 5,
+  "machine_busy": true,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2441.38,
+    "samples": 17
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 45 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 39 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "dir": "cells/pilot-claims-n4-sonnet-s1-edit-hook-only"
+}

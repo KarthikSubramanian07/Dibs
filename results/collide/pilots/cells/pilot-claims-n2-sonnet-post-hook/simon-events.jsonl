@@ -1,0 +1,24 @@
+{"seq":1,"ts":"2026-12-10T10:15:09.926Z","type":"run.start","data":{"ablation":"no-gate","agents":0,"arm":"dibs","branch":"cell/pilot-claims-n2-sonnet-post-hook","budget_micro_usd":0,"check":"true","check_required":false,"claims_required":true,"lease_ms":120000,"repo":"trunk.git","trunk":"7542e1c4cd74e997df7846fae116954ed617e83d"}}
+{"seq":2,"ts":"2026-12-10T10:15:14.244Z","type":"agent.join","agent":"a0","data":{"color":0,"model":"sonnet","name":"a0"}}
+{"seq":3,"ts":"2026-12-10T10:15:14.244Z","type":"agent.join","agent":"a1","data":{"color":1,"model":"sonnet","name":"a1"}}
+{"seq":4,"ts":"2026-12-10T10:15:29.384Z","type":"cost.sample","agent":"a0","data":{"model":"claude-sonnet-5-5","input_tokens":12,"output_tokens":46,"cache_read_tokens":135861,"micro_usd":59398,"wall_ms":15136}}
+{"seq":5,"ts":"2026-12-10T10:15:29.385Z","type":"cost.sample","agent":"a1","data":{"model":"claude-sonnet-5-5","input_tokens":8,"output_tokens":37,"cache_read_tokens":79727,"micro_usd":40566,"wall_ms":15134}}
+{"seq":6,"ts":"2026-12-10T10:15:43.953Z","type":"claim.granted","agent":"a1","entities":["xdiff/xprepare.c#fn:xdl_classify_record"],"data":{"intent":"editing xdiff/xprepare.c","lease_ms":120000}}
+{"seq":7,"ts":"2026-12-10T10:15:43.954Z","type":"edit","agent":"a1","entities":["xdiff/xprepare.c#fn:xdl_classify_record"],"data":{"added":0,"entity":"xdiff/xprepare.c#fn:xdl_classify_record","path":"xdiff/xprepare.c","removed":0}}
+{"seq":8,"ts":"2026-12-10T10:15:44.524Z","type":"cost.sample","agent":"a0","data":{"model":"claude-sonnet-5-5","input_tokens":14,"output_tokens":54,"cache_read_tokens":167255,"micro_usd":69258,"wall_ms":30276}}
+{"seq":9,"ts":"2026-12-10T10:15:44.525Z","type":"cost.sample","agent":"a1","data":{"model":"claude-sonnet-5-5","input_tokens":8,"output_tokens":37,"cache_read_tokens":79727,"micro_usd":40566,"wall_ms":30274}}
+{"seq":10,"ts":"2026-12-10T10:15:50.183Z","type":"cost.sample","agent":"a1","data":{"model":"claude-sonnet-5-5","input_tokens":12,"output_tokens":1851,"cache_read_tokens":133177,"micro_usd":89208,"wall_ms":35921}}
+{"seq":11,"ts":"2026-12-10T10:15:57.721Z","type":"claim.granted","agent":"a0","entities":["xdiff/xprepare.c#fn:xdl_prepare_ctx"],"data":{"intent":"editing xdiff/xprepare.c","lease_ms":120000}}
+{"seq":12,"ts":"2026-12-10T10:15:57.722Z","type":"claim.headsup","agent":"a0","entities":["xdiff/xprepare.c#fn:xdl_prepare_ctx"],"data":{"coupled":"xdiff/xprepare.c#fn:xdl_classify_record","holder":"a1","intent":"editing xdiff/xprepare.c"}}
+{"seq":13,"ts":"2026-12-10T10:15:57.722Z","type":"claim.headsup","agent":"a1","entities":["xdiff/xprepare.c#fn:xdl_classify_record"],"data":{"coupled":"xdiff/xprepare.c#fn:xdl_prepare_ctx","holder":"a0","intent":"editing xdiff/xprepare.c"}}
+{"seq":14,"ts":"2026-12-10T10:15:57.725Z","type":"edit","agent":"a0","entities":["xdiff/xprepare.c#fn:xdl_prepare_ctx"],"data":{"added":0,"entity":"xdiff/xprepare.c#fn:xdl_prepare_ctx","path":"xdiff/xprepare.c","removed":0}}
+{"seq":15,"ts":"2026-12-10T10:15:59.728Z","type":"cost.sample","agent":"a0","data":{"model":"claude-sonnet-5-5","input_tokens":14,"output_tokens":54,"cache_read_tokens":167255,"micro_usd":69258,"wall_ms":45469}}
+{"seq":16,"ts":"2026-12-10T10:15:59.731Z","type":"cost.sample","agent":"a1","data":{"model":"claude-sonnet-5-5","input_tokens":12,"output_tokens":1851,"cache_read_tokens":133177,"micro_usd":89208,"wall_ms":35921}}
+{"seq":17,"ts":"2026-12-10T10:16:07.533Z","type":"cost.sample","agent":"a1","data":{"model":"claude-sonnet-5-5","input_tokens":12,"output_tokens":1851,"cache_read_tokens":133177,"micro_usd":89208,"wall_ms":35921}}
+{"seq":18,"ts":"2026-12-10T10:16:07.534Z","type":"claim.released","agent":"a1","entities":["xdiff/xprepare.c#fn:xdl_classify_record"],"data":{}}
+{"seq":19,"ts":"2026-12-10T10:16:07.536Z","type":"agent.leave","agent":"a1","data":{"color":1,"model":"sonnet","name":"a1"}}
+{"seq":20,"ts":"2026-12-10T10:16:07.536Z","type":"cost.sample","agent":"a0","data":{"model":"claude-sonnet-5-5","input_tokens":16,"output_tokens":2390,"cache_read_tokens":201304,"micro_usd":131638,"wall_ms":47291}}
+{"seq":21,"ts":"2026-12-10T10:16:24.485Z","type":"cost.sample","agent":"a0","data":{"model":"claude-sonnet-5-5","input_tokens":16,"output_tokens":2390,"cache_read_tokens":201304,"micro_usd":131638,"wall_ms":47291}}
+{"seq":22,"ts":"2026-12-10T10:16:24.487Z","type":"claim.released","agent":"a0","entities":["xdiff/xprepare.c#fn:xdl_prepare_ctx"],"data":{}}
+{"seq":23,"ts":"2026-12-10T10:16:24.487Z","type":"agent.leave","agent":"a0","data":{"color":0,"model":"sonnet","name":"a0"}}
+{"seq":24,"ts":"2026-12-10T10:16:24.507Z","type":"run.end","data":{"ablation":"no-gate","agents":0,"arm":"dibs","branch":"cell/pilot-claims-n2-sonnet-post-hook","check_required":false,"claims_required":true,"receipts":0,"repo":"trunk.git","trunk":"7542e1c4cd74e997df7846fae116954ed617e83d"}}

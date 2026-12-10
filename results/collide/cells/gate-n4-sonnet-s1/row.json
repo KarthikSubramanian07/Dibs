@@ -1,0 +1,82 @@
+{
+  "run_id": "gate-n4-sonnet-s1",
+  "arm": "gate",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 1,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 154409,
+  "aborted": null,
+  "conflicts": 0,
+  "rejected_landings": 2,
+  "rejected_by_reason": {
+    "stale": 2
+  },
+  "trunk_broken": 0,
+  "landed_changes": 4,
+  "agents_with_work_on_trunk": 4,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 100,
+    "output_tokens": 17311,
+    "cache_read_tokens": 1598457,
+    "cache_write_tokens": 110892
+  },
+  "tokens_total": 1726760,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 776724,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "cost_sources": [
+    "reported"
+  ],
+  "final_trunk": "074ac3d3d4633ed9ebfb91e107e8ad151db8f563",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 1.0249,
+  "speedup_ci95": [
+    0.8657,
+    1.1054
+  ],
+  "noise_floor": 0.9921,
+  "noise_floor_ci95": [
+    0.9282,
+    1.1236
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 5,
+  "machine_busy": true,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2390.44,
+    "samples": 30
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 65 events, 1 runs, 4 landed, 2 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 65 events, 1 runs, 4 landed, 2 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "dir": "cells/gate-n4-sonnet-s1"
+}

@@ -1,0 +1,445 @@
+{
+  "schema": "dibs-collide/vs-prereg/v1",
+  "prereg": "results/model/prereg.json",
+  "prereg_recorded_at": "2026-12-10T09:38:19Z",
+  "rules": "Compare what the cells measured with what results/model/prereg.json\npredicted before any cell ran, and write results/collide/vs_prereg.json.\n\nEvery check below is a fixed rule written from the prediction's own\n\"direction\" and \"counts_against\" text. A check is \"held\", \"failed\", or\n\"untestable\" (the cells it needs did not run). A prediction's verdict:\n\n- failed: a counts_against rule fired, or a direction check failed at\n  every N where it could be tested;\n- held: every direction check that could be tested held, and no\n  counts_against rule fired, with data at both N;\n- inconclusive: anything else, including a prediction whose checks need\n  N=8 when only N=4 ran.\n\nSizes (the numeric ranges) are reported next to the observation but never\ndecide a verdict: prereg.json itself says a single cell cannot refute a\nsize. Cells from dry runs are ignored. When an (arm, N) has several seeds,\nthe mean is used and the count is shown.",
+  "cells_used": [
+    "none-n4-sonnet-s1",
+    "claims-n4-sonnet-s1",
+    "gate-n4-sonnet-s1",
+    "both-n4-sonnet-s1"
+  ],
+  "cells_aborted_and_left_out": [],
+  "team_sizes_run": [
+    4
+  ],
+  "predictions": [
+    {
+      "metric": "conflicts",
+      "prediction": {
+        "none": "N=4: about 0.2 to 0.7; N=8: about 1.1 to 2.6",
+        "gate": "about the same as none at the same N (the gate does not prevent overlap, it only refuses it at landing)",
+        "claims": "at most 1 at either N; most overlaps become blocked edits instead",
+        "both": "at most 1 at either N"
+      },
+      "direction": "claims and both have fewer conflicts than none and gate at N=8; conflicts in none rise faster than N from 4 to 8",
+      "counts_against": "claims or both at N=8 with as many conflicts as none at N=8; or none at N=8 with no conflicts at all",
+      "observation": {
+        "none N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "claims N=4": {
+          "value": 1,
+          "cells": 1
+        },
+        "gate N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "both N=4": {
+          "value": 0,
+          "cells": 1
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "claims and both have fewer conflicts than none and gate at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "conflicts in none rise faster than N from 4 to 8 (more than double)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims or both at N=8 with as many conflicts as none at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "none at N=8 with no conflicts at all",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "rejected landings",
+      "prediction": {
+        "none": "not applicable (no gate)",
+        "claims": "not applicable (no gate)",
+        "gate": "merge_conflict rejections about as many as conflicts in none (N=4: 0.2 to 0.7; N=8: 1.1 to 2.6); stale and check_failed rejections on top, with no size predicted: they depend on how often agents sync and how often they break the output, which the model does not cover",
+        "both": "fewer merge_conflict rejections than gate; stale and check_failed about the same as gate"
+      },
+      "direction": "both <= gate in merge_conflict rejections at each N; rejections grow with N in both gate arms",
+      "counts_against": "both with more merge_conflict rejections than gate at N=8",
+      "observation": {
+        "all reasons": {
+          "none N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "claims N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "gate N=4": {
+            "value": 2,
+            "cells": 1
+          },
+          "both N=4": {
+            "value": 0,
+            "cells": 1
+          }
+        },
+        "merge_conflict": {
+          "none N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "claims N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "gate N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "both N=4": {
+            "value": 0,
+            "cells": 1
+          }
+        },
+        "by reason per cell": {
+          "gate-n4-sonnet-s1": {
+            "stale": 2
+          },
+          "both-n4-sonnet-s1": {}
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "both <= gate in merge_conflict rejections at N=4",
+          "result": "held",
+          "detail": "both 0, gate 0"
+        },
+        {
+          "claim": "both <= gate in merge_conflict rejections at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "rejections grow with N in gate",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "rejections grow with N in both",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "both with more merge_conflict rejections than gate at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "trunk broken",
+      "prediction": {
+        "none": "at least one at N=8 is likely",
+        "claims": "at least one at N=8 is likely; claims do not test anything",
+        "gate": "zero, by construction",
+        "both": "zero, by construction"
+      },
+      "direction": "this is a property of the gate, not a model prediction",
+      "counts_against": "any broken trunk in gate or both is a bug, not a miss of the model",
+      "observation": {
+        "none N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "claims N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "gate N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "both N=4": {
+          "value": 0,
+          "cells": 1
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "at least one broken trunk in none at N=8 (predicted likely, not certain)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "no broken trunk in gate or both (a broken one is a bug)",
+          "result": "not triggered",
+          "detail": "gate-n4-sonnet-s1 0, both-n4-sonnet-s1 0"
+        }
+      ],
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "wasted spend",
+      "prediction": {
+        "none": "N=8: roughly 13% to 32% from conflicts alone, plus agents whose change fails the check",
+        "gate": "about the same as none",
+        "claims": "lower than none at N=8, but not zero: a blocked agent may find nothing else worth doing in 15 files",
+        "both": "lowest of the four at N=8"
+      },
+      "direction": "wasted share is higher at N=8 than at N=4 in every arm",
+      "counts_against": "a lower wasted share at N=8 than at N=4 in none or gate",
+      "observation": {
+        "none N=4": {
+          "value": 0.0,
+          "cells": 1
+        },
+        "claims N=4": {
+          "value": 0.2354,
+          "cells": 1
+        },
+        "gate N=4": {
+          "value": 0.0,
+          "cells": 1
+        },
+        "both N=4": {
+          "value": 0.2804,
+          "cells": 1
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "wasted share higher at N=8 than at N=4 in none",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "wasted share higher at N=8 than at N=4 in claims",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "wasted share higher at N=8 than at N=4 in gate",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "wasted share higher at N=8 than at N=4 in both",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "claims lower than none at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "both lowest of the four at N=8",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "a lower wasted share at N=8 than at N=4 in none",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "a lower wasted share at N=8 than at N=4 in gate",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "blocked time",
+      "prediction": {
+        "none": "zero (no claims)",
+        "gate": "zero (no claims)",
+        "claims": "positive at both N; total blocked time at N=8 about 4.7 times that at N=4 (the ratio of expected overlapping pairs)",
+        "both": "as claims"
+      },
+      "direction": "grows faster than N, roughly with the number of pairs",
+      "counts_against": "total blocked time at N=8 less than twice that at N=4 in both claims and both",
+      "observation": {
+        "none N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "claims N=4": {
+          "value": 101708,
+          "cells": 1
+        },
+        "gate N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "both N=4": {
+          "value": 60845,
+          "cells": 1
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "blocked time is zero in none",
+          "result": "held",
+          "detail": "0"
+        },
+        {
+          "claim": "blocked time is zero in gate",
+          "result": "held",
+          "detail": "0"
+        },
+        {
+          "claim": "blocked time positive in claims at both N",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "blocked time positive in both at both N",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "blocked time grows faster than N in claims (N=8 more than twice N=4)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "blocked time grows faster than N in both (N=8 more than twice N=4)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "total blocked time at N=8 less than twice that at N=4 in both claims and both",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "final trunk speedup",
+      "prediction": {
+        "all arms": "N=8 not clearly faster than N=4 (inside the lab's noise floor)"
+      },
+      "direction": "flat in N",
+      "counts_against": "N=8 faster than N=4 by more than the noise floor in claims or both but not in none (that would mean coordination raised throughput, which the cautious reading says it cannot do here)",
+      "observation": {
+        "speedup": {
+          "none N=4": {
+            "value": 0.9022,
+            "cells": 1
+          },
+          "claims N=4": {
+            "value": 0.9879,
+            "cells": 1
+          },
+          "gate N=4": {
+            "value": 1.0249,
+            "cells": 1
+          },
+          "both N=4": {
+            "value": 1.0582,
+            "cells": 1
+          }
+        },
+        "per cell": {
+          "none-n4-sonnet-s1": {
+            "speedup": 0.9022,
+            "ci95": [
+              0.8749,
+              1.0225
+            ],
+            "noise_floor": 0.9568,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "claims-n4-sonnet-s1": {
+            "speedup": 0.9879,
+            "ci95": [
+              0.853,
+              1.0918
+            ],
+            "noise_floor": 1.0609,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "gate-n4-sonnet-s1": {
+            "speedup": 1.0249,
+            "ci95": [
+              0.8657,
+              1.1054
+            ],
+            "noise_floor": 0.9921,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "both-n4-sonnet-s1": {
+            "speedup": 1.0582,
+            "ci95": [
+              0.9028,
+              1.1842
+            ],
+            "noise_floor": 1.1299,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          }
+        }
+      },
+      "direction_checks": [
+        {
+          "claim": "N=8 not clearly faster than N=4 in none (the N=8 interval does not clear the N=4 interval)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "N=8 not clearly faster than N=4 in claims (the N=8 interval does not clear the N=4 interval)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "N=8 not clearly faster than N=4 in gate (the N=8 interval does not clear the N=4 interval)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        },
+        {
+          "claim": "N=8 not clearly faster than N=4 in both (the N=8 interval does not clear the N=4 interval)",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "N=8 clearly faster than N=4 in claims or both but not in none",
+          "result": "untestable",
+          "detail": "a cell it needs did not run"
+        }
+      ],
+      "verdict": "inconclusive"
+    }
+  ],
+  "summary": {
+    "held": 0,
+    "failed": 0,
+    "inconclusive": 6
+  }
+}

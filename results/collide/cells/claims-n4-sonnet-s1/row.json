@@ -1,0 +1,80 @@
+{
+  "run_id": "claims-n4-sonnet-s1",
+  "arm": "claims",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 1,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 134778,
+  "aborted": null,
+  "conflicts": 1,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "landed_changes": 3,
+  "agents_with_work_on_trunk": 3,
+  "claim_denials": 3,
+  "edits_blocked": 5,
+  "blocked_ms_total": 101708,
+  "blocked_ms_simon": 36304,
+  "tokens": {
+    "input_tokens": 90,
+    "output_tokens": 18307,
+    "cache_read_tokens": 1407677,
+    "cache_write_tokens": 115455
+  },
+  "tokens_total": 1541529,
+  "tokens_wasted": {
+    "input_tokens": 24,
+    "output_tokens": 4566,
+    "cache_read_tokens": 356914,
+    "cache_write_tokens": 25905
+  },
+  "tokens_wasted_total": 387409,
+  "micro_usd_spent": 785837,
+  "micro_usd_wasted": 185019,
+  "wasted_share": 0.2354,
+  "cost_sources": [
+    "reported"
+  ],
+  "final_trunk": "7a2a84ad7bbdc56b60833c13f5ee0d5f3391d44b",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 0.9879,
+  "speedup_ci95": [
+    0.853,
+    1.0918
+  ],
+  "noise_floor": 1.0609,
+  "noise_floor_ci95": [
+    0.8686,
+    1.1306
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 5,
+  "machine_busy": true,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2510.44,
+    "samples": 24
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 103 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 96 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "dir": "cells/claims-n4-sonnet-s1"
+}

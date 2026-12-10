@@ -1,0 +1,86 @@
+{
+  "run_id": "pilot-none-n1-sonnet-attribution",
+  "arm": "none",
+  "agents": 1,
+  "model": "sonnet",
+  "budget_s": 180,
+  "seed": 2,
+  "dry_run": false,
+  "simulated": false,
+  "landed_changes": 1,
+  "agents_with_work_on_trunk": 1,
+  "agents_with_nothing_on_trunk": 0,
+  "conflicts": 0,
+  "stale_rejections": 0,
+  "check_failures": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 24,
+    "output_tokens": 3833,
+    "cache_read_tokens": 356000,
+    "cache_write_tokens": 25912
+  },
+  "micro_usd_spent": 177626,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "aborted": null,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2465.38,
+    "samples": 10
+  },
+  "cost_sources": [
+    "reported"
+  ],
+  "wall_ms": 65458,
+  "final_trunk": "668defe8165cc71aed4afe0475e16ce1f4797d48",
+  "final_check": null,
+  "final_bench": null,
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 3833,
+      "cache_read_tokens": 356000,
+      "cache_write_tokens": 25912,
+      "micro_usd": 177626,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 49478,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "clean",
+        "committed_leftovers": false,
+        "files": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h"
+        ],
+        "trunk_before": "7542e1c4cd74e997df7846fae116954ed617e83d",
+        "trunk_after": "668defe8165cc71aed4afe0475e16ce1f4797d48"
+      },
+      "is_error": false,
+      "result_text": "I made one speed-up to the Myers diff inner loops, and `check.sh --quick` passes. I did not run `bench.sh`, so I have no timing numbers.\n\n**What changed.** The comparison loops in `xdl_split` and `xdl_recs_cmp` used to look up each line's hash through two arrays: first `reference_index`, then the 24-byte `recs` entry. I added a compact array, `ref_hash`, that sits next to `reference_index` and holds each kept line's hash directly. The loops now do one lookup into a small array instead of two, wh"
+    }
+  ],
+  "emulations": []
+}
