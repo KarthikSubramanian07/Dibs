@@ -1,0 +1,676 @@
+// Package coord is the coordinator: every operation of PROTOCOL section 9 as
+// a plain Go method, with no transport in it.
+//
+// The HTTP API in package api is a thin layer over a Coordinator. The MCP
+// endpoint, when it is written, will be another thin layer over the same
+// methods. Nothing that decides who may do what lives in a transport.
+package coord
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/KarthikSubramanian07/Dibs/maitred/claims"
+	"github.com/KarthikSubramanian07/Dibs/maitred/core"
+	"github.com/KarthikSubramanian07/Dibs/maitred/cost"
+	"github.com/KarthikSubramanian07/Dibs/maitred/coupling"
+	"github.com/KarthikSubramanian07/Dibs/maitred/entity"
+	"github.com/KarthikSubramanian07/Dibs/maitred/events"
+	"github.com/KarthikSubramanian07/Dibs/maitred/pass"
+	"github.com/KarthikSubramanian07/Dibs/maitred/receipt"
+)
+
+// Error codes that a transport maps to its own status codes.
+const (
+	BadRequest        = "bad_request"
+	AgentExists       = "agent_exists"
+	LandingInProgress = "landing_in_progress"
+)
+
+// Error is a request the coordinator refuses for a reason the caller can
+// act on.
+type Error struct {
+	Code    string
+	Message string
+}
+
+func (e *Error) Error() string { return e.Message }
+
+func badRequest(format string, args ...any) *Error {
+	return &Error{Code: BadRequest, Message: fmt.Sprintf(format, args...)}
+}
+
+// Limits on request sizes. They keep one confused agent from filling the
+// event log.
+const (
+	MaxEntities = 256
+	MaxText     = 2000
+)
+
+// Options is what a Coordinator is built from.
+type Options struct {
+	// Pass configures the landing gate, including the repository, the
+	// trunk branch and the check.
+	Pass pass.Config
+	// Lease is how long a claim lasts without activity from its holder.
+	Lease time.Duration
+	// Core answers index and footprint questions.
+	Core core.Core
+	// Ledger stores the receipts.
+	Ledger *receipt.Ledger
+	// Events is the event log.
+	Events *events.Log
+	// Now is the clock. Nil means time.Now.
+	Now func() time.Time
+}
+
+// Agent is one participant.
+type Agent struct {
+	Name   string    `json:"agent"`
+	Model  string    `json:"model"`
+	Color  int       `json:"color"`
+	Joined time.Time `json:"joined"`
+}
+
+// Coordinator holds the state of one repository's team of agents.
+type Coordinator struct {
+	now    func() time.Time
+	lease  time.Duration
+	core   core.Core
+	events *events.Log
+	ledger *receipt.Ledger
+	meter  *cost.Meter
+	table  *claims.Table
+	gate   *pass.Gate
+	branch string
+	repo   string
+	check  string
+
+	mu     sync.RWMutex
+	agents map[string]*Agent
+	tokens map[[sha256.Size]byte]string
+	joined int
+	trunk  string
+	index  *core.Index
+	byID   map[string]core.Entity
+}
+
+// New builds a coordinator, indexes the trunk and announces the run.
+func New(ctx context.Context, opts Options) (*Coordinator, error) {
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	if opts.Lease <= 0 {
+		opts.Lease = 120 * time.Second
+	}
+	opts.Pass.Now = opts.Now
+	c := &Coordinator{
+		now: opts.Now, lease: opts.Lease, core: opts.Core,
+		events: opts.Events, ledger: opts.Ledger, meter: cost.NewMeter(),
+		branch: opts.Pass.Trunk, check: opts.Pass.Check,
+		// Only the name of the directory goes into events. Recorded runs
+		// get published, and a full path says more about the machine
+		// than about the run.
+		repo:   filepath.Base(opts.Pass.Repo),
+		agents: map[string]*Agent{},
+		tokens: map[[sha256.Size]byte]string{},
+		index:  &core.Index{},
+		byID:   map[string]core.Entity{},
+	}
+	c.table = claims.New(opts.Lease, opts.Now, c.observe)
+
+	gate, err := pass.New(ctx, opts.Pass, opts.Core, c.table, opts.Ledger, opts.Events, c.meter)
+	if err != nil {
+		return nil, err
+	}
+	c.gate = gate
+	gate.AfterAdvance = c.reindex
+
+	trunk, err := gate.Trunk(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c.events.Append(events.RunStart, "", nil, map[string]any{
+		"arm": "dibs", "repo": c.repo, "trunk": c.branch, "trunk_commit": trunk,
+		"check": c.check, "lease_ms": c.lease.Milliseconds(), "agents": 0,
+	})
+	c.reindex(ctx, trunk)
+	return c, nil
+}
+
+// Close announces the end of the run.
+func (c *Coordinator) Close() {
+	c.mu.RLock()
+	trunk, agents := c.trunk, len(c.agents)
+	c.mu.RUnlock()
+	last, _ := c.ledger.Last()
+	c.events.Append(events.RunEnd, "", nil, map[string]any{
+		"arm": "dibs", "repo": c.repo, "trunk": c.branch, "trunk_commit": trunk,
+		"agents": agents, "receipts": last.Seq,
+	})
+}
+
+// Run expires leases on time until ctx is done. Expiry does not depend on
+// it: every operation sweeps before it reads the table. Run only makes sure
+// that the claim.expired event goes out when the lease ends and not when
+// the next request happens to arrive.
+func (c *Coordinator) Run(ctx context.Context, every time.Duration) {
+	ticker := time.NewTicker(every)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			c.table.Sweep()
+		}
+	}
+}
+
+// Sweep expires leases that have run out. Tests with a manual clock call it
+// in place of Run.
+func (c *Coordinator) Sweep() { c.table.Sweep() }
+
+// observe turns the claim table's transitions into events. The table calls
+// it with its lock held, so the events are in the order of the changes.
+func (c *Coordinator) observe(tr claims.Transition) {
+	switch tr.Kind {
+	case claims.GrantedKind:
+		data := map[string]any{"intent": tr.Intent, "lease_ms": c.lease.Milliseconds()}
+		if tr.FromQueue {
+			data["queued"] = true
+		}
+		c.events.Append(events.ClaimGranted, tr.Agent, tr.Entities, data)
+		for _, h := range tr.HeadsUp {
+			// The event belongs to the agent that is being warned.
+			c.events.Append(events.ClaimHeadsUp, h.Agent, []string{h.Coupled}, map[string]any{
+				"coupled": h.Coupled, "holder": h.Agent,
+				"entity": h.Entity, "by": tr.Agent, "intent": tr.Intent,
+			})
+		}
+	case claims.QueuedKind:
+		c.events.Append(events.ClaimQueued, tr.Agent, tr.Entities, map[string]any{"intent": tr.Intent})
+	case claims.ReleasedKind:
+		c.events.Append(events.ClaimReleased, tr.Agent, tr.Entities, waitingData(tr))
+	case claims.ExpiredKind:
+		c.events.Append(events.ClaimExpired, tr.Agent, tr.Entities, waitingData(tr))
+	}
+}
+
+// waitingData marks events about a queued request, whose entities were
+// wanted and not held.
+func waitingData(tr claims.Transition) any {
+	if tr.Waiting {
+		return map[string]any{"queued": true}
+	}
+	return nil
+}
+
+// reindex rebuilds the entity index from the trunk. If that fails, the old
+// index stays in use and an event says so: stale suggestions are better
+// than none, and claims do not depend on the index at all.
+func (c *Coordinator) reindex(ctx context.Context, trunk string) {
+	idx, err := c.core.Index(ctx, trunk)
+	c.mu.Lock()
+	c.trunk = trunk
+	if err == nil {
+		c.index = idx
+		c.byID = make(map[string]core.Entity, len(idx.Entities))
+		for _, e := range idx.Entities {
+			c.byID[e.ID] = e
+		}
+	}
+	stale := c.index.Rev
+	c.mu.Unlock()
+	if err != nil {
+		c.events.Append(events.IndexError, "", nil, map[string]any{
+			"trunk": trunk, "index_rev": stale, "error": err.Error(),
+		})
+		return
+	}
+	c.table.SetGraph(coupling.New(idx))
+}
+
+var agentName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
+
+// Joined is the answer to a join.
+type Joined struct {
+	Agent string `json:"agent"`
+	Token string `json:"token"`
+	Color int    `json:"color"`
+}
+
+// Join registers an agent and returns its bearer token. An empty name gets
+// the next free "agent-N". The color is the agent's ordinal, counting from
+// zero. A palette takes it modulo its size.
+func (c *Coordinator) Join(name, model string) (Joined, error) {
+	if len(model) > MaxText {
+		return Joined{}, badRequest("model name is longer than %d bytes", MaxText)
+	}
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return Joined{}, err
+	}
+	token := hex.EncodeToString(raw)
+
+	c.mu.Lock()
+	if name == "" {
+		for n := c.joined + 1; ; n++ {
+			if name = fmt.Sprintf("agent-%d", n); c.agents[name] == nil {
+				break
+			}
+		}
+	} else if !agentName.MatchString(name) {
+		c.mu.Unlock()
+		return Joined{}, badRequest("agent name must be 1 to 64 letters, digits, dots, dashes or underscores")
+	}
+	if c.agents[name] != nil {
+		c.mu.Unlock()
+		return Joined{}, &Error{Code: AgentExists, Message: fmt.Sprintf("an agent named %q has already joined", name)}
+	}
+	agent := &Agent{Name: name, Model: model, Color: c.joined, Joined: c.now()}
+	c.joined++
+	c.agents[name] = agent
+	// Only a hash of the token is kept. A dump of the process memory or
+	// of this map does not hand out working credentials.
+	c.tokens[sha256.Sum256([]byte(token))] = name
+	c.mu.Unlock()
+
+	c.meter.SetModel(name, model)
+	c.events.Append(events.AgentJoin, name, nil, map[string]any{"name": name, "color": agent.Color, "model": model})
+	return Joined{Agent: name, Token: token, Color: agent.Color}, nil
+}
+
+// Authenticate returns the agent a bearer token belongs to. A valid token
+// counts as activity and renews the agent's lease.
+func (c *Coordinator) Authenticate(token string) (string, bool) {
+	c.mu.RLock()
+	name, ok := c.tokens[sha256.Sum256([]byte(token))]
+	c.mu.RUnlock()
+	if ok {
+		c.table.Touch(name)
+	}
+	return name, ok
+}
+
+// Leave removes an agent and releases everything it holds.
+func (c *Coordinator) Leave(name string) ([]string, error) {
+	released, err := c.table.ReleaseAll(name)
+	if err != nil {
+		return nil, landingError(err)
+	}
+	c.mu.Lock()
+	agent := c.agents[name]
+	delete(c.agents, name)
+	for hash, owner := range c.tokens {
+		if owner == name {
+			delete(c.tokens, hash)
+		}
+	}
+	c.mu.Unlock()
+	if agent == nil {
+		return released, nil
+	}
+	c.meter.Forget(name)
+	c.events.Append(events.AgentLeave, name, nil, map[string]any{"name": name, "color": agent.Color, "model": agent.Model})
+	return released, nil
+}
+
+func landingError(err error) error {
+	if errors.Is(err, claims.ErrLanding) {
+		return &Error{Code: LandingInProgress, Message: "one of the agent's commits is going through the pass, wait for it to finish"}
+	}
+	return err
+}
+
+// Holder says who has dibs on an entity.
+type Holder struct {
+	Agent   string    `json:"agent"`
+	Intent  string    `json:"intent"`
+	Expires time.Time `json:"expires"`
+	// Via is the claimed entity when it is not the entity asked about: a
+	// claim on the whole file covers everything in the file.
+	Via string `json:"via,omitempty"`
+}
+
+// MapEntity is an entity of the index with its holder, if any.
+type MapEntity struct {
+	core.Entity
+	Holder *Holder `json:"holder"`
+}
+
+// Map is the seating chart.
+type Map struct {
+	// Trunk is the commit of the trunk and Branch its name.
+	Trunk  string `json:"trunk"`
+	Branch string `json:"branch"`
+	// IndexRev is the commit the entities were read from. It differs
+	// from Trunk only after a failed index rebuild.
+	IndexRev string           `json:"index_rev"`
+	LeaseMS  int64            `json:"lease_ms"`
+	Entities []MapEntity      `json:"entities"`
+	Edges    []core.Edge      `json:"edges"`
+	Claims   []claims.Claim   `json:"claims"`
+	Queue    []claims.Waiting `json:"queue"`
+	Agents   []Agent          `json:"agents"`
+}
+
+// Map returns the seating chart. With a prefix, only entities whose path
+// starts with it are listed, with the edges and claims that touch them.
+func (c *Coordinator) Map(prefix string) Map {
+	all := c.table.Snapshot()
+	queue := c.table.Queue()
+
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	m := Map{
+		Trunk: c.trunk, Branch: c.branch, IndexRev: c.index.Rev, LeaseMS: c.lease.Milliseconds(),
+		Entities: []MapEntity{}, Edges: []core.Edge{}, Claims: []claims.Claim{}, Queue: queue, Agents: []Agent{},
+	}
+	byEntity := make(map[string]claims.Claim, len(all))
+	for _, cl := range all {
+		byEntity[cl.Entity] = cl
+		if strings.HasPrefix(entity.Path(cl.Entity), prefix) {
+			m.Claims = append(m.Claims, cl)
+		}
+	}
+	for _, e := range c.index.Entities {
+		if !strings.HasPrefix(e.Path, prefix) {
+			continue
+		}
+		me := MapEntity{Entity: e}
+		if me.Refs == nil {
+			me.Refs = []string{}
+		}
+		cl, held := byEntity[e.ID]
+		if !held {
+			cl, held = byEntity[entity.File(e.Path)]
+		}
+		if held {
+			me.Holder = holderOf(e.ID, cl)
+		}
+		m.Entities = append(m.Entities, me)
+	}
+	for _, edge := range c.index.Edges {
+		if strings.HasPrefix(entity.Path(edge.From), prefix) || strings.HasPrefix(entity.Path(edge.To), prefix) {
+			m.Edges = append(m.Edges, edge)
+		}
+	}
+	for _, a := range c.agents {
+		m.Agents = append(m.Agents, *a)
+	}
+	sort.Slice(m.Agents, func(i, j int) bool { return m.Agents[i].Color < m.Agents[j].Color })
+	return m
+}
+
+func holderOf(id string, cl claims.Claim) *Holder {
+	h := &Holder{Agent: cl.Agent, Intent: cl.Intent, Expires: cl.Expires}
+	if cl.Entity != id {
+		h.Via = cl.Entity
+	}
+	return h
+}
+
+// Who is the answer to "who has this entity".
+type Who struct {
+	Entity string  `json:"entity"`
+	Holder *Holder `json:"holder"`
+	// Inside lists the claims on entities of the file, when the question
+	// was about a whole file.
+	Inside []claims.Claim `json:"inside,omitempty"`
+}
+
+// Who returns the holder of one entity.
+func (c *Coordinator) Who(id string) (Who, error) {
+	if _, _, _, err := entity.Parse(id); err != nil {
+		return Who{}, badRequest("%v", err)
+	}
+	w := Who{Entity: id}
+	if cl, ok := c.table.Covering(id); ok {
+		w.Holder = holderOf(id, cl)
+	}
+	if entity.IsFile(id) {
+		for _, cl := range c.table.Inside(entity.Path(id)) {
+			if cl.Entity != id {
+				w.Inside = append(w.Inside, cl)
+			}
+		}
+	}
+	return w, nil
+}
+
+// GrantedEntity is one entity of a granted claim.
+type GrantedEntity struct {
+	ID string `json:"id"`
+	// BodyHash is the hash of the entity's text on the trunk, which the
+	// agent must be working from. It is null for an entity that does not
+	// exist on the trunk yet.
+	BodyHash *string `json:"body_hash"`
+}
+
+// Claimed is the answer to a claim request. Outcome says which of the
+// fields below are set.
+type Claimed struct {
+	Outcome claims.Outcome
+	LeaseMS int64
+
+	// Granted: the entities with their trunk versions, the trunk commit
+	// they are from, when the lease runs out, and who holds coupled
+	// entities.
+	Entities []GrantedEntity
+	Trunk    string
+	IndexRev string
+	Expires  time.Time
+	HeadsUp  []claims.HeadsUp
+
+	// Denied and queued: what is in the way.
+	Holders []claims.Blocker
+	// Denied: free entities near the contested ones.
+	Suggestions []string
+	// Queued: the place in line, from 1.
+	Position int
+}
+
+// Claim asks for dibs on the entities, all or nothing. With wait, a request
+// that cannot be granted is queued, and Claim then blocks for up to patience
+// in case the entities come free. Calling it again with the same entities
+// keeps the place in the queue.
+func (c *Coordinator) Claim(ctx context.Context, agent string, entities []string, intent string, wait bool, patience time.Duration) (Claimed, error) {
+	if len(entities) == 0 {
+		return Claimed{}, badRequest("name at least one entity")
+	}
+	if len(entities) > MaxEntities {
+		return Claimed{}, badRequest("more than %d entities in one request", MaxEntities)
+	}
+	if len(intent) > MaxText {
+		return Claimed{}, badRequest("intent is longer than %d bytes", MaxText)
+	}
+	for _, id := range entities {
+		if _, _, _, err := entity.Parse(id); err != nil {
+			return Claimed{}, badRequest("%v", err)
+		}
+	}
+
+	res := c.table.Request(agent, entities, intent, wait)
+	if res.Outcome == claims.Queued && patience > 0 {
+		// A long poll must end well before the lease does, or the
+		// waiting itself would let the place in the queue run out.
+		patience = min(patience, c.lease/2)
+		timer := time.NewTimer(patience)
+		defer timer.Stop()
+		select {
+		case <-res.Done:
+		case <-timer.C:
+		case <-ctx.Done():
+		}
+		res = c.table.Request(agent, entities, intent, wait)
+	}
+
+	out := Claimed{Outcome: res.Outcome, LeaseMS: c.lease.Milliseconds()}
+	switch res.Outcome {
+	case claims.Granted:
+		c.mu.RLock()
+		out.Trunk, out.IndexRev = c.trunk, c.index.Rev
+		for _, cl := range res.Claims {
+			ge := GrantedEntity{ID: cl.Entity}
+			if e, ok := c.byID[cl.Entity]; ok && e.BodyHash != "" {
+				hash := e.BodyHash
+				ge.BodyHash = &hash
+			}
+			out.Entities = append(out.Entities, ge)
+		}
+		c.mu.RUnlock()
+		out.Expires = res.Claims[0].Expires
+		out.HeadsUp = res.HeadsUp
+		if out.HeadsUp == nil {
+			out.HeadsUp = []claims.HeadsUp{}
+		}
+	case claims.Denied:
+		out.Holders, out.Suggestions = res.Blockers, res.Suggestions
+		if out.Suggestions == nil {
+			out.Suggestions = []string{}
+		}
+		c.events.Append(events.ClaimDenied, agent, entities, map[string]any{
+			"intent": intent, "holders": out.Holders, "suggestions": out.Suggestions,
+		})
+	case claims.Queued:
+		out.Holders, out.Position = res.Blockers, res.Position
+	}
+	return out, nil
+}
+
+// Release gives back entities and returns the ones that were held.
+func (c *Coordinator) Release(agent string, entities []string) ([]string, error) {
+	if len(entities) == 0 {
+		return nil, badRequest("name at least one entity")
+	}
+	released, err := c.table.Release(agent, entities)
+	if err != nil {
+		return nil, landingError(err)
+	}
+	if released == nil {
+		released = []string{}
+	}
+	return released, nil
+}
+
+// Land takes a commit through the pass. The error is a *pass.Rejection when
+// the pass turns the commit down.
+func (c *Coordinator) Land(ctx context.Context, agent, commit string, keep bool) (*pass.Landed, error) {
+	if commit == "" {
+		return nil, badRequest("name the commit to land")
+	}
+	return c.gate.Land(ctx, pass.Request{Agent: agent, Commit: commit, Keep: keep})
+}
+
+// Cost stores the cumulative counters an agent harness reports.
+func (c *Coordinator) Cost(agent string, cumulative receipt.Cost) error {
+	if len(cumulative.Model) > MaxText {
+		return badRequest("model name is longer than %d bytes", MaxText)
+	}
+	for name, n := range map[string]uint64{
+		"input_tokens": cumulative.InputTokens, "output_tokens": cumulative.OutputTokens,
+		"cache_read_tokens": cumulative.CacheReadTokens, "micro_usd": cumulative.MicroUSD, "wall_ms": cumulative.WallMS,
+	} {
+		// A receipt cannot carry a larger integer, so the counter is
+		// refused here and not when the agent lands.
+		if n > receipt.MaxSafeInteger {
+			return badRequest("%s is larger than %d", name, uint64(receipt.MaxSafeInteger))
+		}
+	}
+	stored := c.meter.Report(agent, cumulative)
+	c.events.Append(events.CostSample, agent, nil, stored)
+	return nil
+}
+
+// Edited is the answer to an edit report.
+type Edited struct {
+	Allowed bool   `json:"allowed"`
+	Entity  string `json:"entity"`
+	// Holder is who has the entity when the edit is not allowed, or null
+	// when nobody has it.
+	Holder *Holder `json:"holder,omitempty"`
+}
+
+// Edit records an edit by an agent, reported by its edit hook, and says
+// whether the agent has dibs on the entity. An empty entity means the edit
+// is outside every named entity, which is the whole-file entity.
+func (c *Coordinator) Edit(agent, path, id string, added, removed int) (Edited, error) {
+	if path == "" && id == "" {
+		return Edited{}, badRequest("name the path or the entity that was edited")
+	}
+	if id == "" {
+		id = entity.File(path)
+	}
+	idPath, _, _, err := entity.Parse(id)
+	if err != nil {
+		return Edited{}, badRequest("%v", err)
+	}
+	if path == "" {
+		path = idPath
+	}
+	if added < 0 || removed < 0 {
+		return Edited{}, badRequest("line counts cannot be negative")
+	}
+	data := map[string]any{"path": path, "entity": id, "added": added, "removed": removed}
+	missing := c.table.Uncovered(agent, []string{id})
+	if len(missing) == 0 {
+		c.events.Append(events.Edit, agent, []string{id}, data)
+		return Edited{Allowed: true, Entity: id}, nil
+	}
+	out := Edited{Entity: id}
+	data["holder"] = nil
+	if b := missing[0]; b.Agent != "" {
+		out.Holder = &Holder{Agent: b.Agent, Intent: b.Intent, Expires: b.Expires, Via: b.Via}
+		data["holder"] = b.Agent
+	}
+	c.events.Append(events.EditBlocked, agent, []string{id}, data)
+	return out, nil
+}
+
+// Receipts returns the ledger entries after seq, as stored.
+func (c *Coordinator) Receipts(after uint64) [][]byte {
+	return c.ledger.Raw(after)
+}
+
+// PublicKey is the key that receipts are verified with.
+type PublicKey struct {
+	Alg       string `json:"alg"`
+	KeyID     string `json:"key_id"`
+	PublicKey string `json:"public_key"`
+}
+
+// PublicKey returns the ledger's verification key, base64 encoded.
+func (c *Coordinator) PublicKey() PublicKey {
+	signer := c.ledger.Signer()
+	return PublicKey{Alg: "ed25519", KeyID: signer.KeyID(), PublicKey: base64.StdEncoding.EncodeToString(signer.PublicKey())}
+}
+
+// Health is a liveness report.
+type Health struct {
+	OK       bool   `json:"ok"`
+	Trunk    string `json:"trunk"`
+	Seq      uint64 `json:"seq"`
+	Receipts uint64 `json:"receipts"`
+}
+
+// Health reports that the coordinator is up, with the trunk commit, the
+// newest event number and the number of receipts.
+func (c *Coordinator) Health() Health {
+	c.mu.RLock()
+	trunk := c.trunk
+	c.mu.RUnlock()
+	last, _ := c.ledger.Last()
+	return Health{OK: true, Trunk: trunk, Seq: c.events.Seq(), Receipts: last.Seq}
+}
