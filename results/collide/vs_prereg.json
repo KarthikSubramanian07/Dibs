@@ -8,6 +8,10 @@
     "claims-n4-sonnet-s1",
     "gate-n4-sonnet-s1",
     "both-n4-sonnet-s1",
+    "none-n4-sonnet-s2",
+    "claims-n4-sonnet-s2",
+    "gate-n4-sonnet-s2",
+    "both-n4-sonnet-s2",
     "none-n8-sonnet-s1",
     "claims-n8-sonnet-s1",
     "gate-n8-sonnet-s1",
@@ -31,8 +35,8 @@
       "counts_against": "claims or both at N=8 with as many conflicts as none at N=8; or none at N=8 with no conflicts at all",
       "observation": {
         "none N=4": {
-          "value": 0,
-          "cells": 1
+          "value": 0.5,
+          "cells": 2
         },
         "none N=8": {
           "value": 4,
@@ -40,7 +44,7 @@
         },
         "claims N=4": {
           "value": 1,
-          "cells": 1
+          "cells": 2
         },
         "claims N=8": {
           "value": 0,
@@ -48,7 +52,7 @@
         },
         "gate N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "gate N=8": {
           "value": 0,
@@ -56,7 +60,7 @@
         },
         "both N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "both N=8": {
           "value": 0,
@@ -72,7 +76,7 @@
         {
           "claim": "conflicts in none rise faster than N from 4 to 8 (more than double)",
           "result": "held",
-          "detail": "none N=4 0, N=8 4"
+          "detail": "none N=4 0.5, N=8 4"
         }
       ],
       "counts_against_checks": [
@@ -103,7 +107,7 @@
         "all reasons": {
           "none N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "none N=8": {
             "value": 0,
@@ -111,15 +115,15 @@
           },
           "claims N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "claims N=8": {
             "value": 0,
             "cells": 1
           },
           "gate N=4": {
-            "value": 2,
-            "cells": 1
+            "value": 1.5,
+            "cells": 2
           },
           "gate N=8": {
             "value": 6,
@@ -127,7 +131,7 @@
           },
           "both N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "both N=8": {
             "value": 0,
@@ -137,7 +141,7 @@
         "merge_conflict": {
           "none N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "none N=8": {
             "value": 0,
@@ -145,7 +149,7 @@
           },
           "claims N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "claims N=8": {
             "value": 0,
@@ -153,7 +157,7 @@
           },
           "gate N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "gate N=8": {
             "value": 0,
@@ -161,7 +165,7 @@
           },
           "both N=4": {
             "value": 0,
-            "cells": 1
+            "cells": 2
           },
           "both N=8": {
             "value": 0,
@@ -173,6 +177,10 @@
             "stale": 2
           },
           "both-n4-sonnet-s1": {},
+          "gate-n4-sonnet-s2": {
+            "stale": 1
+          },
+          "both-n4-sonnet-s2": {},
           "gate-n8-sonnet-s1": {
             "stale": 6
           },
@@ -193,7 +201,7 @@
         {
           "claim": "rejections grow with N in gate",
           "result": "held",
-          "detail": "N=4 2, N=8 6"
+          "detail": "N=4 1.5, N=8 6"
         },
         {
           "claim": "rejections grow with N in both",
@@ -223,7 +231,7 @@
       "observation": {
         "none N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "none N=8": {
           "value": 0,
@@ -231,7 +239,7 @@
         },
         "claims N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "claims N=8": {
           "value": 0,
@@ -239,7 +247,7 @@
         },
         "gate N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "gate N=8": {
           "value": 0,
@@ -247,7 +255,7 @@
         },
         "both N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "both N=8": {
           "value": 0,
@@ -265,7 +273,7 @@
         {
           "claim": "no broken trunk in gate or both (a broken one is a bug)",
           "result": "not triggered",
-          "detail": "gate-n4-sonnet-s1 0, both-n4-sonnet-s1 0, gate-n8-sonnet-s1 0, both-n8-sonnet-s1 0"
+          "detail": "gate-n4-sonnet-s1 0, both-n4-sonnet-s1 0, gate-n4-sonnet-s2 0, both-n4-sonnet-s2 0, gate-n8-sonnet-s1 0, both-n8-sonnet-s1 0"
         }
       ],
       "verdict": "failed"
@@ -282,32 +290,32 @@
       "counts_against": "a lower wasted share at N=8 than at N=4 in none or gate",
       "observation": {
         "none N=4": {
-          "value": 0.0,
-          "cells": 1
+          "value": 0.1182,
+          "cells": 2
         },
         "none N=8": {
           "value": 0.5478,
           "cells": 1
         },
         "claims N=4": {
-          "value": 0.2354,
-          "cells": 1
+          "value": 0.2964,
+          "cells": 2
         },
         "claims N=8": {
           "value": 0.2936,
           "cells": 1
         },
         "gate N=4": {
-          "value": 0.0,
-          "cells": 1
+          "value": 0.1804,
+          "cells": 2
         },
         "gate N=8": {
           "value": 0.1814,
           "cells": 1
         },
         "both N=4": {
-          "value": 0.2804,
-          "cells": 1
+          "value": 0.1402,
+          "cells": 2
         },
         "both N=8": {
           "value": 0.0,
@@ -318,22 +326,22 @@
         {
           "claim": "wasted share higher at N=8 than at N=4 in none",
           "result": "held",
-          "detail": "N=4 0.0, N=8 0.5478"
+          "detail": "N=4 0.1182, N=8 0.5478"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in claims",
-          "result": "held",
-          "detail": "N=4 0.2354, N=8 0.2936"
+          "result": "failed",
+          "detail": "N=4 0.2964, N=8 0.2936"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in gate",
           "result": "held",
-          "detail": "N=4 0.0, N=8 0.1814"
+          "detail": "N=4 0.1804, N=8 0.1814"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in both",
           "result": "failed",
-          "detail": "N=4 0.2804, N=8 0.0"
+          "detail": "N=4 0.1402, N=8 0.0"
         },
         {
           "claim": "claims lower than none at N=8",
@@ -350,12 +358,12 @@
         {
           "claim": "a lower wasted share at N=8 than at N=4 in none",
           "result": "not triggered",
-          "detail": "N=4 0.0, N=8 0.5478"
+          "detail": "N=4 0.1182, N=8 0.5478"
         },
         {
           "claim": "a lower wasted share at N=8 than at N=4 in gate",
           "result": "not triggered",
-          "detail": "N=4 0.0, N=8 0.1814"
+          "detail": "N=4 0.1804, N=8 0.1814"
         }
       ],
       "verdict": "inconclusive"
@@ -373,15 +381,15 @@
       "observation": {
         "none N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "none N=8": {
           "value": 0,
           "cells": 1
         },
         "claims N=4": {
-          "value": 101708,
-          "cells": 1
+          "value": 70547,
+          "cells": 2
         },
         "claims N=8": {
           "value": 366026,
@@ -389,15 +397,15 @@
         },
         "gate N=4": {
           "value": 0,
-          "cells": 1
+          "cells": 2
         },
         "gate N=8": {
           "value": 0,
           "cells": 1
         },
         "both N=4": {
-          "value": 60845,
-          "cells": 1
+          "value": 69627.5,
+          "cells": 2
         },
         "both N=8": {
           "value": 302541,
@@ -418,29 +426,29 @@
         {
           "claim": "blocked time positive in claims at both N",
           "result": "held",
-          "detail": "N=4 101708 ms, N=8 366026 ms"
+          "detail": "N=4 70547 ms, N=8 366026 ms"
         },
         {
           "claim": "blocked time positive in both at both N",
           "result": "held",
-          "detail": "N=4 60845 ms, N=8 302541 ms"
+          "detail": "N=4 69627.5 ms, N=8 302541 ms"
         },
         {
           "claim": "blocked time grows faster than N in claims (N=8 more than twice N=4)",
           "result": "held",
-          "detail": "N=4 101708 ms, N=8 366026 ms"
+          "detail": "N=4 70547 ms, N=8 366026 ms"
         },
         {
           "claim": "blocked time grows faster than N in both (N=8 more than twice N=4)",
           "result": "held",
-          "detail": "N=4 60845 ms, N=8 302541 ms"
+          "detail": "N=4 69627.5 ms, N=8 302541 ms"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "total blocked time at N=8 less than twice that at N=4 in both claims and both",
           "result": "not triggered",
-          "detail": "claims 101708 to 366026 ms, both 60845 to 302541 ms"
+          "detail": "claims 70547 to 366026 ms, both 69627.5 to 302541 ms"
         }
       ],
       "verdict": "held"
@@ -455,32 +463,32 @@
       "observation": {
         "speedup": {
           "none N=4": {
-            "value": 0.9022,
-            "cells": 1
+            "value": 0.9412,
+            "cells": 2
           },
           "none N=8": {
             "value": 0.9274,
             "cells": 1
           },
           "claims N=4": {
-            "value": 0.9879,
-            "cells": 1
+            "value": 0.9869,
+            "cells": 2
           },
           "claims N=8": {
             "value": 0.9671,
             "cells": 1
           },
           "gate N=4": {
-            "value": 1.0249,
-            "cells": 1
+            "value": 1.0231,
+            "cells": 2
           },
           "gate N=8": {
             "value": 0.9908,
             "cells": 1
           },
           "both N=4": {
-            "value": 1.0582,
-            "cells": 1
+            "value": 1.0573,
+            "cells": 2
           },
           "both N=8": {
             "value": 1.0488,
@@ -522,6 +530,42 @@
               1.1842
             ],
             "noise_floor": 1.1299,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "none-n4-sonnet-s2": {
+            "speedup": 0.9802,
+            "ci95": [
+              0.906,
+              1.0945
+            ],
+            "noise_floor": 1.0066,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "claims-n4-sonnet-s2": {
+            "speedup": 0.9858,
+            "ci95": [
+              0.9475,
+              1.0706
+            ],
+            "noise_floor": 0.9751,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "gate-n4-sonnet-s2": {
+            "speedup": 1.0213,
+            "ci95": [
+              0.932,
+              1.0647
+            ],
+            "noise_floor": 1.0129,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "both-n4-sonnet-s2": {
+            "speedup": 1.0564,
+            "ci95": [
+              1.0055,
+              1.1076
+            ],
+            "noise_floor": 1.0141,
             "verdict": "no difference shown: the interval does not clear the A/A noise floor"
           },
           "none-n8-sonnet-s1": {

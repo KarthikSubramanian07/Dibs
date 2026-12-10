@@ -1,0 +1,487 @@
+{
+  "run_id": "both-n4-sonnet-s2",
+  "arm": "both",
+  "agents": 4,
+  "model": "sonnet",
+  "budget_s": 720,
+  "seed": 2,
+  "dry_run": false,
+  "simulated": false,
+  "landed_changes": 4,
+  "agents_with_work_on_trunk": 4,
+  "agents_with_nothing_on_trunk": 0,
+  "conflicts": 0,
+  "stale_rejections": 0,
+  "check_failures": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "claim_denials": 3,
+  "edits_blocked": 3,
+  "blocked_ms_total": 78410,
+  "blocked_ms_simon": 78410,
+  "tokens": {
+    "input_tokens": 86,
+    "output_tokens": 15190,
+    "cache_read_tokens": 1169112,
+    "cache_write_tokens": 88435
+  },
+  "micro_usd_spent": 622723,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "aborted": null,
+  "memory": {
+    "max_pressure": 1,
+    "max_swap_used_mb": 3465.69,
+    "samples": 24
+  },
+  "cost_sources": [
+    "reported"
+  ],
+  "wall_ms": 119602,
+  "final_trunk": "4d92170d3050129b0a5a8d009e12a2615c936465",
+  "final_check": {
+    "ok": true,
+    "reason": null,
+    "failed_step": null,
+    "build_ms": 1543,
+    "golden_ms": 10028,
+    "tests_ms": 8426,
+    "scope_ms": 249,
+    "total_ms": 20353,
+    "quick": false,
+    "hydrated": false,
+    "tree": "$REPO/runs/lab/wt/both-n4-sonnet-s2-final",
+    "logs": null,
+    "judge": "local lab, not the official benchmark judge",
+    "exit": 0
+  },
+  "final_bench": {
+    "format": "dibs-lab-bench-v1",
+    "judge": "local lab, not the official benchmark judge",
+    "pairs": 5,
+    "warmups": 1,
+    "resamples": 10000,
+    "arms": {
+      "base": "$REPO/runs/lab/baseline/git",
+      "cand": "$REPO/runs/lab/wt/both-n4-sonnet-s2-final/git",
+      "base2": "$REPO/runs/lab/baseline/git"
+    },
+    "elapsed_s": 150.8,
+    "cpus": 8,
+    "load_average": {
+      "before": 4.05,
+      "after": 3.11
+    },
+    "machine_busy": false,
+    "candidate": {
+      "arm": "cand",
+      "wall": {
+        "overall": {
+          "speedup": 1.0564,
+          "ci95": [
+            1.0055,
+            1.1076
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.1273,
+            "ci95": [
+              0.9677,
+              1.2729
+            ],
+            "base_median_ms": 1513.4,
+            "arm_median_ms": 1342.5
+          },
+          "shortstat-myers": {
+            "speedup": 0.9931,
+            "ci95": [
+              0.9349,
+              1.0355
+            ],
+            "base_median_ms": 1094.4,
+            "arm_median_ms": 1102.1
+          },
+          "patch-histogram": {
+            "speedup": 1.0148,
+            "ci95": [
+              0.9911,
+              1.0519
+            ],
+            "base_median_ms": 884.1,
+            "arm_median_ms": 871.2
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.1259,
+            "ci95": [
+              1.0706,
+              1.132
+            ],
+            "base_median_ms": 761.0,
+            "arm_median_ms": 675.9
+          },
+          "patch-patience": {
+            "speedup": 1.103,
+            "ci95": [
+              0.9995,
+              1.4958
+            ],
+            "base_median_ms": 657.9,
+            "arm_median_ms": 596.5
+          },
+          "patch-full-context": {
+            "speedup": 0.9306,
+            "ci95": [
+              0.8609,
+              1.2245
+            ],
+            "base_median_ms": 852.7,
+            "arm_median_ms": 916.3
+          },
+          "merge-file": {
+            "speedup": 1.1184,
+            "ci95": [
+              0.9029,
+              1.1477
+            ],
+            "base_median_ms": 2286.3,
+            "arm_median_ms": 2044.2
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 1.0285,
+          "ci95": [
+            1.0036,
+            1.0927
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0479,
+            "ci95": [
+              0.9724,
+              1.2849
+            ],
+            "base_median_ms": 1391.9,
+            "arm_median_ms": 1328.2
+          },
+          "shortstat-myers": {
+            "speedup": 1.0073,
+            "ci95": [
+              0.919,
+              1.0183
+            ],
+            "base_median_ms": 1090.2,
+            "arm_median_ms": 1082.3
+          },
+          "patch-histogram": {
+            "speedup": 1.0053,
+            "ci95": [
+              0.9955,
+              1.0421
+            ],
+            "base_median_ms": 867.6,
+            "arm_median_ms": 863.0
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.1194,
+            "ci95": [
+              1.0823,
+              1.135
+            ],
+            "base_median_ms": 746.8,
+            "arm_median_ms": 667.2
+          },
+          "patch-patience": {
+            "speedup": 1.0958,
+            "ci95": [
+              1.0023,
+              1.4461
+            ],
+            "base_median_ms": 640.0,
+            "arm_median_ms": 584.0
+          },
+          "patch-full-context": {
+            "speedup": 0.9191,
+            "ci95": [
+              0.8538,
+              1.2262
+            ],
+            "base_median_ms": 833.1,
+            "arm_median_ms": 906.5
+          },
+          "merge-file": {
+            "speedup": 1.0172,
+            "ci95": [
+              0.9634,
+              1.1244
+            ],
+            "base_median_ms": 1548.4,
+            "arm_median_ms": 1522.2
+          }
+        }
+      }
+    },
+    "noise_floor": {
+      "arm": "base2",
+      "wall": {
+        "overall": {
+          "speedup": 1.0141,
+          "ci95": [
+            0.9617,
+            1.0525
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.1228,
+            "ci95": [
+              0.9806,
+              1.2955
+            ],
+            "base_median_ms": 1513.4,
+            "arm_median_ms": 1347.9
+          },
+          "shortstat-myers": {
+            "speedup": 1.0044,
+            "ci95": [
+              0.8849,
+              1.0434
+            ],
+            "base_median_ms": 1094.4,
+            "arm_median_ms": 1089.6
+          },
+          "patch-histogram": {
+            "speedup": 0.9981,
+            "ci95": [
+              0.948,
+              1.0109
+            ],
+            "base_median_ms": 884.1,
+            "arm_median_ms": 885.8
+          },
+          "patch-ignore-all-space": {
+            "speedup": 0.9913,
+            "ci95": [
+              0.9136,
+              1.0103
+            ],
+            "base_median_ms": 761.0,
+            "arm_median_ms": 767.6
+          },
+          "patch-patience": {
+            "speedup": 1.0651,
+            "ci95": [
+              0.976,
+              1.13
+            ],
+            "base_median_ms": 657.9,
+            "arm_median_ms": 617.7
+          },
+          "patch-full-context": {
+            "speedup": 0.9271,
+            "ci95": [
+              0.8471,
+              1.3138
+            ],
+            "base_median_ms": 852.7,
+            "arm_median_ms": 919.7
+          },
+          "merge-file": {
+            "speedup": 1.0009,
+            "ci95": [
+              0.8486,
+              1.059
+            ],
+            "base_median_ms": 2286.3,
+            "arm_median_ms": 2284.2
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 0.9925,
+          "ci95": [
+            0.9617,
+            1.0398
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0496,
+            "ci95": [
+              0.9918,
+              1.2325
+            ],
+            "base_median_ms": 1391.9,
+            "arm_median_ms": 1326.0
+          },
+          "shortstat-myers": {
+            "speedup": 1.0043,
+            "ci95": [
+              0.8777,
+              1.0238
+            ],
+            "base_median_ms": 1090.2,
+            "arm_median_ms": 1085.5
+          },
+          "patch-histogram": {
+            "speedup": 0.9904,
+            "ci95": [
+              0.9714,
+              1.0146
+            ],
+            "base_median_ms": 867.6,
+            "arm_median_ms": 876.0
+          },
+          "patch-ignore-all-space": {
+            "speedup": 0.9898,
+            "ci95": [
+              0.9156,
+              1.0125
+            ],
+            "base_median_ms": 746.8,
+            "arm_median_ms": 754.5
+          },
+          "patch-patience": {
+            "speedup": 1.0669,
+            "ci95": [
+              0.9984,
+              1.131
+            ],
+            "base_median_ms": 640.0,
+            "arm_median_ms": 599.9
+          },
+          "patch-full-context": {
+            "speedup": 0.9424,
+            "ci95": [
+              0.8484,
+              1.3105
+            ],
+            "base_median_ms": 833.1,
+            "arm_median_ms": 884.0
+          },
+          "merge-file": {
+            "speedup": 0.9131,
+            "ci95": [
+              0.8486,
+              0.9937
+            ],
+            "base_median_ms": 1548.4,
+            "arm_median_ms": 1695.7
+          }
+        }
+      },
+      "overall_wall_width_pct": 9.08,
+      "overall_cpu_width_pct": 7.81
+    },
+    "verdict": "no difference shown: the interval does not clear the A/A noise floor",
+    "verdict_cpu": "no difference shown: the interval does not clear the A/A noise floor",
+    "exit": 0
+  },
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 8,
+      "input_tokens": 16,
+      "output_tokens": 2560,
+      "cache_read_tokens": 202248,
+      "cache_write_tokens": 21008,
+      "micro_usd": 129889,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 66509,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one small change in `xdl_classify_record` (`xdiff/xprepare.c`). It has not been benchmarked, so I can't say it speeds anything up.\n\nWhen a line's hash matches an existing class, the code now compares sizes and does a `memcmp` inline. It only calls `xdl_recmatch` (the whitespace-aware comparison) if that fails and a whitespace flag is set. With no whitespace flags the result is the same as before, because `xdl_recmatch` just does that `memcmp` in that case. The gain, if any, is avoiding "
+    },
+    {
+      "agent": "a1",
+      "model": "claude-sonnet-5-5",
+      "turns": 9,
+      "input_tokens": 18,
+      "output_tokens": 2736,
+      "cache_read_tokens": 245072,
+      "cache_write_tokens": 21653,
+      "micro_usd": 138515,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 87386,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one change, a fast path for hashing lines under `-w` (ignore all whitespace). It passed `check.sh --quick` (build and golden outputs matched), and `dibs land` accepted it as receipt #2. I did not run `bench.sh`, so I have no measured speedup.\n\n**What changed:** In `xdl_hash_record_with_whitespace` in `xdiff/xutils.c`, `-w` now goes through its own short loop. It skips every whitespace character up to the newline and hashes the rest. The hash is computed the same way as before, so the ou"
+    },
+    {
+      "agent": "a2",
+      "model": "claude-sonnet-5-5",
+      "turns": 13,
+      "input_tokens": 26,
+      "output_tokens": 3914,
+      "cache_read_tokens": 331282,
+      "cache_write_tokens": 18589,
+      "micro_usd": 146676,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 119340,
+      "blocked_ms": 44805,
+      "denials": 4,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one very small change, in `xdl_recmatch` in `xdiff/xutils.c`, and I have no measurement showing it makes anything faster. `check.sh --quick` passed with golden outputs matching, and `dibs land` accepted it. I did not run `bench.sh`.\n\n**The change:** when no whitespace-ignoring flag is set, `xdl_recmatch` now returns straight from the exact-match comparison. The whitespace-handling code only runs when a whitespace flag is on. The result is the same either way, so the output should be byt"
+    },
+    {
+      "agent": "a3",
+      "model": "claude-sonnet-5-5",
+      "turns": 13,
+      "input_tokens": 26,
+      "output_tokens": 5980,
+      "cache_read_tokens": 390510,
+      "cache_write_tokens": 27185,
+      "micro_usd": 207643,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 103622,
+      "blocked_ms": 33605,
+      "denials": 2,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "One change landed on trunk as receipt #3, and `check.sh --quick` passed (build plus golden outputs). I did not run `bench.sh`, so I have no speedup figure.\n\nThe change is in the Myers diff search (`xdl_split`). Its inner loops compare line hashes, and each comparison used to look up a line index and then read a hash out of a large per-line record. `xdl_do_diff` now first copies those hashes into two compact arrays, so the loops read them directly. Those arrays share the allocation that already h"
+    }
+  ],
+  "emulations": []
+}

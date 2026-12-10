@@ -1,0 +1,613 @@
+{
+  "schema": "dibs-collide/line-merge-replay/v1",
+  "why": "The lab repository routes every merge through the DIBS entity merge driver (info/attributes '* merge=dibs'), so the plain merges of the none and claims arms were entity merges. This replays each cell's agent commits in the cell's merge order with the driver (to check the replay) and with Git's line merge.",
+  "method": "git merge-tree --write-tree in two scratch repositories that share the lab's objects, one with the lab's attributes and driver, one with no attributes. A conflicting merge leaves the trunk unchanged. The post-merge check is not rerun.",
+  "command": "python -m collide.linemerge runs/collide/none-n4-sonnet-s1 runs/collide/none-n8-sonnet-s1 runs/collide/claims-n4-sonnet-s1 runs/collide/claims-n8-sonnet-s1 runs/collide/none-n4-sonnet-s2 runs/collide/claims-n4-sonnet-s2",
+  "cells": [
+    {
+      "run_id": "none-n4-sonnet-s1",
+      "arm": "none",
+      "agents": 4,
+      "seed": 1,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a1",
+        "a0",
+        "a2",
+        "a3"
+      ],
+      "tips": {
+        "a1": "a010a3b30de2b4bf5d2919be587c6e13812fe63f",
+        "a0": "2e7a17a4838f59073099d246314aa871daff553e",
+        "a2": "26d31a178068470269b81165f73f539e90211484",
+        "a3": "af37c24688d7801cf42e0d4b7c99b92310f7a8cf"
+      },
+      "measured_conflicts": 0,
+      "entity_replay_conflicts": 0,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 0,
+      "line_merge_lost_agents": [],
+      "measured": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        }
+      ]
+    },
+    {
+      "run_id": "none-n8-sonnet-s1",
+      "arm": "none",
+      "agents": 8,
+      "seed": 1,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a1",
+        "a5",
+        "a0",
+        "a4",
+        "a6",
+        "a3",
+        "a2",
+        "a7"
+      ],
+      "tips": {
+        "a1": "09f056a8eae0671de24c66e8d3e086b18bb8520c",
+        "a5": "23a2239d5d7d73cac5f49122569c565576028f29",
+        "a0": "939dc080c0060785742a40c267c85c2cbd1786d8",
+        "a4": "2631f9f81b97b816da1f639af1265c5cc5051cce",
+        "a6": "c849724f7a17bc4e20399c9dc8e0d4381410e329",
+        "a3": "9229c0019146bff733fbaa249f6f5f2589d374b5",
+        "a2": "cc2d7900b3275a17b57a5a55496fd150a75ad563",
+        "a7": "81343a63c24e50c1cfa78dadc7e6489adfe14ced"
+      },
+      "measured_conflicts": 4,
+      "entity_replay_conflicts": 4,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 4,
+      "line_merge_lost_agents": [
+        "a0",
+        "a2",
+        "a6",
+        "a7"
+      ],
+      "measured": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict"
+        },
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a6",
+          "status": "conflict"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "conflict"
+        },
+        {
+          "agent": "a7",
+          "status": "conflict"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a6",
+          "status": "conflict",
+          "files": [
+            "xdiff/xdiffi.c"
+          ]
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a7",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a1",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a6",
+          "status": "conflict",
+          "files": [
+            "xdiff/xdiffi.c"
+          ]
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a7",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "claims-n4-sonnet-s1",
+      "arm": "claims",
+      "agents": 4,
+      "seed": 1,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a0",
+        "a3",
+        "a1",
+        "a2"
+      ],
+      "tips": {
+        "a0": "a52bb6307cdc27410a2c23697d301b163ba9fd88",
+        "a3": "686f99bebee80cba6df7731c0761c6cd62b4c3cb",
+        "a1": "a00e7f6faccba1be2fe25b21c8836742e1c73ee6",
+        "a2": "1c319e4980c78682e4bc5364349040cbbbc3a182"
+      },
+      "measured_conflicts": 1,
+      "entity_replay_conflicts": 1,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 1,
+      "line_merge_lost_agents": [
+        "a1"
+      ],
+      "measured": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ]
+    },
+    {
+      "run_id": "claims-n8-sonnet-s1",
+      "arm": "claims",
+      "agents": 8,
+      "seed": 1,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a4",
+        "a7",
+        "a3",
+        "a5",
+        "a0",
+        "a2"
+      ],
+      "tips": {
+        "a4": "259a4ceed6120dbcd4c9a0d3210dd0fc670c5844",
+        "a7": "f7d7a31e4826786b8050cc932dc412f5b0bbb3c6",
+        "a3": "5fdc3c20cc3c27d3a36d30d449337a19d67191eb",
+        "a5": "8fae548393405ef34b7f81c8e9682fe5871c0b51",
+        "a0": "05bad3600233712413fdd299f6d797675840732a",
+        "a2": "b698df7420147ab2793e0a5440634ca4010fa481"
+      },
+      "measured_conflicts": 0,
+      "entity_replay_conflicts": 0,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 0,
+      "line_merge_lost_agents": [],
+      "measured": [
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a7",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a7",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a4",
+          "status": "clean"
+        },
+        {
+          "agent": "a7",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a5",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        }
+      ]
+    },
+    {
+      "run_id": "none-n4-sonnet-s2",
+      "arm": "none",
+      "agents": 4,
+      "seed": 2,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a2",
+        "a3",
+        "a0",
+        "a1"
+      ],
+      "tips": {
+        "a2": "e7d49b7194291a1b9cdd47c85434952fa7666911",
+        "a3": "a477a200a1e27418b4fc5cd0aac2d9651694beae",
+        "a0": "0f5349a6d061b1dc788c416a360f54e6fc2d0c0f",
+        "a1": "10c25d5f925b4cebc4dafb03c0b870af63b85197"
+      },
+      "measured_conflicts": 1,
+      "entity_replay_conflicts": 1,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 1,
+      "line_merge_lost_agents": [
+        "a0"
+      ],
+      "measured": [
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict"
+        },
+        {
+          "agent": "a1",
+          "status": "clean"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a1",
+          "status": "clean"
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a0",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        },
+        {
+          "agent": "a1",
+          "status": "clean"
+        }
+      ]
+    },
+    {
+      "run_id": "claims-n4-sonnet-s2",
+      "arm": "claims",
+      "agents": 4,
+      "seed": 2,
+      "base": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "order": [
+        "a0",
+        "a2",
+        "a3",
+        "a1"
+      ],
+      "tips": {
+        "a0": "f04b5fd849e526485fdecac951401326ba61b232",
+        "a2": "61a514146729f9fe7773d621debb598e062bd973",
+        "a3": "2511c889da71d7f23c651e376cbd6a3248549643",
+        "a1": "a56c874923b4b70c06f0fd49b726444255e9db61"
+      },
+      "measured_conflicts": 1,
+      "entity_replay_conflicts": 1,
+      "entity_replay_matches_measured": true,
+      "line_merge_conflicts": 1,
+      "line_merge_lost_agents": [
+        "a1"
+      ],
+      "measured": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict"
+        }
+      ],
+      "entity_replay": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        }
+      ],
+      "line_merge": [
+        {
+          "agent": "a0",
+          "status": "clean"
+        },
+        {
+          "agent": "a2",
+          "status": "clean"
+        },
+        {
+          "agent": "a3",
+          "status": "clean"
+        },
+        {
+          "agent": "a1",
+          "status": "conflict",
+          "files": [
+            "xdiff/xutils.c"
+          ]
+        }
+      ]
+    }
+  ]
+}

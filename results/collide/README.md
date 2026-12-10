@@ -6,8 +6,8 @@ of DIBS was on:
 
 | arm | claims (the map) | gate (`dibs land`) | how a change reaches the trunk |
 |-----|------------------|--------------------|--------------------------------|
-| `none` | off | off | plain `git merge` by the harness, in finishing order |
-| `claims` | on | off | plain `git merge` by the harness, in finishing order |
+| `none` | off | off | `git merge` by the harness, in finishing order (see [Merges in the none and claims arms](#merges-in-the-none-and-claims-arms)) |
+| `claims` | on | off | `git merge` by the harness, in finishing order |
 | `gate` | off | on | the agent runs `dibs land`; Simon checks it before the trunk moves |
 | `both` | on | on | as `gate`, with claims |
 
@@ -21,8 +21,8 @@ comparison is `vs_prereg.json` in this directory.
 |---|---|
 | Model | Sonnet, through headless Claude Code 2.1.341 on the owner's subscription plan (no API key), `--effort high` |
 | Budget | 12 minutes per agent, the same for every cell |
-| Team sizes | N=4 and N=8, all four arms, one seed (seed 1) per cell |
-| Cells | 8 real cells, run one at a time on one laptop (8 cores, 8 GB RAM) with other jobs running |
+| Cells | 12: all four arms at N=4 with two seeds (1 and 2), and all four arms at N=8 with one seed (1) |
+| Where | one laptop (8 cores, 8 GB RAM), one cell at a time, with other jobs running |
 | Final check | `check.sh` (full: scope, build, golden outputs and tests) on the trunk at the end of each cell |
 | Speed | `bench.sh` on the final trunk, 5 pairs, against the lab baseline, with an A/A noise floor |
 
@@ -31,29 +31,48 @@ Each cell was run with
 ```
 cd experiments/collide/harness
 uv run --no-project python -m collide run --arm <arm> --agents <N> --model sonnet \
-  --budget-min 12 --seed 1 --simon <simon binary> --bench-runs 5 --run-id <arm>-n<N>-sonnet-s1
+  --budget-min 12 --seed <seed> --simon <simon binary> --bench-runs 5 --run-id <arm>-n<N>-sonnet-s<seed>
 ```
 
-and exported and compared with
+and exported, compared and replayed with
 
 ```
 uv run --no-project python -m collide.export --dest ../../../results/collide \
-  --simon <simon binary> ../../../runs/collide/<arm>-n<N>-sonnet-s1 ...
+  --simon <simon binary> ../../../runs/collide/<cell> ...
 uv run --no-project python -m collide.vs_prereg
+uv run --no-project python -m collide.linemerge ../../../runs/collide/<none and claims cells> ...
 ```
 
-The exact command, repository commit, Simon arguments, Claude Code version,
-prompt and hook of each cell are in `cells/<cell>/meta.json`.
+The exact command, Simon arguments, Claude Code version, prompt and hook of
+each cell are in `cells/<cell>/meta.json`.
+
+### Which build ran
+
+Every cell, at both team sizes and both seeds, ran the same two binaries:
+
+- `dibs`: `target/release/dibs`, built 2026-12-10 02:14:12 PT from commit
+  `4a763c2` (sha256 `0ecde990400440ae...`). Agents ran it, and Simon ran it
+  for merges. It was not rebuilt during the runs.
+- `simon`: one scratch build, version `dev 20edc7b3+dirty`
+  (sha256 `60ec41abf07251fe...`).
+
+Commit `c3a7735` ("Tie grants to the trunk ...", 03:05 PT) is **not** in any
+cell: the binary predates it, the strings it adds are absent from the
+binary, and no transcript shows its behavior (no `--wait`, no "your copy is
+older than the trunk"). The `repo_commit` field in each `meta.json` is the
+shared checkout's HEAD when the cell started; other work was being
+committed during the runs, so it moves between cells but does not say which
+build ran.
 
 ## Results
 
 Dollars are the `total_cost_usd` Claude Code reports for each agent, which
 it prices at API list prices; the plan was not billed per token. Tokens
-count every kind and are mostly cache reads (in `both` at N=4, 1.69 M of
-1.83 M; output tokens were 17 thousand). Speedup is `bench.sh`'s
-`candidate.wall.overall.speedup`: the geometric mean over the lab's seven
-units of median(baseline) / median(final trunk) wall time. Memory pressure
-is macOS's level: 1 normal, 2 warn, 4 critical.
+count every kind and are mostly cache reads (in `both` at N=4 seed 1,
+1.69 M of 1.83 M; output tokens were 15 to 17 thousand per N=4 cell).
+Speedup is `bench.sh`'s `candidate.wall.overall.speedup`: the geometric mean
+over the lab's seven units of median(baseline) / median(final trunk) wall
+time. Memory pressure is macOS's level: 1 normal, 2 warn, 4 critical; swap is in GiB.
 
 ### N=4, seed 1
 
@@ -61,7 +80,7 @@ is macOS's level: 1 normal, 2 warn, 4 critical.
 |---|---:|---:|---:|---:|
 | changes on the trunk at the end | 4 | 3 | 4 | 3 |
 | agents with nothing on the trunk | 0 | 1 | 0 | 1 |
-| conflicts (plain merges stopped, plus `merge_conflict` rejections) | 0 | 1 | 0 | 0 |
+| conflicts (merges stopped, plus `merge_conflict` rejections) | 0 | 1 | 0 | 0 |
 | rejected landings, by reason | n/a | n/a | 2 `stale` | 0 |
 | trunk broken | 0 | 0 | 0 | 0 |
 | claim denials / blocked edits | n/a | 3 / 5 | n/a | 3 / 7 |
@@ -75,7 +94,29 @@ is macOS's level: 1 normal, 2 warn, 4 critical.
 | A/A noise floor | 0.96 | 1.06 | 0.99 | 1.13 |
 | bench verdict | no difference shown | no difference shown | no difference shown | no difference shown |
 | cell wall time | 106 s | 135 s | 154 s | 132 s |
-| peak memory pressure | 1 | 2 | 2 | 2 |
+| peak memory pressure / swap in use | 1 / 2.4 GB | 2 / 2.5 GB | 2 / 2.3 GB | 2 / 2.3 GB |
+
+### N=4, seed 2
+
+| | none | claims | gate | both |
+|---|---:|---:|---:|---:|
+| changes on the trunk at the end | 3 | 3 | 3 | 4 |
+| agents with nothing on the trunk | 1 | 1 | 1 | 0 |
+| conflicts (merges stopped, plus `merge_conflict` rejections) | 1 | 1 | 0 | 0 |
+| rejected landings, by reason | n/a | n/a | 1 `stale` | 0 |
+| trunk broken | 0 | 0 | 0 | 0 |
+| claim denials / blocked edits | n/a | 1 / 5 | n/a | 3 / 3 |
+| blocked time, summed over agents | 0 s | 39.4 s | 0 s | 78.4 s |
+| spend | $0.74 | $0.67 | $0.78 | $0.62 |
+| wasted spend | $0.17 | $0.24 | $0.28 | $0.00 |
+| wasted share | 23.6% | 35.8% | 36.1% | 0% |
+| tokens / wasted tokens | 1.45 M / 0.30 M | 1.47 M / 0.52 M | 1.74 M / 0.74 M | 1.27 M / 0 |
+| final trunk builds and passes tests | yes | yes | yes | yes |
+| final speedup (95% interval) | 0.98 (0.91 to 1.09) | 0.99 (0.95 to 1.07) | 1.02 (0.93 to 1.06) | 1.06 (1.01 to 1.11) |
+| A/A noise floor | 1.01 | 0.98 | 1.01 | 1.01 |
+| bench verdict | no difference shown | no difference shown | no difference shown | no difference shown |
+| cell wall time | 109 s | 116 s | 126 s | 120 s |
+| peak memory pressure / swap in use | 1 / 2.4 GB | 2 / 4.6 GB | 1 / 3.6 GB | 1 / 3.4 GB |
 
 ### N=8, seed 1
 
@@ -83,7 +124,7 @@ is macOS's level: 1 normal, 2 warn, 4 critical.
 |---|---:|---:|---:|---:|
 | changes on the trunk at the end | 4 | 6 | 7 | 8 |
 | agents with nothing on the trunk | 4 | 2 | 1 | 0 |
-| conflicts (plain merges stopped, plus `merge_conflict` rejections) | 4 | 0 | 0 | 0 |
+| conflicts (merges stopped, plus `merge_conflict` rejections) | 4 | 0 | 0 | 0 |
 | rejected landings, by reason | n/a | n/a | 6 `stale` | 0 |
 | trunk broken | 0 | 0 | 0 | 0 |
 | claim denials / blocked edits | n/a | 10 / 19 | n/a | 7 / 11 |
@@ -97,26 +138,25 @@ is macOS's level: 1 normal, 2 warn, 4 critical.
 | A/A noise floor | 1.00 | 1.00 | 1.06 | 0.98 |
 | bench verdict | no difference shown | no difference shown | no difference shown | no difference shown |
 | cell wall time | 133 s | 174 s | 344 s | 233 s |
-| peak memory pressure / swap in use | 1 / 2.7 GB | 1 / 3.1 GB | 2 / 4.7 GB | 1 / 3.2 GB |
+| peak memory pressure / swap in use | 1 / 2.6 GB | 1 / 3.0 GB | 2 / 4.6 GB | 1 / 3.1 GB |
 
 ### What happened, cell by cell
 
-**N=4**
+**N=4, seed 1**
 
 - **none.** Four agents, four different places (two in `xutils.c`, in
-  different functions). Every plain merge was clean. Nothing was wasted.
+  different functions). Every merge was clean. Nothing was wasted.
 - **claims.** a0 claimed `xdl_hash_record_with_whitespace`, changed it and
   merged; its claim was released when it finished. a1 then claimed the
   same function and changed it in a worktree that did not have a0's change.
-  The claim was granted (nobody held it any more), and the plain merge of
-  a1's branch stopped on a conflict. Claims kept the two edits apart in
-  time but did not bring a1's worktree up to date. a2 waited 36 s for that
-  same function, then took another one and landed.
+  The claim was granted (nobody held it any more), and the merge of a1's
+  branch stopped on a conflict. Claims kept the two edits apart in time but
+  did not bring a1's worktree up to date. a2 waited 36 s for that same
+  function, then took another one and landed.
 - **gate.** Every agent landed through the gate. Two submissions touching
   `xdl_hash_record_with_whitespace` after a1 had landed it were rejected as
   `stale`; one agent resubmitted after syncing and landed, the other had
-  already landed a different change. No conflict reached the trunk and
-  nothing was wasted.
+  already landed a different change. Nothing was wasted.
 - **both.** a1 asked for functions a3 and a0 held, was denied, edited
   anyway, and the hook told it to undo each change; it reverted both
   changes and stopped with nothing landed. Its own last message: "I made
@@ -124,44 +164,97 @@ is macOS's level: 1 normal, 2 warn, 4 critical.
   to undo each one because another engineer held the function I had
   edited, so I reverted both." That agent is all of this cell's waste.
 
-**N=8**
+**N=4, seed 2**
 
-- **none.** Four of eight plain merges stopped on a conflict, three of them
-  in `xutils.c` and one in `xdiffi.c`. Those four agents' work was lost: 54.8% of the
-  spend.
+- **none.** a0's merge stopped on a conflict in `xutils.c`; the other three
+  landed.
+- **claims.** The same sequence as seed 1. a1 was first denied functions
+  a3 held (five blocked edits), then, 41 s after a0 had merged and released
+  `xdl_hash_record_with_whitespace`, claimed it, changed it on a worktree
+  without a0's change, and its merge stopped on a conflict.
+- **gate.** a1's change was rejected as `stale`; after syncing, the trunk
+  already held the same idea from another agent, so a1 had nothing left to
+  land. Its final landing was refused by Simon as `nothing_to_land` (labeled
+  `rejected:error` in `summary.json`; it is not a gate rejection and is not
+  counted as one).
+- **both.** Three denials and three blocked edits, 78.4 s blocked; all four
+  agents landed. Nothing was wasted.
+
+**N=8, seed 1**
+
+- **none.** Four of eight merges stopped on a conflict, three of them in
+  `xutils.c` and one in `xdiffi.c`. Those four agents' work was lost: 54.8%
+  of the spend.
 - **claims.** No conflicts. Ten claim denials and 19 blocked edits, 366 s of
   blocked time summed over agents. Two agents (a1 and a6) were told to undo
   changes in functions others held, reverted them, and ended with nothing:
-  the same pattern as `both` at N=4.
+  the same pattern as `both` at N=4 seed 1.
 - **gate.** Seven agents landed. Six submissions from four agents were
-  rejected as `stale`; three of those agents synced and then landed. a5 is the one with
-  nothing: both of its ideas were already on the trunk from other agents,
-  so it kept their versions when it synced. Its last landing attempt was
-  refused by Simon as `nothing_to_land`; the harness labels that
-  `rejected:error` in `summary.json`, but it is not a gate rejection and is
-  not counted as one.
+  rejected as `stale`; three of those agents synced and then landed. a5 is
+  the one with nothing: both of its ideas were already on the trunk from
+  other agents, so it kept their versions when it synced, and its final
+  landing was refused as `nothing_to_land` (labeled `rejected:error`, as
+  above).
 - **both.** All eight agents landed something. Seven claim denials and 11
-  blocked edits, 302.5 s blocked; every agent that was blocked still
-  landed a change afterwards. Nothing was wasted.
+  blocked edits, 302.5 s blocked; every agent that was blocked still landed
+  a change afterwards. Nothing was wasted.
 
-### Reading these eight cells
+### Reading these twelve cells
 
 - **Wasted spend.** At N=8 the order was none 54.8%, claims 29.4%,
-  gate 18.1%, both 0%. At N=4 it was the other way for the claims arms:
-  claims 23.5% and both 28.0% against 0% in none and gate. With one seed per
-  cell the N=4 waste in the claims arms comes from one agent each giving up
-  after being told to undo its work, and `both` went from 28.0% at N=4 to
-  0% at N=8. These are single samples, not effect sizes.
-- **Conflicts.** Only plain Git merges without claims produced conflicts at
-  N=8 (4 of 8). In the gated arms an overlap shows up as a `stale`
-  rejection, not a conflict: the agent syncs and tries again before the
-  trunk moves.
+  gate 18.1%, both 0%. At N=4 the two seeds disagree with each other:
+  none 0% and 23.6%, claims 23.5% and 35.8%, gate 0% and 36.1%, both 28.0%
+  and 0%. Averaged over the two seeds, N=4 gives none 11.8%, claims 29.6%,
+  gate 18.0%, both 14.0%. At N=4 one agent's choice moves a cell by about a
+  quarter of its spend, so the N=4 numbers do not rank the arms.
+- **Two ways claims lose work.** (1) An agent told to undo an edit in a
+  function another agent holds reverts it and stops instead of waiting or
+  moving on (`both` N=4 seed 1, `claims` N=8). (2) A claim granted after
+  the previous holder merged does not update the new holder's worktree, so
+  the new holder edits old text and its plain merge conflicts (`claims` N=4,
+  both seeds, both times on `xdl_hash_record_with_whitespace`).
+- **Conflicts.** At N=8 only the arm with neither claims nor gate had
+  conflicts (4 of 8). In the gated arms an overlap shows up as a `stale`
+  rejection instead: the agent syncs and tries again before the trunk
+  moves.
 - **The gate's guarantee held in every gated cell** (no broken trunk, and
   `simon check-trace` passed on every trace), but no arm broke the trunk,
-  so this sample does not show the gate preventing a broken trunk.
+  so these cells do not show the gate preventing a broken trunk.
 - **Speed.** No cell's speedup cleared its own noise floor, and N=8 was not
   faster than N=4 in any arm. Agents made small, local changes; none ran
   `bench.sh` themselves.
+
+## Merges in the none and claims arms
+
+The lab repository the cells share (`runs/lab/trunk.git`) has
+`* merge=dibs` in `info/attributes` and `merge.dibs.driver` set to
+`dibs merge-driver` in its config, written before the first cell. Every
+worktree shares both, so the harness's `git merge` in the `none` and
+`claims` arms went through the DIBS entity merge driver, not Git's line
+merge. The `none` arm is therefore "no claims, no gate, entity merges", not
+plain Git.
+
+To see whether that changed anything, `collide.linemerge` replays each
+`none` and `claims` cell: it takes the commit each agent offered and merges
+them again in the cell's order with `git merge-tree`, once with the lab's
+driver and once with no attributes (Git's line merge). Result in
+`line_merge_replay.json`:
+
+| cell | conflicts measured | replay with the driver | replay with line merge |
+|---|---:|---:|---:|
+| none N=4 seed 1 | 0 | 0 | 0 |
+| none N=4 seed 2 | 1 | 1 | 1 |
+| none N=8 seed 1 | 4 | 4 | 4 |
+| claims N=4 seed 1 | 1 | 1 | 1 |
+| claims N=4 seed 2 | 1 | 1 | 1 |
+| claims N=8 seed 1 | 0 | 0 | 0 |
+
+The replay with the driver reproduces every measured merge, merge by
+merge, and Git's line merge gives the same outcome in every case. A check
+that the replay calls the driver at all: with the driver replaced by one
+that always fails, the same replay turns clean merges into conflicts. So the
+confound is real but changed no outcome here. The replay does not rerun the
+check after each merge (no merge in these cells failed it).
 
 ## Comparison with the pre-registration
 
@@ -170,17 +263,18 @@ prediction's `direction` and `counts_against` text. A prediction **fails**
 when a counts-against rule fires or a direction check fails at every N
 where it could be tested; it **holds** when every testable direction check
 held and nothing counted against it, with data at both N; anything else is
-**inconclusive**. The rules were not changed after the cells ran.
+**inconclusive**. Where an arm has two seeds (N=4) the mean is used. The
+rules were not changed after the cells ran.
 
 Result: **2 held, 1 failed, 3 inconclusive.**
 
-| prediction | what the cells showed | verdict |
+| prediction | what the cells showed (N=4 is the mean of two seeds) | verdict |
 |---|---|---|
-| **Conflicts.** Claims arms fewer than none and gate at N=8; conflicts in none rise faster than N | none rose from 0 to 4 (held). Claims and both had 0 at N=8, fewer than none's 4 but not fewer than gate's 0 (failed: the gate also had none, because overlaps become `stale` rejections there) | inconclusive |
-| **Rejected landings.** both <= gate in `merge_conflict` rejections; rejections grow with N in both gate arms | both <= gate at both N (0 and 0, held); gate grew from 2 to 6 (held); both stayed at 0 and 0 (failed) | inconclusive |
-| **Trunk broken.** At least one in none at N=8 "likely"; zero in gate and both by construction | none at N=8 had 0 broken trunks, so the direction check failed at the only N it covers; gate and both had 0 in all four cells, so the counts-against rule did not fire | **failed** |
-| **Wasted spend.** Higher at N=8 than N=4 in every arm; claims lower than none at N=8; both lowest at N=8 | higher at N=8 in none, claims and gate (held); lower in both, 28.0% to 0% (failed); claims below none at N=8 and both lowest at N=8 (held) | inconclusive |
-| **Blocked time.** Zero without claims, positive with them, N=8 more than twice N=4 | zero in none and gate; claims 101.7 s to 366.0 s (3.6 times), both 60.8 s to 302.5 s (5.0 times) | **held** |
+| **Conflicts.** Claims arms fewer than none and gate at N=8; conflicts in none rise faster than N | none rose from 0.5 to 4 (held). Claims and both had 0 at N=8, fewer than none's 4 but not fewer than gate's 0 (failed: the gate also had none, because overlaps become `stale` rejections there) | inconclusive |
+| **Rejected landings.** both <= gate in `merge_conflict` rejections; rejections grow with N in both gate arms | both <= gate at both N (all 0, held); gate grew from 1.5 to 6 (held); both stayed at 0 (failed) | inconclusive |
+| **Trunk broken.** At least one in none at N=8 "likely"; zero in gate and both by construction | none at N=8 had 0 broken trunks, so the direction check failed at the only N it covers; gate and both had 0 in all six cells, so the counts-against rule did not fire | **failed** |
+| **Wasted spend.** Higher at N=8 than N=4 in every arm; claims lower than none at N=8; both lowest at N=8 | higher at N=8 in none (11.8% to 54.8%) and gate (18.0% to 18.1%, held, by a hair); not in claims (29.6% to 29.4%) or both (14.0% to 0%) (failed); claims below none at N=8 and both lowest at N=8 (held) | inconclusive |
+| **Blocked time.** Zero without claims, positive with them, N=8 more than twice N=4 | zero in none and gate; claims 70.5 s to 366.0 s (5.2 times), both 69.6 s to 302.5 s (4.3 times) | **held** |
 | **Final trunk speedup.** Flat in N | no arm's N=8 interval cleared its N=4 interval | **held** |
 
 On the failed one: the model called a broken trunk in `none` at N=8
@@ -189,24 +283,24 @@ failure. That is how the rule was written, so the verdict stands; it is
 also the weakest kind of failure, a single cell missing a "likely" event.
 
 Sizes never decide a verdict, but they are reported next to each
-observation. Against the sizes: the model put `none` at 0.2 to 0.7
-conflicts at N=4 and 1.1 to 2.6 at N=8; the cells saw 0 and 4. It put
-`none`'s wasted share at N=8 at roughly 13% to 32% from conflicts; the cell
-saw 54.8%. Blocked time grew 3.6 and 5.0 times against a predicted ratio of
-about 4.7.
+observation. The model put `none` at 0.2 to 0.7 conflicts at N=4 and 1.1 to
+2.6 at N=8; the cells saw 0.5 (0 and 1) and 4. It put `none`'s wasted
+share at N=8 at roughly 13% to 32% from conflicts; the cell saw 54.8%.
+Blocked time grew 5.2 and 4.3 times against a predicted ratio of about 4.7.
 
 ## Cells set aside
 
 - **`stopped/invalid-both-n8-sonnet-s1-run2-prompt`.** The first attempt at
   `both` N=8. A different piece of work had an uncommitted edit of the
   harness prompt in the same checkout, and this cell loaded it: all eight
-  agents got a prompt from that other work, not the run-1 prompt. It was
-  stopped about 3 minutes in, its lab branches were renamed
+  agents got a prompt from that other work, not this experiment's prompt.
+  It was stopped about 3 minutes in, its lab branches were renamed
   `invalid/both-n8-sonnet-s1-run2-prompt*`, and `both` N=8 was rerun from a
   clean checkout. Its logs and transcripts are kept here; it is in no table
   and no verdict. Every other cell's prompt was checked: they match the
   committed prompt apart from the team size, and the hook settings match
-  within each arm.
+  within each arm. The seed-2 cells were started only after a check that
+  the harness and CLI in the checkout matched the committed version.
 
 ## Pilots
 
@@ -220,7 +314,7 @@ none enters `summary.json` or `vs_prereg.json`.
 | `pilot-none-n1-sonnet-effort-high` | one agent with the new settings made and merged a change | kept |
 | `pilot-none-n1-sonnet-attribution` | agent commits no longer carry an attribution trailer or the machine owner's Git identity | kept |
 | `pilot-claims-n4-sonnet-s1-edit-hook-only` | the earliest attempt at the `claims` cell. Agents edited files from the shell (Python scripts), which the edit hook does not see; only one of four claimed anything, two conflicts, 60% wasted | added `dibs hook post-command`, which checks what a shell command changed; the claims arms hook it after every shell command |
-| `pilot-claims-n2-sonnet-post-hook` | both agents edited from the shell and were claimed by the new hook | kept; the `claims` cell above was rerun with it |
+| `pilot-claims-n2-sonnet-post-hook` | both agents edited from the shell and were claimed by the new hook | kept; the `claims` cells above ran with it |
 
 The cell numbers above come only from runs after these changes. The
 `claims` arm before the post-command hook was not a fair test of claims, so
@@ -228,22 +322,25 @@ its pilot is reported here and not used.
 
 ## Limits
 
-- **One seed per cell.** Each number above is one sample. The
-  pre-registration itself says a single cell cannot refute a size, and the
-  swing in `both` from 28.0% wasted at N=4 to 0% at N=8 shows how far one
-  agent's choice moves a cell.
-- **Agents stop early.** Every agent finished in 42 to 342 s of a 720 s
+- **Few samples.** N=4 has two seeds per arm and N=8 one. The two N=4
+  seeds disagree by up to 36 percentage points of wasted share in the same
+  arm, which is the scale of one agent's choice. The pre-registration
+  itself says a single cell cannot refute a size.
+- **Agents stop early.** Every agent finished in 36 to 342 s of a 720 s
   budget, after one or two changes. No agent was stopped at the limit. That
   matches the model's "one change per agent" assumption, but it means the
   cells measure one round of work, not 12 minutes of it.
 - **The task is narrow.** 15 C files with a few hot functions; most agents
   went to the same handful (`xdl_hash_record_with_whitespace`, `get_hash`,
   `xdl_prepare_ctx`, `xdl_recs_cmp`).
-- **Plain merges are done by the harness** in the `none` and `claims` arms,
-  in finishing order, with the same quick check the gate uses; a merge that
-  fails the check is reverted and counted as a broken trunk. None did.
+- **Merges in `none` and `claims` used the entity merge driver**, not Git's
+  line merge (see above). The replay shows the same outcomes with line
+  merge in these cells, but the arm as run is not plain Git.
+- **Merges in `none` and `claims` are done by the harness**, in finishing
+  order, with the same quick check the gate uses; a merge that fails the
+  check is reverted and counted as a broken trunk. None did.
 - **The bench is noisy.** It ran on a laptop with other jobs; `bench.sh`
-  marked the machine busy during six of the eight benches. The A/A noise
+  marked the machine busy during eight of the twelve benches. The A/A noise
   floor ranged from 0.96 to 1.13 between cells, wider than any difference
   between arms.
 - **Spend is an estimate.** Claude Code's reported list-price cost, not an
@@ -251,31 +348,30 @@ its pilot is reported here and not used.
   trunk, including its reading and checking.
 - **Memory.** The machine sat at pressure level 2 (warn) with about 2.4 GB
   of swap in use before any cell started. No cell reached critical
-  pressure (the highest was level 2, with 4.7 GB of swap during `gate`
-  N=8), and the harness's memory watchdog stopped none.
-- **Claims do not sync worktrees.** The `claims` N=4 conflict shows that a
-  claim granted after another agent merged does not update the new holder's
-  base. That is a property of the arm as built.
-- **Cell repository commits differ.** Other work was committed to the
-  repository between cells; the `dibs` and `simon` binaries, the harness
-  and the prompt were the same for every cell (see each `meta.json`).
+  pressure (the highest was level 2, with up to 4.6 GB of swap), and the
+  harness's memory watchdog stopped none. N=8 ran without trouble.
+- **Shared machine and checkout.** Other work ran and committed in the same
+  repository during the cells. That is why one `both` N=8 attempt was set
+  aside, and why the binaries each cell used are stated above rather than
+  read from `repo_commit`.
 
 ## Files
 
 ```
-summary.json            one row per cell (the tables above, with all fields)
-vs_prereg.json          every prediction, observation, check and verdict
+summary.json             one row per cell (the tables above, with all fields)
+vs_prereg.json           every prediction, observation, check and verdict
+line_merge_replay.json   the none and claims merges replayed with and without the driver
 cells/<cell>/
-  events.jsonl          harness and Simon events merged, checked with simon check-trace
-  simon-events.jsonl    Simon's own trace (dibs arms), also checked
-  receipts.jsonl        signed landing receipts (gated arms)
-  summary.json          the harness summary
-  meta.json             command, commits, versions, prompt, hook, prices
-  row.json              the row in ../summary.json
+  events.jsonl           harness and Simon events merged, checked with simon check-trace
+  simon-events.jsonl     Simon's own trace (dibs arms), also checked
+  receipts.jsonl         signed landing receipts (gated arms)
+  summary.json           the harness summary
+  meta.json              command, versions, prompt, hook, prices
+  row.json               the row in ../summary.json
   harness.log
-  a<i>.stream.jsonl.gz  each agent's full Claude Code transcript (stream-json)
-stopped/                the cell set aside above (logs and transcripts only)
-pilots/                 the pilots, same layout, with their own summary.json
+  a<i>.stream.jsonl.gz   each agent's full Claude Code transcript (stream-json)
+stopped/                 the cell set aside above (logs and transcripts only)
+pilots/                  the pilots, same layout, with their own summary.json
 ```
 
 Home and repository paths and the machine owner's Git identity are
