@@ -13,6 +13,7 @@ pub mod hash;
 pub mod index;
 pub mod lang;
 pub mod merge;
+pub mod tree;
 
 pub use diff3::{LineMerge, Markers, merge_lines};
 pub use entity::{Entity, EntityKind, entity_id, file_entity_id};
@@ -21,3 +22,4 @@ pub use git::{GitError, Repo};
 pub use index::{Chunk, Edge, FileIndex, ParseReport, coupling_edges, index_file, resolve_refs};
 pub use lang::Language;
 pub use merge::{Conflict, MergeOptions, MergeOutcome, MergeStats, merge_files};
+pub use tree::index_tree;
