@@ -314,6 +314,7 @@ def bench(lab, arms, out, pairs, warmups, names):
     scratch = scratch_dir(lab)
     observations = []
     started = time.time()
+    load_before = os.getloadavg()[0]
     try:
         for repetition in range(-warmups, pairs):
             shift = repetition % len(arms)
@@ -337,6 +338,8 @@ def bench(lab, arms, out, pairs, warmups, names):
         "format": "dibs-lab-measurements-v1", "manifest_sha256": manifest_sha256,
         "arms": dict(arms), "units": [unit["id"] for unit in units],
         "pairs": pairs, "warmups": warmups, "elapsed_s": round(time.time() - started, 1),
+        "cpus": os.cpu_count(),
+        "load_average": {"before": round(load_before, 2), "after": round(os.getloadavg()[0], 2)},
         "observations": observations}
     with open(out, "w") as stream:
         json.dump(result, stream, indent=1)
