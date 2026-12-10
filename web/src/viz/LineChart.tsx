@@ -67,7 +67,7 @@ interface LineChartProps {
   children?: ReactNode;
 }
 
-const MARGIN = { top: 14, right: 16, bottom: 40, left: 52 };
+const MARGIN = { top: 30, right: 16, bottom: 40, left: 52 };
 
 export function LineChart({
   series,
@@ -211,7 +211,7 @@ export function LineChart({
             <text className="viz__axis-label" x={(inner.left + inner.right) / 2} y={height - 4} textAnchor="middle">
               {xLabel}
             </text>
-            <text className="viz__axis-label" x={inner.left - 40} y={inner.top - 2} textAnchor="start">
+            <text className="viz__axis-label" x={inner.left - 40} y={12} textAnchor="start">
               {yLabel}
             </text>
 

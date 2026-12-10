@@ -96,6 +96,7 @@ function Replay({ run, picker, startAt }: { run: LoadedRun; picker: ReactNode; s
   return (
     <div className="chartview">
       <div className="runbar">
+        <h1 className="sr-only">Seating chart: {meta.title}</h1>
         {picker}
         <Stamp kind={meta.provenance.kind} />
         <Transport clock={clock} marks={marks} />
@@ -124,6 +125,7 @@ function LiveBoard({ live, picker }: { live: Live; picker: ReactNode }) {
   return (
     <div className="chartview">
       <div className="runbar">
+        <h1 className="sr-only">Seating chart, live</h1>
         {picker}
         <p className={`runbar__live runbar__live--${live.status}`} role="status">
           <i aria-hidden="true" />

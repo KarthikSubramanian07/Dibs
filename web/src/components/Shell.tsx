@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Link, ROUTES, type RouteInfo } from '../router';
 import { Wordmark } from './Wordmark';
@@ -37,6 +37,14 @@ interface ShellProps {
 }
 
 export function Shell({ current, children }: ShellProps) {
+  const nav = useRef<HTMLElement>(null);
+  // On a phone the navigation scrolls sideways. Keep the current page's link in sight.
+  useEffect(() => {
+    const bar = nav.current;
+    const link = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !link) return;
+    bar.scrollTo({ left: link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2 });
+  }, [current]);
   return (
     <>
       <a className="skip" href="#main">
@@ -46,7 +54,7 @@ export function Shell({ current, children }: ShellProps) {
         <Link to="/" className="topbar__brand" aria-label="DIBS home">
           <Wordmark claimed={false} />
         </Link>
-        <nav className="topbar__nav" aria-label="Main">
+        <nav className="topbar__nav" aria-label="Main" ref={nav}>
           {ROUTES.filter((route) => route.id !== 'home').map((route) => (
             <Link key={route.id} to={route.path} className="topbar__link" aria-current={current === route.id ? 'page' : undefined}>
               {route.label}

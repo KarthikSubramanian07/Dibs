@@ -229,6 +229,8 @@ function Ledger({ receipts, pubkey, agents, simulated, verifier }: LedgerProps) 
   const selected = receipts.find((receipt) => receipt.hash === picked) ?? receipts[receipts.length - 1];
   const total = receipts.reduce((sum, receipt) => sum + receipt.cost.micro_usd, 0);
   const colorOf = (agent: string) => agents[agent]?.color ?? 0;
+  // The roll reads like paper off a printer: the newest receipt is at the top.
+  const newestFirst = receipts.map((receipt, index) => ({ receipt, index })).reverse();
 
   return (
     <>
@@ -254,7 +256,7 @@ function Ledger({ receipts, pubkey, agents, simulated, verifier }: LedgerProps) 
         <div className="ledger__body">
           <nav className="roll" aria-label="All receipts">
             <ol>
-              {receipts.map((receipt, index) => {
+              {newestFirst.map(({ receipt, index }) => {
                 const verdict = report?.verdicts[index];
                 const check: TicketCheck = verdict ? (verdict.ok ? { status: 'verified' } : { status: 'failed' }) : { status: 'unchecked' };
                 return (

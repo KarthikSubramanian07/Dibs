@@ -149,7 +149,7 @@ function Race({ pair, plain, dibs, startAt, picker }: { pair: RunPair; plain: Lo
       <div className="compare__arms">
         <Arm
           title="Plain Git"
-          about="Each agent works on its own branch and finds out about the others when the branches merge."
+          about="Each agent works on a branch and meets the others at merge time."
           run={plain}
           state={plainState}
           timeMs={clock.timeMs}
