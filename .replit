@@ -1,0 +1,32 @@
+# Replit configuration for Dibs.
+#
+# Workspace Run and the published app do the same thing:
+#   build  scripts/replit-build.sh  downloads the `edge` release (simon, dibs,
+#                                   web/dist) and checks it against SHA256SUMS,
+#                                   or builds from source if that fails
+#   run    scripts/replit-run.sh    starts `simon house` on $PORT serving
+#                                   web/dist, or serves web/dist statically
+#
+# Reference: https://docs.replit.com/features/project-setup/configuration
+
+modules = ["nodejs-24", "go-1.26", "web"]
+run = "bash scripts/replit-build.sh && PORT=8080 bash scripts/replit-run.sh"
+
+# One external port, 80, mapped to 8080, where the server listens on all
+# interfaces. Autoscale allows exactly one exposed port. Both run commands
+# set PORT=8080 so the listener always matches this mapping.
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[deployment]
+deploymentTarget = "autoscale"
+build = "bash scripts/replit-build.sh"
+run = "PORT=8080 bash scripts/replit-run.sh"
+
+# Publishing must never create or change a database.
+[deployment.database]
+replitManagedMigrations = false
+
+[gitHubImport]
+requiredFiles = [".replit"]
