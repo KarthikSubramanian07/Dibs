@@ -134,7 +134,7 @@ function Hero() {
           <br />
           <span>Same answer.</span>
         </h1>
-        <p className="hero__claim">The collaboration protocol for machines.</p>
+        <p className="hero__claim">What comes after Git.</p>
       </div>
       <Scale />
       <div className="wrap hero__more">

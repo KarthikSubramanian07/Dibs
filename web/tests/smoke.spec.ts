@@ -78,7 +78,7 @@ test('the home page leads with the published bill, replays the real mechanism an
   const hero = page.locator('.hero');
   for (const text of ['1.269x', '1.287x']) await expect(hero.getByText(text, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: /Throwing Headcount at the Problem/ })).toHaveAttribute('href', /frontier\.replit\.com/);
-  await expect(hero.locator('.hero__claim')).toHaveText('The collaboration protocol for machines.');
+  await expect(hero.locator('.hero__claim')).toHaveText('What comes after Git.');
   // The scale, each number read from a file and naming it.
   const scale = page.locator('.scale');
   await expect(scale.locator('.scale__item--merges .scale__value')).toHaveText(/^\d{1,3}(,\d{3})+$/);

@@ -1,6 +1,6 @@
 # dibs
 
-**The collaboration protocol for machines.**
+**What comes after Git.**
 
 Put more agents on one codebase and you do not reliably get more done.
 Replit measured it on a Git optimization task: with Claude Opus 5.5, one

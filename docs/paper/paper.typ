@@ -108,7 +108,7 @@
     v(0.1em)
     text(size: 8.5pt, font: ("Menlo", "DejaVu Sans Mono"), fill: grey)[github.com/KarthikSubramanian07/Dibs]
     v(0.1em)
-    text(size: 8.5pt, style: "italic", fill: grey)[Dibs: The collaboration protocol for machines]
+    text(size: 8.5pt, style: "italic", fill: grey)[Dibs: what comes after Git]
   })
   v(1.1em)
   align(left, block(width: 100%, inset: (x: 0.55in), {

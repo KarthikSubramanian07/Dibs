@@ -17,9 +17,9 @@ export const ROUTES: RouteInfo[] = [
     id: 'home',
     path: '/',
     label: 'Home',
-    title: 'dibs: the collaboration protocol for machines',
+    title: 'dibs: what comes after Git',
     description:
-      'The collaboration protocol for machines. Agents call dibs on the functions they are about to change, a gate checks every landing, and every landing carries a signed receipt.',
+      'What comes after Git. Agents call dibs on the functions they are about to change, a gate checks every landing, and every landing carries a signed receipt.',
   },
   {
     id: 'chart',
