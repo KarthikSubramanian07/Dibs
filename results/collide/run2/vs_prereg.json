@@ -3,7 +3,7 @@
   "prereg": "results/collide/prereg_run2.json",
   "prereg_recorded_at": "2026-12-10T11:56:15Z",
   "verdict": "supported",
-  "one_line": "Run 2, N=8, 2/3 cells per arm, mean (range over seeds): wasted share none 52% (51% to 54%), claims 23% (20% to 25%), gate 48% (43% to 54%), both 22% (18% to 24%); spend per landed change none $0.15 ($0.12 to $0.18), claims $0.14 ($0.11 to $0.16), gate $0.18 ($0.14 to $0.22), both $0.14 ($0.11 to $0.15); landed changes none 24.5 (22 to 27), claims 28.6667 (24 to 34), gate 22 (16 to 26), both 23.6667 (22 to 26); cell wall time none 552 s (443 s to 662 s), claims 538 s (467 s to 634 s), gate 535 s (461 s to 607 s), both 524 s (484 s to 593 s); blocked share of agent time none 0.0% (0.0% to 0.0%), claims 8.0% (2.8% to 12.3%), gate 0.0% (0.0% to 0.0%), both 5.7% (4.8% to 6.5%); pre-registered verdict: supported.",
+  "one_line": "Run 2, N=8, 3 cells per arm, mean (range over seeds): wasted share none 48% (39% to 54%), claims 23% (20% to 25%), gate 48% (43% to 54%), both 22% (18% to 24%); spend per landed change none $0.15 ($0.12 to $0.18), claims $0.14 ($0.11 to $0.16), gate $0.18 ($0.14 to $0.22), both $0.14 ($0.11 to $0.15); landed changes none 23.3333 (21 to 27), claims 28.6667 (24 to 34), gate 22 (16 to 26), both 23.6667 (22 to 26); cell wall time none 609 s (443 s to 722 s), claims 538 s (467 s to 634 s), gate 535 s (461 s to 607 s), both 524 s (484 s to 593 s); blocked share of agent time none 0.0% (0.0% to 0.0%), claims 8.0% (2.8% to 12.3%), gate 0.0% (0.0% to 0.0%), both 5.7% (4.8% to 6.5%); pre-registered verdict: supported.",
   "rules": "the mean over the cells of an (arm, N); a direction check holds when the means differ in the predicted direction (a tie holds for <= and >=). A check is also marked clear when the ranges over seeds do not overlap; clear is reported, it does not change a verdict.",
   "predictions": [
     {
@@ -22,11 +22,11 @@
               "n": 3
             },
             "none": {
-              "mean": 10.5,
-              "sd": 0.7071,
+              "mean": 10.3333,
+              "sd": 0.5774,
               "min": 10,
               "max": 11,
-              "n": 2
+              "n": 3
             }
           }
         },
@@ -103,11 +103,11 @@
               "n": 3
             },
             "none": {
-              "mean": 0.524,
-              "sd": 0.0228,
-              "min": 0.5078,
+              "mean": 0.4789,
+              "sd": 0.0797,
+              "min": 0.3888,
               "max": 0.5401,
-              "n": 2
+              "n": 3
             }
           }
         },
@@ -164,11 +164,11 @@
               "n": 3
             },
             "none": {
-              "mean": 0.1478,
-              "sd": 0.0431,
+              "mean": 0.149,
+              "sd": 0.0306,
               "min": 0.1173,
               "max": 0.1783,
-              "n": 2
+              "n": 3
             }
           }
         },
@@ -225,11 +225,11 @@
               "n": 3
             },
             "none": {
-              "mean": 24.5,
-              "sd": 3.5355,
-              "min": 22,
+              "mean": 23.3333,
+              "sd": 3.2146,
+              "min": 21,
               "max": 27,
-              "n": 2
+              "n": 3
             }
           }
         },
@@ -290,8 +290,14 @@
         },
         {
           "claim": "both averages at least 1.5 landings per agent at N=4",
-          "result": "untestable",
-          "value": null
+          "result": "held",
+          "value": {
+            "mean": 6.5,
+            "sd": null,
+            "min": 6.5,
+            "max": 6.5,
+            "n": 1
+          }
         }
       ],
       "counts_against_checks": [
@@ -310,7 +316,15 @@
       "id": "P6",
       "direction_checks": [
         {
+          "claim": "trunk_broken is 0 in gate at N=4",
+          "result": "untestable"
+        },
+        {
           "claim": "trunk_broken is 0 in gate at N=8",
+          "result": "held"
+        },
+        {
+          "claim": "trunk_broken is 0 in both at N=4",
           "result": "held"
         },
         {
@@ -324,7 +338,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "held",
+      "verdict": "inconclusive",
       "metric": "trunk_broken",
       "direction": "0 in gate and both",
       "counts_against": "any trunk_broken in gate or both"
@@ -332,6 +346,11 @@
     {
       "id": "P7",
       "direction_checks": [
+        {
+          "claim": "claims blocked_share at most 0.20 at N=4",
+          "result": "untestable",
+          "value": null
+        },
         {
           "claim": "claims blocked_share at most 0.20 at N=8",
           "result": "held",
@@ -341,6 +360,17 @@
             "min": 0.0275,
             "max": 0.1226,
             "n": 3
+          }
+        },
+        {
+          "claim": "both blocked_share at most 0.20 at N=4",
+          "result": "held",
+          "value": {
+            "mean": 0.0206,
+            "sd": null,
+            "min": 0.0206,
+            "max": 0.0206,
+            "n": 1
           }
         },
         {
@@ -357,7 +387,15 @@
       ],
       "counts_against_checks": [
         {
+          "claim": "claims above 0.30 at N=4",
+          "result": "untestable"
+        },
+        {
           "claim": "claims above 0.30 at N=8",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both above 0.30 at N=4",
           "result": "did_not_fire"
         },
         {
@@ -365,7 +403,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "held",
+      "verdict": "inconclusive",
       "metric": "blocked_share",
       "direction": "claims and both average at most 0.20 at each N",
       "counts_against": "claims or both above 0.30 at either N"
