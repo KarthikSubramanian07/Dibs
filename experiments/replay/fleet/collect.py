@@ -161,7 +161,7 @@ def repo_row(entry: dict) -> dict:
             "versions": rep.get("provenance", {}).get("tools", {}).get("engines"),
             "sample": rep.get("selection"),
             "progress": rep.get("progress"),
-            "coverage": engine_coverage(rep, (entry.get("corpus_counts") or {}).get("with_both_changed")),
+            "coverage": engine_coverage(rep, (entry.get("corpus_counts") or {}).get("with_both_changed")) + extraction_note(f),
             "every_merge": engine_coverage(rep) == "every merge",
             "merges_replayed": m.get("merges"),
             "merges_complete": m.get("complete"),
@@ -550,6 +550,13 @@ CONFLICT_RULES = [
 ]
 
 
+def extraction_note(f: dict) -> str:
+    """Empty when the corpus holds the whole history; otherwise which part of it."""
+    if f.get("extract") in (None, "complete"):
+        return ""
+    return f" of the extracted history (the oldest {fmt_n(f.get('merges_extracted'))} of {fmt_n(f.get('merges_two_parent'))} two-parent merges; extraction stopped on its time budget)"
+
+
 def engine_coverage(rep: dict, with_both: int | None = None) -> str:
     """What the engines actually ran on, in words, from the report's own selection and progress."""
     sel, prog = rep.get("selection") or {}, rep.get("progress") or {}
@@ -578,7 +585,7 @@ def conflict_row(entry: dict) -> dict | None:
         "repo": f["repo"],
         "head": f.get("head"),
         "run_url": f.get("engines_run_url") or f.get("run_url"),
-        "coverage": "every merge with a both-changed file" if all_merges else (
+        "coverage": "every merge with a both-changed file" + extraction_note(f) if all_merges else (
             f"sample of {fmt_n(prog.get('merges_replayed'))} of {fmt_n(sel.get('records_with_both') or counts.get('with_both_changed'))} merges with a both-changed file"
             + (" (seeded, uniform)" if sel.get("mode") == "sample" else " (stopped on its time budget, oldest first)")
         ),
@@ -723,6 +730,7 @@ def conflicts_doc(entries: dict, run_urls: list[str]) -> dict:
         "pooled_including_samples": pooled_any,
         "repos_every_merge": len(full),
         "repos_sampled": [r["repo"] for r in rows if not r["all_merges"]],
+        "repos_partial_history": {r["repo"]: r["coverage"] for r in rows if "extracted history" in (r.get("coverage") or "")},
         "per_repo": rows,
         "runs": run_urls,
         "reproduce": [
@@ -740,6 +748,8 @@ def conflicts_readme(doc: dict) -> list[str]:
         + (f", {len(doc['repos_sampled'])} on a sample so far: {', '.join(doc['repos_sampled'])}" if doc["repos_sampled"] else "")
         + ").\n"
     )
+    for repo, cov in doc["repos_partial_history"].items():
+        L.append(f"{repo}: {cov}.\n")
     L.append("| | Count |")
     L.append("| --- | ---: |")
     for label, k in (
