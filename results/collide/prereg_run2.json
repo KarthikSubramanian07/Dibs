@@ -1,0 +1,121 @@
+{
+  "schema": "dibs-collide/prereg/v2",
+  "label": "PREDICTION recorded before any run-2 cell ran. Not a measurement.",
+  "recorded_at": "2026-12-10T11:56:15Z",
+  "not_independent": "Run 2 follows product and harness changes made after seeing run 1. Run 1 (results/collide/README.md, results/collide/summary.json) showed the two arms with claims wasting 23.5% and 28.0% of their spend at N=4 against 0% in the arms without claims. Reading every run-1 transcript of the claims and both cells found the causes listed under changes_since_run_1, and they were fixed before this file was written. Run 2 therefore tests the fixed product on the same task; it is not an independent replication of run 1, and a good result here cannot be read back as evidence about the product run 1 measured.",
+  "changes_since_run_1": {
+    "product": [
+      {"commit": "7aa1dc0", "what": "simon follows a trunk that moved outside the gate (the plain landings of the arms without a gate) before it grants a claim or answers the map, so a grant names the current trunk; the map answers name= and held= queries."},
+      {"commit": "9554fa6", "what": "a denial suggests free functions in the same file first, then the same directory, instead of header macros and types elsewhere."},
+      {"commit": "7440276", "what": "dibs reads answers larger than 10 MB. In run 1 every `dibs call` and `dibs map` by an agent failed with 'response too big', so agents got claims only through the edit hook."},
+      {"commit": "c3a7735", "what": "a grant is tied to the trunk: `dibs call` reports which granted functions changed on the trunk since the worktree last met it and syncs first; the edit hook refuses an edit to an old copy and says to sync; a denial and the after-command hook say exactly what to run next (a free function, or `--wait 100`); `dibs call --wait` queues; `dibs land` syncs the worktree after a landing."},
+      {"commit": "91f7f9b", "what": "docs/PROTOCOL.md states the grant, denial, wait and map query rules."}
+    ],
+    "harness": [
+      "One task text for every arm that asks for work in rounds (change, check, `land -m`, next) for the whole budget; run 1 asked for 'one or two correct improvements' and agents stopped after one change, 42 to 154 s into 720 s.",
+      "Every arm has `land` and `sync`. With a gate they are `dibs land` and `dibs sync`. Without one, `land` asks the harness to merge the branch into the cell trunk with plain Git, run the quick check on the merged trunk, and revert it if the check fails; `sync` is `git merge` of the trunk (none) or `dibs sync` (claims). A plain landing in the claims arm gives back the agent's claims, as the gate does.",
+      "Plain Git merges use Git's own line merge. In run 1 the lab's trunk.git carried `* merge=dibs` in info/attributes, so the 'plain Git' merges of the none and claims arms went through the dibs entity merge driver too. Run 1's none and claims arms are confounded by this; run 2 forces `git merge-file` for every plain merge.",
+      "A Stop hook sends an agent that ends its turn with more than 60 s of budget left back to work, in the same words in every arm.",
+      "At the budget the agent is stopped and nothing more is landed for it; run 1 landed each agent's leftovers for it when it stopped.",
+      "Cost is list prices times exact token counts, read from the partial-message usage events, for every agent; run 1 used Claude Code's reported cost, which a stopped agent never writes, and the streamed counts alone undercount output about sevenfold.",
+      "Wasted spend is redefined per landing (below); run 1 counted an agent's whole spend as wasted when none of its changes reached the trunk."
+    ]
+  },
+  "design": {
+    "harness": "experiments/collide/harness, HARNESS_VERSION 2, PROMPT_VERSION 2",
+    "lab": "experiments/collide/lab (Git xdiff, 15 editable files), the same lab and baseline commit as run 1",
+    "arms": ["none", "claims", "gate", "both"],
+    "team_sizes": [4, 8],
+    "seeds": [1, 2, 3],
+    "seeds_note": "three planned; as many as the night allows, at least two per (arm, N) for a verdict",
+    "seed_meaning": "a replicate label; the model's sampling is not seeded, so seeds are repeated runs of the same cell, not controlled randomness",
+    "model": "sonnet, through headless Claude Code on the signed-in subscription, effort high, as in run 1",
+    "budget_minutes": 12,
+    "check_on_each_landing": "quick (scope, build, golden outputs)",
+    "final_trunk": "full check, then bench.sh with 3 runs",
+    "order": "one cell at a time, in six blocks, with the arm order rotated each block so that time of night and machine load do not line up with an arm. N=8 first, because it is where run 1's arms differed most: (1) seed 1 N=8: none, claims, gate, both; (2) seed 2 N=8: claims, gate, both, none; (3) seed 3 N=8: gate, both, none, claims; then (4) seed 1 N=4: both, none, claims, gate; (5) seed 2 N=4: none, claims, gate, both; (6) seed 3 N=4: claims, gate, both, none. Blocks that do not fit in the night are left out and said so. If the laptop (8 cores, 8 GB) cannot run N=8, the largest N that runs takes its place, with the evidence.",
+    "one_build": "Every cell runs the harness from a worktree pinned at the commit that adds this file, with dibs and simon built from that same commit into one directory outside the shared checkout. Each cell's meta.json records the repository commit and the SHA-256 of both binaries; a cell whose commit or hashes differ from the others is left out.",
+    "exclusions": "A cell is left out of the comparisons, and listed, when the harness aborts it for memory pressure, or when an agent fails on a usage limit or an API error before landing anything. A left-out cell is rerun with the next unused seed if time allows. Dry runs are never results."
+  },
+  "metrics": {
+    "landed_changes": "successful landings in the cell: land.landed from simon in the arms with a gate, land.plain with landed true from the harness in the others",
+    "failed_attempts": "landings turned down, by reason: stale, merge_conflict, check_failed, unclaimed (gate arms); merge_conflict, check_failed, unfinished_merge (plain arms). A request with nothing to land is not an attempt.",
+    "collision_failures": "failed attempts with reason merge_conflict or stale: the two ways another agent's landing in the same code turns a landing down",
+    "spend": "per agent, list prices (collide/prices.py) times the exact tokens of every model turn, summed over agents",
+    "wasted_spend": "per agent, the spend in the union of: the tail, from its last successful landing (or its start) to its end; and for each failed attempt, the stretch from that attempt to its next successful landing (or its end). Overlaps count once. Summed over agents. collide/ledger.py.",
+    "wasted_share": "wasted_spend / spend",
+    "usd_per_landed_change": "spend / landed_changes",
+    "landings_per_agent": "landed_changes / N",
+    "blocked_share": "blocked_ms_total / (N x budget): time agents spent between a claim denial or blocked edit and their next grant",
+    "trunk_broken": "plain landings whose merged trunk failed the quick check (then reverted)",
+    "how_arms_are_compared": "the mean over the cells of an (arm, N); a direction check holds when the means differ in the predicted direction (a tie holds for <= and >=). A check is also marked clear when the ranges over seeds do not overlap; clear is reported, it does not change a verdict."
+  },
+  "predictions": [
+    {
+      "id": "P1",
+      "metric": "collision_failures",
+      "direction": "claims < none and both < gate at N=8; claims <= none and both <= gate at N=4",
+      "reasoning": "With claims a second agent is stopped before it edits a function someone holds, so fewer landings meet a changed copy of their code. In run 1 the arms with claims could not use `dibs call` at all, so this was never tested with working claims.",
+      "counts_against": "at N=8, claims >= none while none averages at least 1, or both >= gate while gate averages at least 1"
+    },
+    {
+      "id": "P2",
+      "metric": "wasted_share",
+      "direction": "claims <= none and both <= gate at each N",
+      "reasoning": "Run 1's waste in the claims arms came from denied agents giving up after editing anyway, and from grants on a stale trunk; both are fixed. What is left of claim waste is waiting, which costs no tokens.",
+      "counts_against": "claims > none + 0.05 at both N, or both > gate + 0.05 at both N"
+    },
+    {
+      "id": "P3",
+      "metric": "usd_per_landed_change",
+      "direction": "claims <= none and both <= gate at N=8",
+      "reasoning": "Fewer collisions mean fewer redone changes per landing; the cost of claims (calls, map reads, waits) is small next to a redone change.",
+      "counts_against": "claims or both more than 20% above its counterpart at N=8"
+    },
+    {
+      "id": "P4",
+      "metric": "landed_changes",
+      "direction": "claims >= none and both >= gate at N=8",
+      "reasoning": "Agents that do not collide spend their time on new changes.",
+      "counts_against": "claims or both more than 20% below its counterpart at N=8"
+    },
+    {
+      "id": "P5",
+      "metric": "landings_per_agent",
+      "direction": "every arm averages at least 1.5 at N=4",
+      "reasoning": "A check on the harness fix, not on the product: agents work in rounds for the whole budget.",
+      "counts_against": "any (arm, N) averaging below 1.0"
+    },
+    {
+      "id": "P6",
+      "metric": "trunk_broken",
+      "direction": "0 in gate and both",
+      "reasoning": "The gate checks before the trunk moves. A sanity check of the pipeline more than a prediction.",
+      "counts_against": "any trunk_broken in gate or both"
+    },
+    {
+      "id": "P7",
+      "metric": "blocked_share",
+      "direction": "claims and both average at most 0.20 at each N",
+      "reasoning": "Denials now offer a free function nearby, so most denied agents move instead of waiting.",
+      "counts_against": "claims or both above 0.30 at either N"
+    }
+  ],
+  "no_prediction": [
+    "speedup of the final trunk: run 1's speedups were inside the bench noise floor, and 12 minutes of work is not expected to change that",
+    "stale rejections alone, check failures alone, claim denials, edits blocked: reported, not predicted"
+  ],
+  "verdict_rule": {
+    "question": "With the run-1 defects fixed, do claims cut the spend wasted per landed change?",
+    "supported": "P2 and P3 direction checks hold for both pairs (claims vs none, both vs gate) at N=8 (at the largest N run, if N=8 cannot run), and no counts_against rule of P1 to P4 fires",
+    "not_supported": "a counts_against rule of P2 or P3 fires",
+    "mixed": "anything else",
+    "inconclusive": "fewer than 2 usable cells in some (arm, N) needed by P2 or P3"
+  },
+  "outputs": {
+    "cells": "results/collide/run2/cells/<run-id>/",
+    "summary": "results/collide/run2/summary.json, with a top-level verdict and one_line",
+    "vs_prereg": "results/collide/run2/vs_prereg.json, written by collide.run2 from this file's rules",
+    "readme": "results/collide/README.md: run 1 unedited, run 2 added, and what changed between them and why"
+  }
+}
