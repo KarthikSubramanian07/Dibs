@@ -2,8 +2,8 @@
   "schema": "dibs-collide/vs-prereg/v2",
   "prereg": "results/collide/prereg_run2.json",
   "prereg_recorded_at": "2026-12-10T11:56:15Z",
-  "verdict": "inconclusive",
-  "one_line": "Too few usable cells to judge yet (none N=8 (1 cells), claims N=8 (1 cells), gate N=8 (1 cells), both N=8 (1 cells)). Run 2, N=8, 1 cells per arm, mean (range over seeds): wasted share none 51%, claims 20%, gate 46%, both 18%; spend per landed change none $0.12, claims $0.13, gate $0.14, both $0.15; landed changes none 27, claims 28, gate 26, both 22; cell wall time none 662 s, claims 512 s, gate 607 s, both 495 s; blocked share of agent time none 0.0%, claims 9.0%, gate 0.0%, both 5.8%; pre-registered verdict: inconclusive.",
+  "verdict": "supported",
+  "one_line": "Run 2, N=8, 2 cells per arm, mean (range over seeds): wasted share none 52% (51% to 54%), claims 23% (20% to 25%), gate 50% (46% to 54%), both 21% (18% to 24%); spend per landed change none $0.15 ($0.12 to $0.18), claims $0.15 ($0.13 to $0.16), gate $0.18 ($0.14 to $0.22), both $0.15 ($0.15 to $0.15); landed changes none 24.5 (22 to 27), claims 26 (24 to 28), gate 21 (16 to 26), both 22.5 (22 to 23); cell wall time none 552 s (443 s to 662 s), claims 490 s (467 s to 512 s), gate 534 s (461 s to 607 s), both 489 s (484 s to 495 s); blocked share of agent time none 0.0% (0.0% to 0.0%), claims 5.9% (2.8% to 9.0%), gate 0.0% (0.0% to 0.0%), both 5.3% (4.8% to 5.8%); pre-registered verdict: supported.",
   "rules": "the mean over the cells of an (arm, N); a direction check holds when the means differ in the predicted direction (a tie holds for <= and >=). A check is also marked clear when the ranges over seeds do not overlap; clear is reported, it does not change a verdict.",
   "predictions": [
     {
@@ -16,17 +16,17 @@
           "values": {
             "claims": {
               "mean": 0,
-              "sd": null,
+              "sd": 0.0,
               "min": 0,
               "max": 0,
-              "n": 1
+              "n": 2
             },
             "none": {
-              "mean": 10,
-              "sd": null,
+              "mean": 10.5,
+              "sd": 0.7071,
               "min": 10,
-              "max": 10,
-              "n": 1
+              "max": 11,
+              "n": 2
             }
           }
         },
@@ -37,17 +37,17 @@
           "values": {
             "both": {
               "mean": 0,
-              "sd": null,
+              "sd": 0.0,
               "min": 0,
               "max": 0,
-              "n": 1
+              "n": 2
             },
             "gate": {
-              "mean": 14,
-              "sd": null,
-              "min": 14,
+              "mean": 13.5,
+              "sd": 0.7071,
+              "min": 13,
               "max": 14,
-              "n": 1
+              "n": 2
             }
           }
         },
@@ -96,18 +96,18 @@
           "clear": true,
           "values": {
             "claims": {
-              "mean": 0.2045,
-              "sd": null,
+              "mean": 0.2258,
+              "sd": 0.0301,
               "min": 0.2045,
-              "max": 0.2045,
-              "n": 1
+              "max": 0.247,
+              "n": 2
             },
             "none": {
-              "mean": 0.5078,
-              "sd": null,
+              "mean": 0.524,
+              "sd": 0.0228,
               "min": 0.5078,
-              "max": 0.5078,
-              "n": 1
+              "max": 0.5401,
+              "n": 2
             }
           }
         },
@@ -117,18 +117,18 @@
           "clear": true,
           "values": {
             "both": {
-              "mean": 0.1754,
-              "sd": null,
+              "mean": 0.2072,
+              "sd": 0.0449,
               "min": 0.1754,
-              "max": 0.1754,
-              "n": 1
+              "max": 0.2389,
+              "n": 2
             },
             "gate": {
-              "mean": 0.4623,
-              "sd": null,
+              "mean": 0.4988,
+              "sd": 0.0516,
               "min": 0.4623,
-              "max": 0.4623,
-              "n": 1
+              "max": 0.5353,
+              "n": 2
             }
           }
         }
@@ -153,43 +153,43 @@
       "direction_checks": [
         {
           "claim": "claims <= none in usd_per_landed_change at N=8",
-          "result": "failed",
+          "result": "held",
           "clear": false,
           "values": {
             "claims": {
-              "mean": 0.132,
-              "sd": null,
+              "mean": 0.1468,
+              "sd": 0.0209,
               "min": 0.132,
-              "max": 0.132,
-              "n": 1
+              "max": 0.1615,
+              "n": 2
             },
             "none": {
-              "mean": 0.1173,
-              "sd": null,
+              "mean": 0.1478,
+              "sd": 0.0431,
               "min": 0.1173,
-              "max": 0.1173,
-              "n": 1
+              "max": 0.1783,
+              "n": 2
             }
           }
         },
         {
           "claim": "both <= gate in usd_per_landed_change at N=8",
-          "result": "failed",
+          "result": "held",
           "clear": false,
           "values": {
             "both": {
-              "mean": 0.1529,
-              "sd": null,
-              "min": 0.1529,
+              "mean": 0.1506,
+              "sd": 0.0032,
+              "min": 0.1484,
               "max": 0.1529,
-              "n": 1
+              "n": 2
             },
             "gate": {
-              "mean": 0.141,
-              "sd": null,
+              "mean": 0.1802,
+              "sd": 0.0554,
               "min": 0.141,
-              "max": 0.141,
-              "n": 1
+              "max": 0.2194,
+              "n": 2
             }
           }
         }
@@ -204,7 +204,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "failed",
+      "verdict": "held",
       "metric": "usd_per_landed_change",
       "direction": "claims <= none and both <= gate at N=8",
       "counts_against": "claims or both more than 20% above its counterpart at N=8"
@@ -215,42 +215,42 @@
         {
           "claim": "claims >= none in landed_changes at N=8",
           "result": "held",
-          "clear": true,
+          "clear": false,
           "values": {
             "claims": {
-              "mean": 28,
-              "sd": null,
-              "min": 28,
+              "mean": 26,
+              "sd": 2.8284,
+              "min": 24,
               "max": 28,
-              "n": 1
+              "n": 2
             },
             "none": {
-              "mean": 27,
-              "sd": null,
-              "min": 27,
+              "mean": 24.5,
+              "sd": 3.5355,
+              "min": 22,
               "max": 27,
-              "n": 1
+              "n": 2
             }
           }
         },
         {
           "claim": "both >= gate in landed_changes at N=8",
-          "result": "failed",
+          "result": "held",
           "clear": false,
           "values": {
             "both": {
-              "mean": 22,
-              "sd": null,
+              "mean": 22.5,
+              "sd": 0.7071,
               "min": 22,
-              "max": 22,
-              "n": 1
+              "max": 23,
+              "n": 2
             },
             "gate": {
-              "mean": 26,
-              "sd": null,
-              "min": 26,
+              "mean": 21,
+              "sd": 7.0711,
+              "min": 16,
               "max": 26,
-              "n": 1
+              "n": 2
             }
           }
         }
@@ -265,7 +265,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "mixed",
+      "verdict": "held",
       "metric": "landed_changes",
       "direction": "claims >= none and both >= gate at N=8",
       "counts_against": "claims or both more than 20% below its counterpart at N=8"
@@ -336,22 +336,22 @@
           "claim": "claims blocked_share at most 0.20 at N=8",
           "result": "held",
           "value": {
-            "mean": 0.0903,
-            "sd": null,
-            "min": 0.0903,
+            "mean": 0.0589,
+            "sd": 0.0444,
+            "min": 0.0275,
             "max": 0.0903,
-            "n": 1
+            "n": 2
           }
         },
         {
           "claim": "both blocked_share at most 0.20 at N=8",
           "result": "held",
           "value": {
-            "mean": 0.0584,
-            "sd": null,
-            "min": 0.0584,
+            "mean": 0.0531,
+            "sd": 0.0075,
+            "min": 0.0478,
             "max": 0.0584,
-            "n": 1
+            "n": 2
           }
         }
       ],
