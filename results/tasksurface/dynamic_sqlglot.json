@@ -1,0 +1,797 @@
+{
+ "task": "sqlglot",
+ "method": "sys.monitoring PY_START in a fresh interpreter per family; code objects mapped to surface units",
+ "inputs": {
+  "transpile": "first 80 public BigQuery inputs of the pinned task",
+  "optimizer, lineage, diff": "TPC-H queries and schema from the pinned SQLGlot test fixtures (stand-ins)",
+  "per_family": {
+   "transpile": {
+    "inputs": 80,
+    "errors": 0,
+    "functions_run": 595,
+    "functions_import_only": 11,
+    "code_objects_unmapped": {
+     "import": 1172,
+     "run": 86
+    },
+    "unmapped_run_sample": [
+     "sqlglot/dialects/bigquery.py:163:BigQuery.JSONPathTokenizer",
+     "sqlglot/dialects/bigquery.py:170:BigQuery.Tokenizer",
+     "sqlglot/dialects/bigquery.py:1:<module>",
+     "sqlglot/dialects/bigquery.py:24:BigQuery",
+     "sqlglot/dialects/duckdb.py:16:DuckDB",
+     "sqlglot/dialects/duckdb.py:1:<module>",
+     "sqlglot/dialects/duckdb.py:69:DuckDB.Tokenizer",
+     "sqlglot/generator.py:279:Generator.<lambda>",
+     "sqlglot/generator.py:67:<lambda>",
+     "sqlglot/generator.py:72:<lambda>",
+     "sqlglot/generators/__init__.py:1:<module>",
+     "sqlglot/generators/bigquery.py:1:<module>",
+     "sqlglot/generators/bigquery.py:248:BigQueryGenerator",
+     "sqlglot/generators/duckdb.py:1634:DuckDBGenerator.<lambda>",
+     "sqlglot/generators/duckdb.py:1684:DuckDBGenerator.<lambda>"
+    ]
+   },
+   "optimizer": {
+    "inputs": 22,
+    "errors": 0,
+    "functions_run": 741,
+    "functions_import_only": 9,
+    "code_objects_unmapped": {
+     "import": 1172,
+     "run": 106
+    },
+    "unmapped_run_sample": [
+     "sqlglot/dialects/athena.py:115:_TrinoTokenizer",
+     "sqlglot/dialects/athena.py:13:Athena",
+     "sqlglot/dialects/athena.py:1:<module>",
+     "sqlglot/dialects/athena.py:53:Athena.Tokenizer",
+     "sqlglot/dialects/duckdb.py:16:DuckDB",
+     "sqlglot/dialects/duckdb.py:1:<module>",
+     "sqlglot/dialects/duckdb.py:69:DuckDB.Tokenizer",
+     "sqlglot/dialects/hive.py:18:Hive",
+     "sqlglot/dialects/hive.py:1:<module>",
+     "sqlglot/dialects/hive.py:85:Hive.JSONPathTokenizer",
+     "sqlglot/dialects/hive.py:91:Hive.Tokenizer",
+     "sqlglot/dialects/mysql.py:14:MySQL",
+     "sqlglot/dialects/mysql.py:1:<module>",
+     "sqlglot/dialects/mysql.py:70:MySQL.Tokenizer",
+     "sqlglot/dialects/presto.py:17:Presto"
+    ]
+   },
+   "lineage": {
+    "inputs": 22,
+    "errors": 0,
+    "functions_run": 408,
+    "functions_import_only": 14,
+    "code_objects_unmapped": {
+     "import": 1172,
+     "run": 41
+    },
+    "unmapped_run_sample": [
+     "sqlglot/dialects/duckdb.py:16:DuckDB",
+     "sqlglot/dialects/duckdb.py:1:<module>",
+     "sqlglot/dialects/duckdb.py:69:DuckDB.Tokenizer",
+     "sqlglot/generators/__init__.py:1:<module>",
+     "sqlglot/generators/duckdb.py:1:<module>",
+     "sqlglot/parser.py:1057:Parser.<lambda>",
+     "sqlglot/parser.py:1085:Parser.<lambda>",
+     "sqlglot/parser.py:1125:Parser.<lambda>",
+     "sqlglot/parser.py:1191:Parser.<lambda>",
+     "sqlglot/parser.py:1193:Parser.<lambda>",
+     "sqlglot/parser.py:1208:Parser.<lambda>",
+     "sqlglot/parser.py:1235:Parser.<lambda>",
+     "sqlglot/parser.py:1244:Parser.<lambda>",
+     "sqlglot/parser.py:1245:Parser.<lambda>",
+     "sqlglot/parser.py:1246:Parser.<lambda>"
+    ]
+   },
+   "diff": {
+    "inputs": 22,
+    "errors": 0,
+    "functions_run": 375,
+    "functions_import_only": 13,
+    "code_objects_unmapped": {
+     "import": 1172,
+     "run": 43
+    },
+    "unmapped_run_sample": [
+     "sqlglot/dialects/duckdb.py:16:DuckDB",
+     "sqlglot/dialects/duckdb.py:1:<module>",
+     "sqlglot/dialects/duckdb.py:69:DuckDB.Tokenizer",
+     "sqlglot/generator.py:67:<lambda>",
+     "sqlglot/generator.py:72:<lambda>",
+     "sqlglot/generators/__init__.py:1:<module>",
+     "sqlglot/generators/duckdb.py:1:<module>",
+     "sqlglot/parser.py:1057:Parser.<lambda>",
+     "sqlglot/parser.py:1085:Parser.<lambda>",
+     "sqlglot/parser.py:1125:Parser.<lambda>",
+     "sqlglot/parser.py:1191:Parser.<lambda>",
+     "sqlglot/parser.py:1193:Parser.<lambda>",
+     "sqlglot/parser.py:1208:Parser.<lambda>",
+     "sqlglot/parser.py:1235:Parser.<lambda>",
+     "sqlglot/parser.py:1244:Parser.<lambda>"
+    ]
+   }
+  }
+ },
+ "run": {
+  "per_workload": {
+   "transpile": {
+    "static": 2017,
+    "dynamic": 595,
+    "both": 512,
+    "recall": 0.8605,
+    "precision": 0.2538,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/expressions/core.py#method:Expression.__add__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__ne__",
+     "sqlglot/expressions/core.py#method:Expression.__str__",
+     "sqlglot/expressions/core.py#method:Expression.__truediv__",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.anonymous_sql",
+     "sqlglot/generator.py#method:Generator.arrayagg_sql",
+     "sqlglot/generator.py#method:Generator.arraysize_sql",
+     "sqlglot/generator.py#method:Generator.attimezone_sql",
+     "sqlglot/generator.py#method:Generator.between_sql",
+     "sqlglot/generator.py#method:Generator.boolean_sql",
+     "sqlglot/generator.py#method:Generator.bracket_offset_expressions",
+     "sqlglot/generator.py#method:Generator.bracket_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.columndef_sql",
+     "sqlglot/generator.py#method:Generator.connector_sql"
+    ]
+   },
+   "optimizer": {
+    "static": 1831,
+    "dynamic": 741,
+    "both": 632,
+    "recall": 0.8529,
+    "precision": 0.3452,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:Dialect.parse",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__ne__",
+     "sqlglot/expressions/core.py#method:Expression.__str__",
+     "sqlglot/generator.py#method:Generator._add_arrayagg_null_filter",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.arrayagg_sql",
+     "sqlglot/generator.py#method:Generator.arrayany_sql",
+     "sqlglot/generator.py#method:Generator.arraysize_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.connector_sql",
+     "sqlglot/generator.py#method:Generator.cte_sql",
+     "sqlglot/generator.py#method:Generator.datatype_sql",
+     "sqlglot/generator.py#method:Generator.distinct_sql",
+     "sqlglot/generator.py#method:Generator.div_sql"
+    ]
+   },
+   "lineage": {
+    "static": 1840,
+    "dynamic": 408,
+    "both": 380,
+    "recall": 0.9314,
+    "precision": 0.2065,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:Dialect.parse",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.identifier_sql",
+     "sqlglot/helper.py#method:SingleValuedMapping.__getitem__",
+     "sqlglot/jsonpath.py#fn:parse",
+     "sqlglot/parser.py#method:Parser.parse",
+     "sqlglot/parsers/duckdb.py#fn:_convert_text_type",
+     "sqlglot/parsers/duckdb.py#fn:_show_parser",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_bracket",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_expression",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_lambda",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_primary",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_table",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_table_sample",
+     "sqlglot/schema.py#method:AbstractMappingSchema.__init__",
+     "sqlglot/tokenizer_core.py#method:Token.__bool__"
+    ]
+   },
+   "diff": {
+    "static": 1849,
+    "dynamic": 375,
+    "both": 311,
+    "recall": 0.8293,
+    "precision": 0.1682,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.between_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.connector_sql",
+     "sqlglot/generator.py#method:Generator.cte_sql",
+     "sqlglot/generator.py#method:Generator.datatype_sql",
+     "sqlglot/generator.py#method:Generator.distinct_sql",
+     "sqlglot/generator.py#method:Generator.div_sql",
+     "sqlglot/generator.py#method:Generator.eq_sql",
+     "sqlglot/generator.py#method:Generator.extract_sql",
+     "sqlglot/generator.py#method:Generator.from_sql",
+     "sqlglot/generator.py#method:Generator.group_sql",
+     "sqlglot/generator.py#method:Generator.gt_sql",
+     "sqlglot/generator.py#method:Generator.gte_sql",
+     "sqlglot/generator.py#method:Generator.having_sql",
+     "sqlglot/generator.py#method:Generator.identifier_sql"
+    ]
+   }
+  },
+  "dynamic_overlap": {
+   "workloads": [
+    "transpile",
+    "optimizer",
+    "lineage",
+    "diff"
+   ],
+   "footprint_sizes": {
+    "transpile": 595,
+    "optimizer": 741,
+    "lineage": 408,
+    "diff": 375
+   },
+   "union_size": 907,
+   "intersection_size": 266,
+   "jaccard": [
+    [
+     1.0,
+     0.5045,
+     0.4147,
+     0.5595
+    ],
+    [
+     0.5045,
+     1.0,
+     0.5464,
+     0.4665
+    ],
+    [
+     0.4147,
+     0.5464,
+     1.0,
+     0.5383
+    ],
+    [
+     0.5595,
+     0.4665,
+     0.5383,
+     1.0
+    ]
+   ],
+   "shared_share": [
+    [
+     1.0,
+     0.7529,
+     0.4941,
+     0.5849
+    ],
+    [
+     0.6046,
+     1.0,
+     0.5479,
+     0.4791
+    ],
+    [
+     0.7206,
+     0.9951,
+     1.0,
+     0.6716
+    ],
+    [
+     0.928,
+     0.9467,
+     0.7307,
+     1.0
+    ]
+   ],
+   "q_matrix_k3": [
+    [
+     0.0151,
+     0.0091,
+     0.0109,
+     0.014
+    ],
+    [
+     0.0091,
+     0.0121,
+     0.0121,
+     0.0115
+    ],
+    [
+     0.0109,
+     0.0121,
+     0.022,
+     0.0161
+    ],
+    [
+     0.014,
+     0.0115,
+     0.0161,
+     0.0239
+    ]
+   ],
+   "mean_pairwise_jaccard": 0.505,
+   "mean_shared_share": 0.7047,
+   "n_eff": {
+    "jaccard": 1.59,
+    "spectral": 1.652,
+    "union": 1.712
+   },
+   "q_diff": {
+    "1": 0.001366,
+    "3": 0.012262,
+    "10": 0.129053
+   },
+   "q_team": {
+    "1": 0.001534,
+    "3": 0.01376,
+    "10": 0.143423
+   },
+   "headcount_50": {
+    "q_team": {
+     "1": 30,
+     "3": 10,
+     "10": 3
+    },
+    "q_diff": {
+     "1": 32,
+     "3": 11,
+     "10": 3
+    }
+   },
+   "headcount_10": {
+    "q_team": {
+     "1": 12,
+     "3": 4,
+     "10": 1
+    }
+   }
+  }
+ },
+ "run_vs_depth3": {
+  "transpile": {
+   "static": 1509,
+   "dynamic": 595,
+   "both": 423,
+   "recall": 0.7109,
+   "precision": 0.2803,
+   "dynamic_not_static": [
+    "sqlglot/dialects/__init__.py#fn:__getattr__",
+    "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+    "sqlglot/dialects/dialect.py#method:Dialect.can_quote",
+    "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+    "sqlglot/expressions/core.py#method:Expression.__add__",
+    "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+    "sqlglot/expressions/core.py#method:Expression.__eq__",
+    "sqlglot/expressions/core.py#method:Expression.__hash__",
+    "sqlglot/expressions/core.py#method:Expression.__ne__",
+    "sqlglot/expressions/core.py#method:Expression.__str__",
+    "sqlglot/expressions/core.py#method:Expression.__truediv__",
+    "sqlglot/expressions/core.py#method:Expression.neq",
+    "sqlglot/generator.py#method:Generator._like_sql",
+    "sqlglot/generator.py#method:Generator.add_sql",
+    "sqlglot/generator.py#method:Generator.after_limit_modifiers",
+    "sqlglot/generator.py#method:Generator.alias_sql",
+    "sqlglot/generator.py#method:Generator.and_sql",
+    "sqlglot/generator.py#method:Generator.anonymous_sql",
+    "sqlglot/generator.py#method:Generator.arrayagg_sql",
+    "sqlglot/generator.py#method:Generator.arraysize_sql",
+    "sqlglot/generator.py#method:Generator.attimezone_sql",
+    "sqlglot/generator.py#method:Generator.between_sql",
+    "sqlglot/generator.py#method:Generator.boolean_sql",
+    "sqlglot/generator.py#method:Generator.bracket_offset_expressions",
+    "sqlglot/generator.py#method:Generator.bracket_sql"
+   ]
+  },
+  "optimizer": {
+   "static": 1049,
+   "dynamic": 741,
+   "both": 442,
+   "recall": 0.5965,
+   "precision": 0.4214,
+   "dynamic_not_static": [
+    "sqlglot/dialects/__init__.py#fn:__getattr__",
+    "sqlglot/dialects/dialect.py#fn:binary_from_function",
+    "sqlglot/dialects/dialect.py#fn:build_date_delta",
+    "sqlglot/dialects/dialect.py#fn:build_date_delta_with_interval",
+    "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+    "sqlglot/dialects/dialect.py#fn:build_formatted_time",
+    "sqlglot/dialects/dialect.py#fn:build_regexp_extract",
+    "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+    "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+    "sqlglot/dialects/dialect.py#method:Dialect.parse",
+    "sqlglot/dialects/dialect.py#method:Dialect.to_json_path",
+    "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+    "sqlglot/expressions/builders.py#fn:apply_index_offset",
+    "sqlglot/expressions/builders.py#fn:table_",
+    "sqlglot/expressions/core.py#fn:_apply_builder",
+    "sqlglot/expressions/core.py#fn:_apply_child_list_builder",
+    "sqlglot/expressions/core.py#fn:_is_wrong_expression",
+    "sqlglot/expressions/core.py#fn:not_",
+    "sqlglot/expressions/core.py#method:Alias.output_name",
+    "sqlglot/expressions/core.py#method:Column.output_name",
+    "sqlglot/expressions/core.py#method:Column.to_dot",
+    "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+    "sqlglot/expressions/core.py#method:Expression.__eq__",
+    "sqlglot/expressions/core.py#method:Expression.__hash__",
+    "sqlglot/expressions/core.py#method:Expression.__ne__"
+   ]
+  },
+  "lineage": {
+   "static": 1008,
+   "dynamic": 408,
+   "both": 282,
+   "recall": 0.6912,
+   "precision": 0.2798,
+   "dynamic_not_static": [
+    "sqlglot/dialects/__init__.py#fn:__getattr__",
+    "sqlglot/dialects/dialect.py#fn:binary_from_function",
+    "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+    "sqlglot/dialects/dialect.py#fn:build_formatted_time",
+    "sqlglot/dialects/dialect.py#fn:build_regexp_extract",
+    "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+    "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+    "sqlglot/dialects/dialect.py#method:Dialect.parse",
+    "sqlglot/dialects/dialect.py#method:Dialect.to_json_path",
+    "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+    "sqlglot/expressions/builders.py#fn:apply_index_offset",
+    "sqlglot/expressions/core.py#method:Column.to_dot",
+    "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+    "sqlglot/expressions/core.py#method:Expression.__eq__",
+    "sqlglot/expressions/core.py#method:Expression.__hash__",
+    "sqlglot/expressions/core.py#method:Expression.iter_expressions",
+    "sqlglot/expressions/core.py#method:Func.from_arg_list",
+    "sqlglot/expressions/core.py#method:Literal.to_py",
+    "sqlglot/expressions/core.py#method:TimeUnit.__init__",
+    "sqlglot/generator.py#fn:_build_dispatch",
+    "sqlglot/generator.py#method:Generator._move_ctes_to_top_level",
+    "sqlglot/generator.py#method:Generator.column_parts",
+    "sqlglot/generator.py#method:Generator.column_sql",
+    "sqlglot/generator.py#method:Generator.identifier_sql",
+    "sqlglot/helper.py#method:SingleValuedMapping.__getitem__"
+   ]
+  },
+  "diff": {
+   "static": 783,
+   "dynamic": 375,
+   "both": 205,
+   "recall": 0.5467,
+   "precision": 0.2618,
+   "dynamic_not_static": [
+    "sqlglot/dialects/__init__.py#fn:__getattr__",
+    "sqlglot/dialects/dialect.py#fn:binary_from_function",
+    "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+    "sqlglot/dialects/dialect.py#fn:build_formatted_time",
+    "sqlglot/dialects/dialect.py#fn:build_regexp_extract",
+    "sqlglot/dialects/dialect.py#method:Dialect.can_quote",
+    "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+    "sqlglot/dialects/dialect.py#method:Dialect.to_json_path",
+    "sqlglot/errors.py#fn:highlight_sql",
+    "sqlglot/expressions/builders.py#fn:apply_index_offset",
+    "sqlglot/expressions/core.py#method:Column.to_dot",
+    "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+    "sqlglot/expressions/core.py#method:Expression.__eq__",
+    "sqlglot/expressions/core.py#method:Expression.__hash__",
+    "sqlglot/expressions/core.py#method:Expression.is_number",
+    "sqlglot/expressions/core.py#method:Expression.is_string",
+    "sqlglot/expressions/core.py#method:Func.from_arg_list",
+    "sqlglot/expressions/core.py#method:Func.sql_names",
+    "sqlglot/expressions/core.py#method:Literal.to_py",
+    "sqlglot/expressions/core.py#method:TimeUnit.__init__",
+    "sqlglot/generator.py#fn:_build_dispatch",
+    "sqlglot/generator.py#method:Generator._like_sql",
+    "sqlglot/generator.py#method:Generator.add_sql",
+    "sqlglot/generator.py#method:Generator.after_limit_modifiers",
+    "sqlglot/generator.py#method:Generator.alias_sql"
+   ]
+  }
+ },
+ "run_and_import": {
+  "per_workload": {
+   "transpile": {
+    "static": 2017,
+    "dynamic": 606,
+    "both": 519,
+    "recall": 0.8564,
+    "precision": 0.2573,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expr.__init_subclass__",
+     "sqlglot/expressions/core.py#method:Expression.__add__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__ne__",
+     "sqlglot/expressions/core.py#method:Expression.__str__",
+     "sqlglot/expressions/core.py#method:Expression.__truediv__",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.anonymous_sql",
+     "sqlglot/generator.py#method:Generator.arrayagg_sql",
+     "sqlglot/generator.py#method:Generator.arraysize_sql",
+     "sqlglot/generator.py#method:Generator.attimezone_sql",
+     "sqlglot/generator.py#method:Generator.between_sql",
+     "sqlglot/generator.py#method:Generator.boolean_sql",
+     "sqlglot/generator.py#method:Generator.bracket_offset_expressions",
+     "sqlglot/generator.py#method:Generator.bracket_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql"
+    ]
+   },
+   "optimizer": {
+    "static": 1831,
+    "dynamic": 750,
+    "both": 638,
+    "recall": 0.8507,
+    "precision": 0.3484,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:Dialect.parse",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expr.__init_subclass__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/expressions/core.py#method:Expression.__ne__",
+     "sqlglot/expressions/core.py#method:Expression.__str__",
+     "sqlglot/generator.py#method:Generator._add_arrayagg_null_filter",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.arrayagg_sql",
+     "sqlglot/generator.py#method:Generator.arrayany_sql",
+     "sqlglot/generator.py#method:Generator.arraysize_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.connector_sql",
+     "sqlglot/generator.py#method:Generator.cte_sql",
+     "sqlglot/generator.py#method:Generator.datatype_sql",
+     "sqlglot/generator.py#method:Generator.distinct_sql"
+    ]
+   },
+   "lineage": {
+    "static": 1840,
+    "dynamic": 422,
+    "both": 389,
+    "recall": 0.9218,
+    "precision": 0.2114,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.__hash__",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:Dialect.parse",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expr.__init_subclass__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.identifier_sql",
+     "sqlglot/helper.py#method:AutoName._generate_next_value_",
+     "sqlglot/helper.py#method:SingleValuedMapping.__getitem__",
+     "sqlglot/jsonpath.py#fn:parse",
+     "sqlglot/optimizer/__init__.py#fn:__getattr__",
+     "sqlglot/optimizer/simplify.py#fn:annotate_types_on_change",
+     "sqlglot/optimizer/simplify.py#fn:catch",
+     "sqlglot/parser.py#method:Parser.parse",
+     "sqlglot/parsers/duckdb.py#fn:_convert_text_type",
+     "sqlglot/parsers/duckdb.py#fn:_show_parser",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_bracket",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_expression",
+     "sqlglot/parsers/duckdb.py#method:DuckDBParser._parse_lambda"
+    ]
+   },
+   "diff": {
+    "static": 1849,
+    "dynamic": 388,
+    "both": 318,
+    "recall": 0.8196,
+    "precision": 0.172,
+    "dynamic_not_static": [
+     "sqlglot/dialects/__init__.py#fn:__getattr__",
+     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
+     "sqlglot/dialects/dialect.py#method:Dialect.jsonpath_tokenizer",
+     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
+     "sqlglot/expressions/core.py#method:Expr.__init_subclass__",
+     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
+     "sqlglot/expressions/core.py#method:Expression.__eq__",
+     "sqlglot/expressions/core.py#method:Expression.__hash__",
+     "sqlglot/generator.py#method:Generator.add_sql",
+     "sqlglot/generator.py#method:Generator.alias_sql",
+     "sqlglot/generator.py#method:Generator.and_sql",
+     "sqlglot/generator.py#method:Generator.between_sql",
+     "sqlglot/generator.py#method:Generator.column_parts",
+     "sqlglot/generator.py#method:Generator.column_sql",
+     "sqlglot/generator.py#method:Generator.connector_sql",
+     "sqlglot/generator.py#method:Generator.cte_sql",
+     "sqlglot/generator.py#method:Generator.datatype_sql",
+     "sqlglot/generator.py#method:Generator.distinct_sql",
+     "sqlglot/generator.py#method:Generator.div_sql",
+     "sqlglot/generator.py#method:Generator.eq_sql",
+     "sqlglot/generator.py#method:Generator.extract_sql",
+     "sqlglot/generator.py#method:Generator.from_sql",
+     "sqlglot/generator.py#method:Generator.group_sql",
+     "sqlglot/generator.py#method:Generator.gt_sql",
+     "sqlglot/generator.py#method:Generator.gte_sql"
+    ]
+   }
+  },
+  "dynamic_overlap": {
+   "workloads": [
+    "transpile",
+    "optimizer",
+    "lineage",
+    "diff"
+   ],
+   "footprint_sizes": {
+    "transpile": 606,
+    "optimizer": 750,
+    "lineage": 422,
+    "diff": 388
+   },
+   "union_size": 916,
+   "intersection_size": 281,
+   "jaccard": [
+    [
+     1.0,
+     0.5117,
+     0.4298,
+     0.5703
+    ],
+    [
+     0.5117,
+     1.0,
+     0.5585,
+     0.4779
+    ],
+    [
+     0.4298,
+     0.5585,
+     1.0,
+     0.5547
+    ],
+    [
+     0.5703,
+     0.4779,
+     0.5547,
+     1.0
+    ]
+   ],
+   "shared_share": [
+    [
+     1.0,
+     0.7574,
+     0.5099,
+     0.5957
+    ],
+    [
+     0.612,
+     1.0,
+     0.56,
+     0.4907
+    ],
+    [
+     0.7322,
+     0.9953,
+     1.0,
+     0.6848
+    ],
+    [
+     0.9304,
+     0.9485,
+     0.7448,
+     1.0
+    ]
+   ],
+   "q_matrix_k3": [
+    [
+     0.0148,
+     0.0091,
+     0.0108,
+     0.0138
+    ],
+    [
+     0.0091,
+     0.012,
+     0.0119,
+     0.0114
+    ],
+    [
+     0.0108,
+     0.0119,
+     0.0212,
+     0.0158
+    ],
+    [
+     0.0138,
+     0.0114,
+     0.0158,
+     0.0231
+    ]
+   ],
+   "mean_pairwise_jaccard": 0.5172,
+   "mean_shared_share": 0.7135,
+   "n_eff": {
+    "jaccard": 1.568,
+    "spectral": 1.625,
+    "union": 1.692
+   },
+   "q_diff": {
+    "1": 0.001352,
+    "3": 0.012131,
+    "10": 0.127755
+   },
+   "q_team": {
+    "1": 0.001509,
+    "3": 0.013541,
+    "10": 0.141327
+   },
+   "headcount_50": {
+    "q_team": {
+     "1": 30,
+     "3": 10,
+     "10": 3
+    },
+    "q_diff": {
+     "1": 32,
+     "3": 11,
+     "10": 3
+    }
+   },
+   "headcount_10": {
+    "q_team": {
+     "1": 12,
+     "3": 4,
+     "10": 1
+    }
+   }
+  }
+ },
+ "schema": "dibs-tasksurface/dynamic/v1"
+}
