@@ -207,6 +207,13 @@ time. Memory pressure is macOS's level: 1 normal, 2 warn, 4 critical; swap is in
   and 0%. Averaged over the two seeds, N=4 gives none 11.8%, claims 29.6%,
   gate 18.0%, both 14.0%. At N=4 one agent's choice moves a cell by about a
   quarter of its spend, so the N=4 numbers do not rank the arms.
+- **Agents could not ask for claims.** Every `dibs call` and `dibs map` an
+  agent ran in the `claims` and `both` cells failed with "dibs: cannot reach
+  simon ...: reading the answer: response too big for into_string": the
+  lab's full map is about 55 MB of JSON and this build's client read
+  answers into a 10 MB string. Agents got claims only through the edit
+  hook's auto-claim, one edit at a time, after they had already chosen what
+  to change. (Fixed after these cells, in `7440276`.)
 - **Two ways claims lose work.** (1) An agent told to undo an edit in a
   function another agent holds reverts it and stops instead of waiting or
   moving on (`both` N=4 seed 1, `claims` N=8). (2) A claim granted after
