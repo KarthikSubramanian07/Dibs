@@ -43,6 +43,12 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # The CLI tests drive real git merges, which need a committer identity.
+      - name: Give git an identity for the tests
+        run: |
+          git config --global user.name "dibs ci"
+          git config --global user.email "ci@dibs.invalid"
+
       - name: rustfmt
         run: cargo fmt --all --check
 
