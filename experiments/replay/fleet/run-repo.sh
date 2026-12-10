@@ -25,6 +25,7 @@
 #   COLLIDE_SECS    time budget of the collision curves (900)
 #   MIN_FREE_GB     stop the extraction when free disk falls below this (3)
 #   WORKERS         worker processes for each stage (4)
+#   STAGES          all (default), or engines: skip the collision curves
 #   RUN_URL         stored in the provenance (the workflow run)
 #   DIBS_DIR        checkout of this repository, for dibs-replay's provenance
 #                   (the current directory)
@@ -49,6 +50,7 @@ ENGINE_SECS=${ENGINE_SECS:-1200}
 COLLIDE_SECS=${COLLIDE_SECS:-900}
 MIN_FREE_GB=${MIN_FREE_GB:-3}
 WORKERS=${WORKERS:-4}
+STAGES=${STAGES:-all}
 RUN_URL=${RUN_URL:-local}
 DIBS_DIR=${DIBS_DIR:-$PWD}
 CORPUS_BIN=${CORPUS_BIN:-corpus}
@@ -95,7 +97,7 @@ doc = {
   "rev_asked": "$rev",
   "run_url": "$RUN_URL",
   "mode": "$MODE",
-  "settings": {"min_merges": $MIN_MERGES, "max_merges": $MAX_MERGES,
+  "settings": {"stages": "$STAGES", "min_merges": $MIN_MERGES, "max_merges": $MAX_MERGES,
                "engine_sample": $ENGINE_SAMPLE, "engines": "$ENGINES",
                "extract_secs": $EXTRACT_SECS, "engine_secs": $ENGINE_SECS,
                "collide_secs": $COLLIDE_SECS, "min_free_gb": $MIN_FREE_GB,
@@ -252,6 +254,12 @@ set_fact engines "$engines_state"
 set_fact engines_seconds $(( $(now) - t0 ))
 
 # 5. Collision curves over every extracted merge.
+if [[ $STAGES == engines ]]; then
+  set_fact collide skipped
+  set_fact status "$([[ $engines_state == done ]] && echo ok || echo incomplete)"
+  log "engines: $engines_state, collisions: skipped (STAGES=engines)"
+  exit 0
+fi
 t0=$(now)
 log "collision curves (budget ${COLLIDE_SECS}s)"
 "$REPLAY_BIN" run --corpus "$corpus_file" --git-dir "$src" --name "$name" \
