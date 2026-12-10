@@ -44,12 +44,22 @@ export function TaskSurface({ digest, listed }: { digest: TaskSurfaceDigest | nu
 
 const TASK_NAMES: Record<string, string> = { git: 'Git', numpy: 'NumPy', sqlite: 'SQLite', sqlglot: 'SQLGlot' };
 
+/** The corrected figure, with the preregistered one beside it when they differ. The file reports both, and so does this. */
+function Both({ corrected, preregistered, format }: { corrected: number; preregistered: number; format: (value: number) => string }) {
+  return (
+    <>
+      {format(corrected)}
+      {corrected !== preregistered && <small className="surface__prereg">{format(preregistered)} preregistered</small>}
+    </>
+  );
+}
+
 function TaskTable({ tasks }: { tasks: TaskSurfaceTask[] }) {
-  const corrected = tasks.filter((task) => task.after_correction && task.after_correction.surface_functions !== task.surface_functions);
+  const moved = tasks.some((task) => task.after_correction && task.after_correction.surface_functions !== task.surface_functions);
   return (
     <div className="surface__tasks">
       <table className="surface__table">
-        <caption>Each task, as the preregistered code measured it</caption>
+        <caption>Each task{moved ? ', after the correction, with the preregistered run beside it where they differ' : ''}</caption>
         <thead>
           <tr>
             <th scope="col">Task</th>
@@ -59,23 +69,28 @@ function TaskTable({ tasks }: { tasks: TaskSurfaceTask[] }) {
           </tr>
         </thead>
         <tbody>
-          {tasks.map((task) => (
-            <tr key={task.name}>
-              <th scope="row">{TASK_NAMES[task.name] ?? task.name}</th>
-              <td className="num">{formatExact(task.surface_functions)}</td>
-              <td className="num">{task.headcount_50}</td>
-              <td className="num">{task.published_speedup_32 === null ? '' : `${task.published_speedup_32.toFixed(2)}x`}</td>
-            </tr>
-          ))}
+          {tasks.map((task) => {
+            const after = task.after_correction ?? { surface_functions: task.surface_functions, headcount_50: task.headcount_50 };
+            return (
+              <tr key={task.name}>
+                <th scope="row">{TASK_NAMES[task.name] ?? task.name}</th>
+                <td className="num">
+                  <Both corrected={after.surface_functions} preregistered={task.surface_functions} format={formatExact} />
+                </td>
+                <td className="num">
+                  <Both corrected={after.headcount_50} preregistered={task.headcount_50} format={String} />
+                </td>
+                <td className="num">{task.published_speedup_32 === null ? '' : `${task.published_speedup_32.toFixed(2)}x`}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       <p className="surface__note">
         The team a task holds is the largest one where the chance that two agents need the same function stays at or under one half, with each edit
         touching three functions.
-        {corrected.map(
-          (task) =>
-            ` A correction made after the run gives ${TASK_NAMES[task.name] ?? task.name} ${formatExact(task.after_correction?.surface_functions ?? 0)} functions and a team of ${task.after_correction?.headcount_50}; the file reports both.`,
-        )}
+        {moved &&
+          ' The correction, made after the run, drops parser artifacts named after reserved words from vendored C++ headers; the file reports it beside the preregistered run, never instead of it.'}
       </p>
     </div>
   );

@@ -97,6 +97,11 @@ test('the home page leads with the published bill, replays the real mechanism an
   await expect(conflict.getByRole('link', { name: 'results/replay/fleet/conflicts.json' })).toBeVisible();
   await expect(losses).toContainText('A claim can hold up work Git would have merged.');
   await expect(losses.locator('.surface__table tbody tr')).toHaveCount(4);
+  // The corrected figure leads, with the preregistered one beside it where they differ.
+  const numpy = losses.locator('.surface__table tbody tr', { hasText: 'NumPy' });
+  await expect(numpy.locator('td').nth(1)).toHaveText(/^\d+\d+ preregistered$/);
+  // The repository table says it is a different measure.
+  await expect(page.locator('.share .share__measure')).toContainText('A different measure from the task table');
   // The team experiment, every arm, one run per cell, and no card above or below it that says it has not run.
   const collide = page.locator('.collide');
   await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}\.\d% to \d{1,3}\.\d%$/);
@@ -358,6 +363,8 @@ test('results list every codebase, the table opened in full', async ({ page }) =
   const section = page.locator('section[aria-labelledby="repos-title"]');
   await expect(section.getByRole('heading', { name: 'Every codebase' })).toBeVisible();
   await expect(section.getByRole('button', { name: 'Show the top 8' })).toBeVisible();
+  // The eight-agent experiment has its own section, which the receipts page links to.
+  await expect(page.locator('#collide .collide__table tbody tr')).toHaveCount(4);
   expect(await section.locator('.share__table tbody tr').count()).toBeGreaterThan(8);
 });
 
