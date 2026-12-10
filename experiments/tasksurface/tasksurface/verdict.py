@@ -226,8 +226,11 @@ def build(results: Path, repo: Path = REPO) -> dict:
         "correction_after_run": {
             "what": "tree-sitter-c recovers from C++ syntax in NumPy's vendored SIMD headers by reporting units named "
                     "after reserved words (if, return, decltype, ...); they became hubs. The correction drops C-family "
-                    "units with reserved-word or empty names.",
-            "commit": "95a7434",
+                    "units with reserved-word or empty names (commit 95a7434). Second, the depth-limited reach of the "
+                    "pre-registered code kept the first depth it found, which depends on set iteration order; it now "
+                    "uses the shortest depth (commit 58ec563). Only the depth-3 secondary moves; full reach is unchanged. "
+                    "reproduce.sh runs the pre-registered code with PYTHONHASHSEED=0 so its depth-3 numbers repeat.",
+            "commits": ["95a7434", "58ec563"],
             "dropped_units": {t: by[t].get("after_correction", {}).get("dropped_parse_error_units", 0) for t in TASKS},
             "verdict_after_correction": decide(*rounded_order({t: by[t]["after_correction"]["n_eff_jaccard"] for t in TASKS}),
                                                predicted) if corrected else None,
