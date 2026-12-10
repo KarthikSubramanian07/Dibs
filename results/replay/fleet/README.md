@@ -4,14 +4,14 @@ Merges of public repositories replayed on GitHub Actions runners by `.github/wor
 
 ## Totals
 
-- Repositories in the list: 236; replayed: 104; dropped: 127; failed or unfinished: 1.
-- Two-parent merges in the histories of the replayed repositories: 893,729.
-- Merges extracted and given git's verdict: 893,729 (46,650 conflicted under git, 5.22%).
-- Merges replayed through the engines (seeded samples, not every merge): 107,412, holding 50,284 files that git reported as conflicted.
+- Repositories in the list: 239; replayed: 110; dropped: 127; failed or unfinished: 1.
+- Two-parent merges in the histories of the replayed repositories: 1,025,356.
+- Merges extracted and given git's verdict: 1,025,356 (56,704 conflicted under git, 5.53%).
+- Merges replayed through the engines (seeded samples, not every merge): 114,529, holding 58,366 files that git reported as conflicted.
 - git: on git-conflicted files, clean on 12, of which 12 match what the maintainer committed (whitespace ignored) and 0 differ from it.
-- mergiraf: on git-conflicted files, clean on 13,939, of which 8,640 match what the maintainer committed (whitespace ignored) and 5,294 differ from it.
-- weave: on git-conflicted files, clean on 8,731, of which 6,157 match what the maintainer committed (whitespace ignored) and 2,567 differ from it.
-- dibs: on git-conflicted files, clean on 1,785, of which 1,166 match what the maintainer committed (whitespace ignored) and 618 differ from it.
+- mergiraf: on git-conflicted files, clean on 16,226, of which 10,082 match what the maintainer committed (whitespace ignored) and 6,138 differ from it.
+- weave: on git-conflicted files, clean on 10,551, of which 7,551 match what the maintainer committed (whitespace ignored) and 2,993 differ from it.
+- dibs: on git-conflicted files, clean on 2,056, of which 1,355 match what the maintainer committed (whitespace ignored) and 700 differ from it.
 
 ## Headcount
 
@@ -27,6 +27,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | matplotlib/matplotlib | 12,749 | 8.3% | 4 / 2 | 3.8% | 6 / 2 (2 to 3) | whole |
 | scipy/scipy | 6,750 | 6.1% | 5 / 2 | 3.5% | 6 (6 to 7) / 2 (2 to 3) | whole |
 | tensorflow/tensorflow | 11,273 | 4.1% | 6 (5 to 7) / 2 (2 to 3) | 3.7% | 6 (6 to 7) / 2 (2 to 3) | whole |
+| torvalds/linux | 8,348 | 4.8% | 5 (5 to 6) / 2 | 3.5% | 6 (6 to 7) / 2 (2 to 3) | sample |
 | duckdb/duckdb | 10,944 | 6.7% | 5 (4 to 5) / 2 | 6.6% | 5 (4 to 5) / 2 | whole |
 | hashicorp/terraform | 6,661 | 8.3% | 4 / 2 | 6.4% | 5 (4 to 5) / 2 | whole |
 | ipython/ipython | 5,991 | 8.8% | 4 / 2 | 5.8% | 5 / 2 | whole |
@@ -56,7 +57,9 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | qemu/qemu | 8,254 | 12.8% | 3 / 1 | 9.3% | 4 / 2 (1 to 2) | whole |
 | redis/redis | 1,049 | 18.5% | 3 (2 to 3) / 1 | 7.8% | 4 (4 to 5) / 2 | whole |
 | rust-lang/cargo | 7,479 | 13.4% | 3 / 1 | 9.4% | 4 / 2 (1 to 2) | whole |
+| rust-lang/rust-clippy | 7,668 | 13.8% | 3 / 1 | 10.7% | 4 (3 to 4) / 1 (1 to 2) | whole |
 | scrapy/scrapy | 1,677 | 11.6% | 3 (3 to 4) / 1 (1 to 2) | 9.5% | 4 (3 to 4) / 2 (1 to 2) | whole |
+| spyder-ide/spyder | 4,441 | 14.8% | 3 / 1 | 8.6% | 4 / 2 | whole |
 | supabase/supabase | 4,439 | 8.9% | 4 / 2 (1 to 2) | 8.6% | 4 / 2 | whole |
 | valkey-io/valkey | 1,049 | 18.2% | 3 (2 to 3) / 1 | 7.6% | 4 (4 to 5) / 2 | whole |
 | vitessio/vitess | 6,064 | 11.1% | 3 (3 to 4) / 1 (1 to 2) | 8.2% | 4 / 2 | whole |
@@ -120,7 +123,10 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | socketio/socket.io | 216 | 35.8% | 2 / 1 | 28.8% | 2 (2 to 3) / 1 | whole |
 | tailwindlabs/tailwindcss | 579 | 46.9% | 2 (1 to 2) / 1 | 46.9% | 2 (1 to 2) / 1 | whole |
 | tmux/tmux | 2,159 | 39.7% | 2 / 1 | 30.5% | 2 / 1 | whole |
+| traefik/traefik | 705 | 49.3% | 2 (1 to 2) / 1 | 44.7% | 2 (1 to 2) / 1 | whole |
 | webpack/webpack | 3,938 | 28.3% | 2 / 1 | 25.5% | 2 / 1 | whole |
+| d3/d3 | 269 | 53.4% | 1 (1 to 2) / 1 | 53.4% | 1 (1 to 2) / 1 | whole |
+| ionic-team/ionic-framework | 645 | 63.1% | 1 (1 to 2) / 1 | 61.3% | 1 (1 to 2) / 1 | whole |
 | n8n-io/n8n | 406 | 52.7% | 1 (1 to 2) / 1 | 52.2% | 1 (1 to 2) / 1 | whole |
 | sqlite/sqlite | 1,320 | 100.0% | 1 / 1 | 100.0% | 1 / 1 | whole |
 
@@ -154,7 +160,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | cockroachdb/cockroach | ok | 33,972 | 33,972 | 66 (0.19%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | containerd/containerd | ok | 7,344 | 7,344 | 8 (0.11%) | 1,129 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | curl/curl | dropped: 24 two-parent merges, fewer than 500 | 24 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| d3/d3 | counted | 688 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| d3/d3 | ok | 688 | 688 | 340 (49.42%) | 378 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | dask/dask | ok | 767 | 767 | 22 (2.87%) | 168 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | denoland/deno | dropped: 6 two-parent merges, fewer than 500 | 6 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | discordjs/discord.js | dropped: 216 two-parent merges, fewer than 500 | 216 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
@@ -188,6 +194,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | home-assistant/core | ok | 2,417 | 2,417 | 384 (15.89%) | 628 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | huggingface/transformers | ok | 521 | 521 | 58 (11.13%) | 189 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | hyperium/hyper | ok | 517 | 517 | 0 (0.0%) | 48 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| ionic-team/ionic-framework | ok | 1,265 | 1,265 | 172 (13.6%) | 291 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | ipython/ipython | ok | 6,533 | 6,533 | 94 (1.44%) | 1,096 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | istio/istio | dropped: 282 two-parent merges, fewer than 500 | 282 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | jestjs/jest | dropped: 259 two-parent merges, fewer than 500 | 259 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
@@ -328,6 +335,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | rust-lang/cargo | ok | 7,737 | 7,737 | 56 (0.72%) | 1,189 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | rust-lang/rust | ok | 111,453 | 111,453 | 1,253 (1.12%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | rust-lang/rust-analyzer | ok | 17,597 | 17,597 | 51 (0.29%) | 1,805 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| rust-lang/rust-clippy | ok | 9,219 | 9,219 | 261 (2.83%) | 1,942 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | rust-lang/rustfmt | ok | 1,692 | 1,692 | 36 (2.13%) | 384 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | scikit-learn/scikit-learn | ok | 2,968 | 2,968 | 264 (8.89%) | 821 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | scipy/scipy | ok | 7,206 | 7,206 | 204 (2.83%) | 1,316 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
@@ -335,6 +343,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | serde-rs/serde | ok | 827 | 827 | 37 (4.47%) | 145 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | servo/servo | ok | 15,148 | 15,148 | 36 (0.24%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | socketio/socket.io | ok | 1,164 | 1,164 | 80 (6.87%) | 306 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| spyder-ide/spyder | ok | 8,076 | 8,076 | 1,028 (12.73%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | sqlite/sqlite | ok | 2,428 | 2,428 | 1,864 (76.77%) | 1,864 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | starship/starship | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | storybookjs/storybook | ok | 27,594 | 27,594 | 3,362 (12.18%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
@@ -350,8 +359,8 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | tensorflow/tensorflow | ok | 14,538 | 14,538 | 1,367 (9.4%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | tmux/tmux | ok | 2,519 | 2,519 | 213 (8.46%) | 1,847 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | tokio-rs/tokio | dropped: 202 two-parent merges, fewer than 500 | 202 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| torvalds/linux | counted | 111,297 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| traefik/traefik | counted | 1,082 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| torvalds/linux | ok | 111,297 | 111,297 | 7,879 (7.08%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
+| traefik/traefik | ok | 1,082 | 1,082 | 374 (34.57%) | 506 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | TryGhost/Ghost | ok | 4,055 | 4,055 | 84 (2.07%) | 865 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | valkey-io/valkey | ok | 1,435 | 1,435 | 59 (4.11%) | 527 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | vercel/next.js | dropped: 227 two-parent merges, fewer than 500 | 227 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
@@ -383,6 +392,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | cli/cli | 330 | 0 / 0 / 0 | 164 / 97 / 67 | 79 / 51 / 28 | 23 / 16 / 7 |
 | cockroachdb/cockroach | 80 | 0 / 0 / 0 | 30 / 22 / 8 | 11 / 8 / 3 | 5 / 4 / 1 |
 | containerd/containerd | 9 | 0 / 0 / 0 | 3 / 2 / 1 | 3 / 2 / 1 | 1 / 1 / 0 |
+| d3/d3 | 456 | 0 / 0 / 0 | 182 / 143 / 38 | 10 / 4 / 6 | 3 / 2 / 1 |
 | dask/dask | 33 | 0 / 0 / 0 | 11 / 8 / 3 | 15 / 7 / 8 | 9 / 7 / 2 |
 | django/django | 42 | 0 / 0 / 0 | 30 / 22 / 8 | 19 / 15 / 4 | 14 / 9 / 5 |
 | docker/cli |  | absent | absent | absent | absent |
@@ -407,6 +417,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | home-assistant/core | 5,144 | 0 / 0 / 0 | 1175 / 937 / 238 | 1401 / 1243 / 158 | 373 / 222 / 151 |
 | huggingface/transformers | 112 | 0 / 0 / 0 | 35 / 20 / 15 | 18 / 13 / 5 | 3 / 3 / 0 |
 | hyperium/hyper |  | absent | absent | absent | absent |
+| ionic-team/ionic-framework | 1,100 | 0 / 0 / 0 | 286 / 172 / 114 | 109 / 73 / 36 | 9 / 5 / 4 |
 | ipython/ipython | 175 | 1 / 1 / 0 | 59 / 30 / 28 | 44 / 31 / 13 | 14 / 11 / 3 |
 | jupyterlab/jupyterlab | 381 | 0 / 0 / 0 | 143 / 88 / 55 | 74 / 53 / 21 | 4 / 2 / 2 |
 | kubernetes/kubernetes | 17 | 0 / 0 / 0 | 5 / 4 / 1 | 1 / 1 / 0 | 1 / 1 / 0 |
@@ -451,6 +462,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | rust-lang/cargo | 103 | 0 / 0 / 0 | 48 / 31 / 17 | 21 / 8 / 13 | 6 / 5 / 1 |
 | rust-lang/rust | 358 | 0 / 0 / 0 | 68 / 39 / 29 | 97 / 79 / 18 | 6 / 5 / 1 |
 | rust-lang/rust-analyzer | 102 | 0 / 0 / 0 | 41 / 21 / 20 | 20 / 14 / 6 | 2 / 1 / 1 |
+| rust-lang/rust-clippy | 2,841 | 0 / 0 / 0 | 682 / 403 / 279 | 921 / 787 / 134 | 65 / 53 / 12 |
 | rust-lang/rustfmt | 149 | 0 / 0 / 0 | 51 / 33 / 18 | 52 / 45 / 7 | 9 / 9 / 0 |
 | scikit-learn/scikit-learn | 396 | 0 / 0 / 0 | 126 / 62 / 64 | 76 / 50 / 26 | 23 / 17 / 6 |
 | scipy/scipy | 340 | 0 / 0 / 0 | 106 / 51 / 55 | 91 / 44 / 47 | 34 / 20 / 14 |
@@ -458,6 +470,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | serde-rs/serde | 79 | 0 / 0 / 0 | 10 / 7 / 3 | 3 / 1 / 2 | 0 / 0 / 0 |
 | servo/servo | 103 | 0 / 0 / 0 | 5 / 3 / 2 | 7 / 3 / 4 | 2 / 2 / 0 |
 | socketio/socket.io | 97 | 0 / 0 / 0 | 40 / 19 / 21 | 14 / 10 / 4 | 1 / 1 / 0 |
+| spyder-ide/spyder | 1,153 | 0 / 0 / 0 | 355 / 266 / 89 | 212 / 153 / 59 | 86 / 55 / 31 |
 | sqlite/sqlite | 4,050 | 0 / 0 / 0 | 63 / 45 / 18 | 30 / 22 / 8 | 17 / 10 / 7 |
 | storybookjs/storybook | 2,916 | 0 / 0 / 0 | 1335 / 812 / 523 | 474 / 326 / 148 | 19 / 11 / 8 |
 | strapi/strapi | 3,079 | 0 / 0 / 0 | 1110 / 763 / 347 | 424 / 276 / 148 | 18 / 12 / 6 |
@@ -469,6 +482,8 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | tailwindlabs/tailwindcss | 43 | 0 / 0 / 0 | 14 / 6 / 8 | 6 / 3 / 3 | 0 / 0 / 0 |
 | tensorflow/tensorflow | 1,145 | 0 / 0 / 0 | 386 / 242 / 144 | 231 / 182 / 49 | 21 / 18 / 3 |
 | tmux/tmux | 395 | 0 / 0 / 0 | 77 / 45 / 32 | 64 / 34 / 30 | 5 / 3 / 2 |
+| torvalds/linux | 581 | 0 / 0 / 0 | 181 / 139 / 42 | 100 / 79 / 21 | 47 / 35 / 12 |
+| traefik/traefik | 1,951 | 0 / 0 / 0 | 601 / 319 / 282 | 468 / 298 / 170 | 61 / 39 / 22 |
 | TryGhost/Ghost | 198 | 0 / 0 / 0 | 46 / 32 / 14 | 41 / 29 / 12 | 2 / 2 / 0 |
 | valkey-io/valkey | 92 | 0 / 0 / 0 | 15 / 12 / 3 | 8 / 4 / 4 | 10 / 6 / 4 |
 | vitessio/vitess | 823 | 0 / 0 / 0 | 307 / 174 / 132 | 169 / 109 / 60 | 69 / 34 / 35 |
@@ -492,6 +507,7 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | cli/cli | 0 / 208 | 45 / 93 | 27 / 93 | 15 / 208 |
 | cockroachdb/cockroach | 0 / 20 | 4 / 9 | 1 / 9 | 2 / 20 |
 | containerd/containerd | 0 / 8 | 3 / 7 | 2 / 7 | 1 / 8 |
+| d3/d3 | 0 / 320 | 10 / 50 | 1 / 50 | 0 / 320 |
 | dask/dask | 0 / 22 | 2 / 7 | 1 / 7 | 7 / 22 |
 | django/django | 0 / 16 | absent | absent | 2 / 16 |
 | docker/cli | absent | absent | absent | absent |
@@ -516,6 +532,7 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | home-assistant/core | 0 / 327 | 12 / 70 | 15 / 70 | 17 / 327 |
 | huggingface/transformers | 0 / 50 | 6 / 17 | 2 / 17 | 0 / 50 |
 | hyperium/hyper | absent | absent | absent | absent |
+| ionic-team/ionic-framework | 0 / 126 | 7 / 41 | 6 / 41 | 0 / 126 |
 | ipython/ipython | 0 / 77 | 12 / 44 | 8 / 44 | 6 / 77 |
 | jupyterlab/jupyterlab | 0 / 146 | 16 / 62 | 9 / 62 | 2 / 146 |
 | kubernetes/kubernetes | 0 / 4 | 2 / 2 | 0 / 2 | 1 / 4 |
@@ -560,6 +577,7 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | rust-lang/cargo | 0 / 50 | 7 / 18 | 3 / 18 | 1 / 50 |
 | rust-lang/rust | 0 / 49 | 5 / 13 | 4 / 13 | 2 / 49 |
 | rust-lang/rust-analyzer | 0 / 43 | 4 / 11 | 2 / 11 | 0 / 43 |
+| rust-lang/rust-clippy | 0 / 212 | 5 / 29 | 4 / 29 | 2 / 212 |
 | rust-lang/rustfmt | 0 / 31 | 3 / 7 | 0 / 7 | 0 / 31 |
 | scikit-learn/scikit-learn | 0 / 233 | 37 / 115 | 20 / 115 | 11 / 233 |
 | scipy/scipy | 0 / 177 | 13 / 59 | 8 / 59 | 19 / 177 |
@@ -567,6 +585,7 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | serde-rs/serde | 0 / 36 | 2 / 20 | 2 / 20 | 0 / 36 |
 | servo/servo | 0 / 16 | 2 / 11 | 2 / 11 | 2 / 16 |
 | socketio/socket.io | 0 / 75 | 14 / 38 | 2 / 38 | 0 / 75 |
+| spyder-ide/spyder | 0 / 659 | 47 / 256 | 33 / 256 | 40 / 659 |
 | sqlite/sqlite | 0 / 1853 | 0 / 971 | 0 / 971 | 0 / 1853 |
 | storybookjs/storybook | 0 / 688 | 85 / 272 | 42 / 272 | 7 / 688 |
 | strapi/strapi | 0 / 686 | 86 / 261 | 41 / 261 | 5 / 686 |
@@ -578,6 +597,8 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | tailwindlabs/tailwindcss | 0 / 27 | 3 / 14 | 2 / 14 | 0 / 27 |
 | tensorflow/tensorflow | 0 / 440 | 60 / 157 | 24 / 157 | 10 / 440 |
 | tmux/tmux | 0 / 155 | 6 / 31 | 4 / 31 | 2 / 155 |
+| torvalds/linux | 0 / 334 | 15 / 52 | 5 / 52 | 24 / 334 |
+| traefik/traefik | 0 / 264 | 6 / 66 | 8 / 66 | 3 / 264 |
 | TryGhost/Ghost | 0 / 61 | 2 / 24 | 2 / 24 | 0 / 61 |
 | valkey-io/valkey | 0 / 51 | 6 / 18 | 1 / 18 | 6 / 51 |
 | vitessio/vitess | 0 / 405 | 40 / 107 | 17 / 107 | 26 / 405 |
@@ -603,6 +624,7 @@ Probability that among n topics merged next to each other on the mainline, two t
 | cli/cli | 2,555 | 16.4% [13.8, 18.7] | 89.9% [86.9, 92.2] | 13.0% [10.7, 15.1] | 84.4% [80.9, 87.3] |
 | cockroachdb/cockroach | 33,381 | 5.4% [5.0, 5.8] | 60.8% [58.9, 62.5] | 3.3% [3.0, 3.6] | 47.8% [46.1, 49.5] |
 | containerd/containerd | 6,432 | 10.4% [9.2, 11.6] | 80.5% [77.6, 83.2] | 9.0% [8.0, 10.1] | 76.7% [73.4, 79.8] |
+| d3/d3 | 269 | 53.4% [49.7, 61.0] | 100.0% [100.0, 100.0] | 53.4% [49.7, 61.0] | 100.0% [100.0, 100.0] |
 | dask/dask | 692 | 25.0% [20.4, 28.0] | 99.9% [99.4, 100.0] | 10.1% [6.7, 11.7] | 79.6% [72.4, 85.1] |
 | django/django | 557 | 5.9% [3.3, 9.2] | 50.9% [40.0, 63.6] | 4.0% [2.0, 6.3] | 43.5% [32.5, 56.5] |
 | docker/cli | 3,648 | 15.7% [14.1, 17.4] | 89.6% [87.3, 91.5] | 14.2% [12.8, 16.0] | 86.8% [84.1, 89.2] |
@@ -627,6 +649,7 @@ Probability that among n topics merged next to each other on the mainline, two t
 | home-assistant/core | 1,362 | 31.2% [19.9, 40.7] | 94.0% [90.4, 96.6] | 29.8% [18.3, 39.3] | 91.7% [87.6, 94.8] |
 | huggingface/transformers | 396 | 20.5% [15.0, 25.8] | 97.9% [96.2, 99.8] | 13.2% [8.0, 17.2] | 90.0% [83.2, 94.8] |
 | hyperium/hyper | 514 | 27.7% [21.8, 34.0] | 99.2% [97.3, 100.0] | 16.4% [11.8, 19.3] | 97.0% [94.5, 98.7] |
+| ionic-team/ionic-framework | 644 | 63.1% [39.1, 81.1] | 93.6% [86.3, 98.2] | 61.3% [36.5, 80.0] | 90.7% [81.1, 96.6] |
 | ipython/ipython | 5,990 | 8.8% [7.7, 10.0] | 73.3% [69.8, 76.5] | 5.8% [4.9, 6.6] | 59.0% [55.4, 62.3] |
 | jupyterlab/jupyterlab | 3,555 | 13.2% [10.8, 15.6] | 84.6% [81.9, 87.4] | 11.7% [9.1, 13.8] | 80.9% [77.8, 84.3] |
 | kubernetes/kubernetes | 58,853 | 3.0% [2.8, 3.2] | 42.6% [41.3, 43.8] | 2.3% [2.1, 2.4] | 33.9% [32.7, 35.0] |
@@ -671,6 +694,7 @@ Probability that among n topics merged next to each other on the mainline, two t
 | rust-lang/cargo | 7,478 | 13.4% [12.2, 14.4] | 89.4% [87.7, 91.0] | 9.4% [8.3, 10.3] | 78.8% [76.4, 81.0] |
 | rust-lang/rust | 15,220 | 9.3% [8.6, 10.0] | 78.9% [77.2, 80.5] | 5.2% [4.7, 5.7] | 62.2% [59.9, 64.3] |
 | rust-lang/rust-analyzer | 12,212 | 15.9% [14.8, 16.9] | 89.2% [87.8, 90.6] | 11.6% [10.5, 12.5] | 78.7% [76.5, 80.8] |
+| rust-lang/rust-clippy | 7,655 | 13.8% [12.1, 15.3] | 83.9% [81.6, 86.4] | 10.7% [9.2, 11.9] | 77.6% [74.8, 80.5] |
 | rust-lang/rustfmt | 1,467 | 29.9% [24.9, 35.9] | 97.5% [95.3, 99.2] | 15.8% [12.5, 19.9] | 90.5% [87.1, 94.1] |
 | scikit-learn/scikit-learn | 1,325 | 14.0% [7.6, 19.9] | 73.8% [66.0, 80.7] | 12.2% [6.1, 18.2] | 65.3% [56.1, 73.2] |
 | scipy/scipy | 6,745 | 6.1% [5.4, 6.7] | 64.6% [61.7, 67.1] | 3.5% [3.0, 4.0] | 46.0% [42.9, 48.8] |
@@ -678,6 +702,7 @@ Probability that among n topics merged next to each other on the mainline, two t
 | serde-rs/serde | 755 | 32.8% [27.4, 37.9] | 99.6% [99.1, 100.0] | 22.7% [17.6, 27.3] | 96.5% [93.9, 98.5] |
 | servo/servo | 15,057 | 15.7% [14.4, 17.0] | 93.3% [92.4, 94.2] | 12.4% [11.3, 13.7] | 87.1% [85.8, 88.4] |
 | socketio/socket.io | 216 | 35.8% [28.4, 44.8] | 99.5% [99.5, 100.0] | 28.8% [19.2, 38.0] | 99.5% [99.5, 100.0] |
+| spyder-ide/spyder | 4,439 | 14.8% [13.2, 16.4] | 92.4% [90.5, 94.1] | 8.6% [7.3, 9.9] | 78.7% [75.5, 81.6] |
 | sqlite/sqlite | 1,316 | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] |
 | storybookjs/storybook | 7,830 | 20.2% [16.9, 23.9] | 82.8% [80.1, 85.6] | 19.7% [16.4, 23.4] | 81.2% [78.5, 84.1] |
 | strapi/strapi | 3,878 | 16.1% [13.1, 18.8] | 82.3% [78.3, 85.6] | 15.8% [12.7, 18.5] | 81.5% [77.4, 84.9] |
@@ -689,6 +714,8 @@ Probability that among n topics merged next to each other on the mainline, two t
 | tailwindlabs/tailwindcss | 579 | 46.9% [36.5, 59.2] | 99.7% [98.8, 100.0] | 46.9% [36.5, 59.2] | 99.7% [98.8, 100.0] |
 | tensorflow/tensorflow | 11,247 | 4.1% [3.1, 4.9] | 37.0% [33.4, 40.7] | 3.7% [2.8, 4.4] | 33.7% [30.2, 37.4] |
 | tmux/tmux | 2,152 | 39.7% [36.2, 43.0] | 99.5% [98.9, 99.9] | 30.5% [27.3, 33.2] | 97.4% [95.7, 98.6] |
+| torvalds/linux | 8,348 | 4.8% [4.0, 5.6] | 47.4% [42.8, 51.7] | 3.5% [2.8, 4.1] | 39.6% [35.4, 43.4] |
+| traefik/traefik | 705 | 49.3% [34.5, 61.1] | 99.1% [98.1, 99.9] | 44.7% [28.8, 57.1] | 98.1% [95.9, 99.6] |
 | TryGhost/Ghost | 2,871 | 20.8% [14.8, 26.6] | 88.5% [85.7, 91.3] | 20.6% [14.4, 26.3] | 87.8% [84.8, 90.6] |
 | valkey-io/valkey | 1,049 | 18.2% [13.9, 21.4] | 93.3% [89.7, 95.9] | 7.6% [4.9, 9.7] | 57.6% [48.9, 63.6] |
 | vitessio/vitess | 6,058 | 11.1% [10.0, 12.4] | 83.1% [80.3, 85.5] | 8.2% [7.2, 9.2] | 74.3% [70.9, 77.2] |
@@ -700,10 +727,10 @@ Spread across repositories (not pooled: each repository is its own population):
 
 | Grain | n | min | median | max | repositories |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| file | 2 | 3.0% | 16.0% | 100.0% | 104 |
-| file | 8 | 37.0% | 88.9% | 100.0% | 104 |
-| function | 2 | 2.3% | 13.0% | 100.0% | 104 |
-| function | 8 | 33.7% | 81.4% | 100.0% | 104 |
+| file | 2 | 3.0% | 16.0% | 100.0% | 110 |
+| file | 8 | 37.0% | 89.2% | 100.0% | 110 |
+| function | 2 | 2.3% | 13.0% | 100.0% | 110 |
+| function | 8 | 33.7% | 81.4% | 100.0% | 110 |
 
 ## Limits
 
