@@ -4,11 +4,11 @@ Dibs is small on purpose. Four parts, each in the language that earns its
 place, joined by the contract in [PROTOCOL.md](PROTOCOL.md).
 
 ```
-                agents (Claude Code, Replit Agent, anything with a shell)
+                agents (Claude Code, or anything with a shell)
                    |  dibs call / dibs land / edit hook / MCP
                    v
   +-------------------------------+        +----------------------------+
-  | simon (Go)                  |  exec  | dibs (Rust)                |
+  | simon (Go)                    |  exec  | dibs (Rust)                |
   | claims and leases             +------->| entity index (tree-sitter) |
   | the gate: merge, check, land  |        | footprints                 |
   | receipts (signs)              |        | entity merge               |
@@ -40,9 +40,12 @@ not a format.
 
 ```
 crates/
-  dibs-core/      entity index, footprints, entity merge, receipts
-  dibs-cli/       the dibs binary
-  dibs-wasm/      receipt verifier for the browser
+  dibs-core/      entity index, footprints, entity merge
+  dibs-cli/       the dibs binary: core commands, agent commands, hooks
+  dibs-client/    HTTP client for simon, used by the CLI
+  dibs-receipt/   receipts: canonical form, hash chain, signature checks
+  dibs-wasm/      dibs-receipt compiled for the browser
+  dibs-replay/    replays real merges through four engines, measures collisions
 simon/          the coordinator (Go module)
 web/              dashboard and public site
 spec/
@@ -50,7 +53,7 @@ spec/
   vectors/        shared test vectors (receipts, entity ids)
 model/            scaling model, fits, figures (Python)
 experiments/
-  replay/         merge corpus extraction and replay over real history
+  replay/         merge corpus extraction (Go) and the replay fleet workflow
   collide/        live multi-agent runs, plain Git against Dibs
   bench/          runs under the OptimizationBench judge
 results/          committed result files, each with provenance
