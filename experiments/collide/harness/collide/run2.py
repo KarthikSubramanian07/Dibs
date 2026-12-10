@@ -193,10 +193,12 @@ def evaluate(t: Table) -> list[dict]:
 def verdict(t: Table, preds: list[dict]) -> tuple[str, str]:
     by = {p["id"]: p for p in preds}
     big = 8 if 8 in t.ns else (max(t.ns) if t.ns else 8)
-    need = [(arm, n) for arm in ARMS for n in sorted({4, big})]
+    need = [(arm, big) for arm in ARMS]
     if any(len(t.cells(arm, n)) < 2 for arm, n in need):
         short = [f"{arm} N={n} ({len(t.cells(arm, n))} cells)" for arm, n in need if len(t.cells(arm, n)) < 2]
-        return "inconclusive", "Too few usable cells to judge yet: " + ", ".join(short) + "."
+        prefix = "Too few usable cells to judge yet (" + ", ".join(short) + "). "
+    else:
+        prefix = ""
     against = lambda pid: any(c["result"] == "fired" for c in by[pid]["counts_against_checks"])  # noqa: E731
     if against("P2") or against("P3"):
         v = "not_supported"
@@ -204,17 +206,25 @@ def verdict(t: Table, preds: list[dict]) -> tuple[str, str]:
         ok = all(c["result"] == "held" for pid in ("P2", "P3") for c in by[pid]["direction_checks"]
                  if f"N={big}" in c["claim"])
         v = "supported" if ok and not any(against(p) for p in ("P1", "P4")) else "mixed"
+    if prefix:
+        v = "inconclusive"
 
-    def m(metric, arm):
-        s = t.stat(metric, arm, big)
-        return s["mean"] if s else float("nan")
-    line = (f"Run 2, N={big}, {len(t.cells('none', big))} to {len(t.cells('both', big))} cells per arm: "
-            f"wasted share none {m('wasted_share', 'none'):.0%}, claims {m('wasted_share', 'claims'):.0%}, "
-            f"gate {m('wasted_share', 'gate'):.0%}, both {m('wasted_share', 'both'):.0%}; "
-            f"dollars per landed change none {m('usd_per_landed_change', 'none'):.2f}, claims {m('usd_per_landed_change', 'claims'):.2f}, "
-            f"gate {m('usd_per_landed_change', 'gate'):.2f}, both {m('usd_per_landed_change', 'both'):.2f}; "
+    def m(metric, arm, fmt):
+        st = t.stat(metric, arm, big)
+        if not st:
+            return f"{arm} n/a"
+        if st["n"] == 1:
+            return f"{arm} {fmt(st['mean'])}"
+        return f"{arm} {fmt(st['mean'])} ({fmt(st['min'])} to {fmt(st['max'])})"
+    pct = lambda x: f"{x:.0%}"  # noqa: E731
+    usd = lambda x: f"${x:.2f}"  # noqa: E731
+    counts = sorted({len(t.cells(arm, big)) for arm in ARMS})
+    line = (f"Run 2, N={big}, {'/'.join(map(str, counts))} cells per arm, mean (range over seeds): "
+            f"wasted share {', '.join(m('wasted_share', a, pct) for a in ARMS)}; "
+            f"spend per landed change {', '.join(m('usd_per_landed_change', a, usd) for a in ARMS)}; "
+            f"landed changes {', '.join(m('landed_changes', a, lambda x: f'{x:g}') for a in ARMS)}; "
             f"pre-registered verdict: {v.replace('_', ' ')}.")
-    return v, line
+    return v, prefix + line
 
 
 def main(argv: list[str] | None = None) -> int:

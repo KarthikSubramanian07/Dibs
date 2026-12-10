@@ -230,6 +230,6 @@ class Run2ScoringTest(unittest.TestCase):
 
     def test_one_seed_is_inconclusive(self):
         from collide import run2
-        rows = [r for r in self.rows({a: 0.1 for a in ARMS}, {a: 1 for a in ARMS}) if r["seed"] == 1]
+        rows = [r for r in self.rows({a: 0.1 for a in ARMS}, {a: 1 for a in ARMS}) if r["seed"] == 1 or r["agents"] == 4]
         t = run2.Table(rows)
         self.assertEqual(run2.verdict(t, run2.evaluate(t))[0], "inconclusive")
