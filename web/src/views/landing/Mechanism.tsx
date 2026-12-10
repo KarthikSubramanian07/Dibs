@@ -163,8 +163,8 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
                     <span className="mech__name">{entity.name}</span>
                     <span className="mech__holder">{claim ? claim.agent : 'free'}</span>
                     {wanted && (
-                      <span className="mech__refusal" style={agentStyle(state, wanted, me)}>
-                        {wanted} refused
+                      <span className="mech__refusal" style={agentStyle(state, wanted, me)} title={`${wanted} was refused`}>
+                        <span className="sr-only">{wanted} </span>refused
                       </span>
                     )}
                   </li>

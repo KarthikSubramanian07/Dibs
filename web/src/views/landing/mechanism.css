@@ -164,10 +164,10 @@
 
 .mech__refusal {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 0.45rem);
+  right: 0.4rem;
+  bottom: 0.4rem;
   z-index: 2;
-  padding: 0.25rem 0.55rem;
+  padding: 0.2rem 0.5rem;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
@@ -175,7 +175,7 @@
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--paper);
   animation: mech-refusal 2.4s var(--ease-out) both;
   pointer-events: none;
 }
@@ -183,16 +183,16 @@
 @keyframes mech-refusal {
   0% {
     opacity: 0;
-    transform: translate(-50%, 0.4rem);
+    transform: translateY(0.3rem);
   }
   12%,
   80% {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateY(0);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -0.2rem);
+    transform: translateY(-0.15rem);
   }
 }
 
