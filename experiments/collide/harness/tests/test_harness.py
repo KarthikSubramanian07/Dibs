@@ -39,14 +39,17 @@ class MeterTest(unittest.TestCase):
         c = m.snapshot()
         self.assertEqual((c.input_tokens, c.output_tokens, c.cache_read_tokens, c.turns), (150, 15, 1000, 2))
 
-    def test_result_line_wins_and_reports_cost(self):
+    def test_result_line_keeps_the_turns_and_records_the_reported_cost(self):
         m = Meter()
         m.feed(assistant("msg_1", 100, 10))
         m.feed(json.dumps({"type": "result", "is_error": False, "result": "done", "total_cost_usd": 0.0123,
                            "usage": {"input_tokens": 120, "output_tokens": 12}}))
         c = m.snapshot()
-        self.assertEqual((c.input_tokens, c.output_tokens), (120, 12))
-        self.assertEqual(c.micro_usd(), (12300, "reported"))
+        # Every agent is costed from its turns, the same way whether or not
+        # it lived to write a result line; the reported cost is kept beside.
+        self.assertEqual((c.input_tokens, c.output_tokens), (100, 10))
+        self.assertEqual(c.reported_micro_usd, 12300)
+        self.assertEqual(c.micro_usd()[1], "estimated")
 
     def test_estimate_without_result_line(self):
         m = Meter()
