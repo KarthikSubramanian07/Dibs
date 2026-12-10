@@ -1,0 +1,132 @@
+name: bench-judge
+
+# Runs the OptimizationBench judge (github.com/replit/optimization-bench,
+# release optimbench-v1.0.0) for the task git-history-change-summary on a
+# candidate from this repository. A standard GitHub-hosted runner is not the
+# benchmark's scoring machine, so nothing this workflow prints is an official
+# score. Read experiments/bench/README.md before quoting any number from it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref of this repository that holds the candidate
+        required: true
+        default: main
+      candidate:
+        description: Directory name under experiments/bench/candidates, or "baseline" for the untouched tree
+        required: true
+        default: baseline
+      mode:
+        description: What to run
+        required: true
+        type: choice
+        default: provisional
+        options:
+          - provisional
+          - provisional-score-through
+          - gates-only
+          - image-check
+      host:
+        description: Where the judge runs
+        required: true
+        type: choice
+        default: kvm-8vcpu
+        options:
+          - kvm-8vcpu
+          - runner
+
+run-name: bench-judge ${{ inputs.candidate }} ${{ inputs.mode }} ${{ inputs.host }}
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      CANDIDATE: ${{ inputs.candidate }}
+      CANDIDATE_REF: ${{ inputs.ref }}
+      MODE: ${{ inputs.mode }}
+      HOST_KIND: ${{ inputs.host }}
+    steps:
+      - name: Check out the pipeline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the candidate ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          path: candidate-ref
+          persist-credentials: false
+          sparse-checkout: experiments/bench/candidates
+
+      - name: Resolve the candidate
+        run: |
+          set -euo pipefail
+          if [ "$CANDIDATE" = baseline ]; then
+            echo "CANDIDATE_PATH=baseline" >> "$GITHUB_ENV"
+          else
+            echo "$CANDIDATE" | grep -Eq '^[a-z0-9][a-z0-9._-]{0,63}$' || { echo "bad candidate name"; exit 1; }
+            dir="$GITHUB_WORKSPACE/candidate-ref/experiments/bench/candidates/$CANDIDATE"
+            [ -d "$dir/xdiff" ] || { echo "no xdiff/ under experiments/bench/candidates/$CANDIDATE at $CANDIDATE_REF"; exit 1; }
+            ls -l "$dir/xdiff"
+            echo "CANDIDATE_PATH=$dir" >> "$GITHUB_ENV"
+          fi
+          echo "CANDIDATE_COMMIT=$(git -C candidate-ref rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Free disk space
+        run: |
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift &
+          sudo docker image prune --all --force > /dev/null &
+          wait
+          df -h / /mnt 2>/dev/null || df -h /
+          root=$(df --output=avail -k / | tail -1)
+          mnt=0
+          if mountpoint -q /mnt; then mnt=$(df --output=avail -k /mnt | tail -1); fi
+          if [ "$mnt" -gt "$root" ]; then base=/mnt/bench; else base="$RUNNER_TEMP/bench"; fi
+          sudo mkdir -p "$base" && sudo chown "$USER" "$base"
+          echo "BENCH_BASE=$base" >> "$GITHUB_ENV"
+          echo "work directory: $base"
+
+      - name: Run
+        run: |
+          mkdir -p "$BENCH_BASE/out"
+          if [ "$HOST_KIND" = kvm-8vcpu ]; then
+            bash experiments/bench/kvm-guest.sh "$CANDIDATE_PATH" "$MODE" "$BENCH_BASE/vm" "$BENCH_BASE/out"
+          else
+            bash experiments/bench/judge-host.sh "$CANDIDATE_PATH" "$MODE" "$BENCH_BASE/work" "$BENCH_BASE/out"
+          fi
+
+      - name: Summarize
+        if: always()
+        run: |
+          python3 experiments/bench/summarize.py "$BENCH_BASE/out" \
+            --json "$BENCH_BASE/out/compact.json" \
+            --markdown "$GITHUB_STEP_SUMMARY" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --run-id "$GITHUB_RUN_ID" --commit "$CANDIDATE_COMMIT" --ref "$CANDIDATE_REF"
+          cat "$BENCH_BASE/out/compact.json"
+
+      - name: Upload the result directory
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-judge-${{ github.run_id }}
+          path: ${{ env.BENCH_BASE }}/out
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Verdict
+        if: always()
+        run: |
+          if [ -f "$BENCH_BASE/out/blocked-at.txt" ]; then
+            echo "The pipeline was blocked at: $(cat "$BENCH_BASE/out/blocked-at.txt")"
+            exit 1
+          fi
+          cat "$BENCH_BASE/out/result/summary.txt" 2>/dev/null || tail -5 "$BENCH_BASE/out/image-check.log" 2>/dev/null || true
