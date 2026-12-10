@@ -98,6 +98,29 @@ Three things to know before you point it at a real repository:
   that user nothing it should not lose.
 - `--listen :8080` lets anyone who can reach the port join as an agent.
 
+## Check a recorded run
+
+```sh
+simon check-trace runs/collide/r1/events.jsonl
+simon check-trace --stats --complete runs/collide/r1/events.jsonl
+```
+
+`check-trace` replays an event log and asserts, at every event:
+
+- **Exclusive**: no two agents held dibs on the same entity at once.
+- **Claimed**: every landed change was covered by the lander's claims, and
+  every edit the hook allowed was on an entity the agent held. Skipped for a
+  run whose `run.start` says `claims_required: false`, or with `--no-claims`.
+- **Green**: every trunk advance has a receipt whose check passed, and the
+  trunk never moved outside the gate. For a run that recorded
+  `check_required: false`, or with `--no-gate`, only the second half holds.
+- **Live**, with `--complete`: nothing is still held or queued at the end.
+
+It exits 1 at the first violation and prints it (`--all` prints every one).
+A log of the plain Git arm of an experiment has no coordinator to vouch for
+claims or checks; only the log's own consistency is checked. `--stats`
+prints the same summary as `GET /v1/stats`.
+
 ## The API
 
 All of section 9, as JSON. A few shapes that the protocol leaves open:

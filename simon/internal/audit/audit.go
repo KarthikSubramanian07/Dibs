@@ -42,6 +42,13 @@ type Options struct {
 	// claim table made the decision. It is zero when one thread drives a
 	// manual clock.
 	Slack time.Duration
+	// NoClaims and NoCheck switch off the parts of Claimed and Green that
+	// an ablation run gives up on purpose: landings without claims, and
+	// landings without the check. A run.start that records
+	// claims_required or check_required as false does the same for its
+	// run.
+	NoClaims bool
+	NoCheck  bool
 }
 
 // Violation is one way the log breaks a property.
@@ -65,6 +72,12 @@ type Report struct {
 	Reasons map[string]int
 	// FromQueue counts grants to requests that had waited.
 	FromQueue int
+	// Runs counts run.start events. ClaimsChecked and CheckChecked are
+	// false when some run gave up claims or the check, so the report
+	// says what it could not vouch for.
+	Runs          int
+	ClaimsChecked bool
+	CheckChecked  bool
 }
 
 // landing is a land.landed event that waits for its receipt.
@@ -93,6 +106,11 @@ type auditor struct {
 	// the first one. A log may start in the middle of a ledger.
 	numbered uint64
 	started  bool
+	// What the current run promises, from run.start and the options.
+	arbitrated     bool
+	claimsRequired bool
+	checkRequired  bool
+	runs           int
 }
 
 // Check audits a log. The events must be in the order of the log.
@@ -107,12 +125,18 @@ func Check(evs []events.Event, opts Options) Report {
 		active:  map[string]time.Time{},
 		pending: map[uint64]landing{},
 	}
+	a.report.ClaimsChecked, a.report.CheckChecked = true, true
 	for _, ev := range evs {
 		a.event(ev)
+		if ev.Type == events.RunStart {
+			a.report.ClaimsChecked = a.report.ClaimsChecked && a.claimsRequired
+			a.report.CheckChecked = a.report.CheckChecked && a.checkRequired
+		}
 	}
 	if opts.Complete {
 		a.end()
 	}
+	a.report.Runs = a.runs
 	return a.report
 }
 
@@ -169,7 +193,7 @@ func (a *auditor) event(ev events.Event) {
 		// The edit hook only lets an edit through when the agent has
 		// dibs, so an edit event is a claim about the table too.
 		for _, id := range ev.Entities {
-			if !a.covered(ev.Agent, id) {
+			if a.arbitrated && !a.covered(ev.Agent, id) {
 				a.fail(Claimed, ev.Seq, "%s was allowed to edit %s without dibs on it", ev.Agent, id)
 			}
 		}
@@ -208,9 +232,17 @@ func (a *auditor) runStart(ev events.Event, data map[string]any) {
 		a.fail(Green, ev.Seq, "the trunk moved from %s to %s between runs, outside the gate", a.trunk, trunk)
 	}
 	ms, _ := data["lease_ms"].(float64)
-	if ms <= 0 {
+	// The plain Git arm of an experiment has no claims and no lease.
+	arm, _ := data["arm"].(string)
+	if ms <= 0 && (arm == "" || arm == "dibs") {
 		a.fail(Log, ev.Seq, "run.start without lease_ms")
 	}
+	// Only a Dibs run has a coordinator that judges edits, claims and the
+	// check. The plain arm's log records what happened without promises.
+	a.arbitrated = arm == "" || arm == "dibs"
+	a.claimsRequired = a.arbitrated && !a.opts.NoClaims && data["claims_required"] != false
+	a.checkRequired = a.arbitrated && !a.opts.NoCheck && data["check_required"] != false
+	a.runs++
 	a.lease = time.Duration(ms) * time.Millisecond
 	a.trunk = trunk
 	a.started = true
@@ -337,7 +369,7 @@ func (a *auditor) landed(ev events.Event, data map[string]any, ts time.Time) {
 		a.fail(Log, ev.Seq, "land.landed without entities")
 	}
 	for _, id := range ev.Entities {
-		if !a.covered(ev.Agent, id) {
+		if a.claimsRequired && !a.covered(ev.Agent, id) {
 			holder := a.holder[id]
 			if holder == "" {
 				holder = "nobody"
@@ -376,10 +408,10 @@ func (a *auditor) receipt(ev events.Event, data map[string]any) {
 		a.fail(Green, ev.Seq, "receipt %d does not describe the landing at event %d", uint64(seq), l.seq)
 	}
 	check, _ := data["check"].(map[string]any)
-	if check["passed"] != true {
+	if a.checkRequired && check["passed"] != true {
 		a.fail(Green, ev.Seq, "receipt %d is for a commit whose check did not pass", uint64(seq))
 	}
-	if cmd, _ := check["cmd"].(string); cmd == "" {
+	if cmd, _ := check["cmd"].(string); a.checkRequired && cmd == "" {
 		a.fail(Green, ev.Seq, "receipt %d names no check", uint64(seq))
 	}
 	var ids []string

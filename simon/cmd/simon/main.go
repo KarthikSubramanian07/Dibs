@@ -52,13 +52,31 @@ func main() {
 		<-ctx.Done()
 		stop()
 	}()
-	if err := run(ctx, os.Args[1:], os.Stderr, nil); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
+	if err := dispatch(ctx, os.Args[1:], os.Stdout, os.Stderr); err != nil {
+		switch {
+		case errors.Is(err, flag.ErrHelp):
 			os.Exit(2)
+		case errors.Is(err, errViolation):
+		default:
+			fmt.Fprintln(os.Stderr, "simon:", err)
 		}
-		fmt.Fprintln(os.Stderr, "simon:", err)
 		os.Exit(1)
 	}
+}
+
+// dispatch runs a subcommand, or the coordinator when the first argument
+// is a flag.
+func dispatch(ctx context.Context, args []string, stdout, stderr io.Writer) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "check-trace":
+			return checkTrace(args[1:], stdout)
+		case "version", "--version":
+			fmt.Fprintf(stdout, "simon %s %s\n", version, buildCommit())
+			return nil
+		}
+	}
+	return run(ctx, args, stderr, nil)
 }
 
 // settings is the command line.
@@ -102,7 +120,7 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.BoolVar(&s.noGate, "no-gate", false, "ablation: claims are enforced but commits land without the check")
 	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
 	fs.Usage = func() {
-		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n\n")
+		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n       simon check-trace [flags] EVENTS.jsonl\n       simon version\n\n")
 		fs.PrintDefaults()
 		fmt.Fprintf(out, "\nSet %s to 64 hex digits or base64 to supply the signing seed.\nWithout it, a key is created in the data directory on first start.\n", seedVariable)
 	}
