@@ -320,7 +320,8 @@ function LedgerView() {
         <h1 className="display page__title">Every change carries a receipt</h1>
         <p className="page__lede">
           Each landing prints one: what changed, which check passed, what it cost. Each is signed, and each names the one before it, so the ledger
-          cannot be edited quietly.
+          cannot be edited quietly. Replit shows the cost of each checkpoint; a receipt shows the cost of each change, names the agent that made it,
+          and signs it.
         </p>
       </header>
 
