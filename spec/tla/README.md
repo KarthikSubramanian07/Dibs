@@ -73,7 +73,7 @@ dead" need no special treatment in the safety checks.
 | Sync | An agent brings its worktree up to the trunk. Edits written against text the trunk has since replaced are dropped and must be redone. | Its worktree is behind. |
 | Edit | An agent edits an entity in its worktree. | With the edit hook: it holds the entity. Without: always. |
 | Crash | An agent stops for good. Its claims stay behind. | Any time. |
-| Submit | An agent asks to land its edits. | The pass is idle. |
+| Submit | An agent asks to land its edits. | It has edits and the pass is idle. |
 | Pass, step 1 | Claims. Reject unless the agent holds every entity it changed. | |
 | Pass, step 2 | Freshness. Reject unless, for every entity it changed, the agent started from the version on the trunk now. | |
 | Pass, step 3 | Merge. | |
