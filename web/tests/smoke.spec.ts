@@ -97,6 +97,24 @@ test('the home page leads with the published bill, replays the real mechanism an
   await expect(conflict.getByRole('link', { name: 'results/replay/fleet/conflicts.json' })).toBeVisible();
   await expect(losses).toContainText('A claim can hold up work Git would have merged.');
   await expect(losses.locator('.surface__table tbody tr')).toHaveCount(4);
+  // The team experiment, every arm, one run per cell, and no card above or below it that says it has not run.
+  const collide = page.locator('.collide');
+  await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}\.\d% to \d{1,3}\.\d%$/);
+  await expect(collide.locator('.collide__table tbody tr')).toHaveCount(4);
+  await expect(collide).toContainText('a direction, not a size');
+  await expect(page.locator('.results .cards > li')).toHaveCount(3);
+  // The codebase count says exactly what was replayed, and names its file.
+  await expect(scale.locator('.scale__item--codebases .scale__label')).toHaveText('codebases replayed');
+  await expect(scale.locator('.scale__item--codebases .scale__file')).toHaveText('results/replay/fleet/conflicts.json');
+  // The repository table opens collapsed, and opens in full on request.
+  const share = page.locator('.share');
+  const shown = await share.locator('.share__table tbody tr').count();
+  expect(shown).toBeLessThanOrEqual(9);
+  await share.getByRole('button', { name: /^Show all \d+ codebases$/ }).click();
+  await expect(share.locator('.share__table tbody tr')).not.toHaveCount(shown);
+  // The order a reader meets the sections in.
+  const order = await page.locator('.landing > section[aria-labelledby]').evaluateAll((sections) => sections.map((s) => s.getAttribute('aria-labelledby')));
+  expect(order).toEqual(['hero-title', 'rules-title', 'try-title', 'results-title', 'replit-title', 'built-title', 'share-title', 'losses-title']);
   // Built on Replit: four things the app uses there, each linked to the file that shows it.
   const replit = page.locator('.replit');
   await expect(replit.getByRole('heading', { level: 2 })).toHaveText('A builder should never have to debug a merge.');
@@ -333,6 +351,14 @@ test('results show no chart, and no placeholder for one, until its file exists',
   await expect(page.locator('#collisions-title, #conflicts-title')).toHaveCount(0);
   await expect(page.getByText('This result has not been produced yet.')).toHaveCount(0);
   await expect(page.locator('.viz')).toHaveCount(0);
+});
+
+test('results list every codebase, the table opened in full', async ({ page }) => {
+  await page.goto('/results');
+  const section = page.locator('section[aria-labelledby="repos-title"]');
+  await expect(section.getByRole('heading', { name: 'Every codebase' })).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Show the top 8' })).toBeVisible();
+  expect(await section.locator('.share__table tbody tr').count()).toBeGreaterThan(8);
 });
 
 test('results draw the collision curves and the conflict outcomes from their files', async ({ page }) => {

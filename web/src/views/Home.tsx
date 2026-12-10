@@ -19,23 +19,24 @@ import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
 import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
-import type { ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
+import type { CollideDigest, ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
 import {
   BILL,
   type ConflictFacts,
   type ScaleFact,
   benchHeadline,
+  collideTable,
   conflictFacts,
-  fleetStatus,
   heldOutHeadline,
   percentOne,
   scaleFacts,
-  shareRows,
   tlaHeadline,
 } from './landing/data';
+import { Collide } from './landing/Collide';
 import { Engines } from './landing/Engines';
 import { Mechanism } from './landing/Mechanism';
-import { CurveChart, ShareTable } from './landing/Share';
+import { ShareBody } from './landing/Share';
+import { useDigest } from './landing/useDigest';
 import { TaskSurface } from './landing/TaskSurface';
 import './home.css';
 
@@ -229,7 +230,10 @@ function Scale() {
   const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
   const tla = useDigest<unknown>(files, 'tla/summary.json');
   const repo = useDigest<RepoDigest>(files, 'repo/digest.json');
-  const facts = scaleFacts(fleet, tla, repo);
+  const conflicts = useDigest<ConflictsDigest>(files, CONFLICTS_PATH);
+  // Wait for the conflicts digest when it is listed, so the codebase count never changes under the reader.
+  const waiting = files.some((file) => file.path === CONFLICTS_PATH) && conflicts === null;
+  const facts = waiting ? [] : scaleFacts(fleet, tla, repo, conflicts);
   return (
     <section className="wrap scale" aria-label="The scale of the work, read from the results files">
       {facts.length === 0 ? (
@@ -370,7 +374,8 @@ function ResultCard({ label, big, text, file, pending }: CardProps) {
   );
 }
 
-function Measured({ files }: { files: MeasuredFile[] }) {
+/** The result cards. The first counts recorded runs; with the team experiment shown above it, that card would only repeat it. */
+function Measured({ files, teamShown }: { files: MeasuredFile[]; teamShown: boolean }) {
   const has = (path: string) => files.some((file) => file.path === path);
   const tla = useMeasured<unknown>(has('tla/summary.json') ? 'tla/summary.json' : null);
   const model = useMeasured<unknown>(has('model/summary.json') ? 'model/summary.json' : null);
@@ -383,13 +388,15 @@ function Measured({ files }: { files: MeasuredFile[] }) {
   const recorded = files.filter((file) => /^runs\/[^/]+\/events\.jsonl$/.test(file.path)).length;
   return (
     <ul className="cards">
-      <ResultCard
-        label="Agents with and without Dibs"
-        big={recorded > 0 ? formatCount(recorded) : null}
-        text={`recorded ${recorded === 1 ? 'run' : 'runs'} from results/runs, each on the map with its events and receipts.`}
-        file="results/runs/"
-        pending="Real agents on the Git task with and without Dibs: same model, same budget. The harness is in experiments/collide."
-      />
+      {!teamShown && (
+        <ResultCard
+          label="Agents with and without dibs"
+          big={recorded > 0 ? formatCount(recorded) : null}
+          text={`recorded ${recorded === 1 ? 'run' : 'runs'} from results/runs, each on the map with its events and receipts.`}
+          file="results/runs/"
+          pending="Real agents on the Git task with and without dibs: same model, same budget. The harness is in experiments/collide."
+        />
+      )}
       <ResultCard
         label="The protocol, model checked"
         big={tlaLine ? `${tlaLine.expected} of ${tlaLine.total}` : null}
@@ -415,12 +422,6 @@ function Measured({ files }: { files: MeasuredFile[] }) {
   );
 }
 
-function useDigest<T>(files: MeasuredFile[], path: string): T | null {
-  const listed = files.some((file) => file.path === path);
-  const doc = useMeasured<T>(listed ? path : null);
-  return doc.status === 'ok' ? doc.data : null;
-}
-
 const CONFLICTS_PATH = 'replay/fleet/conflicts-digest.json';
 
 /** The one figure that says why dibs claims functions: nearly every real conflict sits inside one. */
@@ -432,8 +433,8 @@ function ConflictFigure({ facts }: { facts: ConflictFacts }) {
         <p className="conflict__claim">of real merge conflicts were two changes to the same function.</p>
         <p className="conflict__detail">
           {formatExact(facts.same)} of the {formatExact(facts.parsed)} files Git could not merge, in languages dibs parses, across {facts.repos}{' '}
-          codebases{facts.everyMerge ? ', every merge replayed' : ''}. That function is exactly what an agent calls dibs on, so the overlap shows before
-          either side writes code.
+          codebases{facts.everyMerge ? ', every merge replayed' : ''}. That function is exactly what an agent calls dibs on, so the overlap shows
+          before either side writes code.
         </p>
         <p className="conflict__note">
           {facts.interval && `95% interval ${percentOne(facts.interval[0])} to ${percentOne(facts.interval[1])}, resampling codebases. `}
@@ -453,14 +454,6 @@ function ConflictFigure({ facts }: { facts: ConflictFacts }) {
 }
 
 function Share({ files }: { files: MeasuredFile[] }) {
-  const headcountDoc = useDigest<unknown>(files, 'replay/fleet/headcount.json');
-  const capacityDoc = useDigest<unknown>(files, 'model/capacity.json');
-  const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
-  const conflicts = conflictFacts(useDigest<ConflictsDigest>(files, CONFLICTS_PATH));
-  const rows = shareRows(headcountDoc, capacityDoc);
-  const [picked, setPicked] = useState<string | null>(null);
-  const curveRepos = new Set(fleet?.repositories.map((item) => item.repo) ?? []);
-  const selected = picked ?? (curveRepos.has('git/git') ? 'git/git' : (rows.find((row) => curveRepos.has(row.repo))?.repo ?? null));
   return (
     <section className="wrap section share" aria-labelledby="share-title">
       <header className="section__head">
@@ -468,30 +461,8 @@ function Share({ files }: { files: MeasuredFile[] }) {
         <h2 className="section__title" id="share-title">
           How often changes in flight share a file or a function, by repository.
         </h2>
-        {rows.length > 0 && <p className="share__status">{fleetStatus(fleet, rows)}</p>}
       </header>
-      {conflicts && <ConflictFigure facts={conflicts} />}
-      {rows.length === 0 ? (
-        <div className="pending">
-          <p className="pending__title">Not run yet</p>
-          <p>
-            This section fills in from <code>results/replay/fleet/headcount.json</code> when the history replay has run and the site is rebuilt. No
-            number is shown until then.
-          </p>
-        </div>
-      ) : (
-        <div className="share__grid">
-          {fleet && fleet.repositories.length > 0 && (
-            <div className="share__chart">
-              <p className="share__chartlabel">
-                Measured: of every window of N merges in a row, the share where two touched the same function. Pick a repository in the table.
-              </p>
-              <CurveChart fleet={fleet} repo={selected} />
-            </div>
-          )}
-          <ShareTable rows={rows} selected={selected} onSelect={setPicked} />
-        </div>
-      )}
+      <ShareBody files={files} />
     </section>
   );
 }
@@ -558,17 +529,19 @@ function Losses() {
           </li>
         ))}
       </ol>
-      <div className="losses__block engines">
-        <h3 className="losses__subtitle" id="engines-title">
-          When Git cannot merge a file, dibs merges fewer of them than Mergiraf or weave.
-        </h3>
-        {index.status === 'ok' ? <Engines replay={replay} fleet={fleet} /> : <div aria-busy="true" />}
-      </div>
-      <div className="losses__block overlap">
-        <h3 className="losses__subtitle" id="overlap-title">
-          How much do the workloads of each task overlap?
-        </h3>
-        {index.status === 'ok' ? <TaskSurface digest={surface} listed={listed} /> : <div aria-busy="true" />}
+      <div className="losses__evidence">
+        <div className="losses__block engines">
+          <h3 className="losses__subtitle" id="engines-title">
+            When Git cannot merge a file, dibs merges fewer of them than Mergiraf or weave.
+          </h3>
+          {index.status === 'ok' ? <Engines replay={replay} fleet={fleet} compact /> : <div aria-busy="true" />}
+        </div>
+        <div className="losses__block overlap">
+          <h3 className="losses__subtitle" id="overlap-title">
+            How much do the workloads of each task overlap?
+          </h3>
+          {index.status === 'ok' ? <TaskSurface digest={surface} listed={listed} /> : <div aria-busy="true" />}
+        </div>
       </div>
       <p className="losses__more">
         <a className="button" href={HONESTY_URL}>
@@ -593,6 +566,8 @@ function Evidence() {
 function Results() {
   const index = useMeasuredIndex();
   const files = index.status === 'ok' ? index.data.files : [];
+  const conflicts = conflictFacts(useDigest<ConflictsDigest>(files, CONFLICTS_PATH));
+  const collide = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
   return (
     <section className="wrap section results" aria-labelledby="results-title">
       <header className="section__head">
@@ -601,7 +576,9 @@ function Results() {
           What has been run, read from the files the experiments wrote.
         </h2>
       </header>
-      {index.status === 'ok' ? <Measured files={files} /> : <div className="cards cards--busy" aria-busy="true" />}
+      {conflicts && <ConflictFigure facts={conflicts} />}
+      {collide && <Collide table={collide} />}
+      {index.status === 'ok' ? <Measured files={files} teamShown={collide !== null} /> : <div className="cards cards--busy" aria-busy="true" />}
       <p className="results__more">
         <Link to="/results">All results, with methods and provenance</Link>
       </p>
@@ -677,7 +654,7 @@ const ON_REPLIT = [
   },
   {
     name: 'One .replit file',
-    body: "The workspace Run button and the published app read the same file: Node.js 24 and Go 1.26, one port, and one build script that fetches the release binaries and checks their SHA-256 sums, or builds from source.",
+    body: 'The workspace Run button and the published app read the same file: Node.js 24 and Go 1.26, one port, and one build script that fetches the release binaries and checks their SHA-256 sums, or builds from source.',
     file: 'scripts/replit-build.sh',
   },
   {
@@ -748,12 +725,12 @@ export function Home() {
     <div className="page landing">
       <Hero />
       <Rules />
-      <Evidence />
       <TryIt />
       <Results />
-      <Losses />
-      <Built />
       <OnReplit />
+      <Built />
+      <Evidence />
+      <Losses />
       <Footer />
     </div>
   );

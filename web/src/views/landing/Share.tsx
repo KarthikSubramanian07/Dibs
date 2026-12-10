@@ -13,7 +13,9 @@ import { useId, useState } from 'react';
 import type { FleetDigest, Point } from '../../data/replay';
 import { formatCount } from '../../format';
 import { MODEL_DOC_URL } from '../../site';
-import { type GrainHeadcount, type ShareRow, type ShareSort, rankRows, shortName } from './data';
+import type { MeasuredFile } from '../../data/schema';
+import { type GrainHeadcount, type ShareRow, type ShareSort, fleetStatus, rankRows, shareRows, shortName } from './data';
+import { useDigest } from './useDigest';
 
 const X_TICKS = [2, 4, 8, 16, 32, 64];
 
@@ -130,11 +132,30 @@ const SORTS: { key: ShareSort; label: string }[] = [
   { key: 'repo', label: 'Name' },
 ];
 
-export function ShareTable({ rows, selected, onSelect }: { rows: ShareRow[]; selected: string | null; onSelect: (repo: string) => void }) {
+/** Rows the table shows before it is opened in full. */
+const TOP = 8;
+
+export function ShareTable({
+  rows,
+  selected,
+  onSelect,
+  open = false,
+}: {
+  rows: ShareRow[];
+  selected: string | null;
+  onSelect: (repo: string) => void;
+  open?: boolean;
+}) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ShareSort>('function');
   const id = useId();
-  const shown = rankRows(rows, query, sort);
+  const [all, setAll] = useState(open);
+  const ranked = rankRows(rows, query, sort);
+  const collapsed = !all && query.trim() === '' && ranked.length > TOP;
+  // Collapsed, the table shows the top rows, plus the picked repository at its own rank if it is further down.
+  const shown = ranked
+    .map((row, rank) => ({ row, rank }))
+    .filter(({ row, rank }) => !collapsed || rank < TOP || row.repo === selected);
   return (
     <div className="share__tablewrap">
       <div className="share__tools">
@@ -187,9 +208,9 @@ export function ShareTable({ rows, selected, onSelect }: { rows: ShareRow[]; sel
             </tr>
           </thead>
           <tbody>
-            {shown.map((row, i) => (
-              <tr key={row.repo} className={row.repo === selected ? 'is-selected' : undefined}>
-                <td className="is-num num share__rank">{i + 1}</td>
+            {shown.map(({ row, rank }) => (
+              <tr key={row.repo} className={[row.repo === selected ? 'is-selected' : '', collapsed && rank >= TOP ? 'is-detached' : ''].filter(Boolean).join(' ') || undefined}>
+                <td className="is-num num share__rank">{rank + 1}</td>
                 <th scope="row">
                   <button type="button" className="share__repo" aria-pressed={row.repo === selected} onClick={() => onSelect(row.repo)}>
                     {row.repo}
@@ -222,6 +243,11 @@ export function ShareTable({ rows, selected, onSelect }: { rows: ShareRow[]; sel
           </tbody>
         </table>
       </div>
+      {query.trim() === '' && ranked.length > TOP && (
+        <button type="button" className="button share__all" aria-expanded={all} onClick={() => setAll((value) => !value)}>
+          {all ? `Show the top ${TOP}` : `Show all ${ranked.length} codebases`}
+        </button>
+      )}
       <p className="share__method">
         Each number is the most agents that fit before the chance that some two of them touch the same function (or file) passes one in two, or one in
         ten, if agents change code the way the history did. Derived from the measured overlap of two merges made next to each other, by assuming each pair
@@ -229,5 +255,46 @@ export function ShareTable({ rows, selected, onSelect }: { rows: ShareRow[]; sel
         <a href={MODEL_DOC_URL}>How it is derived, in docs/MODEL.md</a>.
       </p>
     </div>
+  );
+}
+
+/**
+ * The status line, the chart and the table, or a plain "not run yet" until
+ * the headcount file exists. `open` starts the table with every repository.
+ */
+export function ShareBody({ files, open = false }: { files: MeasuredFile[]; open?: boolean }) {
+  const headcountDoc = useDigest<unknown>(files, 'replay/fleet/headcount.json');
+  const capacityDoc = useDigest<unknown>(files, 'model/capacity.json');
+  const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
+  const rows = shareRows(headcountDoc, capacityDoc);
+  const [picked, setPicked] = useState<string | null>(null);
+  const curveRepos = new Set(fleet?.repositories.map((item) => item.repo) ?? []);
+  const selected = picked ?? (curveRepos.has('git/git') ? 'git/git' : (rows.find((row) => curveRepos.has(row.repo))?.repo ?? null));
+  if (rows.length === 0) {
+    return (
+      <div className="pending">
+        <p className="pending__title">Not run yet</p>
+        <p>
+          This fills in from <code>results/replay/fleet/headcount.json</code> when the history replay has run and the site is rebuilt. No number is
+          shown until then.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p className="share__status">{fleetStatus(fleet, rows)}</p>
+      <div className="share__grid">
+        {fleet && fleet.repositories.length > 0 && (
+          <div className="share__chart">
+            <p className="share__chartlabel">
+              Measured: of every window of N merges in a row, the share where two touched the same function. Pick a repository in the table.
+            </p>
+            <CurveChart fleet={fleet} repo={selected} />
+          </div>
+        )}
+        <ShareTable rows={rows} selected={selected} onSelect={setPicked} open={open} />
+      </div>
+    </>
   );
 }

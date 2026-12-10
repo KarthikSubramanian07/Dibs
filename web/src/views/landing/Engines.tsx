@@ -6,6 +6,7 @@
 
 import type { FleetDigest, ReplayDigest } from '../../data/replay';
 import { formatCount } from '../../format';
+import { Link } from '../../router';
 import { type EngineRow, engineRows } from './data';
 
 const NAMES: Record<string, string> = { mergiraf: 'Mergiraf', weave: 'weave', dibs: 'dibs' };
@@ -33,7 +34,8 @@ function Bars({ row }: { row: EngineRow }) {
   );
 }
 
-export function Engines({ replay, fleet }: { replay: ReplayDigest | null; fleet: FleetDigest | null }) {
+/** The lead history as a sentence and three bars; in full, every history as a table too. */
+export function Engines({ replay, fleet, compact = false }: { replay: ReplayDigest | null; fleet: FleetDigest | null; compact?: boolean }) {
   const rows = engineRows(replay, fleet);
   const lead = rows.find((row) => row.repo === 'git') ?? rows[0];
   if (!lead) {
@@ -70,60 +72,69 @@ export function Engines({ replay, fleet }: { replay: ReplayDigest | null; fleet:
         </p>
         <Bars row={lead} />
       </div>
-      <div className="share__scroll">
-        <table className="share__table engines__table">
-          <caption className="sr-only">Files merged cleanly by each engine, of the files Git could not merge</caption>
-          <thead>
-            <tr>
-              <th scope="col">History</th>
-              <th scope="col" className="is-num">
-                Git could not merge
-              </th>
-              {lead.engines.map((engine) => (
-                <th key={engine.engine} scope="col" className="is-num">
-                  {NAMES[engine.engine] ?? engine.engine}
-                </th>
-              ))}
-              <th scope="col" className="is-num">
-                Same function, both sides
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.repo}>
-                <th scope="row">{row.repo}</th>
-                <td className="is-num num">{formatCount(row.files)}</td>
-                {lead.engines.map((column) => {
-                  const engine = row.engines.find((item) => item.engine === column.engine);
-                  return (
-                    <td key={column.engine} className={`is-num num${column.engine === 'dibs' ? ' is-dibs' : ''}`}>
-                      {engine ? (
-                        <>
-                          {pct1(engine.share)}
-                          <span className="share__of">
-                            {formatCount(engine.clean)} clean, {formatCount(engine.matched)} as the maintainer merged
-                          </span>
-                        </>
-                      ) : (
-                        ''
-                      )}
-                    </td>
-                  );
-                })}
-                <td className="is-num num">{row.sameFunction ? pct1(row.sameFunction.share) : 'not counted'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="share__method">
-        Merges from each history were replayed through Git, Mergiraf, weave and dibs, and every engine was run on each file Git reported as
-        conflicted. Clean means the engine produced a file with no conflict markers; the second number counts the clean files that match what the
-        maintainer committed, ignoring whitespace. dibs is not built to repair a conflict after the fact. It is built so that two agents do not hold
-        the same function at the same time, which is the case in the last column. Whether refusing that early helps a real team of agents is not
-        measured yet.
-      </p>
+      {compact ? (
+        <p className="share__method">
+          dibs is not built to repair a conflict after the fact; it is built so two agents never hold the same function at once.{' '}
+          <Link to="/results">Every engine on every history, on the results page</Link>.
+        </p>
+      ) : (
+        <>
+          <div className="share__scroll">
+            <table className="share__table engines__table">
+              <caption className="sr-only">Files merged cleanly by each engine, of the files Git could not merge</caption>
+              <thead>
+                <tr>
+                  <th scope="col">History</th>
+                  <th scope="col" className="is-num">
+                    Git could not merge
+                  </th>
+                  {lead.engines.map((engine) => (
+                    <th key={engine.engine} scope="col" className="is-num">
+                      {NAMES[engine.engine] ?? engine.engine}
+                    </th>
+                  ))}
+                  <th scope="col" className="is-num">
+                    Same function, both sides
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.repo}>
+                    <th scope="row">{row.repo}</th>
+                    <td className="is-num num">{formatCount(row.files)}</td>
+                    {lead.engines.map((column) => {
+                      const engine = row.engines.find((item) => item.engine === column.engine);
+                      return (
+                        <td key={column.engine} className={`is-num num${column.engine === 'dibs' ? ' is-dibs' : ''}`}>
+                          {engine ? (
+                            <>
+                              {pct1(engine.share)}
+                              <span className="share__of">
+                                {formatCount(engine.clean)} clean, {formatCount(engine.matched)} as the maintainer merged
+                              </span>
+                            </>
+                          ) : (
+                            ''
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td className="is-num num">{row.sameFunction ? pct1(row.sameFunction.share) : 'not counted'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="share__method">
+            Merges from each history were replayed through Git, Mergiraf, weave and dibs, and every engine was run on each file Git reported as
+            conflicted. Clean means the engine produced a file with no conflict markers; the second number counts the clean files that match what the
+            maintainer committed, ignoring whitespace. dibs is not built to repair a conflict after the fact. It is built so that two agents do not
+            hold the same function at the same time, which is the case in the last column. Whether refusing that early helps a real team of agents is
+            not measured yet.
+          </p>
+        </>
+      )}
     </>
   );
 }

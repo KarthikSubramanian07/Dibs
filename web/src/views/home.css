@@ -418,6 +418,133 @@
   }
 }
 
+.collide {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.collide__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 2rem;
+}
+
+.collide__value {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.collide__arrow {
+  font-weight: 450;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: var(--ink-3);
+  vertical-align: middle;
+}
+
+.collide__text {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.collide__claim {
+  font-family: var(--font-display);
+  font-weight: 550;
+  font-size: clamp(1.125rem, 1.9vw, 1.375rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.collide__detail {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.collide__scroll {
+  overflow-x: auto;
+}
+
+.collide__table {
+  width: 100%;
+  max-width: 52rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.collide__caption {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.collide__table th,
+.collide__table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.collide__table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.collide__table tbody th {
+  white-space: normal;
+}
+
+.collide__table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.collide__table thead th:first-child {
+  font-weight: 500;
+}
+
+.collide__landed {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.collide__note {
+  max-width: 46rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+@media (max-width: 40rem) {
+  .collide__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collide__table {
+    font-size: 0.875rem;
+  }
+
+  .collide__table th,
+  .collide__table td {
+    padding-right: 0.5rem;
+  }
+}
+
 .share__grid {
   display: grid;
   gap: 2.5rem;
@@ -528,6 +655,14 @@
 
 .curves__swatch--other {
   border-top: 1px solid color-mix(in srgb, var(--ink-3) 45%, transparent);
+}
+
+.share__all {
+  justify-self: start;
+}
+
+.share__table tr.is-detached > * {
+  border-top: 1px dashed var(--rule);
 }
 
 .share__tablewrap {
@@ -1022,6 +1157,11 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  /* An odd card out takes the whole row, so no empty cell shows. */
+  .cards > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .rules {
     grid-template-columns: repeat(3, 1fr);
     gap: clamp(1.5rem, 3vw, 2.5rem);
@@ -1038,7 +1178,13 @@
 
 @media (min-width: 64rem) {
   .cards {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .cards > li:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .engines__lead {
@@ -1212,44 +1358,102 @@
 
 .losses__list li {
   display: grid;
-  gap: 0.35rem;
-  padding: 1.1rem 0 1.2rem;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 0 1rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .losses__list h3 {
   font-weight: 600;
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
 
 .losses__list p {
-  max-width: 46rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--ink-2);
 }
 
 @media (min-width: 56rem) {
-  .losses__list li {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: 2rem;
+  .losses__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
   }
 }
 
-.losses__block {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+.losses__evidence {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 64rem) {
+  .losses__evidence {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .losses__evidence .engines__lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .losses__subtitle {
-  max-width: 46rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.losses .engines__lead {
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.losses .engines__text {
+  font-size: 0.9375rem;
+}
+
+.losses .engines__bars {
+  gap: 0.6rem;
+}
+
+.losses .engines__bars b {
+  font-size: 1.125rem;
+}
+
+.losses .surface .label {
+  display: none;
+}
+
+.losses .surface__tasks {
+  margin-top: 0;
+}
+
+.losses .surface__table th,
+.losses .surface__table td {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.losses__intro {
+  margin-top: 0.25rem;
+}
+
+.losses .surface__verdict {
+  font-size: 1.125rem;
+}
+
+.losses .surface__line {
+  margin-top: 0;
+  font-size: 0.9375rem;
 }
 
 .losses__more {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
 }
 
