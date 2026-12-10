@@ -122,7 +122,9 @@ outcome_of() {
 
 # Leave no TLC process or scratch directory behind if the run is cut short.
 meta=""
+tlc_pid=""
 cleanup() {
+  if [[ -n "$tlc_pid" ]]; then kill "$tlc_pid" 2>/dev/null || true; fi
   if [[ -n "$meta" ]]; then rm -rf "$meta"; fi
 }
 trap cleanup EXIT
@@ -138,18 +140,27 @@ for run in "${selected[@]}"; do
   log="$OUT/$name.log"
   meta="$(mktemp -d "${TMPDIR:-/tmp}/dibs-tlc.XXXXXX")"
 
+  # A model that must pass is explored in full, so a temporal property is
+  # checked once at the end instead of again and again along the way.
   # A model that must fail is searched by one worker. Breadth-first search
-  # with one worker reports a shortest counterexample, the same one each time.
+  # with one worker reports a shortest counterexample for an invariant.
   workers="$WORKERS"
-  if [[ "$expect" != "ok" ]]; then workers=1; fi
+  lncheck="final"
+  if [[ "$expect" != "ok" ]]; then
+    workers=1
+    lncheck="default"
+  fi
 
   echo "== $name (must show: $expect)"
   start=$(date +%s)
   # TLC exits non-zero when it finds a violation, which is the expected
   # result for the broken models, so the status is judged from the log.
   java "-Xmx${HEAP_MB}m" -XX:+UseParallelGC -cp "$JAR" tlc2.TLC \
-    -workers "$workers" -difftrace -noGenerateSpecTE \
-    -metadir "$meta" -config "$MODELS/$name.cfg" "$SPEC" > "$log" 2>&1 || true
+    -workers "$workers" -lncheck "$lncheck" -difftrace -noGenerateSpecTE \
+    -metadir "$meta" -config "$MODELS/$name.cfg" "$SPEC" > "$log" 2>&1 &
+  tlc_pid=$!
+  wait "$tlc_pid" || true
+  tlc_pid=""
   seconds=$(( $(date +%s) - start ))
   rm -rf "$meta"
   meta=""
