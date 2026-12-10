@@ -127,7 +127,7 @@ describe('protocol rules in the Dibs arm', () => {
     expect(holders.size).toBe(0);
   });
 
-  it('lets one landing through the pass at a time', () => {
+  it('lets one landing through the gate at a time', () => {
     let lastOutcome = -1;
     const waiting: DibsEvent[] = [];
     for (const event of dibs.events) {

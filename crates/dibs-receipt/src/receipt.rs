@@ -39,7 +39,7 @@ pub struct EntityChange {
     pub change: Change,
 }
 
-/// The check that ran in the pass.
+/// The check that ran in the gate.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Check {
@@ -105,7 +105,7 @@ pub struct Receipt {
     pub check: Check,
     /// What the work cost.
     pub cost: Cost,
-    /// Landings by this agent that the pass rejected since its last receipt.
+    /// Landings by this agent that the gate rejected since its last receipt.
     pub rejected_before: u64,
     /// Id of the signing key: BLAKE3 of the 32 public key bytes.
     pub key_id: Digest,

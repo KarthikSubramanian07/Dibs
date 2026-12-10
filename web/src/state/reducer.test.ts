@@ -278,7 +278,7 @@ describe('edits', () => {
   });
 });
 
-describe('the pass', () => {
+describe('the gate', () => {
   it('walks a landing from submitted to landed and moves the trunk', () => {
     const ev = eventFactory();
     const submitted = reduceAll(initialState(smallMap()), [

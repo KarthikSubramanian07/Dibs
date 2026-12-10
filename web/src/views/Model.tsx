@@ -94,7 +94,7 @@ export function Model() {
         <div className="model__controls">
           <Slider
             label="Contention"
-            hint="The share of the work that happens one at a time: waiting for the pass, waiting for a function someone else holds."
+            hint="The share of the work that happens one at a time: waiting for the gate, waiting for a function someone else holds."
             value={params.sigma}
             max={0.5}
             step={0.005}

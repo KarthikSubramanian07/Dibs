@@ -1,8 +1,8 @@
 /**
- * The pass: the one way onto the trunk.
+ * The gate: the one way onto the trunk.
  *
  * The event stream says when a change is submitted and how it came out. It
- * does not report each stage as it runs, so while a change is in the pass
+ * does not report each stage as it runs, so while a change is in the gate
  * every stage reads "pending". Once the outcome arrives, a rejection names
  * the stage that failed, and that settles the others.
  */
@@ -71,7 +71,7 @@ function PassLanding({ state, landing }: { state: ViewState; landing: Landing })
   );
 }
 
-/** What stands in for the pass in a plain Git run: branches merged at the end, with nothing checking them first. */
+/** What stands in for the gate in a plain Git run: branches merged at the end, with nothing checking them first. */
 function Merges({ state }: { state: ViewState }) {
   const merges = state.merges.slice(-6);
   return (
@@ -102,7 +102,7 @@ export const Pass = memo(function Pass({ state }: { state: ViewState }) {
     <section className="panel pass" aria-labelledby="pass-title">
       <header className="panel__head">
         <h2 className="panel__title" id="pass-title">
-          {plain ? 'The merge' : 'The pass'}
+          {plain ? 'The merge' : 'The gate'}
         </h2>
         <p className={`pass__trunk${state.trunk.green ? '' : ' is-broken'}`}>
           trunk {state.trunk.commit && <span className="mono">{shortHash(state.trunk.commit, 7)}</span>} <strong>{state.trunk.green ? 'green' : 'broken'}</strong>
@@ -113,7 +113,7 @@ export const Pass = memo(function Pass({ state }: { state: ViewState }) {
       ) : shown ? (
         <PassLanding state={state} landing={shown} />
       ) : (
-        <p className="panel__quiet">Nothing has been sent to the pass yet. A change lands only after it merges onto the trunk and the check passes.</p>
+        <p className="panel__quiet">Nothing has been sent to the gate yet. A change lands only after it merges onto the trunk and the check passes.</p>
       )}
       {waiting.length > 0 && (
         <p className="pass__waiting">

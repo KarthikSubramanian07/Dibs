@@ -9,7 +9,7 @@ import { agentList, heldCounts, spend } from '../state/selectors';
 function doing(state: ViewState, agent: AgentView, held: number): string {
   if (!agent.present) return 'left';
   const place = state.passQueue.findIndex((landing) => landing.agent === agent.name);
-  if (place === 0) return 'at the pass';
+  if (place === 0) return 'at the gate';
   if (place > 0) return 'in line';
   if (Object.values(state.queues).some((queue) => queue.includes(agent.name))) return 'waiting';
   if (held > 0) return `holds ${held}`;

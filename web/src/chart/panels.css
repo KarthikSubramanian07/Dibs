@@ -1,4 +1,4 @@
-/* The panels around the seating chart: the pass, the agents, the ticker and the receipt printer. */
+/* The panels around the seating chart: the gate, the agents, the ticker and the receipt printer. */
 
 .panel {
   min-width: 0;
@@ -32,7 +32,7 @@
   font-weight: 700;
 }
 
-/* The pass */
+/* The gate */
 
 .pass__trunk {
   font-size: var(--step--1);
@@ -107,7 +107,7 @@
   color: var(--ink-3);
 }
 
-/* While a change is in the pass the four bars breathe together. No stage is shown as done before the outcome is known. */
+/* While a change is in the gate the four bars breathe together. No stage is shown as done before the outcome is known. */
 .pass__landing--in_pass .pass__stage {
   animation: pass-wait 1.1s ease-in-out infinite alternate;
 }

@@ -30,7 +30,7 @@ Three guarantees:
 | the gate | The only way onto the trunk. It merges a change onto the current trunk and runs the check on the result. |
 | receipt | The signed record of one landing. |
 | the map | The live view of entities and who holds them. |
-| `maitred` | The coordinator daemon, named for the person who holds the reservations. |
+| `simon` | The coordinator daemon, named for the person who holds the reservations. |
 | `dibs` | The command line tool and the core library. |
 
 ## 2. Entities
@@ -123,7 +123,7 @@ A claim is `(agent, entity, intent, lease)`.
 ## 5. Landing
 
 An agent works in its own Git worktree on its own branch and asks to land a
-commit. `maitred` processes one landing at a time, in order:
+commit. `simon` processes one landing at a time, in order:
 
 1. **Claims.** Compute the footprint from the merge base of the commit and
    the trunk. Every footprint entity must be covered by a claim the agent
@@ -175,7 +175,7 @@ between entities are the job of the check in the gate.
 ## 7. Receipts
 
 One receipt per landing. Receipts form a hash chain and are signed by
-`maitred` with Ed25519.
+`simon` with Ed25519.
 
 ```json
 {
@@ -219,7 +219,7 @@ counts landings by this agent that the gate rejected since its last receipt.
 
 ## 8. Events
 
-`maitred` emits an ordered stream of events. The same records are written to
+`simon` emits an ordered stream of events. The same records are written to
 `events.jsonl`, and the dashboard replays that file exactly, so a recorded
 run and a live run look the same.
 

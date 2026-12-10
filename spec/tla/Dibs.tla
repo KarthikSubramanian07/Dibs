@@ -5,7 +5,7 @@
 (*                                                                         *)
 (* Agents work in parallel on a shared trunk.  Before changing an entity   *)
 (* (a function, a type, ...) an agent calls dibs on it.  Work reaches the  *)
-(* trunk only through the pass, which handles one landing at a time in     *)
+(* trunk only through the gate, which handles one landing at a time in     *)
 (* five steps: claims, freshness, merge, check, advance.                   *)
 (*                                                                         *)
 (* The model abstracts the content of an entity to a version number.       *)
@@ -22,7 +22,7 @@ EXTENDS Naturals, FiniteSets, TLC
 CONSTANTS
     Agents,       \* the agents working in parallel
     Entities,     \* the units of ownership
-    Nobody,       \* a value that is not an agent; marks the pass as empty
+    Nobody,       \* a value that is not an agent; marks the gate as empty
     MaxLandings,  \* model bound: how many times the trunk may advance
     EditHook,     \* TRUE: the edit hook blocks edits to entities not held
     Faults        \* bugs injected on purpose; {} is the protocol as written
@@ -32,11 +32,11 @@ CONSTANTS
 (* turn on one fault each and expect the model checker to find the damage. *)
 (*                                                                         *)
 (*   double_grant    a claim is granted without looking at other holders   *)
-(*   skip_claims     the pass skips step 1                                 *)
-(*   skip_freshness  the pass skips step 2                                 *)
-(*   skip_check      the pass advances the trunk even if the check failed  *)
+(*   skip_claims     the gate skips step 1                                 *)
+(*   skip_freshness  the gate skips step 2                                 *)
+(*   skip_check      the gate advances the trunk even if the check failed  *)
 (*   unpinned_lease  a lease may run out while its holder's landing is     *)
-(*                   still inside the pass                                 *)
+(*                   still inside the gate                                 *)
 (*   sloppy_sync     sync moves the base forward but keeps edits that were *)
 (*                   written against the old text                          *)
 (***************************************************************************)
@@ -58,7 +58,7 @@ VARIABLES
     base,    \* base[a][e]: the version of e that a's worktree started from
     work,    \* work[a]: a's local edits, see below
     alive,   \* alive[a]: FALSE once a has crashed
-    pass,    \* the landing inside the pass, or Idle
+    pass,    \* the landing inside the gate, or Idle
     ledger   \* history variable: one receipt per landing
 
 (***************************************************************************)
@@ -86,8 +86,8 @@ Footprint(a) == DOMAIN work[a]
 HeldByOther(a, e) == \E b \in Agents \ {a} : e \in claims[b]
 
 (***************************************************************************)
-(* An agent can act when it is alive and is not waiting for the pass.  The *)
-(* land request blocks until the pass answers, so an agent with a landing  *)
+(* An agent can act when it is alive and is not waiting for the gate.  The *)
+(* land request blocks until the gate answers, so an agent with a landing  *)
 (* in flight does nothing else.  It can still crash.                       *)
 (***************************************************************************)
 Free(a) == alive[a] /\ pass.agent # a
@@ -96,7 +96,7 @@ Free(a) == alive[a] /\ pass.agent # a
 (* MaxLandings keeps the state space finite.  Once the trunk has advanced  *)
 (* that many times, agents start nothing new.  Claims can still be         *)
 (* released or expire, agents can still crash, and a landing already       *)
-(* inside the pass still finishes.                                         *)
+(* inside the gate still finishes.                                         *)
 (***************************************************************************)
 Open == Cardinality(ledger) < MaxLandings
 
@@ -123,7 +123,7 @@ Init ==
 (*                                                                         *)
 (* The coordinator does not check that a is working from the current       *)
 (* trunk.  The grant tells the agent which version is current and the      *)
-(* agent is expected to sync.  The freshness step of the pass is what      *)
+(* agent is expected to sync.  The freshness step of the gate is what      *)
 (* catches an agent that did not.                                          *)
 (***************************************************************************)
 Claim(a, S) ==
@@ -137,8 +137,8 @@ Claim(a, S) ==
 
 (***************************************************************************)
 (* Agent a gives one entity back.  Releasing several is several steps.     *)
-(* An agent whose landing is inside the pass is waiting for the answer, so *)
-(* it does not release anything until the pass is done.                    *)
+(* An agent whose landing is inside the gate is waiting for the answer, so *)
+(* it does not release anything until the gate is done.                    *)
 (***************************************************************************)
 Release(a, e) ==
     /\ Free(a)
@@ -151,8 +151,8 @@ Release(a, e) ==
 (* no clock.  A lease can run out at any moment, whether the holder is     *)
 (* dead or only slow, so every timing is covered.                          *)
 (*                                                                         *)
-(* One exception: the claims of the agent whose landing is inside the pass *)
-(* are pinned until the pass is done with it.  Without the pin a lease     *)
+(* One exception: the claims of the agent whose landing is inside the gate *)
+(* are pinned until the gate is done with it.  Without the pin a lease     *)
 (* could run out while the check runs and the landing would change an      *)
 (* entity its agent no longer holds.  Broken_UnpinnedLease shows that.     *)
 (***************************************************************************)
@@ -191,7 +191,7 @@ Sync(a) ==
 (*                                                                         *)
 (* With EditHook the editor refuses the edit unless a holds e.  Without it *)
 (* (no hook installed, or an agent that writes files some other way) any   *)
-(* agent can edit anything, and only the pass stands between that edit and *)
+(* agent can edit anything, and only the gate stands between that edit and *)
 (* the trunk.                                                              *)
 (***************************************************************************)
 Edit(a, e) ==
@@ -213,8 +213,8 @@ Forget(a) ==
 
 (***************************************************************************)
 (* Agent a stops for good, at any point, including while its landing is    *)
-(* inside the pass.  In that case the pass still has the submitted commit, *)
-(* so the worktree is kept until the pass is done with it.                 *)
+(* inside the gate.  In that case the gate still has the submitted commit, *)
+(* so the worktree is kept until the gate is done with it.                 *)
 (***************************************************************************)
 Crash(a) ==
     /\ alive[a]
@@ -226,7 +226,7 @@ Crash(a) ==
 (* Landing (PROTOCOL section 5)                                            *)
 
 (***************************************************************************)
-(* Agent a asks to land its edits.  The pass takes one landing at a time.  *)
+(* Agent a asks to land its edits.  The gate takes one landing at a time.  *)
 (* The order in which waiting agents get in is left open, so every order   *)
 (* is explored.                                                            *)
 (***************************************************************************)
@@ -238,13 +238,13 @@ Submit(a) ==
     /\ pass' = [agent |-> a, phase |-> "claims", green |-> FALSE]
     /\ UNCHANGED <<trunk, claims, base, work, alive, ledger>>
 
-(* The pass moves the landing to its next step.                            *)
+(* The gate moves the landing to its next step.                            *)
 Proceed(phase) ==
     /\ pass' = [pass EXCEPT !.phase = phase]
     /\ UNCHANGED <<trunk, claims, base, work, alive, ledger>>
 
 (***************************************************************************)
-(* The pass turns the landing down.  The trunk does not move and the       *)
+(* The gate turns the landing down.  The trunk does not move and the       *)
 (* agent keeps its claims and its worktree.                                *)
 (***************************************************************************)
 Reject ==
@@ -265,7 +265,7 @@ PassClaims ==
 (***************************************************************************)
 (* Step 2, freshness.  For every footprint entity the version the agent    *)
 (* started from must be the version on the trunk now.  Otherwise the       *)
-(* landing is rejected as "stale".  The pass can only see the base of the  *)
+(* landing is rejected as "stale".  The gate can only see the base of the  *)
 (* submitted commit, so that is what it compares.                          *)
 (***************************************************************************)
 Fresh(a) == \A e \in Footprint(a) : base[a][e] = trunk[e]
@@ -336,7 +336,7 @@ PassAdvance ==
         /\ pass' = Idle
         /\ UNCHANGED alive
 
-(* The five steps of the pass.                                             *)
+(* The five steps of the gate.                                             *)
 PassStep == PassClaims \/ PassFreshness \/ PassMerge \/ PassCheck \/ PassAdvance
 
 (* A landing from start to finish.                                         *)
@@ -404,7 +404,7 @@ Green ==
 (***************************************************************************)
 (* The three invariants above speak about receipts.  This one ties the     *)
 (* receipts to the trunk: every version step of every entity is accounted  *)
-(* for by a receipt, so nothing reaches the trunk around the pass.         *)
+(* for by a receipt, so nothing reaches the trunk around the gate.         *)
 (***************************************************************************)
 LedgerComplete ==
     \A e \in Entities : \A v \in Versions :
@@ -421,7 +421,7 @@ MergeClean ==
 
 (***************************************************************************)
 (* Once a landing is past step 1 its agent holds its whole footprint until *)
-(* the pass is done.  This is the reason Claimed holds.                    *)
+(* the gate is done.  This is the reason Claimed holds.                    *)
 (***************************************************************************)
 Covered ==
     pass.phase \in {"freshness", "merge", "check", "advance"} =>
@@ -471,11 +471,11 @@ Live ==
 (* holders.  It says the lease timer of a holder that no longer renews     *)
 (* does fire.  Nothing is assumed about the leases of live agents.         *)
 (*                                                                         *)
-(* PassFair: if the pass has a step to take and that stays true forever,   *)
+(* PassFair: if the gate has a step to take and that stays true forever,   *)
 (* it eventually takes one.  That is weak fairness on PassStep.  It says   *)
-(* the pass finishes every landing it started, which in the real system    *)
+(* the gate finishes every landing it started, which in the real system    *)
 (* rests on the time limit of the check.  It is needed because claims are  *)
-(* pinned while their holder's landing is inside the pass.                 *)
+(* pinned while their holder's landing is inside the gate.                 *)
 (***************************************************************************)
 ExpiryFair ==
     \A a \in Agents, e \in Entities : WF_vars(~alive[a] /\ Expire(a, e))
@@ -484,7 +484,7 @@ PassFair == WF_vars(PassStep)
 
 LiveSpec == Spec /\ ExpiryFair /\ PassFair
 
-(* Too weak on purpose: the pass may stall forever.  Live fails.           *)
+(* Too weak on purpose: the gate may stall forever.  Live fails.           *)
 ExpiryOnlySpec == Spec /\ ExpiryFair
 
 -----------------------------------------------------------------------------

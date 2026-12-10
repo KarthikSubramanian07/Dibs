@@ -4,7 +4,7 @@ import { holders, mapSnapshot, parseEntityId, parseEventLine } from './decode';
 
 describe('mapSnapshot', () => {
   it('reads the seating chart the way the coordinator sends it', () => {
-    // The field names of GET /v1/map as maitred writes them.
+    // The field names of GET /v1/map as simon writes them.
     const map = mapSnapshot({
       trunk: '4f2a9c1',
       branch: 'main',

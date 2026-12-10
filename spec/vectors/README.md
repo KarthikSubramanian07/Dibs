@@ -11,7 +11,7 @@ hashes and costs are made up for testing and measure nothing.
 
 ## receipts.json
 
-Two programs handle receipts. `maitred` (Go) writes and signs them. The
+Two programs handle receipts. `simon` (Go) writes and signs them. The
 `dibs-receipt` crate (Rust) verifies them, natively and as WebAssembly in the
 browser. A receipt's hash is taken over its canonical form, so the two must
 produce the same canonical bytes for the same content. Ed25519 signatures are

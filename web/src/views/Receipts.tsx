@@ -352,7 +352,7 @@ export function Receipts() {
               ? run.message
               : showLive
                 ? 'The first change to land prints the first receipt.'
-                : 'A receipt is printed each time a change lands through the pass. No recorded run with receipts was found.'}
+                : 'A receipt is printed each time a change lands through the gate. No recorded run with receipts was found.'}
           </p>
         </Empty>
       )}

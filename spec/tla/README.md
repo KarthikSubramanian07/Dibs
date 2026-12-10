@@ -53,7 +53,7 @@ which text.
 | --- | --- | --- |
 | `trunk` | coordinator | The current version of every entity. |
 | `claims` | coordinator | For each agent, the entities it holds dibs on. |
-| `pass` | coordinator | The landing being processed and the step it is at, or idle. |
+| `gate` | coordinator | The landing being processed and the step it is at, or idle. |
 | `base` | agent | For each entity, the version the agent's worktree started from. Set by sync. |
 | `work` | agent | The agent's edits that have not landed. Each edit remembers the version it was written against. |
 | `alive` | nobody | Whether the agent has crashed. The coordinator cannot see this. |
@@ -69,11 +69,11 @@ dead" need no special treatment in the safety checks.
 | --- | --- | --- |
 | Claim | An agent calls dibs on a set of entities. All or nothing. | No other agent holds any of them. |
 | Release | An agent gives one entity back. | It holds it. |
-| Expire | The coordinator drops a claim because the lease ran out. | Any time, except while the holder's landing is inside the pass. |
+| Expire | The coordinator drops a claim because the lease ran out. | Any time, except while the holder's landing is inside the gate. |
 | Sync | An agent brings its worktree up to the trunk. Edits written against text the trunk has since replaced are dropped and must be redone. | Its worktree is behind. |
 | Edit | An agent edits an entity in its worktree. | With the edit hook: it holds the entity. Without: always. |
 | Crash | An agent stops for good. Its claims stay behind. | Any time. |
-| Submit | An agent asks to land its edits. | It has edits and the pass is idle. |
+| Submit | An agent asks to land its edits. | It has edits and the gate is idle. |
 | Pass, step 1 | Claims. Reject unless the agent holds every entity it changed. | |
 | Pass, step 2 | Freshness. Reject unless, for every entity it changed, the agent started from the version on the trunk now. | |
 | Pass, step 3 | Merge. | |
@@ -99,7 +99,7 @@ state the model can reach.
 | `Claimed` | Every receipt shows the agent held every entity it changed, at the moment the trunk advanced. | Claimed |
 | `NoLostUpdate` | Every receipt shows the version that was replaced is the version the edit was written against. | follows from freshness |
 | `Green` | Every receipt shows a passed check. | Green |
-| `LedgerComplete` | Every version step on the trunk has a receipt. Nothing gets onto the trunk around the pass. | |
+| `LedgerComplete` | Every version step on the trunk has a receipt. Nothing gets onto the trunk around the gate. | |
 | `MergeClean` | From step 3 on, no entity was changed by both the landing and the trunk. | "this merge has no conflict at the entity level" |
 | `Covered` | From step 2 on, the landing's agent holds everything it changed. | the reason `Claimed` holds |
 | `EditsOnBase` | Every pending edit was written against the agent's base. | the reason step 2 can compare bases |
@@ -126,13 +126,13 @@ none about agents:
    restricted to crashed holders, `WF_vars(~alive[a] /\ Expire(a, e))`. It
    says the lease timer of a holder that stopped renewing does fire. It
    assumes nothing about the leases of live agents.
-2. **PassFair.** If the pass has a next step and that stays true forever, it
-   eventually takes one. This is weak fairness on the pass, `WF_vars(PassStep)`.
-   It says the pass finishes every landing it starts. In the real system this
+2. **PassFair.** If the gate has a next step and that stays true forever, it
+   eventually takes one. This is weak fairness on the gate, `WF_vars(PassStep)`.
+   It says the gate finishes every landing it starts. In the real system this
    rests on the time limit of the check.
 
 The second assumption is not decoration. Claims are pinned while their
-holder's landing is inside the pass, so a pass that hangs would hold a dead
+holder's landing is inside the gate, so a pass that hangs would hold a dead
 agent's claims forever. The configuration `Live_StalledPass` drops the
 assumption and TLC shows exactly that run.
 
@@ -156,7 +156,7 @@ not sound for liveness.
 | Configuration | What it is |
 | --- | --- |
 | `Dibs` | The protocol as written, edit hook enforced. 3 agents, 3 entities, up to 2 landings. |
-| `NoHook` | The same with no edit hook: any agent may edit any entity without holding it. This is a missing hook, or an agent that writes files some other way. The pass alone has to protect the trunk. |
+| `NoHook` | The same with no edit hook: any agent may edit any entity without holding it. This is a missing hook, or an agent that writes files some other way. The gate alone has to protect the trunk. |
 | `Dibs_4x3`, `Dibs_3x4` | Larger worlds, up to 1 landing. |
 | `Live` | The liveness property under the two fairness assumptions. 3 agents, 3 entities, up to 1 landing. |
 
@@ -172,26 +172,26 @@ purpose, so that TLC prints a healthy run.
 | Configuration | The bug | What breaks |
 | --- | --- | --- |
 | `Broken_DoubleGrant` | A claim is granted without looking at other holders. | `Exclusive` |
-| `Broken_SkipClaims` | The pass skips step 1. | `Claimed` |
-| `Broken_SkipFreshness` | The pass skips step 2. | `NoLostUpdate`: a landing overwrites a version it never saw. |
-| `Broken_SkipCheck` | The pass advances the trunk even if the check failed. | `Green` |
-| `Broken_UnpinnedLease` | A lease may run out while its holder's landing is inside the pass. | `Claimed` |
-| `Broken_SloppySync` | Sync moves the base forward but keeps edits written against the old text. | `NoLostUpdate`, and the pass cannot see it. |
+| `Broken_SkipClaims` | The gate skips step 1. | `Claimed` |
+| `Broken_SkipFreshness` | The gate skips step 2. | `NoLostUpdate`: a landing overwrites a version it never saw. |
+| `Broken_SkipCheck` | The gate advances the trunk even if the check failed. | `Green` |
+| `Broken_UnpinnedLease` | A lease may run out while its holder's landing is inside the gate. | `Claimed` |
+| `Broken_SloppySync` | Sync moves the base forward but keeps edits written against the old text. | `NoLostUpdate`, and the gate cannot see it. |
 | `Live_NoFairness` | No fairness at all: the lease timer may never fire. | `Live` |
-| `Live_StalledPass` | Leases expire fairly but the pass may hang. | `Live` |
+| `Live_StalledPass` | Leases expire fairly but the gate may hang. | `Live` |
 
 ## What the model taught us
 
 These came out of writing and checking the model. They are the reason to
 have one.
 
-1. **Leases must be pinned while a landing is inside the pass.** The
+1. **Leases must be pinned while a landing is inside the gate.** The
    protocol checks claims in step 1 and advances in step 5, and the check in
    between can run for a long time. If the lease runs out in that window, the
    landing changes an entity its agent no longer holds, and another agent
    may already have claimed it. `Broken_UnpinnedLease` is the nine step
    trace. The model's fix is that `Expire` does not touch the claims of the
-   agent whose landing is in the pass. The same must hold for release
+   agent whose landing is in the gate. The same must hold for release
    requests from that agent. An implementation can also get there by
    checking claims again in the same critical section as the advance; that
    alternative is not model checked here.
@@ -200,17 +200,17 @@ have one.
 3. **Freshness trusts sync.** Step 2 compares the base of the submitted
    commit with the trunk. If `dibs sync` moves the base forward while
    keeping an edit that was written against the old text (for example by
-   resolving a conflict in favor of the local side), the pass sees a fresh
+   resolving a conflict in favor of the local side), the gate sees a fresh
    base and lets a lost update through. `Broken_SloppySync` is the trace.
    Sync has to drop such edits or stop and make the agent redo them.
 4. **The edit hook is a courtesy, not a safeguard.** With the hook, an agent
    can still end up with an edit to an entity it does not hold: it claims,
-   edits, and the lease runs out. So the pass must handle unheld edits
+   edits, and the lease runs out. So the gate must handle unheld edits
    whether or not the hook is installed, and the model shows it does. In
    the recorded runs `Dibs` and `NoHook` reach the same number of distinct
    states, which is consistent with this argument. What the hook buys is
    earlier feedback: the agent is stopped before it spends effort on an edit
-   the pass would reject.
+   the gate would reject.
 
 ## What the model does not cover
 
@@ -220,7 +220,7 @@ Passing these checks does not show the following. Each needs its own tests.
   merged tree takes the landing's version of every entity it changed and the
   trunk's version of the rest. Whether the entity merge of PROTOCOL section 6
   really produces that tree from real source files is not modelled.
-- **The footprint.** The model assumes the pass knows exactly which entities
+- **The footprint.** The model assumes the gate knows exactly which entities
   a commit changed. If the footprint misses an entity, steps 1 and 2 check
   the wrong set.
 - **The check being sound.** `Green` says the trunk only moves after the
@@ -257,7 +257,7 @@ State 4: <Submit(a1) line 234, col 5 to line 239, col 61 of module Dibs>
 ```
 
 Read this as: the fourth state was reached by the step `Submit` taken by
-agent `a1`, and the only thing that changed is that the pass now holds
+agent `a1`, and the only thing that changed is that the gate now holds
 `a1`'s landing at the claims step.
 
 A few notations:

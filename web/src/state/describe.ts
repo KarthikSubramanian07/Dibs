@@ -43,7 +43,7 @@ const REJECT_REASON: Record<string, string> = {
   check_failed: 'the check failed',
 };
 
-/** A short phrase for a rejection reason, for the ticker and the pass. */
+/** A short phrase for a rejection reason, for the ticker and the gate. */
 export function rejectReasonText(reason: string | null): string {
   return (reason && REJECT_REASON[reason]) ?? 'no reason given';
 }
@@ -111,10 +111,10 @@ export function describe(event: DibsEvent): TickerLine | null {
     }
     case 'land.submitted': {
       const count = decode.footprint(event.data, ids).length;
-      return line('land', `${who} sent ${plural(count, 'change', 'changes')} to the pass.`);
+      return line('land', `${who} sent ${plural(count, 'change', 'changes')} to the gate.`);
     }
     case 'land.rejected':
-      return line('reject', `The pass sent ${who} back: ${rejectReasonText(decode.str(event.data, 'reason') ?? null)}.`);
+      return line('reject', `The gate sent ${who} back: ${rejectReasonText(decode.str(event.data, 'reason') ?? null)}.`);
     case 'land.landed': {
       const seq = decode.num(event.data, 'receipt_seq', 'receipt');
       return line('land', `${who} landed.${seq === undefined ? '' : ` Receipt ${seq}.`}`);

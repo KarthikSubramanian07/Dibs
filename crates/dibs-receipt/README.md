@@ -2,12 +2,12 @@
 
 Receipts for Dibs: the signed, hash-chained record of every landing.
 
-`maitred` writes one receipt each time a change lands on the trunk. This crate
+`simon` writes one receipt each time a change lands on the trunk. This crate
 is the reading side. Given a ledger and the coordinator's public key it
 answers one question, without trusting whoever handed over the ledger: is
 this the complete, ordered, unedited list of what was signed?
 
-It is the second implementation of the format on purpose. `maitred` is Go,
+It is the second implementation of the format on purpose. `simon` is Go,
 this is Rust, and the two are held to the same bytes by the vectors in
 [`spec/vectors/receipts.json`](../../spec/vectors/README.md). The same code
 runs in the browser as WebAssembly through [`dibs-wasm`](../dibs-wasm).

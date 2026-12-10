@@ -91,7 +91,7 @@ export interface DibsEvent {
   data?: Record<string, unknown>;
 }
 
-/** Reasons the pass can reject a landing, PROTOCOL section 5. */
+/** Reasons the gate can reject a landing, PROTOCOL section 5. */
 export type RejectReason = 'unclaimed' | 'stale' | 'merge_conflict' | 'check_failed';
 
 /** The signed record of one landing, PROTOCOL section 7. Integers only. */

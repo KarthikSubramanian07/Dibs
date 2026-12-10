@@ -157,7 +157,7 @@ function Race({ pair, plain, dibs, startAt, picker }: { pair: RunPair; plain: Lo
         />
         <Arm
           title="With Dibs"
-          about="Each agent calls dibs on functions before it edits, and lands through the pass."
+          about="Each agent calls dibs on functions before it edits, and lands through the gate."
           run={dibs}
           state={dibsState}
           timeMs={clock.timeMs}

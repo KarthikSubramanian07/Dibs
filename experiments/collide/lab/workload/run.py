@@ -220,7 +220,7 @@ def check_git(git):
 
 def run(lab, git, out, names, golden_path=None):
     """One pass over the workload. With golden outputs given, every unit is
-    compared as soon as it ends and the pass stops at the first difference."""
+    compared as soon as it ends and the gate stops at the first difference."""
     manifest, manifest_sha256 = load_manifest()
     check_prepared(lab, manifest_sha256)
     git = check_git(git)

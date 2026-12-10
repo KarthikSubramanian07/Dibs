@@ -271,7 +271,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             name: "rejected_then_landed",
-            covers: "A landing that the pass rejected twice before it went through: rejected_before is 2.",
+            covers: "A landing that the gate rejected twice before it went through: rejected_before is 2.",
             agent: "agent-2",
             intent: "Fix the off-by-one in the window scan, third attempt".into(),
             entities: vec![

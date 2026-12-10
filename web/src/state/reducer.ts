@@ -78,7 +78,7 @@ export interface AgentView {
 
 export type LandingStatus = 'in_pass' | 'landed' | 'rejected';
 
-/** One trip through the pass. */
+/** One trip through the gate. */
 export interface Landing {
   /** Sequence number of the `land.submitted` event. */
   id: number;

@@ -1,5 +1,5 @@
 /**
- * The seating chart view: the map, the pass, the agents, the ticker and the
+ * The seating chart view: the map, the gate, the agents, the ticker and the
  * receipt printer, for a live coordinator or a recorded run.
  */
 
@@ -46,7 +46,7 @@ function Board({ state, now, effectMs, simulated, ledgerHref }: BoardProps) {
         <ChartLegend paint={paint} />
         <Ticker state={state} limit={wide ? 6 : 8} />
       </div>
-      <aside className="board__side" aria-label="The pass, the agents and the receipts">
+      <aside className="board__side" aria-label="The gate, the agents and the receipts">
         <Pass state={state} />
         <Agents state={state} />
         <Printer state={state} simulated={simulated} ledgerHref={ledgerHref} />
@@ -178,7 +178,7 @@ export function ChartView() {
           <p>{run.message}</p>
         ) : (
           <p>
-            No coordinator is answering at this address, and no recorded run was found. Start <code>maitred</code> and open this page from it, or
+            No coordinator is answering at this address, and no recorded run was found. Start <code>simon</code> and open this page from it, or
             write a run with <code>pnpm simulate</code>.
           </p>
         )}

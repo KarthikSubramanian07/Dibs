@@ -26,7 +26,7 @@ export const ROUTES: RouteInfo[] = [
     path: '/chart',
     label: 'Seating chart',
     title: 'Seating chart | DIBS',
-    description: 'The live map of who holds dibs on which function, with the pass, the agents and their receipts.',
+    description: 'The live map of who holds dibs on which function, with the gate, the agents and their receipts.',
   },
   {
     id: 'compare',

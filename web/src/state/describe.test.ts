@@ -34,9 +34,9 @@ suite('describe', () => {
   });
 
   it('covers the life of a landing', () => {
-    expect(text('land.submitted', 'agent-1', [A, B], {})).toBe('agent-1 sent 2 changes to the pass.');
-    expect(text('land.submitted', 'agent-1', [A], {})).toBe('agent-1 sent 1 change to the pass.');
-    expect(text('land.rejected', 'agent-1', [A], { reason: 'check_failed' })).toBe('The pass sent agent-1 back: the check failed.');
+    expect(text('land.submitted', 'agent-1', [A, B], {})).toBe('agent-1 sent 2 changes to the gate.');
+    expect(text('land.submitted', 'agent-1', [A], {})).toBe('agent-1 sent 1 change to the gate.');
+    expect(text('land.rejected', 'agent-1', [A], { reason: 'check_failed' })).toBe('The gate sent agent-1 back: the check failed.');
     expect(text('land.landed', 'agent-1', [A], { receipt_seq: 12 })).toBe('agent-1 landed. Receipt 12.');
     expect(text('land.landed', 'agent-1', [A], {})).toBe('agent-1 landed.');
   });

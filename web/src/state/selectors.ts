@@ -56,7 +56,7 @@ export interface Spend {
   microUsd: number;
   /** Spend on attempts that reached the trunk. */
   landedMicroUsd: number;
-  /** Spend on attempts the pass rejected or that failed to merge, plus spend left unlanded at the end of the run. */
+  /** Spend on attempts the gate rejected or that failed to merge, plus spend left unlanded at the end of the run. */
   wastedMicroUsd: number;
   /** Spend not yet attributed to any outcome. */
   inFlightMicroUsd: number;
@@ -120,7 +120,7 @@ export function agentList(state: ViewState): AgentView[] {
   return list;
 }
 
-/** The stages of the pass in the order PROTOCOL section 5 runs them. */
+/** The stages of the gate in the order PROTOCOL section 5 runs them. */
 export const PASS_STAGES = ['claims', 'fresh', 'merge', 'check'] as const;
 export type PassStage = (typeof PASS_STAGES)[number];
 export type StageResult = 'passed' | 'failed' | 'pending' | 'skipped';

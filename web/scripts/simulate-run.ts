@@ -10,7 +10,7 @@
  * The repository, the agents, their tasks, their costs and the outcomes are
  * all invented from a seed. The protocol mechanics are real: claims are
  * exclusive and all or nothing, denials name the holder and suggest nearby
- * free entities, the pass handles one landing at a time, and receipts are
+ * free entities, the gate handles one landing at a time, and receipts are
  * hash-chained and signed with Ed25519 over the BLAKE3 hash of their
  * canonical form, so the real verifier accepts them.
  *
@@ -268,7 +268,7 @@ interface AgentSim {
   rejectedSinceReceipt: number;
   attempt: number;
   retargets: number;
-  /** Commit id of the landing in the pass. */
+  /** Commit id of the landing in the gate. */
   commit: string;
   /** One agent stalls once: 'no' before, 'pending' until its last edit, 'stalled' while silent, 'done' after. */
   quiet: 'no' | 'pending' | 'stalled' | 'done';

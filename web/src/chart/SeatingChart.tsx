@@ -10,7 +10,7 @@
  * What each mark means:
  * - gray block: nobody holds it
  * - colored block with a yellow tab: held, by the agent of that color and number
- * - ink outline: on its way through the pass
+ * - ink outline: on its way through the gate
  * - dots under a block: agents waiting in line for it
  * - dashed link: a heads-up between two coupled functions held by different agents
  * - dashed outline: suggested instead of a function that was already called
@@ -416,7 +416,7 @@ export function ChartLegend({ paint = 'holders' }: { paint?: 'holders' | 'editor
         <span className="chart-legend__seat chart-legend__seat--held" /> dibs called
       </li>
       <li>
-        <span className="chart-legend__seat chart-legend__seat--pass" /> in the pass
+        <span className="chart-legend__seat chart-legend__seat--pass" /> in the gate
       </li>
       <li>
         <span className="chart-legend__dot" /> waiting in line

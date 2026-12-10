@@ -35,7 +35,7 @@ const GAMMA = 'src/b.c#fn:gamma';
 
 /**
  * Stands in for a coordinator on this page: the `/v1` routes the site reads,
- * answered with the field names maitred writes. It is a stand-in, not the
+ * answered with the field names simon writes. It is a stand-in, not the
  * daemon. It shows that the site follows that wire format, and nothing about
  * the daemon itself.
  *
@@ -99,7 +99,7 @@ export async function serveCoordinator(page: Page): Promise<void> {
         connections += 1;
         const after = Number(url.searchParams.get('after') ?? '0');
         const lines = first ? events.filter((event) => event.seq > after).map((event) => `id: ${event.seq}\ndata: ${JSON.stringify(event)}\n\n`) : [];
-        return route.fulfill({ contentType: 'text/event-stream', body: `: maitred events\n\n${lines.join('')}` });
+        return route.fulfill({ contentType: 'text/event-stream', body: `: simon events\n\n${lines.join('')}` });
       }
       default:
         return route.fulfill({ status: 404, json: { error: { code: 'not_found', message: `no such route: ${url.pathname}` } } });

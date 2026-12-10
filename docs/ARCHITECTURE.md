@@ -8,7 +8,7 @@ place, joined by the contract in [PROTOCOL.md](PROTOCOL.md).
                    |  dibs call / dibs land / edit hook / MCP
                    v
   +-------------------------------+        +----------------------------+
-  | maitred (Go)                  |  exec  | dibs (Rust)                |
+  | simon (Go)                  |  exec  | dibs (Rust)                |
   | claims and leases             +------->| entity index (tree-sitter) |
   | the gate: merge, check, land  |        | footprints                 |
   | receipts (signs)              |        | entity merge               |
@@ -27,7 +27,7 @@ place, joined by the contract in [PROTOCOL.md](PROTOCOL.md).
 | Part | Language | Reason |
 | --- | --- | --- |
 | `dibs` core and CLI | Rust | Parsing, merging and hashing are tight loops over bytes. tree-sitter has first-class Rust bindings. The receipt verifier compiles to WebAssembly so the browser checks signatures itself. |
-| `maitred` | Go | It is a coordination server: many connections, timers, a queue, child processes. One static binary, easy to run anywhere. |
+| `simon` | Go | It is a coordination server: many connections, timers, a queue, child processes. One static binary, easy to run anywhere. |
 | web | TypeScript | It runs in a browser. |
 | model and statistics | Python | NumPy and SciPy for fits and bootstrap intervals. |
 | protocol proof | TLA+ | The safety claims in the protocol are about interleavings. A model checker explores all of them. |
@@ -43,7 +43,7 @@ crates/
   dibs-core/      entity index, footprints, entity merge, receipts
   dibs-cli/       the dibs binary
   dibs-wasm/      receipt verifier for the browser
-maitred/          the coordinator (Go module)
+simon/          the coordinator (Go module)
 web/              dashboard and public site
 spec/
   tla/            TLA+ model of claims and landing
@@ -60,12 +60,12 @@ docs/             this folder
 ## How a landing flows
 
 1. The agent runs `dibs land`. The CLI commits the worktree and posts the
-   commit id to `maitred`.
-2. `maitred` asks `dibs footprint` for the entities the commit changes and
+   commit id to `simon`.
+2. `simon` asks `dibs footprint` for the entities the commit changes and
    compares them with the agent's claims.
-3. `maitred` merges the commit onto the trunk in a scratch worktree, with
+3. `simon` merges the commit onto the trunk in a scratch worktree, with
    `dibs merge-driver` registered as the Git merge driver.
-4. `maitred` runs the configured check in that worktree.
+4. `simon` runs the configured check in that worktree.
 5. On success it fast-forwards the trunk, signs a receipt, appends it to the
    ledger and emits events. On failure the trunk does not move and the agent
    gets the reason.
