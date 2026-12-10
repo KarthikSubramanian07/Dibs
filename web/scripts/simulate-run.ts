@@ -32,6 +32,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import type { Arm, Provenance, RunIndex, RunMeta, RunSummary } from '../src/data/schema.ts';
 import { type Json, receiptHashInput } from '../src/protocol/canonical.ts';
 import type { DibsEvent, EntityRecord, FootprintEntry, MapSnapshot, Receipt } from '../src/protocol/types.ts';
+import { updateIndex } from './run-index.ts';
 
 // Seeded randomness
 
@@ -699,6 +700,7 @@ function main(argv: string[]): void {
   const prov = provenance(seed, agents, tasks, arg('commit', gitCommit()), arg('date', new Date().toISOString().slice(0, 10)));
 
   const index: RunIndex = { runs: [], pairs: [] };
+  // Runs written by other scripts, such as the house recording, stay in the list.
   const arms: Array<{ arm: Arm; id: string; title: string }> = [
     { arm: 'dibs', id: 'sim-dibs', title: `${agents} agents with Dibs` },
     { arm: 'plain', id: 'sim-plain', title: `${agents} agents on plain Git` },
@@ -723,7 +725,7 @@ function main(argv: string[]): void {
     console.log(`${id}: ${result.events.length} events`);
   }
   index.pairs.push({ id: 'sim-pair', title: `${agents} agents, same tasks, two ways`, plain: 'sim-plain', dibs: 'sim-dibs' });
-  writeFileSync(join(outDir, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
+  updateIndex(join(outDir, 'index.json'), index.runs, index.pairs);
 }
 
 if (import.meta.main) main(process.argv.slice(2));

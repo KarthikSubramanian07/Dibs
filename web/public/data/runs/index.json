@@ -1,6 +1,21 @@
 {
   "runs": [
     {
+      "id": "house",
+      "title": "3 scripted agents in the house sandbox",
+      "arm": "dibs",
+      "agents": 3,
+      "events": 160,
+      "duration_ms": 105356,
+      "provenance": {
+        "kind": "recorded",
+        "source": "simon house dev",
+        "commit": "37ec4d1",
+        "date": "2026-12-10",
+        "command": "simon house --bots 3 --seed 11, then node scripts/record-house.ts --seconds 100"
+      }
+    },
+    {
       "id": "sim-dibs",
       "title": "8 agents with Dibs",
       "arm": "dibs",

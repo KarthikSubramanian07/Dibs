@@ -13,7 +13,9 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+
+import { summaryOf, updateIndex } from './run-index.ts';
 
 function flag(name: string, fallback: string): string {
   const at = process.argv.indexOf(`--${name}`);
@@ -106,5 +108,6 @@ if (import.meta.main) {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'meta.json'), `${JSON.stringify(meta)}\n`);
   writeFileSync(join(out, 'events.jsonl'), `${events.join('\n')}\n`);
+  updateIndex(join(dirname(out), 'index.json'), [summaryOf(meta as Parameters<typeof summaryOf>[0], events)]);
   console.log(`record-house: ${events.length} events from ${base} into ${out}`);
 }
