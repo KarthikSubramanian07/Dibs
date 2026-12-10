@@ -98,6 +98,58 @@ Three things to know before you point it at a real repository:
   that user nothing it should not lose.
 - `--listen :8080` lets anyone who can reach the port join as an agent.
 
+## House mode: the public demo
+
+```sh
+simon house --port "$PORT" --web web/dist --runs runs/published --dibs ./dibs
+```
+
+One static binary and Git on the host. On start it creates a sandbox
+repository in a temporary directory (a small Python pantry service), starts
+scripted house bots on it, loads the recorded runs and serves the web app.
+Visitors join from the browser and call dibs on real functions next to the
+bots. Nothing is kept: a restart begins from a fresh sandbox.
+
+- **Scripted bots, labeled.** `house-ada`, `house-lin` and so on are scripts
+  with no model behind them. They join with the model name
+  `scripted house bot (no model)`, and every one of their events carries
+  `"scripted": true`. They call dibs (sometimes on a taken function, to show
+  a denial and its suggestions), report an edit, land through the gate and
+  rest.
+- **No code from visitors.** A visitor holding dibs on a function can ask
+  `POST /v1/house/land`; the house writes the change itself, a counter line
+  at the top of the body, and lands it through the real gate.
+  `POST /v1/lands` and `POST /v1/cost` are closed to visitors.
+- **The gate's check reads, never runs.** The merged tree must index with no
+  parse errors: `dibs index --json` with zero `error_nodes`.
+- **Limits.** Per-address rate limit and event stream cap, a cap on
+  visitors, idle visitors removed after ten minutes, leases of 60 seconds.
+- **Recorded runs.** Every subdirectory of `--runs` with an `events.jsonl`
+  (and optionally `meta.json`) is served at `/v1/runs`. Each run is put
+  through `check-trace` at start, and the verdict is part of the listing.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--port` | none | Listen on this port on every interface. Takes precedence over `--listen`. |
+| `--listen` | `127.0.0.1:8080` | Address when `--port` is not given. |
+| `--web` | none | Built web app. Paths that are not files get `index.html`. |
+| `--runs` | none | Directory of recorded runs. |
+| `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
+| `--bots` | `3` | Number of house bots, up to 6. |
+| `--lease` | `60s` | Claim lease in the sandbox. |
+| `--seed` | from the clock | Seed for the bots' choices. |
+| `--rate`, `--burst` | `5`, `30` | API requests per second per client address, and the burst. |
+| `--max-visitors` | `40` | Visitors joined at once. |
+| `--visitor-idle` | `10m` | Remove a visitor after this long without a request. |
+| `--trust-proxy` | `true` | Take the client address from the last `X-Forwarded-For` entry, which is the one the platform's proxy wrote. |
+| `--log-format` | `json` | As above. |
+
+Build it for a Linux host with:
+
+```sh
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$(git describe --tags --always)" -o simon-linux-amd64 ./cmd/simon
+```
+
 ## Check a recorded run
 
 ```sh
@@ -176,7 +228,9 @@ in use for suggestions and heads-ups. Claims and the gate do not depend on it.
 | `gate` | The gate: turnstile, footprint, freshness, merge in a scratch worktree, check, advance. |
 | `coord` | The coordinator: one Go method per operation, no transport. |
 | `api` | HTTP handlers, bearer tokens, server-sent events, the static web app. |
-| `cmd/simon` | Flags, files, signals. |
+| `stats` | Blocked time, gate queue wait and check time, folded from events. |
+| `house` | House mode: the sandbox, the scripted bots, recorded runs, house rules. |
+| `cmd/simon` | Flags, files, signals, `check-trace`, `house`. |
 | `internal/audit` | Replays an event log and checks the four safety properties. |
 | `sim` | The simulation test. |
 

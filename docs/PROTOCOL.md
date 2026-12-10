@@ -311,6 +311,33 @@ distributions cover finished spells and landings; percentiles are
 nearest-rank. `landings` lists the newest 200 verdicts; `check_ms` is null
 for a landing that was rejected before its check.
 
+### 9.2 House mode
+
+`simon house` runs the public demo: a fresh sandbox repository, scripted
+house bots, the web app and recorded runs, all in one process. It answers
+every route above, with these house rules and additions.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /v1/house` | The house: `{mode: "house", resets_on_restart, scripted_bots, bot_model, sandbox: {repo, branch, files}, limits: {requests_per_second, burst, max_visitors, max_streams_per_client, visitor_idle_ms, visitor_land_every_ms, lease_ms}, visitors_can, runs}`. |
+| `POST /v1/house/land` | Body `{entity}`, bearer token. The visitor must hold dibs on that function. The house writes the change itself (it counts up a `_revision = N` line at the top of the body), commits it as the visitor and lands it. The answer is that of `POST /v1/lands`. At most one per visitor every `visitor_land_every_ms`. |
+| `GET /v1/runs` | `{runs: [{id, meta, events, bytes, arm, trace: {ok, violation, claims_checked, check_checked}}]}`. `meta` is the run's `meta.json` or null. `trace` is `simon check-trace` on the run, computed at start; a run that breaks a property is still listed, with its first violation. |
+| `GET /v1/runs/{id}` | One run as above, plus `stats`, the summary of section 9.1 for the whole run. |
+| `GET /v1/runs/{id}/events` | The run's `events.jsonl`, as `application/x-ndjson`. |
+
+House rules, each with its error code:
+
+- Names that start with `house-` belong to the bots: `403 house_rule`.
+- `POST /v1/lands` and `POST /v1/cost` are closed to visitors, who never
+  send commits or code: `403 house_rule`.
+- At most `max_visitors` visitors at once: `503 house_full`.
+- `/v1` requests are rate limited per client address, and so are open event
+  streams: `429 rate_limited` with `Retry-After`.
+- A visitor silent for `visitor_idle_ms` is made to leave, which releases
+  its claims. Leases expire as everywhere else.
+- Everything, the sandbox, the ledger and the event log included, is
+  deleted when the process stops.
+
 ## 10. Command line
 
 Core commands. Each takes `--json` and prints one JSON document.

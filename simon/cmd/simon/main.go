@@ -71,6 +71,8 @@ func dispatch(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		switch args[0] {
 		case "check-trace":
 			return checkTrace(args[1:], stdout)
+		case "house":
+			return runHouse(ctx, args[1:], stderr, nil)
 		case "version", "--version":
 			fmt.Fprintf(stdout, "simon %s %s\n", version, buildCommit())
 			return nil
@@ -120,7 +122,7 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.BoolVar(&s.noGate, "no-gate", false, "ablation: claims are enforced but commits land without the check")
 	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
 	fs.Usage = func() {
-		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n       simon check-trace [flags] EVENTS.jsonl\n       simon version\n\n")
+		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n       simon check-trace [flags] EVENTS.jsonl\n       simon house --port PORT --web DIR --runs DIR [flags]\n       simon version\n\n")
 		fs.PrintDefaults()
 		fmt.Fprintf(out, "\nSet %s to 64 hex digits or base64 to supply the signing seed.\nWithout it, a key is created in the data directory on first start.\n", seedVariable)
 	}
