@@ -12,6 +12,8 @@ import (
 //
 //	dibs index --rev REV --json
 //	  {"rev": "...", "entities": [<entity record>...], "edges": [{"from": id, "to": id}...]}
+//	  The real CLI also prints "files": [{"path", "language", "entities": N,
+//	  "error_nodes", "structural_errors"}], where N is a count; it is ignored.
 //	  A bare array of entity records is also accepted, entities may be
 //	  grouped as {"files": [{"path": "...", "entities": [...]}]}, and an edge
 //	  may be written as a two-element array [from, to]. If there are no
@@ -28,8 +30,10 @@ func decodeIndex(doc []byte, rev string) (*Index, error) {
 		Rev      string     `json:"rev"`
 		Entities []Entity   `json:"entities"`
 		Edges    []wireEdge `json:"edges"`
-		Files    []struct {
-			Entities []Entity `json:"entities"`
+		// The real CLI lists files with a count of entities each; an
+		// older form grouped the entity records under their file.
+		Files []struct {
+			Entities json.RawMessage `json:"entities"`
 		} `json:"files"`
 	}
 	if err := json.Unmarshal(doc, &wire); err != nil {
@@ -39,7 +43,10 @@ func decodeIndex(doc []byte, rev string) (*Index, error) {
 		}
 	}
 	for _, f := range wire.Files {
-		wire.Entities = append(wire.Entities, f.Entities...)
+		var grouped []Entity
+		if json.Unmarshal(f.Entities, &grouped) == nil {
+			wire.Entities = append(wire.Entities, grouped...)
+		}
 	}
 	idx := &Index{Rev: wire.Rev, Entities: wire.Entities}
 	if idx.Rev == "" {

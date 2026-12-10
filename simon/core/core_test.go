@@ -297,3 +297,19 @@ func TestGitSource(t *testing.T) {
 		t.Fatal("an unknown commit should fail")
 	}
 }
+
+// The shape `dibs index --json` really prints: files carry a count of
+// entities, not the records.
+func TestDecodeIndexOfTheRealCLI(t *testing.T) {
+	doc := `{"rev":null,"files":[{"path":"m.py","language":"python","entities":2,"error_nodes":0,"structural_errors":0}],
+	"entities":[{"id":"m.py#file:*","path":"m.py","kind":"file","name":"*","start_line":1,"end_line":7,"start_byte":0,"end_byte":74,"sig_hash":"b3:aa","body_hash":"b3:aa","refs":[]},
+	{"id":"m.py#fn:a","path":"m.py","kind":"fn","name":"a","start_line":1,"end_line":3,"start_byte":0,"end_byte":45,"sig_hash":"b3:bb","body_hash":"b3:cc","refs":["b"]}],
+	"edges":[{"from":"m.py#fn:a","to":"m.py#fn:b"}]}`
+	idx, err := decodeIndex([]byte(doc), "abc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if idx.Rev != "abc" || len(idx.Entities) != 2 || len(idx.Edges) != 1 || idx.Entities[1].EndByte != 45 {
+		t.Fatalf("%+v", idx)
+	}
+}
