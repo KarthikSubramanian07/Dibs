@@ -137,10 +137,13 @@ and is a fixture, not a secret.
 ## The verifier
 
 Receipts are checked by the Rust crate `crates/dibs-wasm`, compiled to
-WebAssembly. The build output is not committed. Run `pnpm wasm` before
-`pnpm build` to include it.
+WebAssembly (about 200 KB, 87 KB gzipped). The build output is committed in
+`src/wasm/dibs_wasm/` so every static build carries it; `pnpm wasm` rebuilds
+it, and `src/verify/wasm.test.ts` runs that exact module against the
+protocol's test vectors and the bundled runs, including a forged receipt that
+must fail.
 
-Without it the build still succeeds and the Receipts view says "Verifier not
+If the package is ever missing the build still succeeds and the Receipts view says "Verifier not
 loaded", stamps every ticket NOT CHECKED, and makes no claim about any
 receipt. There is no second verifier in JavaScript, on purpose: a fallback
 that could disagree with the real one would be worse than none.
