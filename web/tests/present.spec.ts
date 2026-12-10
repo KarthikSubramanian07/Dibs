@@ -12,6 +12,23 @@ test.use({ viewport: { width: 1280, height: 720 } });
 
 const steps = (page: import('@playwright/test').Page) => page.locator('.guide__steps li');
 
+/** The "refused" tag sits beside the holder's name in the refused block, never over it. */
+async function expectTagClearOfHolder(page: import('@playwright/test').Page): Promise<void> {
+  const overlap = await page.evaluate(() => {
+    const block = document.querySelector('.mech__fn.is-refused');
+    const holder = block?.querySelector('.mech__holder');
+    const tag = block?.querySelector('.mech__refusal');
+    if (!holder || !tag) return 'missing';
+    const range = document.createRange();
+    range.selectNodeContents(holder);
+    const text = range.getBoundingClientRect();
+    const box = tag.getBoundingClientRect();
+    if (text.width === 0) return 'empty';
+    return text.right > box.left && text.left < box.right && text.bottom > box.top && text.top < box.bottom ? 'overlap' : 'clear';
+  });
+  expect(overlap).toBe('clear');
+}
+
 test('presentation mode hides the navigation and replays the five steps of a recorded agent, honestly labelled', async ({ page }) => {
   await page.goto('/map?present=1');
   await expect(page.locator('.topbar')).toHaveCount(0);
@@ -27,6 +44,7 @@ test('presentation mode hides the navigation and replays the five steps of a rec
   await page.keyboard.press('n');
   await expect(page.locator('.guide__card--refused')).toContainText('is held by house-');
   await expect(page.locator('.mech__fn.is-refused')).toHaveCount(1);
+  await expectTagClearOfHolder(page);
 
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.guide__card--granted')).toContainText(`${agent}'s`);
@@ -42,6 +60,22 @@ test('presentation mode hides the navigation and replays the five steps of a rec
   await page.getByRole('button', { name: 'Restart' }).click();
   await expect(page.locator('.guide__steps li.is-done')).toHaveCount(0);
   await expect(page.locator('.guide__big')).toContainText('Five steps');
+});
+
+test('the refused tag leaves the holder readable at desktop and phone width', async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/map?present=1');
+    await expect(steps(page)).toHaveCount(5);
+    await page.getByRole('button', { name: /Next/ }).click();
+    await expect(steps(page).nth(0)).toHaveClass(/is-done/);
+    await page.getByRole('button', { name: /Next/ }).click();
+    await expect(page.locator('.mech__fn.is-refused')).toHaveCount(1);
+    await expectTagClearOfHolder(page);
+    // The worst case: a short function that gets no spare width, so the block is only as wide as its text.
+    await page.addStyleTag({ content: '.mech__fn.is-refused { flex-grow: 0 !important; }' });
+    await expectTagClearOfHolder(page);
+  }
 });
 
 test('the receipts in presentation mode verify, catch a forged cost, and put it back', async ({ page }) => {
