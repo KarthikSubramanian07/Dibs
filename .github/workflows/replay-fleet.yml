@@ -1,0 +1,317 @@
+name: replay-fleet
+
+# Replays the merge history of many public repositories at once, one job per
+# repository, and collects the reports. See experiments/replay/fleet/README.md.
+#
+#   gh workflow run replay-fleet.yml                      # the default list
+#   gh workflow run replay-fleet.yml -f repos="redis/redis etcd-io/etcd"
+#   gh workflow run replay-fleet.yml -f mode=count        # merge counts only
+#
+# Then: python3 experiments/replay/fleet/collect.py --run <run id>
+
+on:
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: owner/name[@rev], separated by spaces or commas. Empty for experiments/replay/fleet/repos.txt
+        required: false
+        default: ''
+      mode:
+        description: full replays; count only clones without trees and counts merges
+        required: true
+        type: choice
+        default: full
+        options:
+          - full
+          - count
+      max_merges:
+        description: Extract only the N oldest two-parent merges of each repository (0 for all, within the time budget)
+        required: true
+        default: '0'
+      engine_sample:
+        description: Merges with both-changed files that go through the engines, seeded sample (0 for all)
+        required: true
+        default: '2000'
+      engines:
+        description: Engines, comma separated
+        required: true
+        default: git,mergiraf,weave,dibs
+      extract_minutes:
+        description: Time budget of the extraction in each job
+        required: true
+        default: '50'
+      engine_minutes:
+        description: Time budget of the engine replay in each job
+        required: true
+        default: '20'
+      collide_minutes:
+        description: Time budget of the collision curves in each job
+        required: true
+        default: '15'
+      tools_ref:
+        description: Commit of this repository to build the extractor and dibs-replay from (empty for the commit of this run)
+        required: false
+        default: ''
+
+run-name: replay-fleet ${{ inputs.mode }} ${{ inputs.repos || 'default list' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  MERGIRAF_VERSION: '0.20.0'
+  MERGIRAF_SHA256: fc77469be936b02ab9021b984a3aebc9250a21ae3d264f2ef2198eb8b31b2a7b
+  WEAVE_VERSION: '0.7.1'
+  WEAVE_SHA256: cab92e62f673212850f5089031c59d381d5bfb3d89d7bfb491647cd3f9fbcd19
+
+jobs:
+  tools:
+    name: build tools and plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.mode == 'full'
+        with:
+          ref: ${{ inputs.tools_ref || github.sha }}
+          path: dibs-src
+          persist-credentials: false
+
+      - name: Plan the matrix
+        id: plan
+        env:
+          REPOS: ${{ inputs.repos }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          text = os.environ.get("REPOS", "").strip()
+          if not text:
+              text = "\n".join(l for l in open("experiments/replay/fleet/repos.txt")
+                               if not l.lstrip().startswith("#"))
+          specs = [s for s in re.split(r"[\s,]+", text) if s]
+          seen, rows = set(), []
+          for s in specs:
+              if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(@[A-Za-z0-9_./-]+)?", s):
+                  raise SystemExit(f"bad repository spec {s!r}")
+              repo, _, rev = s.partition("@")
+              if repo in seen:
+                  continue
+              seen.add(repo)
+              rows.append({"repo": repo, "rev": rev, "slug": repo.replace("/", "__")})
+          print("matrix=" + json.dumps(rows))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      - name: Install the Rust toolchain
+        if: inputs.mode == 'full'
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: inputs.mode == 'full'
+        with:
+          key: replay-fleet
+          workspaces: dibs-src
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: inputs.mode == 'full'
+        with:
+          go-version-file: dibs-src/experiments/replay/corpus/go.mod
+          cache: false
+
+      - name: Build the extractor and dibs-replay from this commit
+        if: inputs.mode == 'full'
+        run: |
+          set -euo pipefail
+          mkdir -p tools
+          rev=$(git -C dibs-src rev-parse HEAD)
+          echo "building from $rev"
+          (cd dibs-src/experiments/replay/corpus && go build -buildvcs=false \
+            -ldflags "-X main.revision=$rev" -o "$GITHUB_WORKSPACE/tools/corpus" .)
+          (cd dibs-src && cargo build --release --locked -p dibs-replay)
+          cp dibs-src/target/release/dibs-replay tools/
+
+      - name: Download mergiraf and weave at pinned versions
+        if: inputs.mode == 'full'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o mergiraf.tgz \
+            "https://codeberg.org/mergiraf/mergiraf/releases/download/v$MERGIRAF_VERSION/mergiraf_x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL -o weave.tgz \
+            "https://github.com/Ataraxy-Labs/weave/releases/download/v$WEAVE_VERSION/weave-driver-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$MERGIRAF_SHA256  mergiraf.tgz" | sha256sum -c -
+          echo "$WEAVE_SHA256  weave.tgz" | sha256sum -c -
+          tar xzf mergiraf.tgz -C "$GITHUB_WORKSPACE/tools" mergiraf
+          tar xzf weave.tgz -C "$GITHUB_WORKSPACE/tools" weave-driver
+          cd "$GITHUB_WORKSPACE/tools"
+          chmod +x ./*
+          {
+            echo "dibs_commit=$(git -C "$GITHUB_WORKSPACE/dibs-src" rev-parse HEAD)"
+            echo "mergiraf=$(./mergiraf --version)"
+            echo "weave=$(./weave-driver --version)"
+          } > versions.txt
+          cat versions.txt
+          ls -l
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.mode == 'full'
+        with:
+          name: fleet-tools
+          path: tools/
+          if-no-files-found: error
+          retention-days: 7
+
+  repo:
+    name: ${{ matrix.repo }}
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJSON(needs.tools.outputs.matrix) }}
+    env:
+      REPO: ${{ matrix.repo }}
+      REV: ${{ matrix.rev }}
+      SLUG: ${{ matrix.slug }}
+      MODE: ${{ inputs.mode }}
+      MAX_MERGES: ${{ inputs.max_merges }}
+      ENGINE_SAMPLE: ${{ inputs.engine_sample }}
+      ENGINES: ${{ inputs.engines }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # dibs-replay names the commit of the checkout it runs in.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.mode == 'full'
+        with:
+          ref: ${{ inputs.tools_ref || github.sha }}
+          path: dibs-src
+          persist-credentials: false
+          sparse-checkout: crates
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.mode == 'full'
+        with:
+          name: fleet-tools
+          path: ${{ runner.temp }}/tools
+
+      - name: Prepare
+        id: prep
+        env:
+          EXTRACT_MINUTES: ${{ inputs.extract_minutes }}
+          ENGINE_MINUTES: ${{ inputs.engine_minutes }}
+          COLLIDE_MINUTES: ${{ inputs.collide_minutes }}
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = full ]; then
+            chmod +x "$RUNNER_TEMP"/tools/*
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+          # The larger of the two disks holds the clone and the corpus.
+          root=$(df --output=avail -k / | tail -1)
+          mnt=0
+          if mountpoint -q /mnt; then mnt=$(df --output=avail -k /mnt | tail -1); fi
+          df -h / /mnt 2>/dev/null || df -h /
+          if [ "$mnt" -gt "$root" ]; then base=/mnt/fleet; else base="$RUNNER_TEMP/fleet"; fi
+          sudo mkdir -p "$base" && sudo chown "$USER" "$base"
+          {
+            echo "WORK=$base/$SLUG"
+            echo "EXTRACT_SECS=$((EXTRACT_MINUTES * 60))"
+            echo "ENGINE_SECS=$((ENGINE_MINUTES * 60))"
+            echo "COLLIDE_SECS=$((COLLIDE_MINUTES * 60))"
+          } >> "$GITHUB_ENV"
+          # Pin the run to one commit before cloning, so the cache key and the
+          # reports name the same history.
+          if [ -n "$REV" ] && echo "$REV" | grep -Eq '^[0-9a-f]{40}$'; then
+            head="$REV"
+          else
+            head=$(git ls-remote "https://github.com/$REPO" "${REV:-HEAD}" | head -1 | cut -f1)
+          fi
+          [ -n "$head" ] || { echo "::error::cannot resolve ${REV:-HEAD} of $REPO"; exit 1; }
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "HEAD_PIN=$head" >> "$GITHUB_ENV"
+          echo "$REPO at $head"
+
+      # An extraction that ran out of time in an earlier run of this workflow
+      # at the same commit continues where it stopped.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: inputs.mode == 'full'
+        with:
+          path: ${{ env.WORK }}/corpus
+          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
+
+      - name: Replay ${{ matrix.repo }}
+        run: |
+          set -euo pipefail
+          CORPUS_BIN=corpus REPLAY_BIN=dibs-replay DIBS_DIR="$GITHUB_WORKSPACE/dibs-src" \
+            bash experiments/replay/fleet/run-repo.sh "$REPO@$HEAD_PIN" "$WORK"
+          echo "extract_state=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["extract"])' "$WORK/result/fleet.json")" >> "$GITHUB_ENV"
+          df -h "$WORK"
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && inputs.mode == 'full' && startsWith(env.extract_state, 'partial')
+        continue-on-error: true
+        with:
+          path: ${{ env.WORK }}/corpus
+          key: fleet-corpus-v1-${{ matrix.slug }}-${{ steps.prep.outputs.head }}-${{ inputs.max_merges }}-${{ inputs.tools_ref || github.sha }}
+
+      - name: Summary
+        if: always()
+        run: |
+          f="$WORK/result/fleet.json"
+          [ -f "$f" ] || exit 0
+          { echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$f"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fleet-${{ matrix.slug }}
+          path: ${{ env.WORK }}/result/
+          if-no-files-found: warn
+          retention-days: 90
+
+  collect:
+    name: collect
+    needs: repo
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fleet-*__*
+          path: ${{ runner.temp }}/artifacts
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          python3 experiments/replay/fleet/collect.py \
+            --from "$RUNNER_TEMP/artifacts" --out "$RUNNER_TEMP/fleet-summary" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cat "$RUNNER_TEMP/fleet-summary/README.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fleet-summary
+          path: ${{ runner.temp }}/fleet-summary/
+          retention-days: 90
