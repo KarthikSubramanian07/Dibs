@@ -57,6 +57,7 @@
   "commits": 21950,
   "corpus_mb": 13,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 67,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/mruby__mruby/src.git --out /home/runner/work/_temp/fleet/mruby__mruby/corpus --name mruby --rev a7c44fb81993b24f7da253312441fc1064315d36 --workers 4",
@@ -999,12 +1000,12 @@
      "error": 0,
      "time": {
       "calls": 1239,
-      "max_ms": 444.414,
-      "mean_ms": 34.615,
-      "median_ms": 15.866,
-      "p90_ms": 88.779,
-      "p99_ms": 208.61,
-      "total_s": 42.888
+      "max_ms": 348.916,
+      "mean_ms": 19.089,
+      "median_ms": 8.321,
+      "p90_ms": 48.605,
+      "p99_ms": 114.96,
+      "total_s": 23.651
      },
      "timeout": 0,
      "vs_git": {
@@ -1028,12 +1029,12 @@
      "error": 0,
      "time": {
       "calls": 1239,
-      "max_ms": 20.081,
-      "mean_ms": 3.489,
-      "median_ms": 2.957,
-      "p90_ms": 5.665,
-      "p99_ms": 10.887,
-      "total_s": 4.323
+      "max_ms": 21.275,
+      "mean_ms": 2.972,
+      "median_ms": 2.608,
+      "p90_ms": 4.588,
+      "p99_ms": 8.665,
+      "total_s": 3.683
      },
      "timeout": 0,
      "vs_git": {
@@ -1057,12 +1058,12 @@
      "error": 0,
      "time": {
       "calls": 219,
-      "max_ms": 11084.722,
-      "mean_ms": 533.804,
-      "median_ms": 80.427,
-      "p90_ms": 1095.882,
-      "p99_ms": 11035.3,
-      "total_s": 116.903
+      "max_ms": 10822.185,
+      "mean_ms": 429.771,
+      "median_ms": 50.698,
+      "p90_ms": 724.462,
+      "p99_ms": 10721.386,
+      "total_s": 94.12
      },
      "timeout": 0,
      "vs_git": {
@@ -1086,12 +1087,12 @@
      "error": 0,
      "time": {
       "calls": 219,
-      "max_ms": 3735.5,
-      "mean_ms": 217.287,
-      "median_ms": 79.682,
-      "p90_ms": 487.987,
-      "p99_ms": 3383.335,
-      "total_s": 47.586
+      "max_ms": 2115.513,
+      "mean_ms": 125.774,
+      "median_ms": 48.225,
+      "p90_ms": 278.183,
+      "p99_ms": 1841.045,
+      "total_s": 27.544
      },
      "timeout": 0,
      "vs_git": {
@@ -1314,15 +1315,73 @@
    "wall_seconds": 67.357,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/mruby__mruby/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/mruby__mruby/src.git --name mruby --out /home/runner/work/_temp/fleet/mruby__mruby/result/engines.json --checkpoint /home/runner/work/_temp/fleet/mruby__mruby/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/mruby__mruby/corpus/merges.jsonl",
+    "records": 5655,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/mruby__mruby/src.git --out /home/runner/work/_temp/fleet/mruby__mruby/corpus --name mruby --rev a7c44fb81993b24f7da253312441fc1064315d36 --workers 4",
+     "corpus_bytes": 12752039,
+     "corpus_sha256": "8ee520e853d3c56f576cdfa54708a75fa103785975289779c09431d0cf23313b",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 5538,
+      "git_conflicted": 117,
+      "lossy_paths": 0,
+      "mainline": 5015,
+      "merge_tree_failed": 0,
+      "merges_total": 5655,
+      "multi_base": 3,
+      "no_base": 7,
+      "octopus_skipped": 0,
+      "records": 5655,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 5538,
+       "git_conflicted": 117,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 807
+     },
+     "extracted_at": "2026-12-10T11:08:30Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "a7c44fb81993b24f7da253312441fc1064315d36",
+     "repo": "mruby"
+    }
+   },
+   "date": "2026-12-10T11:08:32Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "a7c44fb81993b24f7da253312441fc1064315d36",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 45.865,
+   "workers": 4
+  },
   "repo": "mruby",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 5655,
-   "records_with_both": 807,
-   "sampled": 807,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

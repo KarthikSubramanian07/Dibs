@@ -57,6 +57,7 @@
   "commits": 26922,
   "corpus_mb": 131,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 305,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust-clippy/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust-clippy/corpus --name rust-clippy --rev a5288698cdb244992342e9a394ae4724e4f84f74 --workers 4",
@@ -1523,12 +1524,12 @@
      "error": 0,
      "time": {
       "calls": 11322,
-      "max_ms": 167.887,
-      "mean_ms": 12.252,
-      "median_ms": 5.125,
-      "p90_ms": 33.533,
-      "p99_ms": 92.033,
-      "total_s": 138.723
+      "max_ms": 170.31,
+      "mean_ms": 12.264,
+      "median_ms": 5.137,
+      "p90_ms": 33.437,
+      "p99_ms": 93.155,
+      "total_s": 138.857
      },
      "timeout": 0,
      "vs_git": {
@@ -1552,12 +1553,12 @@
      "error": 0,
      "time": {
       "calls": 11322,
-      "max_ms": 11.151,
-      "mean_ms": 1.753,
-      "median_ms": 1.413,
-      "p90_ms": 2.873,
-      "p99_ms": 5.096,
-      "total_s": 19.843
+      "max_ms": 10.646,
+      "mean_ms": 1.762,
+      "median_ms": 1.432,
+      "p90_ms": 2.871,
+      "p99_ms": 5.121,
+      "total_s": 19.953
      },
      "timeout": 0,
      "vs_git": {
@@ -1581,12 +1582,12 @@
      "error": 0,
      "time": {
       "calls": 3287,
-      "max_ms": 5578.995,
-      "mean_ms": 229.804,
-      "median_ms": 151.075,
-      "p90_ms": 476.871,
-      "p99_ms": 1794.692,
-      "total_s": 755.367
+      "max_ms": 5370.559,
+      "mean_ms": 230.837,
+      "median_ms": 152.335,
+      "p90_ms": 481.568,
+      "p99_ms": 1812.767,
+      "total_s": 758.762
      },
      "timeout": 0,
      "vs_git": {
@@ -1610,11 +1611,11 @@
      "error": 0,
      "time": {
       "calls": 3287,
-      "max_ms": 1595.266,
+      "max_ms": 1574.943,
       "mean_ms": 43.645,
-      "median_ms": 12.286,
-      "p90_ms": 99.846,
-      "p99_ms": 503.921,
+      "median_ms": 12.26,
+      "p90_ms": 100.05,
+      "p99_ms": 499.639,
       "total_s": 143.46
      },
      "timeout": 0,
@@ -1838,15 +1839,73 @@
    "wall_seconds": 304.343,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/rust-lang__rust-clippy/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/rust-lang__rust-clippy/src.git --name rust-clippy --out /home/runner/work/_temp/fleet/rust-lang__rust-clippy/result/engines.json --checkpoint /home/runner/work/_temp/fleet/rust-lang__rust-clippy/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/rust-lang__rust-clippy/corpus/merges.jsonl",
+    "records": 9219,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust-clippy/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust-clippy/corpus --name rust-clippy --rev a5288698cdb244992342e9a394ae4724e4f84f74 --workers 4",
+     "corpus_bytes": 137327045,
+     "corpus_sha256": "e4ea131658351178948d2776c908fb3ca90b5208eadc9327065a4aa696a36fab",
+     "counts": {
+      "clean_hand_edited": 25,
+      "git_clean": 8958,
+      "git_conflicted": 261,
+      "lossy_paths": 0,
+      "mainline": 7668,
+      "merge_tree_failed": 0,
+      "merges_total": 9221,
+      "multi_base": 11,
+      "no_base": 3,
+      "octopus_skipped": 2,
+      "records": 9219,
+      "with_attributes": {
+       "clean_hand_edited": 25,
+       "differ": 0,
+       "git_clean": 8958,
+       "git_conflicted": 261,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1942
+     },
+     "extracted_at": "2026-12-10T11:01:40Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "a5288698cdb244992342e9a394ae4724e4f84f74",
+     "repo": "rust-clippy"
+    }
+   },
+   "date": "2026-12-10T11:01:48Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "a5288698cdb244992342e9a394ae4724e4f84f74",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 305.393,
+   "workers": 4
+  },
   "repo": "rust-clippy",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 9219,
-   "records_with_both": 1942,
-   "sampled": 1942,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

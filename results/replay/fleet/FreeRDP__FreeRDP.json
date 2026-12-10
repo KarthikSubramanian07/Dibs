@@ -57,6 +57,7 @@
   "commits": 28182,
   "corpus_mb": 36,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 33,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/src.git --out /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/corpus --name FreeRDP --rev e1487c37f2409f5e48458c4a232933a77ec2fcc2 --workers 4",
@@ -1361,12 +1362,12 @@
      "error": 0,
      "time": {
       "calls": 1744,
-      "max_ms": 135.221,
-      "mean_ms": 15.399,
-      "median_ms": 11.112,
-      "p90_ms": 37.857,
-      "p99_ms": 65.776,
-      "total_s": 26.856
+      "max_ms": 130.268,
+      "mean_ms": 16.161,
+      "median_ms": 11.619,
+      "p90_ms": 38.746,
+      "p99_ms": 68.179,
+      "total_s": 28.185
      },
      "timeout": 0,
      "vs_git": {
@@ -1390,12 +1391,12 @@
      "error": 0,
      "time": {
       "calls": 1744,
-      "max_ms": 8.174,
-      "mean_ms": 2.023,
-      "median_ms": 1.842,
-      "p90_ms": 2.964,
-      "p99_ms": 4.992,
-      "total_s": 3.528
+      "max_ms": 8.273,
+      "mean_ms": 2.535,
+      "median_ms": 2.308,
+      "p90_ms": 3.793,
+      "p99_ms": 5.927,
+      "total_s": 4.421
      },
      "timeout": 0,
      "vs_git": {
@@ -1419,12 +1420,12 @@
      "error": 0,
      "time": {
       "calls": 323,
-      "max_ms": 3255.912,
-      "mean_ms": 143.386,
-      "median_ms": 57.97,
-      "p90_ms": 395.482,
-      "p99_ms": 739.447,
-      "total_s": 46.314
+      "max_ms": 4018.333,
+      "mean_ms": 184.823,
+      "median_ms": 75.677,
+      "p90_ms": 488.166,
+      "p99_ms": 914.387,
+      "total_s": 59.698
      },
      "timeout": 0,
      "vs_git": {
@@ -1448,12 +1449,12 @@
      "error": 0,
      "time": {
       "calls": 323,
-      "max_ms": 592.941,
-      "mean_ms": 69.377,
-      "median_ms": 43.765,
-      "p90_ms": 163.499,
-      "p99_ms": 405.159,
-      "total_s": 22.409
+      "max_ms": 697.014,
+      "mean_ms": 77.516,
+      "median_ms": 51.2,
+      "p90_ms": 178.893,
+      "p99_ms": 414.761,
+      "total_s": 25.038
      },
      "timeout": 0,
      "vs_git": {
@@ -1676,15 +1677,73 @@
    "wall_seconds": 32.696,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/src.git --name FreeRDP --out /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/result/engines.json --checkpoint /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/FreeRDP__FreeRDP/corpus/merges.jsonl",
+    "records": 6216,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/src.git --out /home/runner/work/_temp/fleet/FreeRDP__FreeRDP/corpus --name FreeRDP --rev e1487c37f2409f5e48458c4a232933a77ec2fcc2 --workers 4",
+     "corpus_bytes": 36753272,
+     "corpus_sha256": "ead819d37313f597cb8ebf4dc9ff67adf5c370e369c13238956467a48b1c967c",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 6083,
+      "git_conflicted": 133,
+      "lossy_paths": 0,
+      "mainline": 5402,
+      "merge_tree_failed": 0,
+      "merges_total": 6216,
+      "multi_base": 29,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 6216,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 6083,
+       "git_conflicted": 133,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 824
+     },
+     "extracted_at": "2026-12-10T11:07:44Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "e1487c37f2409f5e48458c4a232933a77ec2fcc2",
+     "repo": "FreeRDP"
+    }
+   },
+   "date": "2026-12-10T11:07:53Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "e1487c37f2409f5e48458c4a232933a77ec2fcc2",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 43.252,
+   "workers": 4
+  },
   "repo": "FreeRDP",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 6216,
-   "records_with_both": 824,
-   "sampled": 824,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

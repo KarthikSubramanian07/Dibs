@@ -57,6 +57,7 @@
   "commits": 32753,
   "corpus_mb": 101,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 344,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/spyder-ide__spyder/src.git --out /home/runner/work/_temp/fleet/spyder-ide__spyder/corpus --name spyder --rev 57dd2a3686420cd8481cba9755856c8dc5b0f47b --workers 4",
@@ -958,91 +959,96 @@
    "by_language": {
     "none": {
      "clean": {
-      "dibs": 282,
-      "git": 282,
-      "mergiraf": 42,
-      "weave": 15
+      "dibs": 361,
+      "git": 361,
+      "mergiraf": 59,
+      "weave": 28
      },
      "clean_ws_equal": {
-      "dibs": 259,
-      "git": 259,
-      "mergiraf": 37,
-      "weave": 13
+      "dibs": 329,
+      "git": 329,
+      "mergiraf": 51,
+      "weave": 21
      },
-     "files": 584
+     "files": 775
     },
     "python": {
      "clean": {
-      "dibs": 3129,
-      "git": 3044,
-      "mergiraf": 468,
-      "weave": 350
+      "dibs": 4133,
+      "git": 4020,
+      "mergiraf": 661,
+      "weave": 479
      },
      "clean_ws_equal": {
-      "dibs": 3063,
-      "git": 3010,
-      "mergiraf": 380,
-      "weave": 292
+      "dibs": 4043,
+      "git": 3972,
+      "mergiraf": 529,
+      "weave": 402
      },
-     "files": 3898
+     "files": 5208
+    },
+    "typescript": {
+     "clean": {},
+     "clean_ws_equal": {},
+     "files": 1
     }
    },
    "common": {
     "git_clean_sample": {
-     "files": 156,
+     "files": 210,
      "per_engine": {
       "dibs": {
-       "clean": 156,
+       "clean": 210,
        "clean_differs": 1,
-       "clean_equal": 155,
+       "clean_equal": 209,
        "clean_no_result": 0,
-       "clean_ws_equal": 155,
+       "clean_ws_equal": 209,
        "conflict": 0,
        "error": 0,
        "timeout": 0
       },
       "git": {
-       "clean": 156,
+       "clean": 210,
        "clean_differs": 1,
-       "clean_equal": 155,
+       "clean_equal": 209,
        "clean_no_result": 0,
-       "clean_ws_equal": 155,
+       "clean_ws_equal": 209,
        "conflict": 0,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 155,
+       "clean": 209,
        "clean_differs": 4,
-       "clean_equal": 144,
+       "clean_equal": 197,
        "clean_no_result": 0,
-       "clean_ws_equal": 151,
+       "clean_ws_equal": 205,
        "conflict": 1,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 153,
+       "clean": 206,
        "clean_differs": 1,
-       "clean_equal": 152,
+       "clean_equal": 205,
        "clean_no_result": 0,
-       "clean_ws_equal": 152,
-       "conflict": 3,
+       "clean_ws_equal": 205,
+       "conflict": 4,
        "error": 0,
        "timeout": 0
       }
      }
     },
     "git_conflict": {
-     "files": 1153,
+     "files": 1600,
      "per_engine": {
       "dibs": {
-       "clean": 86,
-       "clean_differs": 31,
-       "clean_equal": 44,
+       "clean": 114,
+       "clean_differs": 40,
+       "clean_equal": 57,
        "clean_no_result": 0,
-       "clean_ws_equal": 55,
-       "conflict": 1067,
+       "clean_ws_equal": 74,
+       "conflict": 1486,
        "error": 0,
        "timeout": 0
       },
@@ -1052,28 +1058,28 @@
        "clean_equal": 0,
        "clean_no_result": 0,
        "clean_ws_equal": 0,
-       "conflict": 1153,
+       "conflict": 1600,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 355,
-       "clean_differs": 89,
-       "clean_equal": 202,
+       "clean": 511,
+       "clean_differs": 136,
+       "clean_equal": 285,
        "clean_no_result": 0,
-       "clean_ws_equal": 266,
-       "conflict": 798,
+       "clean_ws_equal": 375,
+       "conflict": 1089,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 212,
-       "clean_differs": 59,
-       "clean_equal": 120,
+       "clean": 301,
+       "clean_differs": 83,
+       "clean_equal": 178,
        "clean_no_result": 0,
-       "clean_ws_equal": 153,
-       "conflict": 937,
-       "error": 4,
+       "clean_ws_equal": 218,
+       "conflict": 1294,
+       "error": 5,
        "timeout": 0
       }
      }
@@ -1086,13 +1092,13 @@
     "dibs"
    ],
    "entity_overlap": {
-    "git_clean_with_overlap": 1165,
-    "git_conflict": 854,
-    "git_conflict_with_overlap": 797,
-    "git_conflict_without_overlap": 57,
-    "git_conflict_without_overlap_dibs_clean": 48,
-    "grammar_files": 3898,
-    "overlap": 1962
+    "git_clean_with_overlap": 1550,
+    "git_conflict": 1189,
+    "git_conflict_with_overlap": 1112,
+    "git_conflict_without_overlap": 77,
+    "git_conflict_without_overlap_dibs_clean": 67,
+    "grammar_files": 5209,
+    "overlap": 2662
    },
    "examples": {
     "dibs_clean_differs_git_conflict": [
@@ -1110,6 +1116,10 @@
      },
      {
       "merge": "e113e3f659df633a6c89203a931fde662d1b0f54",
+      "path": "spyder/plugins/projects.py"
+     },
+     {
+      "merge": "0724278a0f2cced5d22a1c094629389609d0a9fb",
       "path": "spyder/plugins/projects.py"
      },
      {
@@ -1149,6 +1159,10 @@
       "path": "spyder/app/tests/test_mainwindow.py"
      },
      {
+      "merge": "25d0a4c31c582aaeebf85e5bd1039db211a37253",
+      "path": "spyder/app/mainwindow.py"
+     },
+     {
       "merge": "58c64d0858a744b8bd7002d91394c1cc8d8673a7",
       "path": "spyder/app/tests/test_mainwindow.py"
      },
@@ -1162,6 +1176,10 @@
      },
      {
       "merge": "deee70c33e289e11a384f12fd105e90e067b0d88",
+      "path": "spyder/app/tests/test_mainwindow.py"
+     },
+     {
+      "merge": "94b165adf7b1cd532004de374899cfa1f361326f",
       "path": "spyder/app/tests/test_mainwindow.py"
      },
      {
@@ -1181,11 +1199,19 @@
       "path": "spyder/plugins/ipythonconsole/tests/test_ipythonconsole.py"
      },
      {
+      "merge": "3f45d1ca14fcb0b97f3ac1a253519f64445bbcca",
+      "path": "spyder/plugins/ipythonconsole/tests/test_ipythonconsole.py"
+     },
+     {
       "merge": "055de366cc945de112496f6284485d98e48f3a07",
       "path": "spyder/plugins/ipythonconsole/widgets/debugging.py"
      },
      {
       "merge": "0e4205a7655ff122abb6a94ea3d1925a3e14e832",
+      "path": "spyder/plugins/ipythonconsole/tests/test_ipythonconsole.py"
+     },
+     {
+      "merge": "1ec1024e92328dbe2f3251321e0850d6fef413fb",
       "path": "spyder/plugins/ipythonconsole/tests/test_ipythonconsole.py"
      },
      {
@@ -1197,12 +1223,28 @@
       "path": "spyder/plugins/projects/plugin.py"
      },
      {
+      "merge": "c1072cab44e9ecca6209d984c1f6c53d620ac6e6",
+      "path": "spyder/app/tests/test_mainwindow.py"
+     },
+     {
       "merge": "abee8dddde8f0c5f86df015e448e23c7b8f751fa",
       "path": "spyder/app/tests/test_mainwindow.py"
      },
      {
       "merge": "4e704d999b50d7581e7bbf1e49d97383542a0471",
       "path": "spyder/plugins/ipythonconsole/widgets/client.py"
+     },
+     {
+      "merge": "e62759b7b1db4f058fba4765456f978194abd3ed",
+      "path": "spyder/widgets/collectionseditor.py"
+     },
+     {
+      "merge": "b63d6f6cdd07658d1522c5b8c89007350d3210ea",
+      "path": "spyder/app/tests/test_mainwindow.py"
+     },
+     {
+      "merge": "b63d6f6cdd07658d1522c5b8c89007350d3210ea",
+      "path": "spyder/widgets/collectionseditor.py"
      },
      {
       "merge": "6eee64049684e0311765cf4cc8a2abcb4c85fd91",
@@ -1235,6 +1277,10 @@
      {
       "merge": "aa73a47c3e2f0187d1fe14b8bad7b52923722fb9",
       "path": "spyder/app/tests/test_mainwindow.py"
+     },
+     {
+      "merge": "b63d6f6cdd07658d1522c5b8c89007350d3210ea",
+      "path": "external-deps/spyder-kernels/spyder_kernels/console/kernel.py"
      }
     ],
     "dibs_resolved_git_conflict": [
@@ -1245,6 +1291,10 @@
      {
       "merge": "6b89df80961566e45c61b07498970258960e4807",
       "path": "spyderlib/plugins/history.py"
+     },
+     {
+      "merge": "82584e70fe972a2a6748dfb4eaf43b4e70c43fbd",
+      "path": "setup.py"
      },
      {
       "merge": "a4a3e38a8675454bb110cbbf6614bec8170d9bd5",
@@ -1261,6 +1311,26 @@
      {
       "merge": "3f0f76e6258368a8c3f2cbf1f327d48fd9472896",
       "path": "spyderlib/widgets/externalshell/namespacebrowser.py"
+     },
+     {
+      "merge": "e1fbdcdaef24c3ca8e470913c6c5d4d648d2ce68",
+      "path": "spyderplugins/widgets/profilergui.py"
+     },
+     {
+      "merge": "4bcb4b138c612e5b731102525d04228c86528440",
+      "path": "spyderlib/utils/misc.py"
+     },
+     {
+      "merge": "3ca04bd7f3ce531275d65b41011f4a7376d9b6ac",
+      "path": "spyder/utils/site/sitecustomize.py"
+     },
+     {
+      "merge": "5c84798254a7b0dfa84ca63f961593d5b8360ee9",
+      "path": "spyder/widgets/ipythonconsole/shell.py"
+     },
+     {
+      "merge": "9e56c23c08430a1bf1c35e4c1a58aed39814f102",
+      "path": "spyder/widgets/sourcecode/codeeditor.py"
      },
      {
       "merge": "63c6e50fa2fee10824955266cde9997c5963e092",
@@ -1319,8 +1389,20 @@
       "path": "spyder/utils/ipython/kernelspec.py"
      },
      {
+      "merge": "8a574aaf46c8a2a34c0a0600f7978e5de1b0f4b2",
+      "path": "spyder/widgets/editor.py"
+     },
+     {
       "merge": "02518a9938aba972e0ca76468015ef5016081b7a",
       "path": "spyder/utils/misc.py"
+     },
+     {
+      "merge": "e492ad4c26bf9b379f2968bc84bf78f14c02bfe6",
+      "path": "spyder/plugins/projects/plugin.py"
+     },
+     {
+      "merge": "e492ad4c26bf9b379f2968bc84bf78f14c02bfe6",
+      "path": "spyder/plugins/pylint/plugin.py"
      },
      {
       "merge": "8ad0b094785f7147eb63bf0a9b76c4103a55954c",
@@ -1361,42 +1443,6 @@
      {
       "merge": "feefdbcc31d8d64246e5db3c2d0080753cfdf356",
       "path": "spyder/plugins/ipythonconsole/comms/tests/test_runcell.py"
-     },
-     {
-      "merge": "1a4dcc36a8661ee3cc9d5fe634a7c8657b6c8d1a",
-      "path": "spyder/plugins/ipythonconsole/comms/kernelcomm.py"
-     },
-     {
-      "merge": "4c3cb4d13233d51a4ac33be360793cd6343a4f14",
-      "path": "spyder/plugins/completion/languageserver/plugin.py"
-     },
-     {
-      "merge": "9d3f0f54e94c1f64b30f027d0e73d935e4284570",
-      "path": "spyder/dependencies.py"
-     },
-     {
-      "merge": "510ef4448044b599da8a572c8810836af13ef968",
-      "path": "spyder/dependencies.py"
-     },
-     {
-      "merge": "3edbe0f588699797304d17ddf7a970aace1e8a2d",
-      "path": "spyder/plugins/ipythonconsole/widgets/debugging.py"
-     },
-     {
-      "merge": "f8c9132d80e024bdccd302f8d1c58961021fdb17",
-      "path": "spyder/dependencies.py"
-     },
-     {
-      "merge": "c50be6b27bb3314fbc7cc5843f94980e8fcfbb6b",
-      "path": "spyder/plugins/outlineexplorer/api.py"
-     },
-     {
-      "merge": "c50be6b27bb3314fbc7cc5843f94980e8fcfbb6b",
-      "path": "spyder/plugins/outlineexplorer/editor.py"
-     },
-     {
-      "merge": "b8de724b81af6cf8069e56b53ba129d0d5948afc",
-      "path": "spyder/dependencies.py"
      }
     ],
     "errors": [
@@ -1404,6 +1450,11 @@
       "merge": "6d086ffb99cd8764e8615cf5b1f01183276a232a",
       "note": "weave error",
       "path": "spyderlib/locale/fr/LC_MESSAGES/spyderlib.po"
+     },
+     {
+      "merge": "f4b2ae9fe4ce33ab75dd7e0330953c09782d0fdf",
+      "note": "weave error",
+      "path": "spyderlib/locale/spyderlib.pot"
      },
      {
       "merge": "b5a9460aea75c7c657d7f6c63a300ef23c756ff3",
@@ -1422,96 +1473,96 @@
      }
     ]
    },
-   "files_add_add": 21,
-   "files_replayed": 4482,
+   "files_add_add": 23,
+   "files_replayed": 5984,
    "files_skipped": {
-    "binary": 305,
-    "deleted on one side": 573,
-    "several merge bases": 92
+    "binary": 309,
+    "deleted on one side": 806,
+    "several merge bases": 109
    },
-   "files_total": 5452,
-   "git_agrees_with_corpus": 4479,
+   "files_total": 7208,
+   "git_agrees_with_corpus": 5981,
    "git_disagrees_with_corpus": 3,
    "merges": {
-    "complete": 1812,
-    "complete_git_clean": 1153,
-    "complete_git_conflicted": 659,
+    "complete": 2387,
+    "complete_git_clean": 1516,
+    "complete_git_conflicted": 871,
     "conflicted_where_git_clean": {
      "dibs": 1,
      "git": 1,
-     "weave": 1
+     "weave": 2
     },
     "considered": {
-     "dibs": 1812,
-     "git": 1812,
-     "mergiraf": 286,
-     "weave": 286
+     "dibs": 2387,
+     "git": 2387,
+     "mergiraf": 373,
+     "weave": 373
     },
     "considered_git_conflicted": {
-     "dibs": 659,
-     "git": 659,
-     "mergiraf": 256,
-     "weave": 256
+     "dibs": 871,
+     "git": 871,
+     "mergiraf": 334,
+     "weave": 334
     },
-    "merges": 2000,
+    "merges": 2631,
     "resolved_git_conflicted": {
-     "dibs": 40,
-     "mergiraf": 47,
-     "weave": 33
+     "dibs": 51,
+     "mergiraf": 64,
+     "weave": 43
     },
     "resolved_git_conflicted_ws_equal": {
-     "dibs": 26,
-     "mergiraf": 35,
-     "weave": 25
+     "dibs": 33,
+     "mergiraf": 49,
+     "weave": 33
     }
    },
    "per_engine": {
     "dibs": {
-     "calls": 4482,
-     "clean": 3411,
-     "clean_differs": 89,
-     "clean_equal": 3308,
-     "clean_with_result": 3411,
-     "clean_ws_equal": 3322,
-     "conflict": 1071,
+     "calls": 5984,
+     "clean": 4494,
+     "clean_differs": 122,
+     "clean_equal": 4350,
+     "clean_with_result": 4494,
+     "clean_ws_equal": 4372,
+     "conflict": 1490,
      "error": 0,
      "time": {
-      "calls": 4482,
-      "max_ms": 279.652,
-      "mean_ms": 46.412,
-      "median_ms": 25.557,
-      "p90_ms": 117.908,
-      "p99_ms": 195.164,
-      "total_s": 208.019
+      "calls": 5984,
+      "max_ms": 605.895,
+      "mean_ms": 29.145,
+      "median_ms": 15.444,
+      "p90_ms": 72.329,
+      "p99_ms": 124.997,
+      "total_s": 174.405
      },
      "timeout": 0,
      "vs_git": {
       "git_clean_this_conflict": 1,
-      "git_conflict_this_clean": 86,
-      "git_conflict_this_clean_differs": 31,
-      "git_conflict_this_clean_equal": 44,
-      "git_conflict_this_clean_ws_equal": 55,
-      "git_equal_this_clean_not_equal": 3,
-      "git_ws_equal_this_clean_ws_differs": 2
+      "git_conflict_this_clean": 114,
+      "git_conflict_this_clean_differs": 40,
+      "git_conflict_this_clean_equal": 57,
+      "git_conflict_this_clean_ws_equal": 74,
+      "git_equal_this_clean_not_equal": 5,
+      "git_ws_equal_this_clean_ws_differs": 3
      }
     },
     "git": {
-     "calls": 4482,
-     "clean": 3326,
-     "clean_differs": 57,
-     "clean_equal": 3268,
-     "clean_with_result": 3326,
-     "clean_ws_equal": 3269,
-     "conflict": 1156,
+     "calls": 5984,
+     "clean": 4381,
+     "clean_differs": 80,
+     "clean_equal": 4299,
+     "clean_with_result": 4381,
+     "clean_ws_equal": 4301,
+     "conflict": 1603,
      "error": 0,
      "time": {
-      "calls": 4482,
-      "max_ms": 25.001,
-      "mean_ms": 3.868,
-      "median_ms": 3.319,
-      "p90_ms": 6.122,
-      "p99_ms": 10.264,
-      "total_s": 17.337
+      "calls": 5984,
+      "max_ms": 13.284,
+      "mean_ms": 2.489,
+      "median_ms": 2.209,
+      "p90_ms": 3.908,
+      "p99_ms": 6.928,
+      "total_s": 14.895
      },
      "timeout": 0,
      "vs_git": {
@@ -1525,59 +1576,59 @@
      }
     },
     "mergiraf": {
-     "calls": 1309,
-     "clean": 510,
-     "clean_differs": 93,
-     "clean_equal": 346,
-     "clean_with_result": 510,
-     "clean_ws_equal": 417,
-     "conflict": 799,
+     "calls": 1810,
+     "clean": 720,
+     "clean_differs": 140,
+     "clean_equal": 482,
+     "clean_with_result": 720,
+     "clean_ws_equal": 580,
+     "conflict": 1090,
      "error": 0,
      "time": {
-      "calls": 1309,
-      "max_ms": 11229.322,
-      "mean_ms": 507.526,
-      "median_ms": 237.524,
-      "p90_ms": 1202.733,
-      "p99_ms": 3845.607,
-      "total_s": 664.352
+      "calls": 1810,
+      "max_ms": 7098.435,
+      "mean_ms": 289.263,
+      "median_ms": 123.597,
+      "p90_ms": 685.908,
+      "p99_ms": 2366.572,
+      "total_s": 523.566
      },
      "timeout": 0,
      "vs_git": {
       "git_clean_this_conflict": 1,
-      "git_conflict_this_clean": 355,
-      "git_conflict_this_clean_differs": 89,
-      "git_conflict_this_clean_equal": 202,
-      "git_conflict_this_clean_ws_equal": 266,
-      "git_equal_this_clean_not_equal": 10,
+      "git_conflict_this_clean": 511,
+      "git_conflict_this_clean_differs": 136,
+      "git_conflict_this_clean_equal": 285,
+      "git_conflict_this_clean_ws_equal": 375,
+      "git_equal_this_clean_not_equal": 11,
       "git_ws_equal_this_clean_ws_differs": 3
      }
     },
     "weave": {
-     "calls": 1309,
-     "clean": 365,
-     "clean_differs": 60,
-     "clean_equal": 272,
-     "clean_with_result": 365,
-     "clean_ws_equal": 305,
-     "conflict": 940,
-     "error": 4,
+     "calls": 1810,
+     "clean": 507,
+     "clean_differs": 84,
+     "clean_equal": 383,
+     "clean_with_result": 507,
+     "clean_ws_equal": 423,
+     "conflict": 1298,
+     "error": 5,
      "time": {
-      "calls": 1309,
-      "max_ms": 2807.275,
-      "mean_ms": 195.519,
-      "median_ms": 85.447,
-      "p90_ms": 532.201,
-      "p99_ms": 1098.539,
-      "total_s": 255.934
+      "calls": 1810,
+      "max_ms": 4118.094,
+      "mean_ms": 126.84,
+      "median_ms": 54.34,
+      "p90_ms": 358.846,
+      "p99_ms": 745.969,
+      "total_s": 229.581
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 3,
-      "git_conflict_this_clean": 212,
-      "git_conflict_this_clean_differs": 59,
-      "git_conflict_this_clean_equal": 120,
-      "git_conflict_this_clean_ws_equal": 153,
+      "git_clean_this_conflict": 4,
+      "git_conflict_this_clean": 301,
+      "git_conflict_this_clean_differs": 83,
+      "git_conflict_this_clean_equal": 178,
+      "git_conflict_this_clean_ws_equal": 218,
       "git_equal_this_clean_not_equal": 0,
       "git_ws_equal_this_clean_ws_differs": 0
      }
@@ -1600,8 +1651,8 @@
   "progress": {
    "complete": true,
    "merges_from_checkpoint": 0,
-   "merges_replayed": 2000,
-   "merges_wanted": 2000,
+   "merges_replayed": 2631,
+   "merges_wanted": 2631,
    "stopped_early": false
   },
   "provenance": {
@@ -1792,15 +1843,73 @@
    "wall_seconds": 343.382,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/spyder-ide__spyder/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/spyder-ide__spyder/src.git --name spyder --out /home/runner/work/_temp/fleet/spyder-ide__spyder/result/engines.json --checkpoint /home/runner/work/_temp/fleet/spyder-ide__spyder/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/spyder-ide__spyder/corpus/merges.jsonl",
+    "records": 8076,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/spyder-ide__spyder/src.git --out /home/runner/work/_temp/fleet/spyder-ide__spyder/corpus --name spyder --rev 57dd2a3686420cd8481cba9755856c8dc5b0f47b --workers 4",
+     "corpus_bytes": 105731887,
+     "corpus_sha256": "89d3472baf874289e05d110ce6ec2f39a9bf10bb540e917c76f6300d022b8c4d",
+     "counts": {
+      "clean_hand_edited": 43,
+      "git_clean": 7048,
+      "git_conflicted": 1028,
+      "lossy_paths": 0,
+      "mainline": 4441,
+      "merge_tree_failed": 0,
+      "merges_total": 8076,
+      "multi_base": 44,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 8076,
+      "with_attributes": {
+       "clean_hand_edited": 43,
+       "differ": 1,
+       "git_clean": 7048,
+       "git_conflicted": 1028,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 2631
+     },
+     "extracted_at": "2026-12-10T11:02:19Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "57dd2a3686420cd8481cba9755856c8dc5b0f47b",
+     "repo": "spyder"
+    }
+   },
+   "date": "2026-12-10T11:02:23Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "57dd2a3686420cd8481cba9755856c8dc5b0f47b",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 283.579,
+   "workers": 4
+  },
   "repo": "spyder",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 8076,
-   "records_with_both": 2631,
-   "sampled": 2000,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

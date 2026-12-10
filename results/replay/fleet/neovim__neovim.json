@@ -57,6 +57,7 @@
   "commits": 38989,
   "corpus_mb": 31,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 129,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/neovim__neovim/src.git --out /home/runner/work/_temp/fleet/neovim__neovim/corpus --name neovim --rev a130e44f5a7eaf4b7c2ede8b71a0173b1f8f7d94 --workers 4",
@@ -1211,12 +1212,12 @@
      "error": 0,
      "time": {
       "calls": 2468,
-      "max_ms": 618.482,
-      "mean_ms": 64.043,
-      "median_ms": 17.942,
-      "p90_ms": 140.667,
-      "p99_ms": 462.265,
-      "total_s": 158.058
+      "max_ms": 752.91,
+      "mean_ms": 64.969,
+      "median_ms": 18.58,
+      "p90_ms": 143.811,
+      "p99_ms": 477.405,
+      "total_s": 160.342
      },
      "timeout": 0,
      "vs_git": {
@@ -1240,12 +1241,12 @@
      "error": 0,
      "time": {
       "calls": 2468,
-      "max_ms": 26.92,
-      "mean_ms": 3.657,
-      "median_ms": 2.814,
-      "p90_ms": 6.152,
-      "p99_ms": 12.251,
-      "total_s": 9.026
+      "max_ms": 27.266,
+      "mean_ms": 3.738,
+      "median_ms": 2.898,
+      "p90_ms": 6.163,
+      "p99_ms": 12.858,
+      "total_s": 9.225
      },
      "timeout": 0,
      "vs_git": {
@@ -1269,12 +1270,12 @@
      "error": 0,
      "time": {
       "calls": 201,
-      "max_ms": 10853.047,
-      "mean_ms": 607.662,
-      "median_ms": 59.26,
-      "p90_ms": 989.687,
-      "p99_ms": 10786.642,
-      "total_s": 122.14
+      "max_ms": 10852.362,
+      "mean_ms": 623.5,
+      "median_ms": 53.756,
+      "p90_ms": 1029.507,
+      "p99_ms": 10787.025,
+      "total_s": 125.324
      },
      "timeout": 0,
      "vs_git": {
@@ -1298,12 +1299,12 @@
      "error": 0,
      "time": {
       "calls": 201,
-      "max_ms": 1822.434,
-      "mean_ms": 249.656,
-      "median_ms": 80.652,
-      "p90_ms": 534.593,
-      "p99_ms": 1765.089,
-      "total_s": 50.181
+      "max_ms": 1946.22,
+      "mean_ms": 255.362,
+      "median_ms": 79.881,
+      "p90_ms": 566.557,
+      "p99_ms": 1856.556,
+      "total_s": 51.328
      },
      "timeout": 0,
      "vs_git": {
@@ -1526,15 +1527,73 @@
    "wall_seconds": 129.211,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/neovim__neovim/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/neovim__neovim/src.git --name neovim --out /home/runner/work/_temp/fleet/neovim__neovim/result/engines.json --checkpoint /home/runner/work/_temp/fleet/neovim__neovim/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/neovim__neovim/corpus/merges.jsonl",
+    "records": 6014,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/neovim__neovim/src.git --out /home/runner/work/_temp/fleet/neovim__neovim/corpus --name neovim --rev a130e44f5a7eaf4b7c2ede8b71a0173b1f8f7d94 --workers 4",
+     "corpus_bytes": 31908745,
+     "corpus_sha256": "ddf20d4d0d6c6e1867b3df1cf32104c8f1cf7d83dcbb8316071f7a9e2d35a722",
+     "counts": {
+      "clean_hand_edited": 78,
+      "git_clean": 5955,
+      "git_conflicted": 59,
+      "lossy_paths": 0,
+      "mainline": 5915,
+      "merge_tree_failed": 0,
+      "merges_total": 6014,
+      "multi_base": 3,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 6014,
+      "with_attributes": {
+       "clean_hand_edited": 78,
+       "differ": 0,
+       "git_clean": 5955,
+       "git_conflicted": 59,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1151
+     },
+     "extracted_at": "2026-12-10T11:08:22Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "a130e44f5a7eaf4b7c2ede8b71a0173b1f8f7d94",
+     "repo": "neovim"
+    }
+   },
+   "date": "2026-12-10T11:08:30Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "a130e44f5a7eaf4b7c2ede8b71a0173b1f8f7d94",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 131.636,
+   "workers": 4
+  },
   "repo": "neovim",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 6014,
-   "records_with_both": 1151,
-   "sampled": 1151,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 55642,
   "corpus_mb": 52,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 24,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/ansible__ansible/src.git --out /home/runner/work/_temp/fleet/ansible__ansible/corpus --name ansible --rev 439ded179564fd24b76b811545d57002da06a64e --workers 4",
@@ -987,12 +988,12 @@
      "error": 0,
      "time": {
       "calls": 1266,
-      "max_ms": 150.43,
-      "mean_ms": 13.554,
-      "median_ms": 1.661,
-      "p90_ms": 36.82,
-      "p99_ms": 125.228,
-      "total_s": 17.159
+      "max_ms": 197.824,
+      "mean_ms": 14.037,
+      "median_ms": 1.697,
+      "p90_ms": 38.456,
+      "p99_ms": 122.462,
+      "total_s": 17.771
      },
      "timeout": 0,
      "vs_git": {
@@ -1016,12 +1017,12 @@
      "error": 0,
      "time": {
       "calls": 1266,
-      "max_ms": 9.516,
-      "mean_ms": 2.627,
-      "median_ms": 2.416,
-      "p90_ms": 3.71,
-      "p99_ms": 5.601,
-      "total_s": 3.326
+      "max_ms": 11.231,
+      "mean_ms": 2.836,
+      "median_ms": 2.591,
+      "p90_ms": 3.983,
+      "p99_ms": 5.844,
+      "total_s": 3.59
      },
      "timeout": 0,
      "vs_git": {
@@ -1045,12 +1046,12 @@
      "error": 0,
      "time": {
       "calls": 204,
-      "max_ms": 3492.335,
-      "mean_ms": 161.495,
-      "median_ms": 11.211,
-      "p90_ms": 539.44,
-      "p99_ms": 931.066,
-      "total_s": 32.945
+      "max_ms": 3161.402,
+      "mean_ms": 175.475,
+      "median_ms": 11.111,
+      "p90_ms": 577.825,
+      "p99_ms": 1106.239,
+      "total_s": 35.797
      },
      "timeout": 0,
      "vs_git": {
@@ -1074,12 +1075,12 @@
      "error": 0,
      "time": {
       "calls": 204,
-      "max_ms": 527.744,
-      "mean_ms": 80.308,
-      "median_ms": 39.185,
-      "p90_ms": 225.869,
-      "p99_ms": 448.917,
-      "total_s": 16.383
+      "max_ms": 591.073,
+      "mean_ms": 88.399,
+      "median_ms": 42.707,
+      "p90_ms": 239.396,
+      "p99_ms": 562.511,
+      "total_s": 18.033
      },
      "timeout": 0,
      "vs_git": {
@@ -1302,15 +1303,73 @@
    "wall_seconds": 23.424,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/ansible__ansible/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/ansible__ansible/src.git --name ansible --out /home/runner/work/_temp/fleet/ansible__ansible/result/engines.json --checkpoint /home/runner/work/_temp/fleet/ansible__ansible/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/ansible__ansible/corpus/merges.jsonl",
+    "records": 5428,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/ansible__ansible/src.git --out /home/runner/work/_temp/fleet/ansible__ansible/corpus --name ansible --rev 439ded179564fd24b76b811545d57002da06a64e --workers 4",
+     "corpus_bytes": 54327787,
+     "corpus_sha256": "3db110777263a0bd0939fb09151d725e6456e61a1ab1de0b8ab8adf2e76adeef",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 5299,
+      "git_conflicted": 129,
+      "lossy_paths": 0,
+      "mainline": 5057,
+      "merge_tree_failed": 0,
+      "merges_total": 5428,
+      "multi_base": 2,
+      "no_base": 3,
+      "octopus_skipped": 0,
+      "records": 5428,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 5299,
+       "git_conflicted": 129,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 995
+     },
+     "extracted_at": "2026-12-10T11:09:41Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "439ded179564fd24b76b811545d57002da06a64e",
+     "repo": "ansible"
+    }
+   },
+   "date": "2026-12-10T11:09:49Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "439ded179564fd24b76b811545d57002da06a64e",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 24.046,
+   "workers": 4
+  },
   "repo": "ansible",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 5428,
-   "records_with_both": 995,
-   "sampled": 995,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 36235,
   "corpus_mb": 164,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 20,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/hashicorp__terraform/src.git --out /home/runner/work/_temp/fleet/hashicorp__terraform/corpus --name terraform --rev ff79b3b490ca06ec4acc0003212f46a0e89c9008 --workers 4",
@@ -1368,12 +1369,12 @@
      "error": 0,
      "time": {
       "calls": 1567,
-      "max_ms": 297.944,
-      "mean_ms": 13.546,
-      "median_ms": 3.906,
-      "p90_ms": 26.541,
-      "p99_ms": 211.211,
-      "total_s": 21.226
+      "max_ms": 278.048,
+      "mean_ms": 13.105,
+      "median_ms": 3.926,
+      "p90_ms": 25.854,
+      "p99_ms": 191.651,
+      "total_s": 20.535
      },
      "timeout": 0,
      "vs_git": {
@@ -1397,12 +1398,12 @@
      "error": 0,
      "time": {
       "calls": 1567,
-      "max_ms": 7.512,
-      "mean_ms": 2.03,
-      "median_ms": 1.758,
-      "p90_ms": 3.162,
-      "p99_ms": 5.774,
-      "total_s": 3.182
+      "max_ms": 8.725,
+      "mean_ms": 1.889,
+      "median_ms": 1.632,
+      "p90_ms": 2.939,
+      "p99_ms": 5.239,
+      "total_s": 2.961
      },
      "timeout": 0,
      "vs_git": {
@@ -1426,12 +1427,12 @@
      "error": 0,
      "time": {
       "calls": 225,
-      "max_ms": 3289.193,
-      "mean_ms": 87.838,
-      "median_ms": 19.091,
-      "p90_ms": 153.933,
-      "p99_ms": 1635.888,
-      "total_s": 19.764
+      "max_ms": 3253.491,
+      "mean_ms": 85.699,
+      "median_ms": 17.506,
+      "p90_ms": 154.515,
+      "p99_ms": 1500.873,
+      "total_s": 19.282
      },
      "timeout": 0,
      "vs_git": {
@@ -1455,12 +1456,12 @@
      "error": 0,
      "time": {
       "calls": 225,
-      "max_ms": 1075.231,
-      "mean_ms": 49.568,
-      "median_ms": 18.689,
-      "p90_ms": 100.883,
-      "p99_ms": 540.153,
-      "total_s": 11.153
+      "max_ms": 1039.379,
+      "mean_ms": 48.858,
+      "median_ms": 18.655,
+      "p90_ms": 100.56,
+      "p99_ms": 536.935,
+      "total_s": 10.993
      },
      "timeout": 0,
      "vs_git": {
@@ -1683,15 +1684,73 @@
    "wall_seconds": 19.981,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/hashicorp__terraform/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/hashicorp__terraform/src.git --name terraform --out /home/runner/work/_temp/fleet/hashicorp__terraform/result/engines.json --checkpoint /home/runner/work/_temp/fleet/hashicorp__terraform/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/hashicorp__terraform/corpus/merges.jsonl",
+    "records": 7104,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/hashicorp__terraform/src.git --out /home/runner/work/_temp/fleet/hashicorp__terraform/corpus --name terraform --rev ff79b3b490ca06ec4acc0003212f46a0e89c9008 --workers 4",
+     "corpus_bytes": 171826233,
+     "corpus_sha256": "9dd065306a1f4c6d86a1bd622959d4b32a2c4e2c6e03389158ce0645d0b9999e",
+     "counts": {
+      "clean_hand_edited": 24,
+      "git_clean": 6986,
+      "git_conflicted": 118,
+      "lossy_paths": 0,
+      "mainline": 6661,
+      "merge_tree_failed": 0,
+      "merges_total": 7104,
+      "multi_base": 3,
+      "no_base": 3,
+      "octopus_skipped": 0,
+      "records": 7104,
+      "with_attributes": {
+       "clean_hand_edited": 24,
+       "differ": 0,
+       "git_clean": 6986,
+       "git_conflicted": 118,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1001
+     },
+     "extracted_at": "2026-12-10T11:06:56Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "ff79b3b490ca06ec4acc0003212f46a0e89c9008",
+     "repo": "terraform"
+    }
+   },
+   "date": "2026-12-10T11:07:04Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "ff79b3b490ca06ec4acc0003212f46a0e89c9008",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 19.404,
+   "workers": 4
+  },
   "repo": "terraform",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 7104,
-   "records_with_both": 1001,
-   "sampled": 1001,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
