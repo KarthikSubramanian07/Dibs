@@ -406,9 +406,9 @@ before any cell that counts.
 |---|---|
 | Model | Sonnet, through headless Claude Code 2.1.341 on the owner's subscription plan (no API key), `--effort high` |
 | Budget | 12 minutes per agent |
-| Build | every cell: harness commit `c7a24cb` (harness version 3), `dibs` sha256 `fa4ed8191304a543...`, `simon` sha256 `3d3e9c542a08d6bc...`, both built from the sources at `faf664b`, which include every product fix listed below. Each row's `build` field records it, and the scorer calls the run invalid if the cells disagree |
-| Cells so far | N=8: three cells per arm (seeds 1, 2 and 3, and seed 4 for `none`, whose seed-3 cell is left out; see below). The N=4 blocks are running in the pre-registered order, and `run2/summary.json` is rewritten after each cell |
-| Order | the pre-registered rotation (seed 1: none, claims, gate, both; seed 2: claims, gate, both, none; seed 3: gate, both, none, claims). In seed 1, gate ran after both, because its first attempt was lost to a full disk; `none` seed 4 ran after seed 3 and the first N=4 cell (below) |
+| Build | every cell: harness commit `c7a24cb` (harness version 3), `dibs` sha256 `fa4ed8191304a543...`, `simon` sha256 `3d3e9c542a08d6bc...`, both built from the sources at `faf664b`, which include every product fix listed below. Each row's `build` field records it, and the scorer calls the run invalid if the cells disagree. The laptop rebooted during the N=4 cells and the binaries were lost with the scratch directory; they were rebuilt from `faf664b` with the same commands and paths, and both came out with the recorded sha256, so the cells after the reboot ran on byte-identical binaries |
+| Cells | 24 counted: three cells per arm at N=8 and three at N=4 (seeds 1, 2 and 3; seed 4 for `none` at both sizes, whose seed-3 cells are left out, see below) |
+| Order | the pre-registered rotation: N=8 seeds 1, 2, 3 (none claims gate both; claims gate both none; gate both none claims), then N=4 seeds 1, 2, 3 (both none claims gate; none claims gate both; claims gate both none). Departures: at N=8 seed 1, gate ran after both, because its first attempt was lost to a full disk; `none` N=8 seed 4 ran after the first N=4 cell, and `none` N=4 seed 4 ran last |
 | Where | one laptop (8 cores, 8 GB RAM), one cell at a time, with other jobs running |
 | Final check | `check.sh` (full) on the final trunk of each cell |
 | Speed | `bench.sh` on the final trunk, 3 pairs, against the lab baseline, with an A/A noise floor |
@@ -505,26 +505,82 @@ trunk passed the full check, no trunk broke, and every trace passed
   them in seed 3). The agents made small changes to a few hot functions on
   a busy laptop, and this bench cannot rank the arms.
 
+## Run 2 results at N=4
+
+### Each cell
+
+| seed | arm | landed | failed landings | spent | wasted: tail + redo | wasted share | $ per landed change | cell wall time | agent wall time, mean (min to max) | blocked | speedup (bench verdict) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | none | 17 | 4 merge conflicts | $2.22 | $0.66 + $0.05 | 32.0% | $0.130 | 380 s | 337 s (258 to 379) | 0 s | 0.944 (no difference) |
+| 1 | claims | 22 | 0 | $2.10 | $0.38 + $0.00 | 17.9% | $0.095 | 516 s | 429 s (370 to 515) | 250 s (8.7%) | 0.994 (no difference) |
+| 1 | gate | 20 | 5 stale | $2.11 | $0.39 + $0.42 | 38.2% | $0.105 | 604 s | 392 s (290 to 603) | 0 s | 1.062 (no difference) |
+| 1 | both | 26 | 2 unclaimed | $2.25 | $0.28 + $0.02 | 13.2% | $0.087 | 593 s | 493 s (400 to 592) | 59 s (2.1%) | 1.022 (no difference) |
+| 2 | none | 13 | 5 merge conflicts | $1.58 | $0.33 + $0.39 | 45.6% | $0.121 | 304 s | 272 s (208 to 303) | 0 s | 1.020 (no difference) |
+| 2 | claims | 20 | 0 | $1.95 | $0.31 + $0.00 | 15.9% | $0.097 | 469 s | 359 s (228 to 468) | 23 s (0.8%) | 0.998 (no difference) |
+| 2 | gate | 12 | 5 stale | $1.63 | $0.40 + $0.27 | 41.4% | $0.135 | 472 s | 387 s (316 to 471) | 0 s | 1.016 (no difference) |
+| 2 | both | 9 | 0 | $1.21 | $0.30 + $0.00 | 24.6% | $0.134 | 576 s | 457 s (377 to 575) | 130 s (4.5%) | 1.150 (no difference) |
+| 3 | none (left out) | 10 | 3 merge conflicts, 1 check failed | $1.63 | $0.31 + $0.39 | 42.6% | $0.163 | 414 s | 271 s (223 to 413) | 0 s | 0.990 (no difference) |
+| 3 | claims | 10 | 0 | $1.29 | $0.35 + $0.00 | 26.9% | $0.129 | 647 s | 496 s (270 to 646) | 308 s (10.7%) | 1.012 (no difference) |
+| 3 | gate | 11 | 4 stale | $1.87 | $0.42 + $0.57 | 52.9% | $0.170 | 402 s | 345 s (259 to 401) | 0 s | 1.016 (no difference) |
+| 3 | both | 16 | 1 unclaimed | $1.96 | $0.35 + $0.11 | 23.6% | $0.122 | 382 s | 329 s (262 to 381) | 104 s (3.6%) | 1.018 (no difference) |
+| 4 | none | 16 | 5 merge conflicts | $2.07 | $0.42 + $0.42 | 40.7% | $0.129 | 405 s | 301 s (198 to 404) | 0 s | 1.011 (no difference) |
+
+### Per arm, mean over the counted cells (range)
+
+| arm | cells (seeds) | wasted share | landed | collisions (conflicts + stale) | $ per landed change | spent | cell wall time | blocked share |
+|---|---|---|---|---|---|---|---|---|
+| none | 3 (1, 2, 4) | **39% (32% to 46%)** | 15.3 (13 to 17) | 4.7 (4 to 5) | $0.127 ($0.121 to $0.130) | $1.95 | 363 s (304 s to 405 s) | 0.0% (0.0% to 0.0%) |
+| claims | 3 (1, 2, 3) | **20% (16% to 27%)** | 17.3 (10 to 22) | 0 (0 to 0) | $0.107 ($0.095 to $0.129) | $1.78 | 544 s (469 s to 647 s) | 6.7% (0.8% to 10.7%) |
+| gate | 3 (1, 2, 3) | **44% (38% to 53%)** | 14.3 (11 to 20) | 4.7 (4 to 5) | $0.137 ($0.105 to $0.170) | $1.87 | 493 s (402 s to 604 s) | 0.0% (0.0% to 0.0%) |
+| both | 3 (1, 2, 3) | **20% (13% to 25%)** | 17 (9 to 26) | 0 (0 to 0) | $0.114 ($0.087 to $0.134) | $1.81 | 517 s (382 s to 593 s) | 3.4% (2.1% to 4.5%) |
+
+### Reading N=4
+
+- **The same pattern as N=8, at a smaller scale.** Wasted share was
+  none 39% against claims 20%, and gate 44% against both 20%; the ranges
+  do not overlap (13% to 27% with claims, 32% to 53% without). With four
+  agents there are fewer collisions (about 5 per cell without claims,
+  against 10 to 14 at N=8), and claims removed all of them.
+- **Cost per landed change is lower with claims at N=4 too**: claims
+  $0.107 against none $0.127, both $0.114 against gate $0.137, with
+  overlapping ranges.
+- **Here claims ran longer.** At N=4 the claims cells took 544 s against
+  none's 363 s, and both took 517 s against gate's 493 s: agents with
+  claims worked longer before the Stop hook let them go. At N=8 the
+  wall times were about equal. Agents waited for claims for 1% to 11% of
+  their budget.
+- **Landings vary a lot between seeds.** claims landed 10 to 22 changes,
+  both 9 to 26; the means (claims 17.3 against none 15.3, both 17 against
+  gate 14.3) are close.
+- **Speed.** No N=4 bench left the noise floor.
+
 ## Run 2 against its pre-registration
 
 The verdict rule asks whether, with the run-1 defects fixed, claims cut
 the spend wasted per landed change: "supported" needs P2 and P3 to hold
 for both pairs at N=8 with at least two cells per arm, and no
 counts-against rule of P1 to P4 to fire. With three counted cells per arm
-at N=8 the scorer gives **supported**.
+at both sizes the scorer gives **supported**, and every one of the seven
+predictions held.
 
-| prediction | at N=8, three cells per arm | verdict |
-|---|---|---|
-| P1 fewer collisions with claims | claims 0.3 against none 10.3; both 0 against gate 13.3 (clear: ranges do not overlap) | inconclusive until N=4 is in |
-| P2 lower wasted share with claims | claims 23% against none 48%; both 22% against gate 48% (clear) | inconclusive until N=4 is in |
-| P3 lower cost per landed change with claims | claims $0.136 against none $0.149; both $0.138 against gate $0.176 (ranges overlap) | held |
-| P4 no fewer landings with claims | claims 28.7 against 23.3; both 23.7 against 22 | held |
-| P5 at least 1.5 landings per agent at N=4 | N=4 not in yet; at N=8 every counted cell averaged 2.0 to 4.3 | inconclusive |
-| P6 no broken trunk in the gated arms | 0 in gate and both | held |
-| P7 blocked share at most 0.20 | claims 8.0%, both 5.7% | held |
+| prediction | N=8 | N=4 | verdict |
+|---|---|---|---|
+| P1 fewer collisions with claims | claims 0.3 against none 10.3; both 0 against gate 13.3 (clear: ranges do not overlap) | claims 0 against none 4.7; both 0 against gate 4.7 (clear) | held |
+| P2 lower wasted share with claims | claims 23% against none 48%; both 22% against gate 48% (clear) | claims 20% against none 39%; both 20% against gate 44% (clear) | held |
+| P3 lower cost per landed change with claims, at N=8 | claims $0.136 against none $0.149; both $0.138 against gate $0.176 (ranges overlap) | | held |
+| P4 no fewer landings with claims, at N=8 | claims 28.7 against 23.3; both 23.7 against 22 | | held |
+| P5 at least 1.5 landings per agent at N=4 | | every counted cell 2.25 to 6.5 | held |
+| P6 no broken trunk in the gated arms | 0 | 0 | held |
+| P7 blocked share at most 0.20 | claims 8.0%, both 5.7% | claims 6.7%, both 3.4% | held |
 
-The full checks, values and rules are in `run2/vs_prereg.json`; the
-summary with means and ranges is `run2/summary.json`.
+"Clear" means the ranges over seeds do not overlap; it is reported and
+does not change a verdict. The full checks, values and rules are in
+`run2/vs_prereg.json`; the summary with means and ranges is
+`run2/summary.json`.
+
+With the two left-out `none` cells counted as well (four cells for `none`
+at each size), `none` wastes 46% at N=8 and 40% at N=4, every prediction
+still holds, and the verdict is the same.
 
 ## Run 2: cells set aside
 
@@ -542,31 +598,45 @@ summary with means and ranges is `run2/summary.json`.
   (other jobs and this cell's eight built worktrees, about 770 MB each)
   about two minutes into the budget, the agents' transcripts could not be
   written and the harness died. It was never exported, and gate seed 1 was
-  rerun after both. The runner now waits for 15 GB free before a cell.
-- **`r2-none-n8-sonnet-s3`** (exported, marked `excluded` in its row and
-  listed under `cells_left_out`): 254 s into the budget, seven of its eight
-  agents were ended together by a SIGTERM that the harness did not send
-  (exit 143; one agent's running `land` was killed too). No other cell lost
-  an agent this way. The pre-registered exclusion rule names memory aborts,
-  usage limits and API errors; this was left out as the same kind of
-  failure outside the arm, and `none` was rerun with the next unused seed
-  (4). Counted anyway, it would put `none` at N=8 at 48% wasted over four
-  cells, and the verdict would be the same.
+  rerun after both. The runner then waited for 15 GB free before each cell.
+- **`r2-gate-n4-sonnet-s2`, first attempt**: the laptop rebooted six
+  minutes into the cell. It was never exported and was rerun, in its
+  place in the order, on the rebuilt, byte-identical binaries.
+- **`r2-none-n8-sonnet-s3` and `r2-none-n4-sonnet-s3`** (exported, marked
+  `excluded` in their rows and listed under `cells_left_out`). In each, one
+  agent (a2 both times) ran `pkill -f check.sh` in the middle of the cell.
+  `pkill -f` matches whole command lines, and every agent's Claude Code
+  process carries its prompt, which names `check.sh`, on its command line,
+  so the command ended the other agents (7 of 8 at N=8, 3 of 4 at N=4,
+  exit 143) and, at N=4, the harness's own check of a landing in
+  progress, which was then recorded as a failed check. The agents share
+  one process table, so one agent could stop the others: a gap in the
+  harness's isolation, not an outcome of coordination. No agent in any
+  other run-2 cell ran `kill`, `pkill` or `killall`. The pre-registered
+  exclusion rule names only memory aborts, usage limits and API errors;
+  leaving these two cells out is a judgement made after the fact, stated
+  here, and `none` was rerun at each size with the next unused seed (4).
+  Counted anyway, they change no verdict (above). These two cells were
+  first described as killed from outside the harness; the transcripts
+  showed the agent's command.
 
 ## Run 2 limits
 
-- **Three cells per arm.** The arms' ranges do not overlap on wasted
-  share, but three cells is still a small sample.
-- **N=4 is still running**, so P1, P2 and P5 cannot yet be judged at N=4.
+- **Three cells per arm at each size.** The arms' ranges do not overlap on
+  wasted share, but three cells is still a small sample.
+- **Agents are not isolated from each other's processes.** One agent's
+  `pkill` ended the others in two cells (above). A later harness should
+  keep the prompt off the command line or run each agent as its own user.
 - **Agents still stop before the budget.** The Stop hook lets an agent go
-  after two idle nudges, and most agents stopped 5 to 8 minutes into 12
+  after two idle nudges, and most agents stopped 4 to 8 minutes into 12
   (198 to 721 s over all counted agents). The cells measure the work agents
   chose to do, not a full 12 minutes of it.
 - **The task is narrow**, as in run 1: most agents went to the same few
   functions in `xdiff/`.
-- **Memory.** The gate seed-1 rerun reached macOS's critical memory
-  pressure (level 4) with 5 GB of swap; no agent was stopped for it and its
-  final check passed.
+- **A busy laptop.** Other jobs ran throughout. The gate N=8 seed-1 rerun
+  reached macOS's critical memory pressure (level 4) with 5 GB of swap; no
+  agent was stopped for it and its final check passed. Between cells the
+  runner waited for normal memory pressure, sometimes for an hour.
 - **Spend is an estimate**: list prices times token counts, not an invoice.
 
 ## What changed between run 1 and run 2, and why

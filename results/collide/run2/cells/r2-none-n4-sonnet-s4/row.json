@@ -1,0 +1,104 @@
+{
+  "run_id": "r2-none-n4-sonnet-s4",
+  "arm": "none",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 4,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 404892,
+  "aborted": null,
+  "harness_version": 3,
+  "conflicts": 5,
+  "rejected_landings": 5,
+  "rejected_by_reason": {
+    "merge_conflict": 5
+  },
+  "failed_attempts": 5,
+  "failed_by_reason": {
+    "merge_conflict": 5
+  },
+  "landings_per_agent": 4.0,
+  "agents_with_unlanded_work_at_end": 0,
+  "micro_usd_wasted_tail": 421216,
+  "micro_usd_wasted_redo": 419867,
+  "micro_usd_per_landed_change": 129137,
+  "hook_totals": {
+    "edit_denials": 0,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 18,
+  "agents_released_by_stop_hook": 4,
+  "trunk_moved_outside_gate": 0,
+  "agent_wall_ms": [
+    403932,
+    347282,
+    198085,
+    254323
+  ],
+  "trunk_broken": 0,
+  "landed_changes": 16,
+  "agents_with_work_on_trunk": 4,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 330,
+    "output_tokens": 62883,
+    "cache_read_tokens": 8423848,
+    "cache_write_tokens": 237724
+  },
+  "tokens_total": 8724785,
+  "tokens_wasted": {},
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 2066185,
+  "micro_usd_wasted": 841083,
+  "wasted_share": 0.4071,
+  "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+  "cost_sources": [
+    "estimated"
+  ],
+  "final_trunk": "4486fdc26ea2c4e5570836f9321ba4363c974aca",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 1.0112,
+  "speedup_ci95": [
+    0.9915,
+    1.0283
+  ],
+  "noise_floor": 1.0083,
+  "noise_floor_ci95": [
+    0.9835,
+    1.0262
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 3,
+  "machine_busy": false,
+  "memory": {
+    "max_pressure": 1,
+    "max_swap_used_mb": 1745.81,
+    "samples": 79
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 178 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed (skipped: claims were not required), green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "build": {
+    "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+    "repo_dirty": false,
+    "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+    "simon_sha256": null
+  },
+  "dir": "cells/r2-none-n4-sonnet-s4"
+}
