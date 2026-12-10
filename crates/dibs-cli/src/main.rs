@@ -79,7 +79,8 @@ enum Command {
     Leave(cmd::team::LeaveArgs),
     /// Who holds what.
     Map(cmd::team::MapArgs),
-    /// Call dibs on entities before changing them.
+    /// Call dibs on entities before changing them (also `dibs claim`).
+    #[command(alias = "claim")]
     Call(cmd::team::CallArgs),
     /// Give dibs back.
     Release(cmd::team::ReleaseArgs),

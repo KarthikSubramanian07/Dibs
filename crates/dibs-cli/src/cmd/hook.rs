@@ -61,7 +61,7 @@ use dibs_core::{Repo, file_entity_id, footprint_of_files};
 use serde_json::{Value, json};
 
 use crate::agent::{self, s};
-use crate::cmd::team::denial_lines;
+use crate::cmd::team::{denial_lines, next_steps};
 
 #[derive(clap::Subcommand)]
 pub enum Hook {
@@ -129,6 +129,8 @@ enum Verdict {
 /// What an edit touches.
 #[derive(Debug, PartialEq)]
 pub struct Touch {
+    /// The top of the worktree the file is in.
+    pub root: PathBuf,
     /// Repository-relative path.
     pub path: String,
     /// Entity ids, in footprint order.
@@ -188,7 +190,7 @@ fn ask(client: &Client, touch: &Touch, auto_claim: bool) -> anyhow::Result<Verdi
         }
     }
     if blocked.is_empty() {
-        return Ok(Verdict::Allow);
+        return Ok(stale_verdict(client, touch)?.unwrap_or(Verdict::Allow));
     }
     // Build the same shape as a claim denial: holders and suggestions.
     let mut holders = Vec::new();
@@ -219,17 +221,40 @@ fn ask(client: &Client, touch: &Touch, auto_claim: bool) -> anyhow::Result<Verdi
 
 fn deny_reason(touch: &Touch, error: &Value) -> String {
     let mut reason = format!(
-        "Edit stopped by dibs: another agent has dibs on what this edit to {} would change.",
+        "Edit stopped by dibs: another agent has dibs on what this edit to {} would change. The edit was not made.",
         touch.path
     );
     for line in denial_lines(error) {
         reason.push_str("\n- ");
         reason.push_str(&line);
     }
+    for line in next_steps(error, &touch.entities, "") {
+        reason.push('\n');
+        reason.push_str(&line);
+    }
     reason.push_str(
-        "\nDo not wait and do not edit around it. Work on a free entity instead (dibs call <entity> -m \"<intent>\"), or come back when the lease runs out.",
+        "\nDo not edit around it (for example from the shell): that change would be asked back.",
     );
     reason
+}
+
+/// The answer for an edit the agent may make but on an old copy: when the
+/// trunk changed one of the touched entities after the worktree last met
+/// it. None when every touched entity is current.
+fn stale_verdict(client: &Client, touch: &Touch) -> anyhow::Result<Option<Verdict>> {
+    let trunk = agent::trunk_commit(client)?;
+    if agent::require_commit(&touch.root, &trunk).is_err() {
+        return Ok(None);
+    }
+    let stale = agent::stale_entities(&touch.root, &trunk, &touch.entities)?;
+    if stale.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(Verdict::Deny(format!(
+        "Edit stopped by dibs: you have dibs on {list}, but your copy is older than the trunk: another agent landed a change to it after your worktree last met the trunk. The edit was not made. Run dibs sync now (it brings the trunk into your worktree and keeps your own changes), read {path} again, and make the edit on the new text.",
+        list = stale.join(", "),
+        path = touch.path
+    ))))
 }
 
 /// Up to five free entities in the same file, coupled ones first.
@@ -325,6 +350,7 @@ pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
         };
         if !entities.is_empty() {
             touches.push(Touch {
+                root: root.to_path_buf(),
                 path: rel,
                 entities,
                 added,
@@ -429,6 +455,7 @@ fn judge(
     let all: Vec<String> = touches.iter().flat_map(|t| t.entities.clone()).collect();
     let paths: Vec<&str> = touches.iter().map(|t| t.path.as_str()).collect();
     let mut contested: Vec<Value> = Vec::new();
+    let mut suggestions: Vec<Value> = Vec::new();
     let mut taken: HashSet<String> = HashSet::new();
     if auto_claim {
         let intent = std::env::var("DIBS_INTENT")
@@ -445,6 +472,10 @@ fn judge(
                 Ok(Claim::Granted(_)) => state.claimed.extend(wanted),
                 Ok(Claim::Denied(body) | Claim::Queued(body)) => {
                     contested = body["error"]["holders"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default();
+                    suggestions = body["error"]["suggestions"]
                         .as_array()
                         .cloned()
                         .unwrap_or_default();
@@ -500,23 +531,61 @@ fn judge(
         }
     }
     if contested.is_empty() && unheld.is_empty() {
-        return Ok(Verdict::Allow);
+        // Everything changed is held by this agent. It may still be an old
+        // copy: the trunk changed it after the worktree last met the trunk.
+        let trunk = agent::trunk_commit(client)?;
+        let Some(root) = touches.first().map(|t| t.root.clone()) else {
+            return Ok(Verdict::Allow);
+        };
+        if agent::require_commit(&root, &trunk).is_err() {
+            return Ok(Verdict::Allow);
+        }
+        let stale = agent::stale_entities(&root, &trunk, &all)?;
+        if stale.is_empty() {
+            return Ok(Verdict::Allow);
+        }
+        return Ok(Verdict::Deny(format!(
+            "dibs: you changed {} on an old copy: another agent landed a change to it after your worktree last met the trunk. Run dibs sync now: it merges the trunk's version into yours. If it reports a conflict, resolve it inside that function, check again, then land.",
+            stale.join(", ")
+        )));
     }
     let mut reason = String::new();
     if !contested.is_empty() {
+        let error = json!({"holders": contested, "suggestions": suggestions});
         reason.push_str(&format!(
-            "dibs: your changes in {} touch code another agent has dibs on.",
+            "dibs: your changes in {} touch code another agent has dibs on, so they cannot land as they are.",
             paths.join(", ")
         ));
-        for line in denial_lines(&json!({"holders": contested, "suggestions": []})) {
+        for line in denial_lines(&error) {
             if line.starts_with("no free entities") {
                 continue;
             }
             reason.push_str("\n- ");
             reason.push_str(&line);
         }
+        let held: Vec<String> = contested
+            .iter()
+            .flat_map(|h| [s(h, "entity").to_string(), s(h, "via").to_string()])
+            .filter(|id| all.contains(id))
+            .collect();
+        let wait_for = if held.is_empty() { all.clone() } else { held };
+        reason.push_str(&format!(
+            "\nNext, pick one:\n  keep your change and wait for it: dibs call {} -m \"<what you changed>\" --wait {}   (granted when the holder lands or its lease runs out; then run dibs sync, which merges their change with yours, check, and land)",
+            wait_for.join(" "),
+            crate::cmd::team::SUGGESTED_WAIT_S
+        ));
+        let free: Vec<&str> = suggestions.iter().filter_map(Value::as_str).collect();
+        match free.first() {
+            Some(first) => reason.push_str(&format!(
+                "\n  or undo your change to those functions (git diff shows it; git checkout -p restores it) and take a free one: dibs call {first} -m \"<intent>\"   (free nearby, best first: {})",
+                free.join(", ")
+            )),
+            None => reason.push_str(
+                "\n  or undo your change to those functions (git diff shows it; git checkout -p restores it) and work on something free (dibs map shows what is held).",
+            ),
+        }
         reason.push_str(
-            "\nUndo your changes to those functions now (git diff shows them; restore them with git checkout -p or an edit), then work on something free. Changes made through the shell are checked after they happen; this will repeat until they are undone.",
+            "\nUntil you hold them or undo the change, this note repeats after each command.",
         );
     }
     if !unheld.is_empty() {
@@ -553,9 +622,9 @@ pub fn touched(call: &Value) -> anyhow::Result<Option<Touch>> {
     let Some((repo_root, rel)) = locate_in_repo(&absolute) else {
         return Ok(None);
     };
-    let _ = repo_root;
     let old = std::fs::read(&absolute).ok();
     let whole_file = |added, removed| Touch {
+        root: repo_root.clone(),
         path: rel.clone(),
         entities: vec![file_entity_id(&rel)],
         added,
@@ -606,6 +675,7 @@ pub fn touched(call: &Value) -> anyhow::Result<Option<Touch>> {
         return Ok(None);
     }
     Ok(Some(Touch {
+        root: repo_root,
         path: rel,
         entities,
         added,

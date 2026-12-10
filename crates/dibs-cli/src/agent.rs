@@ -90,16 +90,29 @@ pub fn s<'a>(v: &'a Value, key: &str) -> &'a str {
 /// have. A short form `name` or `path:name` is looked up in the map and
 /// must match exactly one entity.
 pub fn resolve_entities(client: &Client, args: &[String]) -> anyhow::Result<Vec<String>> {
-    if args.iter().all(|a| a.contains('#')) {
-        return Ok(args.to_vec());
-    }
-    let map = expect_ok(client.map(None)?)?;
-    let entities = map
-        .get("entities")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    args.iter().map(|arg| resolve_one(&entities, arg)).collect()
+    args.iter()
+        .map(|arg| {
+            if arg.contains('#') {
+                return Ok(arg.clone());
+            }
+            // Ask simon for the entities with this name only: the whole map
+            // of a large repository is tens of megabytes.
+            let name = match arg.rsplit_once(':') {
+                Some((p, n)) if !p.is_empty() => n,
+                _ => arg.as_str(),
+            };
+            let map = expect_ok(client.map_query(&dibs_client::MapQuery {
+                name: Some(name),
+                ..Default::default()
+            })?)?;
+            let entities = map
+                .get("entities")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            resolve_one(&entities, arg)
+        })
+        .collect()
 }
 
 fn resolve_one(entities: &[Value], arg: &str) -> anyhow::Result<String> {
@@ -171,6 +184,63 @@ pub fn trunk_commit(client: &Client) -> anyhow::Result<String> {
         bail!("simon did not say which commit the trunk is at");
     }
     Ok(trunk.to_string())
+}
+
+/// The entities among `ids` that the trunk changed after this worktree
+/// last met it: their text at the merge base of `HEAD` and the trunk
+/// differs from their text on the trunk. Editing such an entity edits an
+/// old copy (PROTOCOL section 4): the worktree must be synced first.
+pub fn stale_entities(dir: &Path, trunk: &str, ids: &[String]) -> anyhow::Result<Vec<String>> {
+    let base = git(dir, &["merge-base", "HEAD", trunk])?;
+    if base == trunk {
+        return Ok(Vec::new());
+    }
+    let mut stale = Vec::new();
+    let mut changed_in: std::collections::HashMap<String, Vec<String>> = Default::default();
+    for id in ids {
+        let path = match id.rsplit_once('#') {
+            Some((p, _)) => p.to_string(),
+            None => continue,
+        };
+        if !changed_in.contains_key(&path) {
+            let old = show(dir, &base, &path);
+            let new = show(dir, trunk, &path);
+            let changed: Vec<String> = if old == new {
+                Vec::new()
+            } else {
+                let mut c: Vec<String> =
+                    dibs_core::footprint_of_files(&path, old.as_deref(), new.as_deref())
+                        .into_iter()
+                        .map(|e| e.id)
+                        .collect();
+                // Any change in the file makes a claim on the whole file stale.
+                c.push(dibs_core::file_entity_id(&path));
+                c
+            };
+            changed_in.insert(path.clone(), changed);
+        }
+        if changed_in[&path].contains(id) {
+            stale.push(id.clone());
+        }
+    }
+    Ok(stale)
+}
+
+/// A file at a revision, or None when it does not exist there.
+fn show(dir: &Path, rev: &str, path: &str) -> Option<Vec<u8>> {
+    Command::new("git")
+        .current_dir(dir)
+        .args(["show", &format!("{rev}:{path}")])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| o.stdout)
+}
+
+/// The top of the Git worktree that contains `dir`.
+pub fn worktree_root(dir: &Path) -> anyhow::Result<std::path::PathBuf> {
+    let top = git(dir, &["rev-parse", "--show-toplevel"]).context("not in a Git worktree")?;
+    Ok(std::path::PathBuf::from(top))
 }
 
 /// Make sure a commit is present in the local repository.

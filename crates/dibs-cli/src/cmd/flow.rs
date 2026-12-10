@@ -57,6 +57,15 @@ pub fn sync(args: SyncArgs, json: bool) -> anyhow::Result<ExitCode> {
     Ok(code)
 }
 
+/// Bring the worktree at `dir` up to `trunk` with the entity merge, as
+/// `dibs sync` does. Returns the sync document: `status` is `up_to_date`,
+/// `fast_forward`, `merged` or `conflict`.
+pub fn sync_worktree(dir: &Path, trunk: &str) -> anyhow::Result<Value> {
+    agent::require_commit(dir, trunk)?;
+    let before = git(dir, &["rev-parse", "HEAD"])?;
+    Ok(merge_trunk(dir, trunk, &before, false)?.0)
+}
+
 /// Merge the trunk commit into the current branch, with the entity merge
 /// driver unless `line_merge`. Local changes are stashed and put back.
 fn merge_trunk(
@@ -150,6 +159,9 @@ pub struct LandArgs {
     /// DIBS_LAND_CLAIM=1.
     #[arg(long)]
     claim: bool,
+    /// Do not bring the worktree up to the new trunk after landing.
+    #[arg(long)]
+    no_sync: bool,
 }
 
 pub fn land(args: LandArgs, json: bool) -> anyhow::Result<ExitCode> {
@@ -199,9 +211,33 @@ pub fn land(args: LandArgs, json: bool) -> anyhow::Result<ExitCode> {
     let st = Style::stdout();
     match outcome {
         Land::Landed(body) => {
-            let doc =
-                json!({"landed": true, "commit": commit, "committed": committed, "response": body});
-            output::emit(json, &doc, |out| write_ticket(out, &st, &body))?;
+            // The next change starts from the trunk the landing made, so
+            // that claims granted next are not on an old copy.
+            let synced = if args.no_sync {
+                Value::Null
+            } else {
+                match s(&body, "trunk") {
+                    "" => Value::Null,
+                    trunk => sync_worktree(&dir, trunk)
+                        .unwrap_or_else(|e| json!({"status": "error", "error": format!("{e:#}")})),
+                }
+            };
+            let doc = json!({"landed": true, "commit": commit, "committed": committed, "response": body, "synced": synced});
+            output::emit(json, &doc, |out| {
+                write_ticket(out, &st, &body)?;
+                match s(&synced, "status") {
+                    "" => writeln!(out, "  next: dibs sync before your next change"),
+                    "conflict" | "error" => writeln!(
+                        out,
+                        "  your worktree could not be brought up to the new trunk ({}); run dibs sync",
+                        s(&synced, "status")
+                    ),
+                    _ => writeln!(
+                        out,
+                        "  your worktree is on the new trunk; start the next change"
+                    ),
+                }
+            })?;
             Ok(ExitCode::SUCCESS)
         }
         Land::Rejected(body) => {
@@ -272,8 +308,7 @@ fn write_ticket(out: &mut dyn Write, st: &Style, body: &Value) -> std::io::Resul
     if let Some(micro) = cost["micro_usd"].as_i64().filter(|m| *m > 0) {
         writeln!(out, "  cost ${:.4}", micro as f64 / 1e6)?;
     }
-    writeln!(out, "  {}", st.dim(&format!("hash {}", s(r, "hash"))))?;
-    writeln!(out, "  next: dibs sync before your next change")
+    writeln!(out, "  {}", st.dim(&format!("hash {}", s(r, "hash"))))
 }
 
 fn write_rejection(out: &mut dyn Write, st: &Style, error: &Value) -> std::io::Result<()> {

@@ -3,6 +3,7 @@
 
 use std::io::Write;
 use std::process::ExitCode;
+use std::time::{Duration, Instant};
 
 use anyhow::bail;
 use dibs_client::Claim;
@@ -80,7 +81,13 @@ pub struct MapArgs {
 
 pub fn map(args: MapArgs, json: bool) -> anyhow::Result<ExitCode> {
     let client = agent::client(agent::SHORT);
-    let map = expect_ok(client.map(args.path.as_deref())?)?;
+    // Without --all only the held entities are needed; on a large
+    // repository the whole map is tens of megabytes.
+    let map = expect_ok(client.map_query(&dibs_client::MapQuery {
+        path: args.path.as_deref(),
+        name: None,
+        held: !args.all,
+    })?)?;
     let st = Style::stdout();
     output::emit(json, &map, |out| {
         let trunk = s(&map, "trunk");
@@ -96,11 +103,10 @@ pub fn map(args: MapArgs, json: bool) -> anyhow::Result<ExitCode> {
             .unwrap_or_default();
         writeln!(
             out,
-            "{} {} at {}, {} entities, {} held",
+            "{} {} at {}, {} held",
             st.bold("trunk"),
             s(&map, "branch"),
             &trunk[..trunk.len().min(12)],
-            entities.len(),
             holders.len()
         )?;
         let me = agent::client(agent::SHORT)
@@ -153,27 +159,72 @@ pub struct CallArgs {
     /// What you are going to do with them. Other agents see this.
     #[arg(short = 'm', long = "intent", required = true)]
     intent: String,
-    /// Join the queue if someone else has dibs.
-    #[arg(long)]
-    wait: bool,
-    /// With --wait, hold on this many seconds for the claim to come through.
-    #[arg(long, value_name = "SECONDS")]
+    /// If someone else has dibs, get in line and wait up to SECONDS
+    /// (default 60) to be granted: when the holder lands, releases or its
+    /// lease runs out. Without SECONDS after it, 60.
+    #[arg(long, value_name = "SECONDS", num_args = 0..=1, default_missing_value = "60")]
+    wait: Option<u64>,
+    /// Same as --wait SECONDS (older spelling).
+    #[arg(long, value_name = "SECONDS", hide = true)]
     wait_for: Option<u64>,
+    /// Do not bring the worktree up to the trunk when a granted entity is
+    /// older in the worktree than on the trunk.
+    #[arg(long)]
+    no_sync: bool,
 }
 
+/// The longest single request: simon holds a waiting claim open for at most
+/// half a lease, so a longer wait is several requests in a row.
+const POLL: Duration = Duration::from_secs(50);
+
 pub fn call(args: CallArgs, json: bool) -> anyhow::Result<ExitCode> {
-    let client =
-        agent::client(agent::SHORT + std::time::Duration::from_secs(args.wait_for.unwrap_or(0)));
+    let wait = args.wait.or(args.wait_for);
+    let client = agent::client(agent::SHORT + POLL);
     let ids = agent::resolve_entities(&client, &args.entities)?;
-    let wait_ms = args.wait_for.map(|s| s * 1000);
-    let outcome = match client.claim(&ids, &args.intent, args.wait || wait_ms.is_some(), wait_ms)? {
-        Ok(outcome) => outcome,
-        Err(reply) => return Err(agent::unexpected(&reply)),
+    let started = Instant::now();
+    let deadline = wait.map(|secs| started + Duration::from_secs(secs));
+    let mut outcome = loop {
+        let poll_ms = deadline.map(|d| {
+            d.saturating_duration_since(Instant::now())
+                .min(POLL)
+                .as_millis() as u64
+        });
+        let outcome = match client.claim(&ids, &args.intent, wait.is_some(), poll_ms)? {
+            Ok(outcome) => outcome,
+            Err(reply) => return Err(agent::unexpected(&reply)),
+        };
+        match (&outcome, deadline) {
+            (Claim::Queued(_), Some(d)) if Instant::now() < d => continue,
+            _ => break outcome,
+        }
     };
+    let waited_ms = wait.map(|_| started.elapsed().as_millis() as u64);
+    // A grant names the trunk it is from. If the worktree has an older copy
+    // of a granted entity, editing it now would edit the old copy, which
+    // then conflicts or is rejected as stale: bring the worktree up first.
+    let mut synced = Value::Null;
+    let mut stale: Vec<String> = Vec::new();
+    if let Claim::Granted(body) = &mut outcome {
+        if let Some(ms) = waited_ms {
+            body["waited_ms"] = json!(ms);
+        }
+        let trunk = s(body, "trunk").to_string();
+        let here = std::env::current_dir().ok();
+        let dir = here.and_then(|h| agent::worktree_root(&h).ok());
+        if let Some(dir) =
+            dir.filter(|d| !trunk.is_empty() && agent::require_commit(d, &trunk).is_ok())
+        {
+            stale = agent::stale_entities(&dir, &trunk, &ids).unwrap_or_default();
+            if !stale.is_empty() && !args.no_sync {
+                synced = crate::cmd::flow::sync_worktree(&dir, &trunk)
+                    .unwrap_or_else(|e| json!({"status": "error", "error": format!("{e:#}")}));
+            }
+        }
+    }
     let st = Style::stdout();
     let (doc, code) = match &outcome {
         Claim::Granted(body) => (
-            json!({"outcome": "granted", "response": body}),
+            json!({"outcome": "granted", "response": body, "waited_ms": waited_ms, "stale": stale, "synced": synced}),
             ExitCode::SUCCESS,
         ),
         Claim::Denied(body) => (
@@ -181,26 +232,63 @@ pub fn call(args: CallArgs, json: bool) -> anyhow::Result<ExitCode> {
             ExitCode::from(REFUSED),
         ),
         Claim::Queued(body) => (
-            json!({"outcome": "queued", "response": body}),
+            json!({"outcome": "queued", "response": body, "waited_ms": waited_ms}),
             ExitCode::from(REFUSED),
         ),
     };
     output::emit(json, &doc, |out| match &outcome {
         Claim::Granted(body) => {
             let lease = body.get("lease_ms").and_then(Value::as_i64).unwrap_or(0);
+            let after = match waited_ms {
+                Some(ms) if ms >= 1000 => {
+                    format!(" after {} in line", dibs_client::time::human(ms as i64))
+                }
+                _ => String::new(),
+            };
             writeln!(
                 out,
-                "{} {} for {}, renewed by any request you make",
+                "{} {}{after}, for {}, renewed by any request you make",
                 st.green("dibs"),
                 ids.join(", "),
                 dibs_client::time::human(lease)
             )?;
             let trunk = s(body, "trunk");
-            writeln!(
-                out,
-                "  trunk {}: work from this version (dibs sync if behind)",
-                &trunk[..trunk.len().min(12)]
-            )?;
+            let short = &trunk[..trunk.len().min(12)];
+            match (stale.is_empty(), s(&synced, "status")) {
+                (true, _) => writeln!(out, "  trunk {short}: your copy of these is current")?,
+                (false, "") => writeln!(
+                    out,
+                    "  {} the trunk changed {} since your worktree met it; run dibs sync before you edit",
+                    st.yellow("behind:"),
+                    stale.join(", ")
+                )?,
+                (false, "conflict") => {
+                    writeln!(
+                        out,
+                        "  {} the trunk changed {}; dibs sync stopped on a conflict in:",
+                        st.red("behind:"),
+                        stale.join(", ")
+                    )?;
+                    for f in synced["conflicts"].as_array().into_iter().flatten() {
+                        writeln!(out, "    {}", f.as_str().unwrap_or(""))?;
+                    }
+                    writeln!(out, "  resolve them and git commit, or git merge --abort")?;
+                }
+                (false, "error") => writeln!(
+                    out,
+                    "  {} the trunk changed {}; bringing your worktree up failed ({}); run dibs sync",
+                    st.red("behind:"),
+                    stale.join(", "),
+                    s(&synced, "error")
+                )?,
+                (false, status) => writeln!(
+                    out,
+                    "  {} the trunk changed {} since your worktree met it, so your worktree was brought up to trunk {short} ({}). Read the file again before you edit.",
+                    st.yellow("synced:"),
+                    stale.join(", "),
+                    status.replace('_', " ")
+                )?,
+            }
             for h in body
                 .get("headsup")
                 .and_then(Value::as_array)
@@ -219,12 +307,21 @@ pub fn call(args: CallArgs, json: bool) -> anyhow::Result<ExitCode> {
             }
             Ok(())
         }
-        Claim::Denied(body) => write_denial(out, &st, &body["error"]),
+        Claim::Denied(body) => {
+            write_denial(out, &st, &body["error"])?;
+            for line in next_steps(&body["error"], &ids, &args.intent) {
+                writeln!(out, "  {line}")?;
+            }
+            Ok(())
+        }
         Claim::Queued(body) => {
+            let waited = waited_ms
+                .map(|ms| format!(" after waiting {}", dibs_client::time::human(ms as i64)))
+                .unwrap_or_default();
             writeln!(
                 out,
-                "{} in line at position {}",
-                st.yellow("queued"),
+                "{} in line at position {}{waited}",
+                st.yellow("still waiting:"),
                 body["position"]
             )?;
             for h in body
@@ -241,10 +338,68 @@ pub fn call(args: CallArgs, json: bool) -> anyhow::Result<ExitCode> {
                     lease_left(h.get("expires"))
                 )?;
             }
-            writeln!(out, "  ask again with the same entities to keep your place")
+            writeln!(
+                out,
+                "  ask again with the same entities (dibs call ... --wait) to keep your place, or dibs release them and work elsewhere"
+            )
         }
     })?;
     Ok(code)
+}
+
+/// How long to suggest waiting: long enough for a holder to land, short
+/// enough to fit in one shell command of an agent (two minutes).
+pub const SUGGESTED_WAIT_S: u64 = 100;
+
+/// What to do after a denial, as commands to run: take a free entity, or
+/// wait in line for the contested ones.
+pub fn next_steps(error: &Value, wanted: &[String], intent: &str) -> Vec<String> {
+    let intent = if intent.trim().is_empty() {
+        "<what you will change>"
+    } else {
+        intent
+    };
+    let free: Vec<&str> = error
+        .get("suggestions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let mut taken: Vec<String> = Vec::new();
+    for h in error
+        .get("holders")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        for key in ["entity", "via"] {
+            let id = s(h, key);
+            if !id.is_empty() && wanted.iter().any(|w| w == id) && !taken.iter().any(|t| t == id) {
+                taken.push(id.to_string());
+            }
+        }
+    }
+    if taken.is_empty() {
+        taken = wanted.to_vec();
+    }
+    let mut steps = vec!["next, pick one:".to_string()];
+    if let Some(first) = free.first() {
+        steps.push(format!(
+            "  take a free one instead: dibs call {first} -m \"{intent}\"   (free nearby, best first: {})",
+            free.join(", ")
+        ));
+    } else {
+        steps.push(
+            "  take other free work: dibs map shows what is held; anything not listed is free"
+                .to_string(),
+        );
+    }
+    steps.push(format!(
+        "  or wait for it: dibs call {} -m \"{intent}\" --wait {SUGGESTED_WAIT_S}   (granted when the holder lands or its lease runs out; then run dibs sync to get their change)",
+        taken.join(" ")
+    ));
+    steps
 }
 
 /// The human form of a denial: who has what, why, until when, and where to
@@ -447,6 +602,29 @@ mod tests {
         );
         assert!(lines[0].ends_with("left"));
         assert_eq!(lines[1], "free nearby: a.c#fn:g, a.c#fn:h");
+    }
+
+    #[test]
+    fn next_steps_offer_a_free_entity_and_a_wait() {
+        let err = json!({
+            "holders": [{"entity": "a.c#fn:f", "agent": "ann", "intent": "x", "expires": "2999-01-01T00:00:00Z"}],
+            "suggestions": ["a.c#fn:g", "a.c#fn:h"]
+        });
+        let wanted = vec!["a.c#fn:f".to_string(), "a.c#fn:k".to_string()];
+        let steps = next_steps(&err, &wanted, "speed up f");
+        assert_eq!(steps[0], "next, pick one:");
+        assert!(
+            steps[1].contains("dibs call a.c#fn:g -m \"speed up f\"")
+                && steps[1].contains("a.c#fn:g, a.c#fn:h"),
+            "{steps:?}"
+        );
+        assert!(
+            steps[2].contains("dibs call a.c#fn:f -m \"speed up f\" --wait 100"),
+            "{steps:?}"
+        );
+        let none = next_steps(&json!({"holders": [], "suggestions": []}), &wanted, "");
+        assert!(none[1].contains("dibs map"), "{none:?}");
+        assert!(none[2].contains("dibs call a.c#fn:f a.c#fn:k"), "{none:?}");
     }
 
     #[test]

@@ -277,7 +277,7 @@ fn agents_call_hook_land_sync_and_verify() {
     // simon builds the map's entity index with `dibs index`. When it cannot
     // read the output, the map is empty: claims and the gate still work,
     // but short names, suggestions and heads-ups do not.
-    let indexed = ann.run(&["map"]).json()["entities"]
+    let indexed = ann.run(&["map", "--all"]).json()["entities"]
         .as_array()
         .is_some_and(|e| !e.is_empty());
     if !indexed {
@@ -701,7 +701,9 @@ fn shell_changes_are_checked_after_the_command() {
     assert!(
         reason.contains("ann holds a.c#fn:f")
             && reason.contains("double faster")
-            && reason.contains("Undo"),
+            && reason.contains("dibs call a.c#fn:f -m")
+            && reason.contains("--wait 100")
+            && reason.contains("undo your change"),
         "{reason}"
     );
     // It says so again after the next command, until the change is gone.
@@ -727,4 +729,144 @@ fn shell_changes_are_checked_after_the_command() {
         "{reason}"
     );
     assert_eq!(bob.run(&["who", "a.c#fn:h"]).json()["holder"], Value::Null);
+}
+
+/// Run 1 of the collide experiment: a claim was granted on a function the
+/// trunk had changed since the agent's worktree was made, the agent edited
+/// the old copy and the merge conflicted. A grant now brings the worktree
+/// up, the hooks stop edits on an old copy, and a denial can wait in line.
+#[test]
+fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
+    let Some(bin) = simon_bin() else {
+        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let read = |agent: &Agent| std::fs::read_to_string(agent.dir.join("a.c")).unwrap();
+
+    // ann changes f and lands. Her worktree is brought up to the new trunk.
+    assert_eq!(ann.run(&["call", "a.c#fn:f", "-m", "shift"]).code, 0);
+    ann.replace("helper(x) * 2", "helper(x) << 1");
+    let out = ann.run(&["land", "-m", "Shift"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    let landed = out.json();
+    assert_eq!(landed["synced"]["status"], "fast_forward", "{landed}");
+    let new_trunk = git(&trunk, &["rev-parse", "main"]);
+    assert_eq!(git(&ann.dir, &["rev-parse", "HEAD"]), new_trunk);
+
+    // bob's worktree still has the old f. His grant on f brings it up.
+    let out = bob.run(&["call", "a.c#fn:f", "-m", "rewrite f"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    let doc = out.json();
+    assert_eq!(doc["stale"], json!(["a.c#fn:f"]), "{doc}");
+    assert_eq!(doc["synced"]["status"], "fast_forward", "{doc}");
+    assert_eq!(doc["response"]["trunk"], new_trunk.as_str());
+    assert!(read(&bob).contains("helper(x) << 1"));
+    // The human form says the worktree moved.
+    let human = dibs(
+        &bob.env,
+        &bob.dir,
+        &["call", "a.c#fn:f", "-m", "rewrite f"],
+        None,
+    );
+    assert!(
+        human.stdout.contains("your copy of these is current"),
+        "{}",
+        human.stdout
+    );
+
+    // ann lands g; bob claims g without the sync and then tries to edit it.
+    assert_eq!(ann.run(&["call", "a.c#fn:g", "-m", "minus two"]).code, 0);
+    ann.replace("x - 1", "x - 2");
+    assert_eq!(ann.run(&["land", "-m", "Minus two"]).code, 0);
+    let out = bob.run(&["call", "a.c#fn:g", "-m", "g too", "--no-sync"]);
+    assert_eq!(out.json()["stale"], json!(["a.c#fn:g"]));
+    assert_eq!(out.json()["synced"], Value::Null);
+    let out = bob.hook(&["--auto-claim"], &bob.edit_call("x - 1", "x - 3"));
+    let reason = out.json()["hookSpecificOutput"]["permissionDecisionReason"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        reason.contains("older than the trunk") && reason.contains("dibs sync"),
+        "{reason}"
+    );
+    // After a sync the edit on the new text goes through.
+    assert_eq!(bob.run(&["sync"]).code, 0);
+    let out = bob.hook(&["--auto-claim"], &bob.edit_call("x - 2", "x - 3"));
+    assert!(out.stdout.trim().is_empty(), "{}", out.stdout);
+
+    // The same from the shell: ann lands h, bob changes his old h.
+    assert_eq!(ann.run(&["call", "a.c#fn:h", "-m", "cube"]).code, 0);
+    ann.replace("x * x", "x * x * x");
+    assert_eq!(ann.run(&["land", "-m", "Cube"]).code, 0);
+    assert_eq!(
+        bob.run(&["call", "a.c#fn:h", "-m", "h", "--no-sync"]).code,
+        0
+    );
+    bob.replace("x * x", "x * x + 0");
+    let call = json!({"hook_event_name": "PostToolUse", "cwd": bob.dir, "tool_name": "Bash",
+                      "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
+    let out = dibs(
+        &bob.env,
+        &bob.dir,
+        &["hook", "post-command", "--auto-claim"],
+        Some(&call.to_string()),
+    );
+    let reason = out.json()["reason"].as_str().unwrap().to_string();
+    assert!(
+        reason.contains("old copy") && reason.contains("dibs sync"),
+        "{reason}"
+    );
+
+    // A denial names the commands to run next, and a wait is granted when
+    // the holder lets go.
+    assert_eq!(ann.run(&["call", "a.c#fn:helper", "-m", "inline"]).code, 0);
+    let human = dibs(
+        &bob.env,
+        &bob.dir,
+        &["call", "a.c#fn:helper", "-m", "speed"],
+        None,
+    );
+    assert_eq!(human.code, 1);
+    assert!(
+        human.stdout.contains("next, pick one:")
+            && human
+                .stdout
+                .contains("dibs call a.c#fn:helper -m \"speed\" --wait 100"),
+        "{}",
+        human.stdout
+    );
+    let waiter = {
+        let env = bob.env.clone();
+        let dir = bob.dir.clone();
+        std::thread::spawn(move || {
+            dibs(
+                &env,
+                &dir,
+                &[
+                    "--json",
+                    "call",
+                    "a.c#fn:helper",
+                    "-m",
+                    "speed",
+                    "--wait",
+                    "30",
+                ],
+                None,
+            )
+        })
+    };
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(ann.run(&["release", "a.c#fn:helper"]).code, 0);
+    let out = waiter.join().unwrap();
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    let doc = out.json();
+    assert_eq!(doc["outcome"], "granted");
+    assert!(doc["waited_ms"].as_u64().unwrap() >= 1000, "{doc}");
 }
