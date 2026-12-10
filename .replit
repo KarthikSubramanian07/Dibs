@@ -13,14 +13,14 @@ modules = ["nodejs-24", "go-1.26", "web"]
 run = "bash scripts/replit-build.sh && PORT=8080 bash scripts/replit-run.sh"
 
 # One external port, 80, mapped to 8080, where the server listens on all
-# interfaces. Autoscale allows exactly one exposed port. Both run commands
+# interfaces. One exposed port keeps the mapping simple. Both run commands
 # set PORT=8080 so the listener always matches this mapping.
 [[ports]]
 localPort = 8080
 externalPort = 80
 
 [deployment]
-deploymentTarget = "autoscale"
+deploymentTarget = "gce"
 build = "bash scripts/replit-build.sh"
 run = "PORT=8080 bash scripts/replit-run.sh"
 
