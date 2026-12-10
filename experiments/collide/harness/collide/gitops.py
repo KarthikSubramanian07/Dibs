@@ -11,6 +11,15 @@ from pathlib import Path
 
 HARNESS_IDENTITY = ["-c", "user.name=collide harness", "-c", "user.email=harness@collide.dibs.invalid"]
 
+# The lab's trunk.git carries `* merge=dibs` in info/attributes and simon
+# points merge.dibs.driver at the dibs entity merge. Both are shared by every
+# worktree, so in run 1 the "plain Git" merges of the none and claims arms
+# went through the entity merge too. Run 2 overrides the driver with Git's
+# own line merge wherever an arm is meant to use plain Git.
+LINE_MERGE_DRIVER = "git merge-file -L ours -L base -L theirs %A %O %B"
+LINE_MERGE = ["-c", f"merge.dibs.driver={LINE_MERGE_DRIVER}"]
+LINE_MERGE_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "merge.dibs.driver", "GIT_CONFIG_VALUE_0": LINE_MERGE_DRIVER}
+
 
 def git(cwd: Path, *args: str, check: bool = True, env: dict | None = None) -> subprocess.CompletedProcess:
     full_env = dict(os.environ)
@@ -145,7 +154,7 @@ def plain_merge(lab: Lab, merger: Path, trunk_branch: str, branch: str, check_qu
     files = out(merger, "diff", "--name-only", f"{before}...{branch}").splitlines()
     if not files:
         return MergeResult("no_change", before, before, [])
-    proc = git(merger, *HARNESS_IDENTITY, "merge", "--no-ff", "--no-edit", "-m", f"Merge {branch}", branch, check=False)
+    proc = git(merger, *HARNESS_IDENTITY, *LINE_MERGE, "merge", "--no-ff", "--no-edit", "-m", f"Merge {branch}", branch, check=False)
     if proc.returncode != 0:
         conflicted = out(merger, "diff", "--name-only", "--diff-filter=U").splitlines()
         git(merger, "merge", "--abort", check=False)
@@ -162,3 +171,17 @@ def plain_merge(lab: Lab, merger: Path, trunk_branch: str, branch: str, check_qu
     reverted = out(merger, "rev-parse", "HEAD")
     git(lab.trunk_git, "update-ref", f"refs/heads/{trunk_branch}", reverted, merged)
     return MergeResult("check_failed", before, reverted, files, verdict, reverted_by=reverted)
+
+
+def reapply_after_revert(tree: Path, change_base: str, change_head: str, trunk: str) -> bool:
+    """After the harness reverted an agent's landing, put the agent's
+    worktree on the new trunk with its change back as uncommitted edits, so
+    that it can fix the change and land it again (merging the old commits
+    again would bring nothing: Git counts them as merged already). Returns
+    whether the change applied without conflicts."""
+    patch = git(tree, "diff", "--binary", change_base, change_head).stdout
+    git(tree, "reset", "-q", "--hard", trunk)
+    if not patch.strip():
+        return True
+    proc = subprocess.run(["git", "apply", "--3way", "-"], cwd=tree, input=patch, capture_output=True, text=True)
+    return proc.returncode == 0

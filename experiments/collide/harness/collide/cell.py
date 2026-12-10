@@ -1,26 +1,35 @@
 """Run one cell: one arm, N agents, one model, one time budget, one seed.
 
-Arms:
+Run 2 (HARNESS_VERSION 2). Every agent works in rounds for the whole budget
+and has the same two commands, `land` and `sync`; what is behind them is
+the arm:
 
-- none:   no coordination. Agents work blind. When an agent finishes, its
-          branch is merged into the cell trunk with plain Git, in the order
-          agents finish. A conflict abandons the branch. A clean merge goes
-          onto the trunk and the check runs; a failing check is reverted.
-- claims: simon keeps claims and every edit goes through the dibs PreToolUse
-          hook (with --auto-claim). No gate: branches are merged at the end
-          with plain Git exactly as in `none`.
-- gate:   no claims. Agents land through simon's gate (`dibs land`), which
-          checks every landing on the merged tree before the trunk moves.
-- both:   claims with the hook, and landing through the gate.
+- none:   no coordination. `land` asks the harness to merge the agent's
+          branch into the cell trunk with Git's own line merge. A conflict
+          turns the landing down; a clean merge moves the trunk and then the
+          quick check runs on it; a failing check is reverted and the change
+          goes back to the agent as uncommitted edits. `sync` is `git merge`
+          of the trunk, line merge.
+- claims: simon keeps claims and every edit goes through the dibs hooks.
+          `land` is the same plain Git landing as in none, which also gives
+          back the agent's claims; `sync` is `dibs sync`.
+- gate:   no claims. `land` is `dibs land` through simon's gate, which checks
+          every landing on the merged tree before the trunk moves; `sync`
+          is `dibs sync`.
+- both:   claims with the hooks, and `dibs land` through the gate.
+
+A Stop hook (collide/stophook.py) sends an agent that ends its turn with
+more than a minute left back to work, with the same words in every arm. At
+the budget the agent is stopped; nothing is landed for it afterwards.
 
 Each cell gets its own trunk branch `cell/<run-id>` in the lab, started at
-the lab baseline, so cells never see each other's work.
-
-An agent's spend is "wasted" when none of its changes reached the trunk.
+the lab baseline, so cells never see each other's work. Spend is accounted
+per landing and wasted spend as in collide/ledger.py.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -36,13 +45,18 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from collide import events, gitops, prices, prompt
-from collide.stream import Meter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from collide import events, gitops, ledger, prices, prompt
+from collide.stream import Meter, keep_on_disk
 
 ARMS = ("none", "claims", "gate", "both")
 # PROTOCOL section 8: the ablation each arm is, in simon's words.
 ABLATION = {"none": "no-claims,no-gate", "claims": "no-gate", "gate": "no-claims", "both": "none"}
 HERE = Path(__file__).resolve().parent
+HARNESS_VERSION = 2
+# Requests that had nothing to land are not landing attempts.
+NOT_ATTEMPTS = {"nothing_to_land", "error", "out_of_time"}
 REPO = HERE.parents[3]
 
 
@@ -62,7 +76,7 @@ class Config:
     claude: str = "claude"
     dry_run: bool = False
     check: str = "quick"  # quick | full | none
-    bench_runs: int = 5  # 0 skips the bench
+    bench_runs: int = 3  # 0 skips the bench
     final_check: bool = True
     keep_worktrees: bool = False
     cost_every_s: float = 15.0
@@ -72,6 +86,8 @@ class Config:
     max_usd_per_agent: float | None = None
     critical_memory_s: float = 30.0
     effort: str = "high"
+    stop_hook: bool = True
+    drain_s: float = 600.0  # how long to wait for landings in flight at the end
     command: list[str] = field(default_factory=list)
 
 
@@ -90,6 +106,9 @@ class Agent:
     exit_code: int | None = None
     outcome: dict = field(default_factory=dict)
     left: bool = False
+    deadline: float = 0.0
+    series: list = field(default_factory=list)  # (epoch seconds, estimated micro-dollars)
+    pump: threading.Thread | None = None
 
 
 class Simon:
@@ -142,6 +161,55 @@ class Simon:
                 self.proc.kill()
                 self.proc.wait()
         self.log.close()
+
+
+class LandServer:
+    """The landing service behind `land` in the arms without a gate: one
+    POST /land per landing, answered when the landing is done."""
+
+    def __init__(self, cell: "Cell"):
+        self.cell = cell
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802 (http.server naming)
+                if self.path != "/land":
+                    self.send_error(404)
+                    return
+                try:
+                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+                except json.JSONDecodeError:
+                    body = {}
+                a = outer.cell.agent_named(str(body.get("agent", "")))
+                if a is None or not str(body.get("message", "")).strip():
+                    doc, code = {"landed": False, "reason": "error", "text": "land: unknown agent or empty message"}, 400
+                else:
+                    doc, code = outer.cell.plain_land(a, str(body["message"]).strip()), 200
+                data = json.dumps(doc).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True, name="land-server")
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def sha256(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
 
 
 def free_port() -> int:
@@ -218,8 +286,9 @@ class Cell:
             a.tree = self.lab.new_worktree(wt_name, self.trunk_branch, wt_log)
             a.branch = f"agent/{wt_name}"
         if not self.gate_on:
-            self.say("worktree for the plain Git merges")
+            self.say("worktree for the plain Git landings")
             self.merger = self.lab.new_worktree(f"{cfg.run_id}-merge", self.trunk_branch, wt_log)
+            self.land_server = LandServer(self)
 
         if self.uses_simon:
             flags_known = simon_flags(cfg.simon)
@@ -243,12 +312,39 @@ class Cell:
                 if status != 200:
                     raise RuntimeError(f"join {a.name}: {status} {body}")
                 a.token = body["token"]
+        self.write_commands()
+
+    def write_commands(self) -> None:
+        """The `land` and `sync` commands every agent has, in a directory put
+        first on its PATH."""
+        self.bin = self.out / "bin"
+        self.bin.mkdir(parents=True, exist_ok=True)
+        dibs = shlex.quote(str(self.cfg.dibs))
+        if self.gate_on:
+            land = f'exec {dibs} land "$@"\n'
+        else:
+            land = f'exec python3 -I {shlex.quote(str(HERE / "landclient.py"))} "$@"\n'
+        if self.cfg.arm == "none":
+            sync = (
+                f'git -c merge.dibs.driver={shlex.quote(gitops.LINE_MERGE_DRIVER)} merge --no-edit --autostash '
+                f'-m "Sync with trunk" "refs/heads/{self.trunk_branch}" && exit 0\n'
+                'echo "sync: the trunk conflicts with your worktree in the files above. Resolve the conflicts '
+                '(keep both changes where you can), remove the markers, then git add the files and git commit. '
+                'Check again before you land." >&2\n'
+                'exit 1\n'
+            )
+        else:
+            sync = f'exec {dibs} sync "$@"\n'
+        for name, body in (("land", land), ("sync", sync)):
+            path = self.bin / name
+            path.write_text("#!/bin/sh\n" + body)
+            path.chmod(0o755)
 
     # --- agents ------------------------------------------------------------
 
     def agent_env(self, a: Agent) -> dict:
         env = dict(os.environ)
-        env["PATH"] = f"{self.cfg.dibs.parent}{os.pathsep}{env.get('PATH', '')}"
+        env["PATH"] = f"{self.bin}{os.pathsep}{self.cfg.dibs.parent}{os.pathsep}{env.get('PATH', '')}"
         env["DIBS_BIN"] = str(self.cfg.dibs)
         # Agents commit as themselves, not as whoever owns the machine.
         env.update({"GIT_AUTHOR_NAME": a.name, "GIT_COMMITTER_NAME": a.name,
@@ -260,8 +356,15 @@ class Cell:
             for k in ("DIBS_URL", "DIBS_AGENT", "DIBS_TOKEN"):
                 env.pop(k, None)
             env["DIBS_AGENT"] = a.name  # only a name, for the fake agent's messages
+        if self.cfg.arm == "none":
+            # Git's own line merge for any merge the agent runs itself.
+            env.update(gitops.LINE_MERGE_ENV)
         if self.cfg.arm == "gate" and self.emulations:
             env["DIBS_LAND_CLAIM"] = "1"
+        env.update({"COLLIDE_AGENT": a.name, "COLLIDE_DEADLINE": f"{a.deadline:.0f}",
+                    "COLLIDE_TRUNK": f"refs/heads/{self.trunk_branch}"})
+        if getattr(self, "land_server", None):
+            env["COLLIDE_URL"] = self.land_server.url
         # Agents must not attach to the Claude Code session that started the
         # harness (its session id, messaging socket and so on), and must run
         # on the signed-in plan, never on an API key from the environment.
@@ -275,6 +378,9 @@ class Cell:
     def hook_command(self) -> str:
         return f"{shlex.quote(str(self.cfg.dibs))} hook pre-edit --auto-claim" if self.claims_on else ""
 
+    def stop_hook_command(self) -> str:
+        return f"python3 -I {shlex.quote(str(HERE / 'stophook.py'))}"
+
     def agent_command(self, a: Agent, adir: Path) -> list[str]:
         cfg = self.cfg
         if cfg.dry_run:
@@ -283,33 +389,33 @@ class Cell:
                    "--breaker", str(cfg.breaker), "--pace", str(cfg.pace)]
             if self.claims_on:
                 cmd += ["--hook", self.hook_command()]
-            if self.gate_on:
-                cmd.append("--land")
             return cmd
         text = prompt.build(cfg.arm, cfg.agents, max(1, cfg.budget_s // 60), str(cfg.lab_scripts))
         (adir / "prompt.txt").write_text(text)
         # Each agent sees the task and the lab, not the person's own Claude
         # Code setup: no user settings, hooks or MCP servers, and no saved
         # session. (--bare and --safe-mode would also drop the dibs hook.)
-        cmd = [cfg.claude, "-p", text, "--output-format", "stream-json", "--verbose", "--model", cfg.model,
-               "--permission-mode", "bypassPermissions", "--setting-sources", "project,local",
+        # --include-partial-messages: the message_delta events carry each
+        # turn's exact output count, which the cost of a stopped agent needs.
+        cmd = [cfg.claude, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+               "--model", cfg.model, "--permission-mode", "bypassPermissions", "--setting-sources", "project,local",
                "--strict-mcp-config", "--no-session-persistence", "--effort", cfg.effort]
         if cfg.max_usd_per_agent:
             cmd += ["--max-budget-usd", f"{cfg.max_usd_per_agent:g}"]
-        # Every arm: no attribution trailers in the agents' commits and no
-        # auto-memory carried between cells. Arms
-        # with claims: the dibs hook on every edit.
+        # Every arm: no attribution trailers in the agents' commits, no
+        # auto-memory carried between cells, and the Stop hook. Arms with
+        # claims: the dibs hooks on every edit.
         settings: dict = {"includeCoAuthoredBy": False, "attribution": {"commit": "", "pr": ""},
-                          "autoMemoryEnabled": False}
+                          "autoMemoryEnabled": False, "hooks": {}}
+        if cfg.stop_hook:
+            settings["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": self.stop_hook_command()}]}]
         if self.claims_on:
             dibs = shlex.quote(str(self.cfg.dibs))
-            settings["hooks"] = {
-                "PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
-                                "hooks": [{"type": "command", "command": self.hook_command()}]}],
-                # Files changed through the shell are checked after the command.
-                "PostToolUse": [{"matcher": "Bash",
-                                 "hooks": [{"type": "command", "command": f"{dibs} hook post-command --auto-claim"}]}],
-            }
+            settings["hooks"]["PreToolUse"] = [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
+                                                "hooks": [{"type": "command", "command": self.hook_command()}]}]
+            # Files changed through the shell are checked after the command.
+            settings["hooks"]["PostToolUse"] = [{"matcher": "Bash",
+                                                 "hooks": [{"type": "command", "command": f"{dibs} hook post-command --auto-claim"}]}]
         path = adir / "settings.json"
         path.write_text(json.dumps(settings, indent=2))
         cmd += ["--settings", str(path)]
@@ -318,6 +424,8 @@ class Cell:
     def launch(self, a: Agent) -> None:
         adir = self.out / "agents" / a.name
         adir.mkdir(parents=True, exist_ok=True)
+        a.started = time.time()
+        a.deadline = a.started + self.cfg.budget_s
         cmd = self.agent_command(a, adir)
         (adir / "command.json").write_text(json.dumps(cmd, indent=1))
         stream = (adir / "stream.jsonl").open("w")
@@ -325,21 +433,32 @@ class Cell:
         env = self.agent_env(a)
         if self.cfg.dry_run:
             env["PYTHONPATH"] = f"{HERE.parent}{os.pathsep}{env.get('PYTHONPATH', '')}"
-        a.started = time.time()
         a.proc = subprocess.Popen(cmd, cwd=a.tree, env=env, stdout=subprocess.PIPE, stderr=stderr,
                                   stdin=subprocess.DEVNULL, text=True, start_new_session=True)
         if not self.uses_simon:
             self.log.emit("agent.join", a.name, name=a.name, color=a.index, model=self.cfg.model, scripted=self.cfg.dry_run)
+        a.series.append((a.started, 0))
 
         def pump():
+            last = 0
             for line in a.proc.stdout:
-                stream.write(line)
-                stream.flush()
-                a.meter.feed(line)
+                obj = a.meter.feed(line)
+                if keep_on_disk(obj):
+                    stream.write(line)
+                    stream.flush()
+                if not obj or obj.get("type") not in ("stream_event", "assistant", "result"):
+                    continue
+                if obj.get("type") == "stream_event" and (obj.get("event") or {}).get("type") not in ("message_start", "message_delta"):
+                    continue
+                est = a.meter.snapshot().estimated_micro_usd()
+                if est is not None and est != last:
+                    a.series.append((time.time(), est))
+                    last = est
             stream.close()
             stderr.close()
 
-        threading.Thread(target=pump, daemon=True, name=f"pump-{a.name}").start()
+        a.pump = threading.Thread(target=pump, daemon=True, name=f"pump-{a.name}")
+        a.pump.start()
 
     def post_cost(self, a: Agent) -> None:
         c = a.meter.snapshot()
@@ -352,88 +471,95 @@ class Cell:
         elif not self.simon:
             self.log.emit("cost.sample", a.name, **counters, cache_write_tokens=c.cache_write_tokens, source=source)
 
-    # --- finishing an agent ------------------------------------------------
+    # --- plain Git landings (none and claims) ------------------------------
 
-    def finish(self, a: Agent) -> None:
-        """Called once per agent, in the order they finish, one at a time."""
+    def agent_named(self, name: str) -> Agent | None:
+        return next((a for a in self.agents if a.name == name), None)
+
+    def plain_land(self, a: Agent, message: str) -> dict:
+        """One landing through plain Git, for the arms without a gate. Runs
+        under the merge lock, so landings go one at a time, as through the
+        gate."""
+        t0 = time.time()
         with self.merge_lock:
-            self.post_cost(a)
             try:
-                if self.gate_on:
-                    a.outcome = self.final_land(a)
+                if a.killed or a.ended:
+                    # As in simon's gate: a landing still waiting in line
+                    # when its agent is stopped is dropped; one already
+                    # under way finishes.
+                    doc = {"landed": False, "reason": "out_of_time", "text": "Not landed: time is up."}
                 else:
-                    a.outcome = self.final_merge(a)
-            except Exception as e:  # keep the cell going; record what broke
-                a.outcome = {"status": "harness_error", "error": str(e)}
-                self.say(f"{a.name}: harness error {e}")
-            self.say(f"{a.name}: {a.outcome.get('status')}")
-            if self.simon and not a.left:
-                self.post_cost(a)
-                self.simon.request("DELETE", f"/v1/agents/{a.name}", token=a.token)
-                a.left = True
-            elif not self.simon:
-                self.log.emit("agent.leave", a.name, name=a.name)
+                    doc = self._plain_land(a, message)
+            except Exception as e:  # report it to the agent; record it
+                doc = {"landed": False, "reason": "error", "text": f"land failed in the harness: {e}"}
+                self.say(f"{a.name}: land error {e}")
+        doc["ms"] = int((time.time() - t0) * 1000)
+        self.log.emit("land.plain", a.name, landed=doc["landed"], reason=doc.get("reason", ""),
+                      files=doc.get("files", []), message=message[:200], trunk_before=doc.get("trunk_before"),
+                      trunk_after=doc.get("trunk_after"), ms=doc["ms"])
+        self.say(f"{a.name}: land {'ok' if doc['landed'] else doc.get('reason')}")
+        return doc
 
-    def final_merge(self, a: Agent) -> dict:
-        committed = gitops.commit_all(a.tree, a.name, f"Work of {a.name}")
+    def _plain_land(self, a: Agent, message: str) -> dict:
+        unmerged = gitops.out(a.tree, "diff", "--name-only", "--diff-filter=U").splitlines()
+        if unmerged:
+            return {"landed": False, "reason": "unfinished_merge", "files": unmerged,
+                    "text": ("Not landed: your worktree has an unfinished merge with conflicts in "
+                             f"{', '.join(unmerged)}. Resolve them, git add the files and git commit "
+                             "(or give up the merge with git merge --abort), check, and land again.")}
+        gitops.commit_all(a.tree, a.name, message)
+        trunk = self.lab.branch_commit(self.trunk_branch)
+        head = gitops.out(a.tree, "rev-parse", "HEAD")
+        if gitops.git(a.tree, "merge-base", "--is-ancestor", head, trunk, check=False).returncode == 0:
+            return {"landed": False, "reason": "nothing_to_land",
+                    "text": "Nothing to land: everything in your worktree is on the trunk already."}
         quick = None if self.cfg.check == "none" else (self.cfg.check == "quick")
-        res = gitops.plain_merge(self.lab, self.merger, self.trunk_branch, a.branch, quick, self.out / "logs" / f"merge-{a.name}.log")
-        base = {"status": res.status, "committed_leftovers": committed, "files": res.files,
-                "trunk_before": res.trunk_before, "trunk_after": res.trunk_after}
+        res = gitops.plain_merge(self.lab, self.merger, self.trunk_branch, a.branch, quick,
+                                 self.out / "logs" / f"land-{a.name}.log")
+        base = {"files": res.files, "trunk_before": res.trunk_before, "trunk_after": res.trunk_after}
+        if res.status == "no_change":
+            return {**base, "landed": False, "reason": "nothing_to_land",
+                    "text": "Nothing to land: your change makes no difference to the trunk."}
         if res.status == "conflict":
             self.log.emit("merge.conflict", a.name, files=res.files, branch=a.branch, trunk=res.trunk_before)
-        elif res.status == "clean":
+            return {**base, "landed": False, "reason": "merge_conflict",
+                    "text": (f"Not landed: your change conflicts with the trunk in {', '.join(res.files)} "
+                             "(Git line merge). Run sync, resolve the conflicts, check, and land again.")}
+        if res.status == "clean":
             self.log.emit("merge.clean", a.name, files=res.files, branch=a.branch, trunk_after=res.trunk_after)
             self.log.emit("trunk.green", a.name, trunk=res.trunk_after, check=res.check)
-        elif res.status == "check_failed":
-            self.log.emit("merge.clean", a.name, files=res.files, branch=a.branch, trunk_after=res.trunk_before)
-            self.log.emit("trunk.broken", a.name, reason=(res.check or {}).get("reason"), check=res.check)
-            self.log.emit("trunk.green", a.name, trunk=res.trunk_after, reverted=True)
-            base["check"] = res.check
-        return base
+            gitops.git(a.tree, "merge", "-q", "--ff-only", res.trunk_after, check=False)
+            released = self.release_claims(a)
+            text = (f"Landed: your change to {', '.join(res.files)} is on the trunk ({res.trunk_after[:12]}). "
+                    "Your worktree is on the new trunk.")
+            if released:
+                text += f" Your claims were given back: {', '.join(released)}."
+            text += " Start the next round with a different improvement."
+            return {**base, "landed": True, "reason": "landed", "released": released, "text": text}
+        # check_failed: the trunk moved, the check failed, the harness reverted.
+        self.log.emit("merge.clean", a.name, files=res.files, branch=a.branch, trunk_after=res.trunk_before)
+        self.log.emit("trunk.broken", a.name, reason=(res.check or {}).get("reason"), check=res.check)
+        self.log.emit("trunk.green", a.name, trunk=res.trunk_after, reverted=True)
+        change_base = gitops.out(a.tree, "merge-base", head, res.trunk_before)
+        clean = gitops.reapply_after_revert(a.tree, change_base, head, res.trunk_after)
+        why = (res.check or {}).get("reason") or "the check failed"
+        text = (f"Not landed: after your change was merged, the check failed on the trunk ({why}), so it was "
+                "reverted. Your worktree is now on the trunk with your change back as uncommitted edits"
+                + ("" if clean else ", with conflict markers where it no longer applies cleanly")
+                + f". Fix it, run the check, and land again. The check log is {self.out / 'logs' / f'land-{a.name}.log'}.")
+        return {**base, "landed": False, "reason": "check_failed", "check": res.check, "text": text}
 
-    def submitted_commits(self) -> set[str]:
-        evs = events.read(self.out / "simon-data" / "events.jsonl")
-        return {(e.get("data") or {}).get("commit") for e in evs if e.get("type") == "land.submitted"}
-
-    def dibs(self, a: Agent, *args: str, timeout: float = 1800) -> tuple[int, dict]:
-        proc = subprocess.run([str(self.cfg.dibs), "--json", *args], cwd=a.tree, env=self.agent_env(a),
-                              capture_output=True, text=True, timeout=timeout)
-        lines = proc.stdout.strip().splitlines()
-        try:
-            doc = json.loads(lines[-1]) if lines else {}
-        except json.JSONDecodeError:
-            doc = {"raw": proc.stdout[-2000:]}
-        return proc.returncode, doc
-
-    def final_land(self, a: Agent) -> dict:
-        aborted = gitops.abort_unfinished_merge(a.tree)
-        if aborted:
-            self.say(f"{a.name}: left a merge with conflicts in {', '.join(aborted)}; aborted it")
-        trunk = self.lab.branch_commit(self.trunk_branch)
-        ahead = gitops.ahead_of(a.tree, trunk) if not gitops.dirty(a.tree) else 1
-        unlanded = gitops.dirty(a.tree) or (ahead > 0 and gitops.git(a.tree, "merge-base", "--is-ancestor", "HEAD", trunk, check=False).returncode != 0)
-        if not unlanded:
-            return {"status": "nothing_left"}
-        head = gitops.out(a.tree, "rev-parse", "HEAD")
-        if not gitops.dirty(a.tree) and head in self.submitted_commits():
-            # The agent already put this exact commit through the gate and
-            # it was turned away; landing it again would only repeat that.
-            return {"status": "already_rejected", "commit": head}
-        steps = []
-        code, doc = self.dibs(a, "land", "-m", f"Final work of {a.name}")
-        steps.append({"land": doc.get("reason") or ("landed" if code == 0 else doc.get("error"))})
-        if code != 0 and doc.get("reason") in ("stale", "merge_conflict"):
-            scode, sdoc = self.dibs(a, "sync")
-            steps.append({"sync": sdoc.get("status") or sdoc.get("error")})
-            if scode == 0:
-                code, doc = self.dibs(a, "land", "-m", f"Final work of {a.name}, after sync")
-                steps.append({"land": doc.get("reason") or ("landed" if code == 0 else doc.get("error"))})
-            elif sdoc.get("status") == "conflict":
-                self.log.emit("merge.conflict", a.name, stage="final sync", files=sdoc.get("conflicts", []))
-                gitops.git(a.tree, "merge", "--abort", check=False)
-        status = "landed" if code == 0 else f"rejected:{doc.get('reason') or 'error'}"
-        return {"status": status, "steps": steps, "harness_landed": True, "aborted_merge": aborted}
+    def release_claims(self, a: Agent) -> list[str]:
+        """In the claims arm a landing gives back the agent's claims, as the
+        gate does in the arms with one."""
+        if not (self.simon and self.claims_on and a.token):
+            return []
+        status, doc = self.simon.request("GET", "/v1/map?held=1")
+        held = [h.get("entity") for h in (doc or {}).get("holders", []) if h.get("agent") == a.name]
+        if not held:
+            return []
+        status, doc = self.simon.request("DELETE", "/v1/claims", {"entities": held}, token=a.token)
+        return list((doc or {}).get("released") or []) if status == 200 else []
 
     # --- the run ---------------------------------------------------------
 
@@ -449,7 +575,8 @@ class Cell:
                       lease_ms=lease_ms, agents=cfg.agents, model=cfg.model, budget_s=cfg.budget_s,
                       seed=cfg.seed, repo="xdiff lab", trunk=self.lab.baseline_commit(), branch=self.trunk_branch,
                       claims_required=self.claims_on, check_required=self.gate_on, ablation=ABLATION[cfg.arm],
-                      budget_micro_usd=0, run_id=cfg.run_id, dry_run=cfg.dry_run, simulated=cfg.dry_run)
+                      budget_micro_usd=0, run_id=cfg.run_id, dry_run=cfg.dry_run, simulated=cfg.dry_run,
+                      harness_version=HARNESS_VERSION, prompt_version=prompt.PROMPT_VERSION)
         try:
             self.setup()
             run_start = time.time()
@@ -457,12 +584,16 @@ class Cell:
                 self.launch(a)
             self.say(f"{len(self.agents)} agents running, budget {cfg.budget_s}s")
             self.supervise()
+            self.drain()
+            self.end_state()
             wall_ms = int((time.time() - run_start) * 1000)
             final = self.wrap_up()
         finally:
             for a in self.agents:
                 if a.proc and a.proc.poll() is None:
                     os.killpg(a.proc.pid, signal.SIGKILL)
+            if getattr(self, "land_server", None):
+                self.land_server.stop()
             if self.simon:
                 self.simon.stop()
         summary = self.summarize(wall_ms, final)
@@ -487,23 +618,8 @@ class Cell:
         return sample
 
     def supervise(self) -> None:
+        """Wait for every agent to end on its own or at its budget."""
         cfg = self.cfg
-        finisher_q: list[Agent] = []
-        cv = threading.Condition()
-        done_flag = {"stop": False}
-
-        def finisher():
-            while True:
-                with cv:
-                    while not finisher_q and not done_flag["stop"]:
-                        cv.wait()
-                    if not finisher_q and done_flag["stop"]:
-                        return
-                    a = finisher_q.pop(0)
-                self.finish(a)
-
-        worker = threading.Thread(target=finisher, name="finisher")
-        worker.start()
         last_cost = time.time()
         last_mem = 0.0
         critical_since: float | None = None
@@ -519,11 +635,10 @@ class Cell:
                     a.exit_code = code
                     a.ended = now
                     pending.discard(a.name)
-                    with cv:
-                        finisher_q.append(a)
-                        cv.notify()
+                    a.pump.join(timeout=10)
+                    self.say(f"{a.name}: ended ({'stopped at the budget' if a.killed else f'exit {code}'})")
                     continue
-                if now - a.started > cfg.budget_s:
+                if now >= a.deadline:
                     if a.name not in term_sent:
                         self.say(f"{a.name}: time budget reached, stopping it")
                         a.killed = True
@@ -551,15 +666,51 @@ class Cell:
             if now - last_cost >= cfg.cost_every_s:
                 last_cost = now
                 for a in self.agents:
-                    # Keeps the claims of a finished agent alive until its
-                    # merge, since any request from the holder renews them.
                     if not a.left:
                         self.post_cost(a)
             time.sleep(0.25)
-        with cv:
-            done_flag["stop"] = True
-            cv.notify()
-        worker.join()
+
+    def drain(self) -> None:
+        """Let landings already in flight when the agents stopped finish, so
+        a landing is never cut in half. Nothing new is landed."""
+        deadline = time.time() + self.cfg.drain_s
+        with self.merge_lock:
+            pass  # a plain landing in progress holds the lock
+        if self.simon:
+            while time.time() < deadline:
+                evs = events.read(self.out / "simon-data" / "events.jsonl")
+                sub = sum(1 for e in evs if e.get("type") == "land.submitted")
+                done = sum(1 for e in evs if e.get("type") in ("land.landed", "land.rejected"))
+                if done >= sub:
+                    break
+                time.sleep(2)
+            else:
+                self.notes.append("a landing was still in flight when the drain timed out")
+        for a in self.agents:
+            self.post_cost(a)
+            if self.simon and not a.left:
+                self.simon.request("DELETE", f"/v1/agents/{a.name}", token=a.token)
+                a.left = True
+            elif not self.simon:
+                self.log.emit("agent.leave", a.name, name=a.name)
+
+    def end_state(self) -> None:
+        """What each agent left that never landed."""
+        trunk = self.lab.branch_commit(self.trunk_branch)
+        for a in self.agents:
+            state: dict = {}
+            try:
+                unmerged = gitops.out(a.tree, "diff", "--name-only", "--diff-filter=U").splitlines()
+                stat = gitops.out(a.tree, "diff", "--shortstat", trunk)
+                head = gitops.out(a.tree, "rev-parse", "HEAD")
+                on_trunk = gitops.git(a.tree, "merge-base", "--is-ancestor", head, trunk, check=False).returncode == 0
+                changed = gitops.out(a.tree, "diff", "--name-only", trunk).splitlines()
+                state = {"unlanded_work": bool(changed) and (gitops.dirty(a.tree) or not on_trunk),
+                         "files_differing_from_trunk": changed, "shortstat": stat, "unfinished_merge": unmerged,
+                         "head_on_trunk": on_trunk}
+            except RuntimeError as e:
+                state = {"error": str(e)}
+            a.outcome = state
 
     def wrap_up(self) -> dict:
         cfg = self.cfg
@@ -580,6 +731,24 @@ class Cell:
 
     # --- results ---------------------------------------------------------
 
+    def attempts(self, merged: list[dict]) -> dict[str, list[ledger.Attempt]]:
+        """Landing attempts per agent: simon's verdicts in the arms with a
+        gate, the harness's plain landings in the others."""
+        out: dict[str, list[ledger.Attempt]] = {a.name: [] for a in self.agents}
+        for e in merged:
+            who = e.get("agent")
+            if who not in out:
+                continue
+            data = e.get("data") or {}
+            t = events.ts_seconds(e.get("ts", ""))
+            if e["type"] == "land.landed":
+                out[who].append(ledger.Attempt(t, True, "landed"))
+            elif e["type"] == "land.rejected":
+                out[who].append(ledger.Attempt(t, False, data.get("reason", "unknown")))
+            elif e["type"] == "land.plain" and data.get("reason") not in NOT_ATTEMPTS:
+                out[who].append(ledger.Attempt(t, bool(data.get("landed")), data.get("reason", "")))
+        return out
+
     def summarize(self, wall_ms: int, final: dict) -> dict:
         harness = events.read(self.out / "harness-events.jsonl")
         simon_ev = events.read(self.out / "simon-data" / "events.jsonl") if self.uses_simon else []
@@ -591,69 +760,94 @@ class Cell:
         def count(t, pred=lambda e: True):
             return sum(1 for e in by_type.get(t, []) if pred(e))
 
-        reached = {e.get("agent") for e in by_type.get("land.landed", [])}
-        reached |= {e.get("agent") for e in by_type.get("merge.clean", [])
-                    if not any(b.get("agent") == e.get("agent") for b in by_type.get("trunk.broken", []))}
-        rejected: dict[str, int] = {}
-        for e in by_type.get("land.rejected", []):
-            r = (e.get("data") or {}).get("reason", "unknown")
-            rejected[r] = rejected.get(r, 0) + 1
+        tries = self.attempts(merged)
+        failed: dict[str, int] = {}
+        for lst in tries.values():
+            for t in lst:
+                if not t.ok:
+                    failed[t.reason] = failed.get(t.reason, 0) + 1
         blocked = blocked_time(merged, {a.name: a for a in self.agents})
 
         per_agent = []
-        wasted_tokens = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
         tot = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
-        spent = wasted = 0
+        spent = wasted = tail = redo = 0
+        per_landing: list[int] = []
         sources = set()
         for a in self.agents:
             c = a.meter.snapshot()
             micro, source = c.micro_usd()
             sources.add(source)
-            spent += micro
-            ok = a.name in reached
-            if not ok:
-                wasted += micro
-                for k in wasted_tokens:
-                    wasted_tokens[k] += getattr(c, k)
+            series = list(a.series)
+            if series and series[-1][1] != micro:
+                series.append((a.ended or time.time(), micro))
+            end = max([a.ended or time.time()] + [t.t for t in tries[a.name]])
+            acct = ledger.account(series, tries[a.name], a.started, end)
+            spent += acct["micro_usd"]
+            wasted += acct["micro_usd_wasted"]
+            tail += acct["micro_usd_wasted_tail"]
+            redo += acct["micro_usd_wasted_redo"]
+            per_landing += acct["micro_usd_per_landing"]
             for k in tot:
                 tot[k] += getattr(c, k)
+            (self.out / "agents" / a.name).mkdir(parents=True, exist_ok=True)
+            (self.out / "agents" / a.name / "cost_series.json").write_text(json.dumps(
+                {"t0": a.started, "series": [[round(t - a.started, 2), m] for t, m in series],
+                 "attempts": [[round(t.t - a.started, 2), t.ok, t.reason] for t in tries[a.name]]}) + "\n")
             per_agent.append({
                 "agent": a.name, "model": c.model, "turns": c.turns, "input_tokens": c.input_tokens,
                 "output_tokens": c.output_tokens, "cache_read_tokens": c.cache_read_tokens,
-                "cache_write_tokens": c.cache_write_tokens, "micro_usd": micro, "cost_source": source,
-                "reached_trunk": ok, "killed_at_budget": a.killed, "exit_code": a.exit_code,
+                "cache_write_tokens": c.cache_write_tokens, "micro_usd": acct["micro_usd"], "cost_source": source,
+                "reported_micro_usd": c.reported_micro_usd, "exact_output_counts": c.exact_output,
+                "landings": acct["landings"], "failed_attempts": acct["failed_attempts"],
+                "micro_usd_wasted": acct["micro_usd_wasted"], "micro_usd_wasted_tail": acct["micro_usd_wasted_tail"],
+                "micro_usd_wasted_redo": acct["micro_usd_wasted_redo"],
+                "micro_usd_per_landing": acct["micro_usd_per_landing"],
+                "killed_at_budget": a.killed, "exit_code": a.exit_code,
                 "wall_ms": int((a.ended - a.started) * 1000) if a.ended else None,
                 "blocked_ms": blocked.get(a.name, {}).get("blocked_ms", 0),
-                "denials": blocked.get(a.name, {}).get("denials", 0), "hook_denials_seen": c.denials,
-                "final": a.outcome, "is_error": c.is_error, "result_text": (c.result_text or "")[:500],
+                "denials": blocked.get(a.name, {}).get("denials", 0),
+                "hook": {"edit_denials": c.denials, "stale_stops": c.stale_stops, "old_copy_blocks": c.old_copy_blocks,
+                         "undo_asks": c.undo_asks},
+                "stop_hook_blocks": c.stop_blocks,
+                "end_state": a.outcome, "is_error": c.is_error, "result_text": (c.result_text or "")[:500],
             })
-        conflicts = count("merge.conflict") + rejected.get("merge_conflict", 0)
+        landed = sum(p["landings"] for p in per_agent)
         bench = final.get("bench") or {}
         return {
             "run_id": self.cfg.run_id, "arm": self.cfg.arm, "agents": self.cfg.agents, "model": self.cfg.model,
             "budget_s": self.cfg.budget_s, "seed": self.cfg.seed, "dry_run": self.cfg.dry_run,
-            "simulated": self.cfg.dry_run,
-            "landed_changes": count("land.landed") + count("merge.clean") - count("trunk.broken"),
-            "agents_with_work_on_trunk": len(reached & {a.name for a in self.agents}),
-            "agents_with_nothing_on_trunk": len({a.name for a in self.agents} - reached),
-            "conflicts": conflicts,
-            "stale_rejections": rejected.get("stale", 0),
-            "check_failures": count("trunk.broken") + rejected.get("check_failed", 0),
-            "rejected_landings": sum(rejected.values()),
-            "rejected_by_reason": rejected,
+            "simulated": self.cfg.dry_run, "harness_version": HARNESS_VERSION, "prompt_version": prompt.PROMPT_VERSION,
+            "landed_changes": landed,
+            "landings_per_agent": round(landed / len(self.agents), 3),
+            "agents_with_work_on_trunk": sum(1 for p in per_agent if p["landings"]),
+            "agents_with_nothing_on_trunk": sum(1 for p in per_agent if not p["landings"]),
+            "agents_with_unlanded_work_at_end": sum(1 for a in self.agents if a.outcome.get("unlanded_work")),
+            "failed_attempts": sum(failed.values()),
+            "failed_by_reason": failed,
+            "conflicts": failed.get("merge_conflict", 0),
+            "stale_rejections": failed.get("stale", 0),
+            "check_failures": failed.get("check_failed", 0),
             "trunk_broken": count("trunk.broken"),
             "claim_denials": count("claim.denied"),
+            "claims_granted": count("claim.granted"),
             "edits_blocked": count("edit.blocked"),
+            "trunk_moved_outside_gate": count("trunk.moved"),
             "blocked_ms_total": sum(v.get("blocked_ms", 0) for v in blocked.values()),
             # simon's own measure: blocked_ms on each claim.granted, so a
             # wait that never ends in a grant is not in it.
             "blocked_ms_simon": sum((e.get("data") or {}).get("blocked_ms", 0) for e in by_type.get("claim.granted", [])),
+            "hook_totals": {k: sum(p["hook"][k] for p in per_agent) for k in ("edit_denials", "stale_stops", "old_copy_blocks", "undo_asks")},
+            "stop_hook_blocks": sum(p["stop_hook_blocks"] for p in per_agent),
             "tokens": tot,
             "micro_usd_spent": spent,
             "micro_usd_wasted": wasted,
+            "micro_usd_wasted_tail": tail,
+            "micro_usd_wasted_redo": redo,
             "wasted_share": round(wasted / spent, 4) if spent else None,
-            "tokens_wasted": wasted_tokens,
+            "micro_usd_per_landed_change": round(spent / landed) if landed else None,
+            "micro_usd_per_landing_segments": per_landing,
             "aborted": self.aborted,
+            "notes": self.notes,
             "memory": {"max_pressure": max((m.get("pressure", 0) for m in self.memory), default=None),
                        "max_swap_used_mb": max((m.get("swap_used_mb", 0) for m in self.memory), default=None),
                        "samples": len(self.memory)},
@@ -690,8 +884,9 @@ class Cell:
             "command": cfg.command, "started": started, "ended": events.now_ts(),
             "repo_commit": gitops.out(REPO, "rev-parse", "HEAD"),
             "repo_dirty": bool(gitops.out(REPO, "status", "--porcelain", "--", "crates", "simon", "experiments/collide")),
-            "dibs": {"path": str(cfg.dibs), "version": version_of([str(cfg.dibs), "--version"])},
-            "simon": {"path": str(cfg.simon), "args": self.simon.args if self.simon else None,
+            "harness_version": HARNESS_VERSION, "prompt_version": prompt.PROMPT_VERSION,
+            "dibs": {"path": str(cfg.dibs), "version": version_of([str(cfg.dibs), "--version"]), "sha256": sha256(cfg.dibs)},
+            "simon": {"path": str(cfg.simon), "sha256": sha256(cfg.simon) if self.uses_simon else None, "args": self.simon.args if self.simon else None,
                       "healthz_at_start": getattr(self, "simon_health", None),
                       "switches": sorted(simon_flags(cfg.simon)) if self.uses_simon else None},
             "claude": None if cfg.dry_run else {"path": cfg.claude, "version": version_of([cfg.claude, "--version"])},
@@ -701,9 +896,14 @@ class Cell:
             "prompt": {"source": "paraphrase of OptimizationBench task git-history-change-summary (optimbench-v1.0.0)",
                        "text": prompt.build(cfg.arm, cfg.agents, max(1, cfg.budget_s // 60), str(cfg.lab_scripts))},
             "hook": self.hook_command() or None,
+            "stop_hook": self.stop_hook_command() if cfg.stop_hook else None,
+            "commands": {name: (self.bin / name).read_text() for name in ("land", "sync")} if getattr(self, "bin", None) else None,
+            "plain_merge": f"merge.dibs.driver={gitops.LINE_MERGE_DRIVER}" if not self.gate_on else None,
             "prices": {"source": prices.PRICE_SOURCE, "assumptions": prices.ASSUMPTIONS,
-                       "used_for": "agents without a reported total_cost_usd only"},
-            "wasted_rule": "an agent's spend is wasted when none of its changes reached the trunk",
+                       "used_for": "every agent: list prices times the exact token counts of its turns"},
+            "wasted_rule": ("spend from an agent's last successful landing (or its start) to its end, plus spend from "
+                            "each failed landing attempt to that agent's next successful landing (or its end); "
+                            "overlaps count once (collide/ledger.py)"),
             "emulations": self.emulations,
             "platform": {"python": sys.version.split()[0], "system": platform.platform(), "machine": platform.machine()},
         }

@@ -4,18 +4,23 @@ It behaves like the real thing in the ways the pipeline cares about, with
 real edits to real files:
 
 - It prints a Claude Code style stream-json transcript (init, assistant
-  turns with usage, tool results, a final result line). The token counts
-  are synthetic and the run is marked simulated everywhere downstream.
-- It picks a function in xdiff/ and adds a comment line at the top of its
-  body. Agents are paired on purpose so that some edit the same function:
-  agents 0 and 1 share a target, 4 and 5 share another, and so on.
+  turns with usage, tool results). The token counts are synthetic and the
+  run is marked simulated everywhere downstream. It never ends on its own:
+  like a run-2 agent it works in rounds until the harness stops it at the
+  budget, so it never writes a result line.
+- Each round it picks a function in xdiff/ and adds a comment line at the
+  top of its body. Agents are paired on purpose so that some edit the same
+  function in the first round: agents 0 and 1 share a target, 4 and 5
+  share another, and so on.
 - In arms with claims, every edit goes through the same PreToolUse hook a
   real agent gets, as the same JSON. A denied edit is reported back as a
-  tool result and the agent moves to its fallback function.
+  tool result and the agent moves to another function.
 - One agent (the "breaker", agent 3 unless told otherwise) writes a line
-  that does not compile, so the check has something to catch.
-- In arms with a gate it lands through `dibs land`, and on a stale or
-  conflicting rejection runs `dibs sync` and lands once more.
+  that does not compile in its first round, so the check has something to
+  catch.
+- It lands with the `land` command on its PATH, as a real agent does. When
+  a landing is turned down it runs `sync` and lands once more; if that
+  fails too it drops the change and starts the next round on the trunk.
 """
 
 from __future__ import annotations
@@ -150,6 +155,11 @@ def dibs_json(dibs: str, tree: Path, *args: str) -> tuple[int, dict]:
     return proc.returncode, doc
 
 
+def run(cmd: list[str], tree: Path) -> tuple[int, str]:
+    proc = subprocess.run(cmd, cwd=tree, capture_output=True, text=True)
+    return proc.returncode, (proc.stdout + proc.stderr).strip()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tree", required=True)
@@ -158,12 +168,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dibs", required=True)
     ap.add_argument("--hook", default="", help="hook command, as in the Claude Code settings")
-    ap.add_argument("--land", action="store_true")
     ap.add_argument("--breaker", type=int, default=3, help="index of the agent that breaks the build, -1 for none")
     ap.add_argument("--pace", type=float, default=1.0, help="seconds per simulated step")
+    ap.add_argument("--rounds", type=int, default=0, help="stop after this many rounds (0: until stopped)")
     args = ap.parse_args(argv)
 
     tree = Path(args.tree)
+    trunk = os.environ.get("COLLIDE_TRUNK", "HEAD")
     rng = random.Random(args.seed * 1000 + args.index)
     t = Transcript(args.model, args.seed * 1000 + args.index)
     t.init(str(tree))
@@ -172,53 +183,54 @@ def main(argv: list[str] | None = None) -> int:
     # The second of a pair starts later, so the first one gets there first.
     time.sleep(args.pace * (1 + (2 if args.index % 4 == 1 else 0) + rng.random()))
 
-    candidates = [target_for(args.index), FALLBACK[args.index % len(FALLBACK)]]
-    edited = None
-    for entity in candidates:
-        marker = f"\t/* {name}: hoist the loop invariant here (dry run, no behavior change) */"
-        if args.index == args.breaker:
-            marker = f"\tint dibs_dry_run_broken = ; /* {name}: deliberately does not compile */"
-        path, old, new = plan_edit(args.dibs, tree, entity, marker)
-        t.turn(f"editing {entity}")
-        ok, reason = hook_allows(args.hook, tree, path, old, new)
-        if not ok:
-            t.tool_result(reason)
-            t.turn("someone else has that function; moving to another one")
-            time.sleep(args.pace * 0.5)
-            continue
-        text = path.read_text()
-        assert old in text, f"{old!r} not in {path}"
-        path.write_text(text.replace(old, new, 1))
-        t.tool_result(f"The file {path} has been updated.")
-        edited = entity
-        break
-
-    time.sleep(args.pace * (1 + 2 * rng.random()))
-    t.turn("ran the quick check (simulated)")
-
-    summary = f"edited {edited}" if edited else "found nothing free to edit"
-    if args.land and edited:
-        code, doc = dibs_json(args.dibs, tree, "land", "-m", f"{name}: {edited.split(':')[-1]} (dry run)")
-        t.tool_result(json.dumps(doc)[:2000])
-        if code != 0 and doc.get("reason") in ("stale", "merge_conflict"):
-            t.turn("rejected as stale; syncing and landing again")
-            scode, sdoc = dibs_json(args.dibs, tree, "sync")
-            t.tool_result(json.dumps(sdoc)[:2000])
-            if scode == 0:
-                code, doc = dibs_json(args.dibs, tree, "land", "-m", f"{name}: retry after sync (dry run)")
-                t.tool_result(json.dumps(doc)[:2000])
-            elif sdoc.get("status") == "conflict":
-                # A model would resolve the conflict; the script gives up
-                # and leaves the tree as it was before the sync.
+    r = 0
+    while not args.rounds or r < args.rounds:
+        if r == 0:
+            candidates = [target_for(args.index), FALLBACK[args.index % len(FALLBACK)]]
+        else:
+            candidates = [FALLBACK[(args.index + 3 * r + k) % len(FALLBACK)] for k in range(3)]
+        edited = None
+        for entity in candidates:
+            marker = f"\t/* {name} round {r}: hoist the loop invariant here (dry run, no behavior change) */"
+            if args.index == args.breaker and r == 0:
+                marker = f"\tint dibs_dry_run_broken = ; /* {name}: deliberately does not compile */"
+            path, old, new = plan_edit(args.dibs, tree, entity, marker)
+            t.turn(f"round {r}: editing {entity}")
+            ok, reason = hook_allows(args.hook, tree, path, old, new)
+            if not ok:
+                t.tool_result(reason)
+                t.turn("someone else has that function; moving to another one")
+                time.sleep(args.pace * 0.5)
+                continue
+            text = path.read_text()
+            if old not in text:
+                continue
+            path.write_text(text.replace(old, new, 1))
+            t.tool_result(f"The file {path} has been updated.")
+            edited = entity
+            break
+        time.sleep(args.pace * (1 + 2 * rng.random()))
+        t.turn("ran the quick check (simulated)")
+        if edited:
+            code, out = run(["land", "-m", f"{name}: {edited.split(':')[-1]} round {r} (dry run)"], tree)
+            t.tool_result(out[-2000:])
+            if code != 0:
+                t.turn("not landed; syncing and landing again")
+                scode, sout = run(["sync"], tree)
+                t.tool_result(sout[-2000:])
+                if scode == 0:
+                    code, out = run(["land", "-m", f"{name}: round {r} again after sync (dry run)"], tree)
+                    t.tool_result(out[-2000:])
+            if code != 0:
+                # A model would fix it; the script drops the change and
+                # starts the next round on the trunk.
                 subprocess.run(["git", "merge", "--abort"], cwd=tree, capture_output=True)
-                t.turn("the sync conflicts with what landed; giving up on this change")
-        summary += "; landed" if code == 0 else f"; not landed ({doc.get('reason', 'error')})"
-    t.turn(summary)
-
-    from collide import prices
-    cost = prices.micro_usd(args.model, t.totals["input_tokens"], t.totals["output_tokens"],
-                            t.totals["cache_read_input_tokens"], t.totals["cache_creation_input_tokens"]) or 0
-    t.result(summary, cost)
+                subprocess.run(["git", "reset", "-q", "--hard", trunk], cwd=tree, capture_output=True)
+                t.turn("dropped that change; starting over on the trunk")
+            else:
+                t.turn(f"landed round {r}")
+        r += 1
+    t.turn("done")
     return 0
 
 

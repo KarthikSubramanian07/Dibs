@@ -38,12 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--dibs", type=Path, help="dibs binary (default target/release/dibs, then target/debug/dibs)")
     run.add_argument("--simon", type=Path, help="simon binary (default simon/simon)")
     run.add_argument("--claude", default="claude", help="Claude Code executable")
-    run.add_argument("--bench-runs", type=int, default=5, help="bench.sh runs on the final trunk, 0 to skip")
+    run.add_argument("--bench-runs", type=int, default=3, help="bench.sh runs on the final trunk, 0 to skip")
     run.add_argument("--no-final-check", action="store_true", help="skip the full check of the final trunk")
     run.add_argument("--keep-worktrees", action="store_true")
     run.add_argument("--effort", default="high", choices=("low", "medium", "high", "xhigh", "max"),
                      help="passed to `claude --effort` (default high)")
     run.add_argument("--max-usd-per-agent", type=float, help="passed to `claude --max-budget-usd` as a spending cap")
+    run.add_argument("--no-stop-hook", action="store_true", help="do not send agents back to work when they stop early")
     run.add_argument("--pace", type=float, default=1.0, help="dry run only: seconds per fake agent step")
     run.add_argument("--breaker", type=int, default=3, help="dry run only: index of the fake agent that breaks the build, -1 for none")
     args = ap.parse_args(argv)
@@ -70,13 +71,15 @@ def main(argv: list[str] | None = None) -> int:
         simon=(simon.resolve() if simon else Path("simon")), claude=args.claude, dry_run=args.dry_run,
         check=args.check, bench_runs=args.bench_runs, final_check=not args.no_final_check,
         keep_worktrees=args.keep_worktrees, max_usd_per_agent=args.max_usd_per_agent, effort=args.effort, pace=args.pace, breaker=args.breaker,
+        stop_hook=not args.no_stop_hook,
         command=["collide", *argv],
     )
     summary = Cell(cfg).run()
-    brief = {k: summary[k] for k in ("run_id", "arm", "agents", "simulated", "landed_changes", "conflicts",
-                                     "rejected_landings", "check_failures", "claim_denials", "edits_blocked",
-                                     "blocked_ms_total", "micro_usd_spent", "micro_usd_wasted", "wall_ms",
-                                     "final_trunk")}
+    brief = {k: summary[k] for k in ("run_id", "arm", "agents", "simulated", "landed_changes", "failed_attempts",
+                                     "failed_by_reason", "claim_denials", "edits_blocked", "blocked_ms_total",
+                                     "micro_usd_spent", "micro_usd_wasted", "wasted_share",
+                                     "micro_usd_per_landed_change", "agents_with_unlanded_work_at_end",
+                                     "wall_ms", "final_trunk")}
     brief["final_check_ok"] = (summary.get("final_check") or {}).get("ok")
     brief["out"] = str(cfg.out_root / run_id)
     print(json.dumps(brief, indent=2))
