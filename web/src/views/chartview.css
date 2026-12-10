@@ -1,0 +1,88 @@
+/* Layout of the seating chart view. */
+
+.chartview {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.6rem var(--gutter) 1.5rem;
+}
+
+.board {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.board__main {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.board__chart {
+  min-width: 0;
+  padding: 0.75rem 0.75rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.board__side {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.ticker {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chartview__about {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+  max-width: 60rem;
+}
+
+/* Wide screens: the whole board fits the window with no scrolling. */
+@media (min-width: 64rem) {
+  .chartview {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 0.6rem;
+  }
+
+  .runbar {
+    flex-wrap: nowrap;
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr) 21.5rem;
+    height: calc(100dvh - var(--bar) - 4.6rem);
+    min-height: 34rem;
+  }
+
+  .board__main {
+    grid-template-rows: minmax(0, 1fr) auto 5.9rem;
+    align-content: stretch;
+    gap: 0.5rem;
+  }
+
+  .board__chart {
+    min-height: 0;
+  }
+
+  .board__side {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.9rem;
+    overflow: hidden;
+  }
+
+  .printer {
+    min-height: 0;
+    overflow: hidden;
+  }
+}

@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 
 import { mapSnapshot, parseEventLog } from '../protocol/decode';
 import { type Timeline, buildTimeline } from '../playback/timeline';
-import { RESULT_FILES, type RunIndex, type RunMeta } from './schema';
+import { RESULT_FILES, type ResultsIndex, type RunIndex, type RunMeta } from './schema';
 
 export type Loaded<T> =
   | { status: 'loading' }
@@ -106,7 +106,16 @@ export function useRunIndex(): Loaded<RunIndex> {
   return useJson<RunIndex>('/data/runs/index.json');
 }
 
-/** URL of a results file by its key in RESULT_FILES. */
-export function resultUrl(name: keyof typeof RESULT_FILES): string {
-  return `/data/results/${RESULT_FILES[name]}`;
+/**
+ * A results file by its key in RESULT_FILES. The file is requested only when
+ * the results index lists it, so a result that has not been produced yet
+ * reads as missing without a failed request.
+ */
+export function useResult<T>(name: keyof typeof RESULT_FILES): Loaded<T> {
+  const index = useJson<ResultsIndex>('/data/results/index.json');
+  const listed = index.status === 'ok' && Array.isArray(index.data.files) && index.data.files.includes(RESULT_FILES[name]);
+  const file = useJson<T>(listed ? `/data/results/${RESULT_FILES[name]}` : null);
+  if (index.status === 'loading') return { status: 'loading' };
+  if (index.status === 'error') return index;
+  return file;
 }

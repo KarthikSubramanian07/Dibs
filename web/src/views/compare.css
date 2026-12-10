@@ -1,0 +1,139 @@
+.compare {
+  max-width: 90rem;
+}
+
+.compare__bar {
+  position: sticky;
+  top: var(--bar);
+  z-index: 5;
+  padding: 0.5rem 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.compare__arms {
+  display: grid;
+  gap: 2rem;
+  padding: 1.25rem 0 1.75rem;
+  min-width: 0;
+}
+
+.arm {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.arm__head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.arm__title {
+  font-size: var(--step-4);
+}
+
+.arm__about {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  max-width: 34rem;
+  min-height: 2.8em;
+}
+
+.arm__chart {
+  min-width: 0;
+  padding: 0.7rem 0.7rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.arm__line {
+  min-height: 2.7em;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+.arm__line b {
+  color: var(--ink);
+}
+
+.compare__score {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.score {
+  width: 100%;
+  max-width: 52rem;
+  border-collapse: collapse;
+}
+
+.score th,
+.score td {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: baseline;
+}
+
+.score thead th {
+  width: 26%;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  border-bottom-color: var(--rule);
+}
+
+.score tbody th {
+  text-align: left;
+  font-weight: 600;
+  padding-right: 1rem;
+}
+
+.score tbody th span {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.score tbody td {
+  text-align: right;
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.score .is-bad {
+  color: var(--bad);
+}
+
+.compare__about {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+@media (min-width: 60rem) {
+  .compare__arms {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .score tbody td {
+    font-size: var(--step-1);
+  }
+
+  .score thead th {
+    font-size: var(--step-0);
+  }
+}

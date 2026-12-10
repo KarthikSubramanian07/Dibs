@@ -186,6 +186,15 @@ export interface ModelData {
   method?: string[];
 }
 
+/**
+ * `results/index.json`: the result files that exist. The build writes it
+ * from the contents of `public/data/results/`, so nobody maintains it by
+ * hand. The site asks for a result only when this list names its file.
+ */
+export interface ResultsIndex {
+  files: string[];
+}
+
 /** File names under `public/data/results/`. */
 export const RESULT_FILES = {
   collisions: 'collisions.json',
