@@ -63,6 +63,13 @@ crash). Run the same command again and it continues after the last complete
 record. The finished file is the same, byte for byte, as an uninterrupted
 run, with any number of workers.
 
+While a run is unfinished the records are in `merges.jsonl.partial`, next to
+a small `merges.jsonl.partial.state` file that names the git version. A
+resume with a different git version is refused, because merge results can
+differ between git releases and one corpus must not mix them. Use `--force`
+to start over. The same applies after changing the extractor itself: the
+records already written are kept as they are, so start over with `--force`.
+
 ## Method
 
 For the revision given (`HEAD` by default) the extractor:

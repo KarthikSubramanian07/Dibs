@@ -49,6 +49,9 @@ func TestRun(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, PartialFile), partial, 0o644); err != nil {
 			t.Fatal(err)
 		}
+		if err := os.WriteFile(filepath.Join(dir, StateFile), []byte(ref.GitVersion+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		got, err := Run(ctx, options(dir))
 		if err != nil {
 			t.Fatal(err)
@@ -62,8 +65,10 @@ func TestRun(t *testing.T) {
 		if got.Counts != ref.Counts || got.CorpusSHA256 != ref.CorpusSHA256 || got.CorpusBytes != ref.CorpusBytes {
 			t.Errorf("summary after resume:\n got %+v %s\nwant %+v %s", got.Counts, got.CorpusSHA256, ref.Counts, ref.CorpusSHA256)
 		}
-		if _, err := os.Stat(filepath.Join(dir, PartialFile)); !os.IsNotExist(err) {
-			t.Errorf("the partial file is still there after a finished run: %v", err)
+		for _, name := range []string{PartialFile, StateFile} {
+			if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+				t.Errorf("%s is still there after a finished run: %v", name, err)
+			}
 		}
 	}
 
@@ -88,6 +93,31 @@ func TestRun(t *testing.T) {
 	})
 	t.Run("resume ignores records past the end of the history", func(t *testing.T) {
 		resume(t, append(bytes.Clone(want), lines[0]...), 20)
+	})
+
+	t.Run("resume refuses records written by another git version", func(t *testing.T) {
+		for name, state := range map[string][]byte{"other version": []byte("git version 0.99\n"), "no state file": nil} {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, PartialFile), bytes.Join(lines[:7], nil), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if state != nil {
+				if err := os.WriteFile(filepath.Join(dir, StateFile), state, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := Run(ctx, options(dir)); err == nil || !strings.Contains(err.Error(), "--force") {
+				t.Errorf("%s: got %v, want a refusal that points to --force", name, err)
+			}
+			opt := options(dir)
+			opt.Force = true
+			if got, err := Run(ctx, opt); err != nil || got.ResumedRecords != 0 {
+				t.Errorf("%s: forced run: %+v, %v", name, got, err)
+			}
+			if data := mustRead(t, filepath.Join(dir, CorpusFile)); !bytes.Equal(data, want) {
+				t.Errorf("%s: forced run produced a different corpus", name)
+			}
+		}
 	})
 
 	t.Run("a cancelled run reports the interruption and can be resumed", func(t *testing.T) {

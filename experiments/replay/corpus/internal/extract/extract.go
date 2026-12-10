@@ -15,6 +15,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/KarthikSubramanian07/Dibs/experiments/replay/corpus/internal/gitx"
@@ -25,6 +26,7 @@ import (
 const (
 	CorpusFile  = "merges.jsonl"
 	PartialFile = "merges.jsonl.partial"
+	StateFile   = "merges.jsonl.partial.state"
 	SummaryFile = "summary.json"
 	WorkDir     = "work.git"
 )
@@ -79,9 +81,10 @@ func run(ctx context.Context, opt Options) (*Summary, error) {
 	}
 	final := filepath.Join(opt.Out, CorpusFile)
 	partial := filepath.Join(opt.Out, PartialFile)
+	statePath := filepath.Join(opt.Out, StateFile)
 	summaryPath := filepath.Join(opt.Out, SummaryFile)
 	if opt.Force {
-		for _, p := range []string{final, partial, summaryPath} {
+		for _, p := range []string{final, partial, statePath, summaryPath} {
 			if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
 				return nil, err
 			}
@@ -123,6 +126,9 @@ func run(ctx context.Context, opt Options) (*Summary, error) {
 		merges = merges[:opt.Limit]
 	}
 
+	if err := checkState(partial, statePath, ws.Version()); err != nil {
+		return nil, err
+	}
 	out, err := openPartial(partial, opt.Name, merges, &counts)
 	if err != nil {
 		return nil, err
@@ -166,6 +172,9 @@ func run(ctx context.Context, opt Options) (*Summary, error) {
 	}
 
 	if err := os.Rename(partial, final); err != nil {
+		return nil, err
+	}
+	if err := os.Remove(statePath); err != nil {
 		return nil, err
 	}
 	summary := &Summary{
@@ -293,6 +302,31 @@ func (w *worker) extract(ctx context.Context, m Merge) (*record.Record, error) {
 	r.Theirs = changes(s.theirs)
 	r.Both = bothChanged(s, conflicts)
 	return r, nil
+}
+
+// checkState guards a resume against the one thing the records themselves
+// cannot show: which git produced them. Merge results can differ between
+// git releases, and a corpus must not mix them. The state file names the
+// git version of the run that started the partial file. A partial file
+// with a missing or different state is refused.
+func checkState(partial, statePath, gitVersion string) error {
+	want := []byte(gitVersion + "\n")
+	info, err := os.Stat(partial)
+	if errors.Is(err, os.ErrNotExist) || (err == nil && info.Size() == 0) {
+		return os.WriteFile(statePath, want, 0o644)
+	}
+	if err != nil {
+		return err
+	}
+	got, err := os.ReadFile(statePath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if !bytes.Equal(got, want) {
+		return fmt.Errorf("%s was started with %q, this run uses %q; pass --force to start over",
+			partial, strings.TrimSpace(string(got)), gitVersion)
+	}
+	return nil
 }
 
 // output appends records to the partial file and keeps a running hash of
