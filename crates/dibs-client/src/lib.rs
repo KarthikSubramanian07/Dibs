@@ -200,7 +200,7 @@ impl Client {
             }
         };
         let status = response.status();
-        let text = response.into_string().map_err(|e| Error::Transport {
+        let text = read_body(response).map_err(|e| Error::Transport {
             url: self.config.url.clone(),
             message: format!("reading the answer: {e}"),
         })?;
@@ -229,7 +229,7 @@ impl Client {
             }
         };
         let status = response.status();
-        let text = response.into_string().map_err(|e| Error::Transport {
+        let text = read_body(response).map_err(|e| Error::Transport {
             url: self.config.url.clone(),
             message: format!("reading the answer: {e}"),
         })?;
@@ -272,10 +272,20 @@ impl Client {
 
     /// `GET /v1/map`, optionally for a path prefix.
     pub fn map(&self, path: Option<&str>) -> Result<Reply, Error> {
-        let query = path
-            .map(|p| format!("?path={}", encode(p)))
-            .unwrap_or_default();
-        self.request("GET", &format!("/v1/map{query}"), None, false)
+        self.map_query(&MapQuery {
+            path,
+            ..MapQuery::default()
+        })
+    }
+
+    /// `GET /v1/map` narrowed by path, name or held entities.
+    pub fn map_query(&self, query: &MapQuery) -> Result<Reply, Error> {
+        self.request(
+            "GET",
+            &format!("/v1/map{}", query.query_string()),
+            None,
+            false,
+        )
     }
 
     /// `GET /v1/who?entity=`.
@@ -368,6 +378,55 @@ impl Client {
     }
 }
 
+/// The largest answer the client reads, in bytes. ureq's `into_string`
+/// stops at 10 MB, and the map of a large repository is bigger than that:
+/// in run 1 of the collide experiment every `dibs call NAME` and `dibs map`
+/// on the Git source tree failed with "response too big". Commands now ask
+/// for the part of the map they need, and a whole map still reads.
+pub const MAX_BODY: u64 = 1 << 30;
+
+fn read_body(response: ureq::Response) -> std::io::Result<String> {
+    use std::io::Read;
+    let mut text = String::new();
+    response
+        .into_reader()
+        .take(MAX_BODY)
+        .read_to_string(&mut text)?;
+    Ok(text)
+}
+
+/// A narrowed map request, `GET /v1/map?path=&name=&held=`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MapQuery<'a> {
+    /// Only entities under this path prefix.
+    pub path: Option<&'a str>,
+    /// Only entities with this name (or a qualified name ending in it).
+    pub name: Option<&'a str>,
+    /// Only entities somebody holds.
+    pub held: bool,
+}
+
+impl MapQuery<'_> {
+    /// The query string, with its `?`, or empty.
+    pub fn query_string(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(p) = self.path {
+            parts.push(format!("path={}", encode(p)));
+        }
+        if let Some(n) = self.name {
+            parts.push(format!("name={}", encode(n)));
+        }
+        if self.held {
+            parts.push("held=1".to_string());
+        }
+        if parts.is_empty() {
+            String::new()
+        } else {
+            format!("?{}", parts.join("&"))
+        }
+    }
+}
+
 /// Percent-encode a query or path value.
 pub fn encode(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
@@ -404,6 +463,47 @@ mod tests {
     fn encode_escapes_entity_ids() {
         assert_eq!(encode("x/a.c#fn:f~2"), "x/a.c%23fn%3Af~2");
         assert_eq!(encode("a b*"), "a%20b%2A");
+    }
+
+    #[test]
+    fn map_queries_build_their_query_string() {
+        assert_eq!(MapQuery::default().query_string(), "");
+        let q = MapQuery {
+            path: Some("xdiff/"),
+            name: Some("xdl_split"),
+            held: true,
+        };
+        assert_eq!(q.query_string(), "?path=xdiff/&name=xdl_split&held=1");
+    }
+
+    #[test]
+    fn answers_larger_than_ten_megabytes_are_read() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let big = format!("{{\"pad\":\"{}\"}}", "x".repeat(12 << 20));
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf);
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                big.len()
+            );
+            stream.write_all(head.as_bytes()).unwrap();
+            stream.write_all(big.as_bytes()).unwrap();
+        });
+        let client = Client::new(
+            Config {
+                url: format!("http://127.0.0.1:{port}"),
+                agent: None,
+                token: None,
+            },
+            Duration::from_secs(30),
+        );
+        let reply = client.health().expect("a 12 MB answer reads");
+        assert_eq!(reply.body["pad"].as_str().map(str::len), Some(12 << 20));
+        server.join().unwrap();
     }
 
     #[test]
