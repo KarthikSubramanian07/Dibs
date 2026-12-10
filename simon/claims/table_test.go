@@ -586,3 +586,30 @@ func TestSuggestions(t *testing.T) {
 		t.Fatalf("no graph: %+v", res)
 	}
 }
+
+func TestRankSuggestionsPutsFunctionsInTheSameFileFirst(t *testing.T) {
+	contested := []string{"xdiff/xutils.c#fn:hash"}
+	near := []string{
+		"negotiator/skipping.c#type:data",
+		"xdiff/xdiff.h#macro:XDF_IGNORE_WHITESPACE",
+		"xdiff/xdiff.h#fn:xdl_diff",
+		"other/far.c#fn:far",
+		"xdiff/xutils.c#var:table",
+		"xdiff/xutils.c#fn:xdl_recmatch",
+		"xdiff/xutils.c#fn:xdl_hash_record",
+	}
+	got := rankSuggestions(contested, near, 5)
+	want := []string{
+		"xdiff/xutils.c#fn:xdl_recmatch",
+		"xdiff/xutils.c#fn:xdl_hash_record",
+		"xdiff/xdiff.h#fn:xdl_diff",
+		"other/far.c#fn:far",
+		"xdiff/xutils.c#var:table",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("ranked %v, want %v", got, want)
+	}
+	if got := rankSuggestions(contested, near[:2], 5); len(got) != 2 {
+		t.Fatalf("fewer than the limit: %v", got)
+	}
+}

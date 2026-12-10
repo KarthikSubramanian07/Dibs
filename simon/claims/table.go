@@ -636,7 +636,59 @@ func (t *Table) suggest(agent string, blockers []Blocker) []string {
 		}
 		return len(t.blockers(agent, []string{id}, len(t.queue))) == 0
 	}
-	return t.graph.Nearby(unique(contested), MaxSuggestions, free)
+	near := t.graph.Nearby(unique(contested), suggestionPool, free)
+	return rankSuggestions(contested, near, MaxSuggestions)
+}
+
+// suggestionPool is how many free entities are gathered, nearest in the
+// coupling graph first, before they are ranked.
+const suggestionPool = 40
+
+// rankSuggestions orders free entities for an agent that was turned away
+// from the contested ones. Work goes to functions and methods, so they come
+// before types, macros and variables; then entities in the same file as a
+// contested one, then in the same directory, then the rest. Within a rank
+// the order of near is kept: nearest in the coupling graph first. Run 1 of
+// the collide experiment showed why: offered "nearby" entities were
+// constants of a header and a type in another part of the repository that
+// only shared a name.
+func rankSuggestions(contested, near []string, limit int) []string {
+	files := map[string]bool{}
+	dirs := map[string]bool{}
+	for _, id := range contested {
+		path := entity.Path(id)
+		files[path] = true
+		dirs[dir(path)] = true
+	}
+	rank := func(id string) int {
+		r := 0
+		if _, kind, _, err := entity.Parse(id); err != nil || (kind != "fn" && kind != "method") {
+			r += 3
+		}
+		switch path := entity.Path(id); {
+		case files[path]:
+		case dirs[dir(path)]:
+			r++
+		default:
+			r += 2
+		}
+		return r
+	}
+	out := append([]string(nil), near...)
+	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out
+}
+
+func dir(path string) string {
+	for i := len(path) - 1; i >= 0; i-- {
+		if path[i] == '/' {
+			return path[:i]
+		}
+	}
+	return ""
 }
 
 // expires is when the agent's lease runs out, for showing to people and
