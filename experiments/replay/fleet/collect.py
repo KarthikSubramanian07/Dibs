@@ -491,7 +491,10 @@ def engines_score(e: dict) -> tuple:
     if not rep.get("engines"):
         return (-1,)
     sel, prog = rep.get("selection") or {}, rep.get("progress") or {}
-    return (sel.get("mode") == "all", bool(prog.get("complete")), prog.get("merges_replayed") or 0)
+    complete = bool(prog.get("complete"))
+    # Every merge beats a seeded sample, and a finished seeded sample beats a run over every merge
+    # that stopped on its time budget (that one covers the oldest merges only).
+    return (sel.get("mode") == "all" and complete, complete, prog.get("merges_replayed") or 0)
 
 
 def collide_score(e: dict) -> tuple:
