@@ -5,9 +5,7 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
-	"io"
 	"net"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +14,7 @@ import (
 	"time"
 
 	"github.com/KarthikSubramanian07/Dibs/maitred/internal/testrepo"
+	"github.com/KarthikSubramanian07/Dibs/maitred/internal/testrig"
 	"github.com/KarthikSubramanian07/Dibs/maitred/receipt"
 )
 
@@ -106,31 +105,11 @@ func (d *daemon) shutdown() {
 
 func (d *daemon) call(method, path, token string, body any) (int, map[string]any) {
 	d.t.Helper()
-	var reader io.Reader
-	if body != nil {
-		data, err := json.Marshal(body)
-		if err != nil {
-			d.t.Fatal(err)
-		}
-		reader = bytes.NewReader(data)
-	}
-	req, err := http.NewRequest(method, d.url+path, reader)
+	a, err := testrig.Call(method, d.url+path, token, body)
 	if err != nil {
 		d.t.Fatal(err)
 	}
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		d.t.Fatal(err)
-	}
-	defer res.Body.Close()
-	var out map[string]any
-	if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
-		d.t.Fatalf("%s %s: %v", method, path, err)
-	}
-	return res.StatusCode, out
+	return a.Status, a.Body
 }
 
 // landAs joins an agent, takes the file and lands a commit that changes it.

@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -49,23 +48,7 @@ func serve(t *testing.T, opts api.Options) *service {
 	return &service{t: t, rig: rig, api: handler, url: server.URL}
 }
 
-// answer is a decoded response.
-type answer struct {
-	status int
-	header http.Header
-	raw    []byte
-	body   map[string]any
-}
-
-// errorCode returns error.code of an error response.
-func (a answer) errorCode() string {
-	return str(a.errorBody()["code"])
-}
-
-func (a answer) errorBody() map[string]any {
-	e, _ := a.body["error"].(map[string]any)
-	return e
-}
+type answer = testrig.Answer
 
 func str(v any) string {
 	s, _ := v.(string)
@@ -74,39 +57,9 @@ func str(v any) string {
 
 func (s *service) call(method, path, token string, body any) answer {
 	s.t.Helper()
-	var reader io.Reader
-	switch b := body.(type) {
-	case nil:
-	case string:
-		reader = strings.NewReader(b)
-	default:
-		data, err := json.Marshal(b)
-		if err != nil {
-			s.t.Fatal(err)
-		}
-		reader = bytes.NewReader(data)
-	}
-	req, err := http.NewRequest(method, s.url+path, reader)
+	a, err := testrig.Call(method, s.url+path, token, body)
 	if err != nil {
 		s.t.Fatal(err)
-	}
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		s.t.Fatal(err)
-	}
-	defer res.Body.Close()
-	raw, err := io.ReadAll(res.Body)
-	if err != nil {
-		s.t.Fatal(err)
-	}
-	a := answer{status: res.StatusCode, header: res.Header, raw: raw}
-	if strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
-		if err := json.Unmarshal(raw, &a.body); err != nil {
-			s.t.Fatalf("%s %s: the body is not a JSON object: %v\n%s", method, path, err, raw)
-		}
 	}
 	return a
 }
@@ -114,8 +67,8 @@ func (s *service) call(method, path, token string, body any) answer {
 // want fails the test unless the answer has the status.
 func (s *service) want(a answer, status int) answer {
 	s.t.Helper()
-	if a.status != status {
-		s.t.Fatalf("status %d, want %d: %s", a.status, status, a.raw)
+	if a.Status != status {
+		s.t.Fatalf("status %d, want %d: %s", a.Status, status, a.Raw)
 	}
 	return a
 }
@@ -123,10 +76,10 @@ func (s *service) want(a answer, status int) answer {
 func (s *service) join(name string) (token string) {
 	s.t.Helper()
 	a := s.want(s.call("POST", "/v1/agents", "", map[string]any{"name": name, "model": "model-" + name}), 200)
-	if a.body["agent"] != name || str(a.body["token"]) == "" {
-		s.t.Fatalf("join: %s", a.raw)
+	if a.Body["agent"] != name || str(a.Body["token"]) == "" {
+		s.t.Fatalf("join: %s", a.Raw)
 	}
-	return str(a.body["token"])
+	return str(a.Body["token"])
 }
 
 func (s *service) claim(token string, wait bool, ids ...string) answer {
@@ -137,32 +90,32 @@ func (s *service) claim(token string, wait bool, ids ...string) answer {
 func TestJoinAndLeave(t *testing.T) {
 	s := serve(t, api.Options{})
 	a := s.want(s.call("POST", "/v1/agents", "", map[string]any{"name": "ann", "model": "m1"}), 200)
-	if a.body["agent"] != "ann" || a.body["color"] != float64(0) || len(str(a.body["token"])) != 64 {
-		t.Fatalf("join: %s", a.raw)
+	if a.Body["agent"] != "ann" || a.Body["color"] != float64(0) || len(str(a.Body["token"])) != 64 {
+		t.Fatalf("join: %s", a.Raw)
 	}
-	ann := str(a.body["token"])
-	if a := s.call("POST", "/v1/agents", "", map[string]any{"name": "ann"}); a.status != 409 || a.errorCode() != "agent_exists" {
-		t.Fatalf("second join: %d %s", a.status, a.raw)
+	ann := str(a.Body["token"])
+	if a := s.call("POST", "/v1/agents", "", map[string]any{"name": "ann"}); a.Status != 409 || a.Code() != "agent_exists" {
+		t.Fatalf("second join: %d %s", a.Status, a.Raw)
 	}
 	// An empty body is a join without a name.
-	if a := s.want(s.call("POST", "/v1/agents", "", nil), 200); a.body["agent"] != "agent-2" {
-		t.Fatalf("anonymous join: %s", a.raw)
+	if a := s.want(s.call("POST", "/v1/agents", "", nil), 200); a.Body["agent"] != "agent-2" {
+		t.Fatalf("anonymous join: %s", a.Raw)
 	}
 	bob := s.join("bob")
 	s.want(s.claim(ann, false, alpha), 200)
 
-	if a := s.call("DELETE", "/v1/agents/ann", "", nil); a.status != 401 || a.errorCode() != "unauthorized" || a.header.Get("WWW-Authenticate") == "" {
-		t.Fatalf("leave without a token: %d %s", a.status, a.raw)
+	if a := s.call("DELETE", "/v1/agents/ann", "", nil); a.Status != 401 || a.Code() != "unauthorized" || a.Header.Get("WWW-Authenticate") == "" {
+		t.Fatalf("leave without a token: %d %s", a.Status, a.Raw)
 	}
-	if a := s.call("DELETE", "/v1/agents/ann", bob, nil); a.status != 403 || a.errorCode() != "forbidden" {
-		t.Fatalf("leave with another agent's token: %d %s", a.status, a.raw)
+	if a := s.call("DELETE", "/v1/agents/ann", bob, nil); a.Status != 403 || a.Code() != "forbidden" {
+		t.Fatalf("leave with another agent's token: %d %s", a.Status, a.Raw)
 	}
 	a = s.want(s.call("DELETE", "/v1/agents/ann", ann, nil), 200)
-	if a.body["left"] != "ann" || len(a.body["released"].([]any)) != 1 {
-		t.Fatalf("leave: %s", a.raw)
+	if a.Body["left"] != "ann" || len(a.Body["released"].([]any)) != 1 {
+		t.Fatalf("leave: %s", a.Raw)
 	}
-	if a := s.claim(ann, false, alpha); a.status != 401 {
-		t.Fatalf("a token of an agent that left: %d %s", a.status, a.raw)
+	if a := s.claim(ann, false, alpha); a.Status != 401 {
+		t.Fatalf("a token of an agent that left: %d %s", a.Status, a.Raw)
 	}
 	s.want(s.claim(bob, false, alpha), 200)
 }
@@ -172,36 +125,36 @@ func TestClaimStatuses(t *testing.T) {
 	ann, bob := s.join("ann"), s.join("bob")
 
 	a := s.want(s.claim(ann, false, alpha), 200)
-	entities := a.body["entities"].([]any)
+	entities := a.Body["entities"].([]any)
 	first := entities[0].(map[string]any)
-	if a.body["granted"] != true || first["id"] != alpha || !strings.HasPrefix(str(first["body_hash"]), "b3:") {
-		t.Fatalf("granted: %s", a.raw)
+	if a.Body["granted"] != true || first["id"] != alpha || !strings.HasPrefix(str(first["body_hash"]), "b3:") {
+		t.Fatalf("granted: %s", a.Raw)
 	}
-	if a.body["trunk"] != s.rig.Repo.Trunk() || a.body["lease_ms"] != float64(testrig.Lease.Milliseconds()) || a.body["headsup"] == nil {
-		t.Fatalf("granted: %s", a.raw)
+	if a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["lease_ms"] != float64(testrig.Lease.Milliseconds()) || a.Body["headsup"] == nil {
+		t.Fatalf("granted: %s", a.Raw)
 	}
-	if _, err := time.Parse(time.RFC3339, str(a.body["expires"])); err != nil {
+	if _, err := time.Parse(time.RFC3339, str(a.Body["expires"])); err != nil {
 		t.Fatalf("expires: %v", err)
 	}
 
 	a = s.want(s.claim(bob, false, alpha), 409)
-	e := a.errorBody()
+	e := a.Error()
 	holder := e["holders"].([]any)[0].(map[string]any)
 	if e["code"] != "claim_denied" || str(e["message"]) == "" || holder["agent"] != "ann" || holder["entity"] != alpha {
-		t.Fatalf("denied: %s", a.raw)
+		t.Fatalf("denied: %s", a.Raw)
 	}
 	if suggestions := e["suggestions"].([]any); len(suggestions) == 0 || len(suggestions) > 5 {
 		t.Fatalf("suggestions: %v", suggestions)
 	}
 
 	a = s.want(s.claim(bob, true, alpha), 202)
-	if a.body["queued"] != true || a.body["position"] != float64(1) || len(a.body["holders"].([]any)) != 1 {
-		t.Fatalf("queued: %s", a.raw)
+	if a.Body["queued"] != true || a.Body["position"] != float64(1) || len(a.Body["holders"].([]any)) != 1 {
+		t.Fatalf("queued: %s", a.Raw)
 	}
 
 	a = s.want(s.call("DELETE", "/v1/claims", ann, map[string]any{"entities": []string{alpha, beta}}), 200)
-	if released := a.body["released"].([]any); len(released) != 1 || released[0] != alpha {
-		t.Fatalf("release: %s", a.raw)
+	if released := a.Body["released"].([]any); len(released) != 1 || released[0] != alpha {
+		t.Fatalf("release: %s", a.Raw)
 	}
 	s.want(s.claim(bob, true, alpha), 200)
 
@@ -211,15 +164,15 @@ func TestClaimStatuses(t *testing.T) {
 		"not JSON":     s.call("POST", "/v1/claims", ann, "{"),
 		"wrong type":   s.call("POST", "/v1/claims", ann, `{"entities":"lib.toy#fn:alpha"}`),
 	} {
-		if a.status != 400 || a.errorCode() != "bad_request" {
-			t.Errorf("%s: %d %s", name, a.status, a.raw)
+		if a.Status != 400 || a.Code() != "bad_request" {
+			t.Errorf("%s: %d %s", name, a.Status, a.Raw)
 		}
 	}
-	if a := s.call("POST", "/v1/claims", ann, strings.Repeat(" ", 2<<20)); a.status != 413 {
-		t.Errorf("a body of 2 MiB: %d %s", a.status, a.raw)
+	if a := s.call("POST", "/v1/claims", ann, strings.Repeat(" ", 2<<20)); a.Status != 413 {
+		t.Errorf("a body of 2 MiB: %d %s", a.Status, a.Raw)
 	}
-	if a := s.call("POST", "/v1/claims", "", nil); a.status != 401 {
-		t.Errorf("claim without a token: %d", a.status)
+	if a := s.call("POST", "/v1/claims", "", nil); a.Status != 401 {
+		t.Errorf("claim without a token: %d", a.Status)
 	}
 }
 
@@ -238,8 +191,8 @@ func TestLongPollClaim(t *testing.T) {
 	s.want(s.call("DELETE", "/v1/claims", ann, map[string]any{"entities": []string{alpha}}), 200)
 	select {
 	case a := <-done:
-		if a.status != 200 || a.body["granted"] != true {
-			t.Fatalf("the waiting claim: %d %s", a.status, a.raw)
+		if a.Status != 200 || a.Body["granted"] != true {
+			t.Fatalf("the waiting claim: %d %s", a.Status, a.Raw)
 		}
 	case <-time.After(30 * time.Second):
 		t.Fatal("the waiting claim did not return after the release")
@@ -255,8 +208,8 @@ func TestLongPollClaim(t *testing.T) {
 	s.api.Close()
 	select {
 	case a := <-done:
-		if a.status != 202 {
-			t.Fatalf("a wait cut short by shutdown: %d %s", a.status, a.raw)
+		if a.Status != 202 {
+			t.Fatalf("a wait cut short by shutdown: %d %s", a.Status, a.Raw)
 		}
 	case <-time.After(30 * time.Second):
 		t.Fatal("the waiting claim outlived the server")
@@ -269,14 +222,14 @@ func TestMapWhoEditsCost(t *testing.T) {
 	s.want(s.claim(ann, false, alpha), 200)
 
 	a := s.want(s.call("GET", "/v1/map", "", nil), 200)
-	if a.header.Get("Access-Control-Allow-Origin") != "*" {
+	if a.Header.Get("Access-Control-Allow-Origin") != "*" {
 		t.Fatal("GET /v1/map does not allow other origins")
 	}
-	if a.body["trunk"] != s.rig.Repo.Trunk() || a.body["branch"] != "main" {
-		t.Fatalf("map: %s", a.raw)
+	if a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["branch"] != "main" {
+		t.Fatalf("map: %s", a.Raw)
 	}
 	held := 0
-	for _, raw := range a.body["entities"].([]any) {
+	for _, raw := range a.Body["entities"].([]any) {
 		e := raw.(map[string]any)
 		for _, member := range []string{"id", "path", "kind", "name", "start_line", "end_line", "sig_hash", "body_hash", "refs", "holder"} {
 			if _, ok := e[member]; !ok {
@@ -290,42 +243,42 @@ func TestMapWhoEditsCost(t *testing.T) {
 			}
 		}
 	}
-	if held != 1 || len(a.body["edges"].([]any)) != 2 || len(a.body["claims"].([]any)) != 1 || len(a.body["agents"].([]any)) != 2 {
-		t.Fatalf("map: %s", a.raw)
+	if held != 1 || len(a.Body["edges"].([]any)) != 2 || len(a.Body["claims"].([]any)) != 1 || len(a.Body["agents"].([]any)) != 2 {
+		t.Fatalf("map: %s", a.Raw)
 	}
-	if a := s.want(s.call("GET", "/v1/map?path=nowhere/", "", nil), 200); len(a.body["entities"].([]any)) != 0 {
-		t.Fatalf("map of an empty prefix: %s", a.raw)
+	if a := s.want(s.call("GET", "/v1/map?path=nowhere/", "", nil), 200); len(a.Body["entities"].([]any)) != 0 {
+		t.Fatalf("map of an empty prefix: %s", a.Raw)
 	}
 
 	a = s.want(s.call("GET", "/v1/who?entity="+strings.ReplaceAll(alpha, "#", "%23"), "", nil), 200)
-	if h := a.body["holder"].(map[string]any); h["agent"] != "ann" || a.body["entity"] != alpha {
-		t.Fatalf("who: %s", a.raw)
+	if h := a.Body["holder"].(map[string]any); h["agent"] != "ann" || a.Body["entity"] != alpha {
+		t.Fatalf("who: %s", a.Raw)
 	}
-	if a := s.want(s.call("GET", "/v1/who?entity="+strings.ReplaceAll(beta, "#", "%23"), "", nil), 200); a.body["holder"] != nil {
-		t.Fatalf("who has beta: %s", a.raw)
+	if a := s.want(s.call("GET", "/v1/who?entity="+strings.ReplaceAll(beta, "#", "%23"), "", nil), 200); a.Body["holder"] != nil {
+		t.Fatalf("who has beta: %s", a.Raw)
 	}
-	if a := s.call("GET", "/v1/who", "", nil); a.status != 400 {
-		t.Fatalf("who without an entity: %d", a.status)
+	if a := s.call("GET", "/v1/who", "", nil); a.Status != 400 {
+		t.Fatalf("who without an entity: %d", a.Status)
 	}
 
 	edit := map[string]any{"path": "lib.toy", "entity": alpha, "added": 2, "removed": 1}
-	if a := s.want(s.call("POST", "/v1/edits", ann, edit), 200); a.body["allowed"] != true {
-		t.Fatalf("edit by the holder: %s", a.raw)
+	if a := s.want(s.call("POST", "/v1/edits", ann, edit), 200); a.Body["allowed"] != true {
+		t.Fatalf("edit by the holder: %s", a.Raw)
 	}
 	a = s.want(s.call("POST", "/v1/edits", bob, edit), 409)
-	if e := a.errorBody(); e["code"] != "edit_blocked" || e["entity"] != alpha || e["holder"].(map[string]any)["agent"] != "ann" {
-		t.Fatalf("edit by another agent: %s", a.raw)
+	if e := a.Error(); e["code"] != "edit_blocked" || e["entity"] != alpha || e["holder"].(map[string]any)["agent"] != "ann" {
+		t.Fatalf("edit by another agent: %s", a.Raw)
 	}
-	if a := s.want(s.call("POST", "/v1/edits", bob, map[string]any{"path": "lib.toy", "entity": beta}), 409); a.errorBody()["holder"] != nil {
-		t.Fatalf("edit of a free entity: %s", a.raw)
+	if a := s.want(s.call("POST", "/v1/edits", bob, map[string]any{"path": "lib.toy", "entity": beta}), 409); a.Error()["holder"] != nil {
+		t.Fatalf("edit of a free entity: %s", a.Raw)
 	}
 
 	s.want(s.call("POST", "/v1/cost", ann, map[string]any{"input_tokens": 10, "output_tokens": 5, "micro_usd": 70, "wall_ms": 900}), 200)
-	if a := s.call("POST", "/v1/cost", ann, `{"input_tokens":-1}`); a.status != 400 {
-		t.Fatalf("a negative counter: %d %s", a.status, a.raw)
+	if a := s.call("POST", "/v1/cost", ann, `{"input_tokens":-1}`); a.Status != 400 {
+		t.Fatalf("a negative counter: %d %s", a.Status, a.Raw)
 	}
-	if a := s.call("POST", "/v1/cost", ann, `{"input_tokens":9007199254740992}`); a.status != 400 {
-		t.Fatalf("a counter above 2^53-1: %d %s", a.status, a.raw)
+	if a := s.call("POST", "/v1/cost", ann, `{"input_tokens":9007199254740992}`); a.Status != 400 {
+		t.Fatalf("a counter above 2^53-1: %d %s", a.Status, a.Raw)
 	}
 	evs := s.rig.Events(t, 0)
 	sample := evs[len(evs)-1]
@@ -334,8 +287,8 @@ func TestMapWhoEditsCost(t *testing.T) {
 	}
 
 	a = s.want(s.call("GET", "/v1/healthz", "", nil), 200)
-	if a.body["ok"] != true || a.body["trunk"] != s.rig.Repo.Trunk() || a.body["seq"] != float64(s.rig.Log.Seq()) {
-		t.Fatalf("healthz: %s", a.raw)
+	if a.Body["ok"] != true || a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["seq"] != float64(s.rig.Log.Seq()) {
+		t.Fatalf("healthz: %s", a.Raw)
 	}
 }
 
@@ -351,22 +304,22 @@ func TestLandAndReceipts(t *testing.T) {
 
 	wt.Edit("lib.toy", "return 1", "return BROKEN")
 	a := s.want(s.call("POST", "/v1/lands", ann, map[string]any{"commit": wt.Commit("Break alpha")}), 422)
-	e := a.errorBody()
+	e := a.Error()
 	if e["code"] != "land_rejected" || e["reason"] != "check_failed" || !strings.Contains(str(e["log_tail"]), "found broken code") || e["timed_out"] != false {
-		t.Fatalf("rejected: %s", a.raw)
+		t.Fatalf("rejected: %s", a.Raw)
 	}
 
 	wt.Edit("lib.toy", "return BROKEN", "return 7")
 	commit := wt.Commit("Change alpha")
 	a = s.want(s.call("POST", "/v1/lands", ann, map[string]any{"commit": commit}), 200)
-	rec := a.body["receipt"].(map[string]any)
-	if a.body["landed"] != true || a.body["trunk"] != s.rig.Repo.Trunk() || rec["trunk_after"] != a.body["trunk"] {
-		t.Fatalf("landed: %s", a.raw)
+	rec := a.Body["receipt"].(map[string]any)
+	if a.Body["landed"] != true || a.Body["trunk"] != s.rig.Repo.Trunk() || rec["trunk_after"] != a.Body["trunk"] {
+		t.Fatalf("landed: %s", a.Raw)
 	}
 	if rec["seq"] != float64(1) || rec["agent"] != "ann" || rec["intent"] != intent || rec["rejected_before"] != float64(1) {
 		t.Fatalf("receipt: %v", rec)
 	}
-	if released := a.body["released"].([]any); len(released) != 1 || released[0] != alpha {
+	if released := a.Body["released"].([]any); len(released) != 1 || released[0] != alpha {
 		t.Fatalf("released: %v", released)
 	}
 
@@ -379,39 +332,39 @@ func TestLandAndReceipts(t *testing.T) {
 		"unknown commit":   {map[string]any{"commit": "0123456789abcdef0123456789abcdef01234567"}, 400, "bad_commit"},
 		"already on trunk": {map[string]any{"commit": commit}, 400, "nothing_to_land"},
 	} {
-		if a := s.call("POST", "/v1/lands", ann, c.body); a.status != c.status || a.errorCode() != c.code {
-			t.Errorf("%s: %d %s", name, a.status, a.raw)
+		if a := s.call("POST", "/v1/lands", ann, c.body); a.Status != c.status || a.Code() != c.code {
+			t.Errorf("%s: %d %s", name, a.Status, a.Raw)
 		}
 	}
 
 	// The key and the ledger from the API are enough to verify a receipt.
 	a = s.want(s.call("GET", "/v1/pubkey", "", nil), 200)
-	key, err := base64.StdEncoding.DecodeString(str(a.body["public_key"]))
-	if err != nil || len(key) != 32 || a.body["alg"] != "ed25519" || a.body["key_id"] != rec["key_id"] {
-		t.Fatalf("pubkey: %s", a.raw)
+	key, err := base64.StdEncoding.DecodeString(str(a.Body["public_key"]))
+	if err != nil || len(key) != 32 || a.Body["alg"] != "ed25519" || a.Body["key_id"] != rec["key_id"] {
+		t.Fatalf("pubkey: %s", a.Raw)
 	}
 	a = s.want(s.call("GET", "/v1/receipts", "", nil), 200)
 	var ledger struct {
 		Receipts []json.RawMessage `json:"receipts"`
 	}
-	if err := json.Unmarshal(a.raw, &ledger); err != nil || len(ledger.Receipts) != 1 {
-		t.Fatalf("receipts: %v %s", err, a.raw)
+	if err := json.Unmarshal(a.Raw, &ledger); err != nil || len(ledger.Receipts) != 1 {
+		t.Fatalf("receipts: %v %s", err, a.Raw)
 	}
 	if _, err := receipt.Verify(ledger.Receipts[0], key); err != nil {
 		t.Fatalf("the receipt from GET /v1/receipts does not verify: %v\n%s", err, ledger.Receipts[0])
 	}
 	lines := s.want(s.call("GET", "/v1/receipts?format=jsonl", "", nil), 200)
-	if !bytes.Equal(lines.raw, append([]byte(ledger.Receipts[0]), '\n')) {
-		t.Fatalf("the jsonl form differs from the JSON form:\n%s\n%s", lines.raw, ledger.Receipts[0])
+	if !bytes.Equal(lines.Raw, append([]byte(ledger.Receipts[0]), '\n')) {
+		t.Fatalf("the jsonl form differs from the JSON form:\n%s\n%s", lines.Raw, ledger.Receipts[0])
 	}
-	if _, err := receipt.VerifyChain(bytes.Split(bytes.TrimSpace(lines.raw), []byte("\n")), key); err != nil {
+	if _, err := receipt.VerifyChain(bytes.Split(bytes.TrimSpace(lines.Raw), []byte("\n")), key); err != nil {
 		t.Fatalf("the ledger does not verify: %v", err)
 	}
-	if a := s.want(s.call("GET", "/v1/receipts?after=1", "", nil), 200); len(a.body["receipts"].([]any)) != 0 {
-		t.Fatalf("receipts after 1: %s", a.raw)
+	if a := s.want(s.call("GET", "/v1/receipts?after=1", "", nil), 200); len(a.Body["receipts"].([]any)) != 0 {
+		t.Fatalf("receipts after 1: %s", a.Raw)
 	}
-	if a := s.call("GET", "/v1/receipts?after=x", "", nil); a.status != 400 {
-		t.Fatalf("receipts after x: %d", a.status)
+	if a := s.call("GET", "/v1/receipts?after=x", "", nil); a.Status != 400 {
+		t.Fatalf("receipts after x: %d", a.Status)
 	}
 }
 
@@ -419,29 +372,29 @@ func TestRouting(t *testing.T) {
 	s := serve(t, api.Options{})
 	ann := s.join("ann")
 
-	if a := s.call("GET", "/v1/nothing", "", nil); a.status != 404 || a.errorCode() != "not_found" {
-		t.Fatalf("unknown route: %d %s", a.status, a.raw)
+	if a := s.call("GET", "/v1/nothing", "", nil); a.Status != 404 || a.Code() != "not_found" {
+		t.Fatalf("unknown route: %d %s", a.Status, a.Raw)
 	}
 	a := s.call("PUT", "/v1/claims", ann, nil)
-	if a.status != 405 || a.errorCode() != "method_not_allowed" || a.header.Get("Allow") != "POST, DELETE" {
-		t.Fatalf("PUT /v1/claims: %d %q %s", a.status, a.header.Get("Allow"), a.raw)
+	if a.Status != 405 || a.Code() != "method_not_allowed" || a.Header.Get("Allow") != "POST, DELETE" {
+		t.Fatalf("PUT /v1/claims: %d %q %s", a.Status, a.Header.Get("Allow"), a.Raw)
 	}
-	if a := s.call("DELETE", "/v1/agents/ann/extra", ann, nil); a.status != 404 {
-		t.Fatalf("a path below an agent: %d", a.status)
+	if a := s.call("DELETE", "/v1/agents/ann/extra", ann, nil); a.Status != 404 {
+		t.Fatalf("a path below an agent: %d", a.Status)
 	}
-	if a := s.call("POST", "/v1/claims", ann, nil); a.header.Get("Access-Control-Allow-Origin") != "" {
+	if a := s.call("POST", "/v1/claims", ann, nil); a.Header.Get("Access-Control-Allow-Origin") != "" {
 		t.Fatal("a POST route allows other origins")
 	}
 	// The MCP endpoint is not built. It says so instead of pretending.
-	if a := s.call("POST", "/mcp", "", `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`); a.status != 501 || a.errorCode() != "not_implemented" {
-		t.Fatalf("POST /mcp: %d %s", a.status, a.raw)
+	if a := s.call("POST", "/mcp", "", `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`); a.Status != 501 || a.Code() != "not_implemented" {
+		t.Fatalf("POST /mcp: %d %s", a.Status, a.Raw)
 	}
 	// Without a web app the root describes the service.
-	if a := s.want(s.call("GET", "/", "", nil), 200); a.body["name"] != "maitred" {
-		t.Fatalf("GET /: %s", a.raw)
+	if a := s.want(s.call("GET", "/", "", nil), 200); a.Body["name"] != "maitred" {
+		t.Fatalf("GET /: %s", a.Raw)
 	}
-	if a := s.call("GET", "/dashboard", "", nil); a.status != 404 {
-		t.Fatalf("GET /dashboard without a web app: %d", a.status)
+	if a := s.call("GET", "/dashboard", "", nil); a.Status != 404 {
+		t.Fatalf("GET /dashboard without a web app: %d", a.Status)
 	}
 }
 
@@ -466,21 +419,21 @@ func TestStaticWebApp(t *testing.T) {
 
 	for _, path := range []string{"/", "/runs/42", "/assets", "/a/deep/route"} {
 		a := s.want(s.call("GET", path, "", nil), 200)
-		if !strings.Contains(string(a.raw), "<title>dibs</title>") || !strings.HasPrefix(a.header.Get("Content-Type"), "text/html") {
-			t.Errorf("GET %s did not serve the app: %q", path, a.raw)
+		if !strings.Contains(string(a.Raw), "<title>dibs</title>") || !strings.HasPrefix(a.Header.Get("Content-Type"), "text/html") {
+			t.Errorf("GET %s did not serve the app: %q", path, a.Raw)
 		}
 	}
-	if a := s.want(s.call("GET", "/assets/app.js", "", nil), 200); string(a.raw) != "console.log('dibs')" {
-		t.Fatalf("the script: %q", a.raw)
+	if a := s.want(s.call("GET", "/assets/app.js", "", nil), 200); string(a.Raw) != "console.log('dibs')" {
+		t.Fatalf("the script: %q", a.Raw)
 	}
-	if a := s.call("GET", "/assets/missing.js", "", nil); a.status != 404 || a.errorCode() != "not_found" {
-		t.Fatalf("a missing asset: %d %s", a.status, a.raw)
+	if a := s.call("GET", "/assets/missing.js", "", nil); a.Status != 404 || a.Code() != "not_found" {
+		t.Fatalf("a missing asset: %d %s", a.Status, a.Raw)
 	}
-	if a := s.call("GET", "/../secret.txt", "", nil); strings.Contains(string(a.raw), "secret") && !strings.Contains(string(a.raw), "no such") {
-		t.Fatalf("a path outside the directory was served: %q", a.raw)
+	if a := s.call("GET", "/../secret.txt", "", nil); strings.Contains(string(a.Raw), "secret") && !strings.Contains(string(a.Raw), "no such") {
+		t.Fatalf("a path outside the directory was served: %q", a.Raw)
 	}
-	if a := s.call("POST", "/", "", nil); a.status != 405 {
-		t.Fatalf("POST /: %d", a.status)
+	if a := s.call("POST", "/", "", nil); a.Status != 405 {
+		t.Fatalf("POST /: %d", a.Status)
 	}
 	// The API still answers under the web app.
 	s.want(s.call("GET", "/v1/healthz", "", nil), 200)
@@ -624,8 +577,8 @@ func TestEventStream(t *testing.T) {
 	if ev := header.next(); ev.Seq != last-1 {
 		t.Fatalf("resumed with Last-Event-ID: got %d, want %d", ev.Seq, last-1)
 	}
-	if a := s.call("GET", "/v1/events?after=soon", "", nil); a.status != 400 {
-		t.Fatalf("after=soon: %d", a.status)
+	if a := s.call("GET", "/v1/events?after=soon", "", nil); a.Status != 400 {
+		t.Fatalf("after=soon: %d", a.Status)
 	}
 
 	// Closing the server ends the streams, so shutdown does not hang.
