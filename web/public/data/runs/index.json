@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "id": "sim-dibs",
+      "title": "8 agents with Dibs",
+      "arm": "dibs",
+      "agents": 8,
+      "events": 689,
+      "duration_ms": 447523,
+      "provenance": {
+        "kind": "synthetic",
+        "source": "web/scripts/simulate-run.ts",
+        "commit": "8cd044c",
+        "date": "2026-12-10",
+        "command": "node scripts/simulate-run.ts --seed 7 --agents 8 --tasks 4"
+      }
+    },
+    {
+      "id": "sim-plain",
+      "title": "8 agents on plain Git",
+      "arm": "plain",
+      "agents": 8,
+      "events": 405,
+      "duration_ms": 207993,
+      "provenance": {
+        "kind": "synthetic",
+        "source": "web/scripts/simulate-run.ts",
+        "commit": "8cd044c",
+        "date": "2026-12-10",
+        "command": "node scripts/simulate-run.ts --seed 7 --agents 8 --tasks 4"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "id": "sim-pair",
+      "title": "8 agents, same tasks, two ways",
+      "plain": "sim-plain",
+      "dibs": "sim-dibs"
+    }
+  ]
+}
