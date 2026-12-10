@@ -1,0 +1,39 @@
+{
+  "provenance": {
+    "kind": "synthetic",
+    "source": "web/tests/fixtures/results",
+    "commit": "none",
+    "date": "2026-12-09",
+    "command": "none: written by hand to test the charts"
+  },
+  "repo": "fixture-repo",
+  "merges": 4000,
+  "conflicted": 320,
+  "outcomes": [
+    {
+      "key": "clean",
+      "label": "Merges cleanly by function",
+      "count": 181,
+      "description": "The two sides changed different functions in the same region."
+    },
+    {
+      "key": "same_entity",
+      "label": "Same function on both sides",
+      "count": 96,
+      "description": "A real disagreement that someone has to settle."
+    },
+    {
+      "key": "structural",
+      "label": "File moved or deleted",
+      "count": 31
+    },
+    {
+      "key": "unparsed",
+      "label": "Could not be parsed",
+      "count": 12
+    }
+  ],
+  "method": [
+    "Test fixture. These numbers were made up to exercise the chart and are not a measurement of anything."
+  ]
+}

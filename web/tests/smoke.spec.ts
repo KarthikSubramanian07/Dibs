@@ -1,0 +1,246 @@
+/**
+ * Browser tests against the built site. Every route must load from static
+ * files alone with nothing on the console, at a desktop and a phone size.
+ * The rest checks the one thing each view exists to do.
+ */
+
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { type Page, expect, test } from '@playwright/test';
+
+import { ROUTES } from '../src/routes.ts';
+import { serveResultFixtures } from './fixtures.ts';
+
+const VERIFIER_BUILT = existsSync(fileURLToPath(new URL('../src/wasm/dibs_wasm/dibs_wasm.js', import.meta.url)));
+
+/** Collects everything a page complains about. */
+function watch(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') problems.push(`${message.type()}: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`uncaught: ${error.message}`));
+  page.on('requestfailed', (request) => problems.push(`failed request: ${request.url()}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
+  });
+  return problems;
+}
+
+async function overflow(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+}
+
+for (const size of [
+  { name: 'desktop', width: 1280, height: 720 },
+  { name: 'phone', width: 390, height: 844 },
+]) {
+  for (const route of ROUTES) {
+    test(`${route.path} loads clean on a ${size.name}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const problems = watch(page);
+      await page.goto(route.path, { waitUntil: 'networkidle' });
+      await expect(page).toHaveTitle(route.title);
+      await expect(page.locator('main h1')).toHaveCount(1);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      expect(problems).toEqual([]);
+    });
+  }
+}
+
+test('each route is a real file with its own metadata', async ({ request }) => {
+  for (const route of ROUTES) {
+    const response = await request.get(route.path);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(`<title>${route.title}</title>`);
+    expect(html).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"]+${route.path === '/' ? '/' : route.path}"`));
+  }
+  expect((await request.get('/robots.txt')).status()).toBe(200);
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('/receipts</loc>');
+  expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png');
+});
+
+test('an unknown address answers 404 with a way home', async ({ page }) => {
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Nobody has dibs on this page.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Go to the home page' }).click();
+  await expect(page.getByText('Git has no concept of dibs.')).toBeVisible();
+});
+
+test('the home page shows the claim, the guarantees and a running chart, and no numbers it does not have', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'DIBS' }).first()).toBeVisible();
+  await expect(page.getByText('Git has no concept of dibs.')).toBeVisible();
+  for (const title of ['Agents see each other live, down to the function.', 'Nothing lands until it passes a check.', 'Every change carries a receipt.']) {
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  }
+  await expect(page.locator('.home__chart .chart__seat')).toHaveCount(150);
+  await expect(page.locator('.home__caption .stamp')).toHaveText('Simulated');
+  await expect(page.getByText('What the measurements say')).toHaveCount(0);
+});
+
+test('the home page shows headline numbers once a summary exists', async ({ page }) => {
+  await serveResultFixtures(page);
+  await page.goto('/');
+  const results = page.locator('.home__results');
+  await expect(results.getByRole('heading', { name: 'What the measurements say' })).toBeVisible();
+  await expect(results.locator('li')).toHaveCount(3);
+  await expect(results.locator('.stamp')).toHaveText('Simulated');
+});
+
+test('the seating chart replays a run: claims, a denial with suggestions, the pass, agents and a receipt', async ({ page }) => {
+  await page.goto('/chart?run=sim-dibs&t=137');
+  await expect(page.locator('.runbar .stamp')).toHaveText('Simulated');
+  await expect(page.locator('.board__chart .chart__seat')).toHaveCount(150);
+  await expect(page.locator('.board__chart .chart__seat.is-held').first()).toBeVisible();
+  const denial = page.locator('.chart__note--denial');
+  await expect(denial).toContainText('Already called');
+  await expect(denial).toContainText('instead');
+  await expect(page.locator('.chart__suggest').first()).toBeVisible();
+  await expect(page.locator('.pass__stage')).toHaveCount(4);
+  await expect(page.locator('.agents__table tbody tr')).toHaveCount(8);
+  await expect(page.locator('.printer .ticket')).toContainText('No.');
+  await expect(page.locator('.ticker__line').first()).toBeVisible();
+
+  // The scrubber moves the whole board.
+  const landedBefore = await page.locator('.agents__table tfoot td').first().innerText();
+  await page.getByLabel('Position in the run').fill('400000');
+  await expect(page.locator('.agents__table tfoot td').first()).not.toHaveText(landedBefore);
+
+  // Play runs the clock.
+  const time = page.locator('.transport__time');
+  const before = await time.innerText();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(time).not.toHaveText(before);
+  await page.getByRole('button', { name: 'Pause' }).click();
+});
+
+test('the seating chart can be read with the keyboard', async ({ page }) => {
+  await page.goto('/chart?run=sim-dibs&t=137');
+  const chart = page.locator('.board__chart svg');
+  await chart.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  const note = page.locator('.chart__note:not(.chart__note--denial)');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('lines');
+  await page.keyboard.press('Escape');
+  await expect(note).toHaveCount(0);
+});
+
+test('a plain Git run is painted by editor and has no pass', async ({ page }) => {
+  await page.goto('/chart?run=sim-plain&t=150');
+  await expect(page.getByRole('heading', { name: 'The merge' })).toBeVisible();
+  await expect(page.locator('.board__chart .chart__overlap').first()).toBeVisible();
+  await expect(page.locator('.board__chart .chart__tab')).toHaveCount(0);
+  await expect(page.getByText('Plain Git prints no receipts.')).toBeVisible();
+});
+
+test('compare puts both arms on one clock with running totals', async ({ page }) => {
+  await page.goto('/compare?t=215');
+  await expect(page.getByRole('heading', { name: 'Plain Git' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'With Dibs' })).toBeVisible();
+  await expect(page.locator('.arm .chart__seat')).toHaveCount(300);
+  const rows = page.locator('.score tbody tr');
+  await expect(rows).toHaveCount(7);
+  for (const label of ['Changes on the trunk', 'Merge conflicts', 'Landings sent back', 'Tokens spent', 'Dollars spent', 'Dollars wasted', 'Trunk']) {
+    await expect(page.locator('.score').getByRole('rowheader', { name: label, exact: label === 'Trunk' })).toBeVisible();
+  }
+  // At 3:35 the plain run has finished and the Dibs run has not.
+  await expect(page.locator('.arm').first()).toContainText('Finished at');
+  await expect(page.locator('.arm').nth(1)).toContainText('Running.');
+  await page.getByLabel('Position in the run').fill('0');
+  await expect(rows.first().locator('td')).toHaveText(['0', '0']);
+});
+
+test('receipts are shown as tickets', async ({ page }) => {
+  await page.goto('/receipts?run=sim-dibs');
+  await expect(page.locator('.roll .ticket')).toHaveCount(32);
+  await expect(page.locator('.forge__ticket')).toContainText('No.');
+  await expect(page.locator('.forge__ticket')).toContainText('simulated run');
+});
+
+test('the browser verifies the ledger and catches a forged receipt', async ({ page }) => {
+  test.skip(!VERIFIER_BUILT, 'the WebAssembly verifier is not built (pnpm wasm)');
+  await page.goto('/receipts?run=sim-dibs');
+  await expect(page.locator('.ledger__checked')).toContainText('Every hash and every signature checks out');
+  await expect(page.locator('.roll .ticket__stamp--verified')).toHaveCount(32);
+  const verdict = page.locator('.forge__verdict');
+  await expect(verdict).toContainText('Verifies.');
+
+  await page.getByLabel('What it cost, in dollars').fill('0.01');
+  await expect(verdict).toContainText('Does not verify.');
+  await expect(verdict).toContainText('hash_mismatch');
+  await expect(page.locator('.forge__ticket .ticket__stamp')).toHaveText('Does not verify');
+
+  await page.getByRole('button', { name: 'Put it back' }).click();
+  await expect(verdict).toContainText('Verifies.');
+
+  await page.getByLabel('What it was for').fill('Something else entirely');
+  await expect(verdict).toContainText('Does not verify.');
+  await page.getByText('See exactly what is hashed').click();
+  await expect(page.locator('.forge__canonical pre')).toContainText('"intent":"Something else entirely"');
+  await expect(page.locator('.forge__canonical .is-different')).toBeVisible();
+});
+
+test('without the verifier the page says nothing was checked', async ({ page }) => {
+  test.skip(VERIFIER_BUILT, 'the WebAssembly verifier is built, so this state cannot be reached');
+  await page.goto('/receipts?run=sim-dibs');
+  await expect(page.getByText('Verifier not loaded.')).toBeVisible();
+  await expect(page.locator('.roll .ticket__stamp--unchecked')).toHaveCount(32);
+  await expect(page.locator('.forge__verdict')).toContainText('Not checked.');
+});
+
+test('results are empty until their files exist', async ({ page }) => {
+  await page.goto('/results');
+  await expect(page.getByText('This result has not been produced yet.')).toHaveCount(2);
+  await expect(page.locator('.viz')).toHaveCount(0);
+});
+
+test('results draw the collision curves and the conflict outcomes from their files', async ({ page }) => {
+  await serveResultFixtures(page);
+  await page.goto('/results');
+  await expect(page.locator('.viz__line')).toHaveCount(3);
+  await expect(page.locator('.viz__legend li')).toHaveText(['Same file', 'Same function', 'Same lines']);
+  await expect(page.locator('.data-caption .stamp')).toHaveCount(2);
+  await expect(page.locator('.bars tbody tr')).toHaveCount(4);
+
+  // The same numbers as a table.
+  await page.getByText('Show the numbers').click();
+  await expect(page.locator('.viz__table tbody tr')).toHaveCount(8);
+
+  // The arrow keys read values off the chart.
+  await page.locator('.viz__plot svg').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.viz__tip')).toContainText('Same function');
+});
+
+test('the model responds to its sliders and draws published points when it has them', async ({ page }) => {
+  await page.goto('/model');
+  await expect(page.getByText('No published points have been added yet.')).toBeVisible();
+  const best = page.locator('.model__readout dd').first();
+  const before = await best.innerText();
+  await page.getByRole('slider', { name: 'Coupling' }).fill('0.02');
+  await expect(best).not.toHaveText(before);
+  await page.getByRole('slider', { name: 'Coupling' }).fill('0');
+  await expect(best).toHaveText('more than 64 agents');
+
+  await serveResultFixtures(page);
+  await page.reload();
+  await expect(page.locator('.viz__dot')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Fixture fit B' }).click();
+  await expect(page.locator('.slider output').first()).toHaveText('22%');
+});
+
+test('the theme switch changes the theme and remembers it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
