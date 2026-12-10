@@ -165,9 +165,12 @@ function Race({ pair, plain, dibs, startAt, picker }: { pair: RunPair; plain: Lo
         />
       </div>
       <section className="compare__score" aria-labelledby="score-title">
-        <h2 className="section-title" id="score-title">
-          Running totals at {formatClock(clock.timeMs)}
-        </h2>
+        <div className="compare__score-head">
+          <h2 className="section-title" id="score-title">
+            Running totals at {formatClock(clock.timeMs)}
+          </h2>
+          {synthetic && <Stamp kind="synthetic" flat />}
+        </div>
         <Scoreboard plain={plainState} dibs={dibsState} />
       </section>
       <footer className="compare__about">
