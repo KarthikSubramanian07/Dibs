@@ -1,0 +1,166 @@
+name: release
+
+# Builds the linux-amd64 binaries and the web site and publishes them:
+#   - on a tag v*: a GitHub release named after the tag;
+#   - on every push to main: the rolling prerelease `edge`, whose tag is
+#     moved to the new commit and whose files are replaced.
+#
+# Files, with the same names in every release so scripts can download them:
+#   dibs-linux-amd64          the CLI, static (musl)
+#   dibs-replay-linux-amd64   the replay tool, static (musl), when the crate exists
+#   simon-linux-amd64         the coordinator, static (CGO_ENABLED=0)
+#   dibs-web-dist.tar.gz      web/dist, with BUILD_COMMIT.txt inside
+#   SHA256SUMS                sha256sum of all of the above
+#
+# scripts/replit-build.sh downloads these and checks them against SHA256SUMS.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TARGET: x86_64-unknown-linux-musl
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain and the musl target
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq musl-tools
+          rustup toolchain install stable --profile minimal --target "$RUST_TARGET"
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: musl
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: simon/go.mod
+          cache-dependency-path: simon/go.sum
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.9.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Build the Rust binaries
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          packages=(-p dibs-cli)
+          bins=(dibs)
+          if [ -f crates/dibs-replay/Cargo.toml ]; then
+            packages+=(-p dibs-replay)
+            bins+=(dibs-replay)
+          fi
+          cargo build --release --locked --target "$RUST_TARGET" "${packages[@]}"
+          for bin in "${bins[@]}"; do
+            cp "target/$RUST_TARGET/release/$bin" "out/$bin-linux-amd64"
+          done
+
+      - name: Build simon
+        working-directory: simon
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: go build -trimpath -ldflags "-s -w" -o ../out/simon-linux-amd64 ./cmd/simon
+
+      - name: Build the web site
+        working-directory: web
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm build
+          echo "$GITHUB_SHA" > dist/BUILD_COMMIT.txt
+          tar -czf ../out/dibs-web-dist.tar.gz dist
+
+      - name: Check the binaries are static and write SHA256SUMS
+        working-directory: out
+        run: |
+          set -euo pipefail
+          for f in *-linux-amd64; do
+            # "static-pie linked" or "statically linked" pass.
+            file "$f"
+            if file "$f" | grep -q 'dynamically linked'; then
+              echo "::error::$f is dynamically linked"
+              exit 1
+            fi
+          done
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: out
+
+      - name: Release the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+
+      # The edge tag is moved, not deleted and recreated, so the release and
+      # its download URLs exist at every moment. SHA256SUMS is uploaded last:
+      # a download that lands between two uploads fails its checksum instead
+      # of passing with mixed files.
+      - name: Update the edge prerelease
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA:0:7}"
+          notes="Rolling build of main at $GITHUB_SHA. Replaced on every push to main; not a stable release."
+          if gh api "repos/$GH_REPO/git/refs/tags/edge" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/edge" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/edge -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh release view edge >/dev/null 2>&1; then
+            gh release edit edge --prerelease --latest=false --title "edge ($short)" --notes "$notes"
+          else
+            gh release create edge --prerelease --latest=false --verify-tag --title "edge ($short)" --notes "$notes"
+          fi
+          find out -type f ! -name SHA256SUMS -print0 | xargs -0 gh release upload edge --clobber
+          gh release upload edge out/SHA256SUMS --clobber
