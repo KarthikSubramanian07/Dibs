@@ -20,6 +20,7 @@ import matplotlib
 
 matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 
 plt.rcParams.update(
     {
@@ -103,11 +104,11 @@ def fig_collisions(repo: str, doc: dict, out: Path) -> None:
     span = f"{c['span'][0][:10]} to {c['span'][1][:10]}"
     fig.text(
         0.01, 0.01,
-        f"{c['topics']:,} mainline topics, {span}. Bands: 95% moving-block bootstrap. "
-        "Function level falls back to the file for files without a grammar.",
+        f"{c['topics']:,} mainline topics, {span}. Bands: 95% moving-block bootstrap.\n"
+        "Function level falls back to the whole file for files without a grammar.",
         fontsize=7, color=MUTED,
     )
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(out / f"collisions_{repo}.svg")
     plt.close(fig)
 
@@ -146,7 +147,7 @@ def fig_engines(repo: str, doc: dict, out: Path) -> None:
                             edgecolor="#ffffff", linewidth=1.5)
                 left += w
             clean = (shares["equal"] + shares["ws"]) / total
-            ax.text(1.01, row, f"{clean:.0%} match", va="center", fontsize=8, color=INK)
+            ax.text(1.01, row, f"{clean:.1%} match", va="center", fontsize=8, color=INK)
         ax.set_yticks(range(len(order)), [ENGINE_NAME[e] for e in reversed(order)])
         ax.set_xlim(0, 1)
         ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
@@ -181,10 +182,12 @@ def fig_pairs(docs: dict[str, dict], out: Path) -> None:
                 va="center", fontsize=7.5, color=INK)
     ax.set_yticks(range(len(rows)), [f"{r}, {g}" for r, g, _, _ in reversed(rows)])
     ax.set_xlim(0, max(max(a["p"], b["p"]) for _, _, a, b in rows) * 1.9 + 0.02)
+    ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.02))
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.grid(True, axis="x")
     ax.tick_params(axis="y", length=0)
-    ax.set_title("Two topics share a unit: neighbours on the main line against random pairs", color=INK)
+    ax.set_title("Two topics share a unit: neighbours on the main line and random pairs", color=INK)
     fig.text(0.01, 0.01, "Filled: consecutive topics. Hollow: two topics drawn from anywhere in the history.",
              fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 1))

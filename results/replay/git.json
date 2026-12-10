@@ -60992,16 +60992,842 @@
     "topics": 15885,
     "topics_mainline": 15888
   },
-  "engines": null,
+  "engines": {
+    "by_language": {
+      "c": {
+        "clean": {
+          "dibs": 18555,
+          "git": 18341,
+          "mergiraf": 1691,
+          "weave": 1246
+        },
+        "clean_ws_equal": {
+          "dibs": 18419,
+          "git": 18257,
+          "mergiraf": 1566,
+          "weave": 1126
+        },
+        "files": 19993
+      },
+      "none": {
+        "clean": {
+          "dibs": 9740,
+          "git": 9744,
+          "mergiraf": 763,
+          "weave": 538
+        },
+        "clean_ws_equal": {
+          "dibs": 9692,
+          "git": 9693,
+          "mergiraf": 682,
+          "weave": 518
+        },
+        "files": 11293
+      },
+      "python": {
+        "clean": {
+          "dibs": 67,
+          "git": 66,
+          "mergiraf": 7,
+          "weave": 6
+        },
+        "clean_ws_equal": {
+          "dibs": 67,
+          "git": 66,
+          "mergiraf": 7,
+          "weave": 5
+        },
+        "files": 76
+      }
+    },
+    "common": {
+      "git_clean_sample": {
+        "files": 1445,
+        "per_engine": {
+          "dibs": {
+            "clean": 1445,
+            "clean_differs": 3,
+            "clean_equal": 1442,
+            "clean_no_result": 0,
+            "clean_ws_equal": 1442,
+            "conflict": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "git": {
+            "clean": 1445,
+            "clean_differs": 3,
+            "clean_equal": 1442,
+            "clean_no_result": 0,
+            "clean_ws_equal": 1442,
+            "conflict": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "mergiraf": {
+            "clean": 1445,
+            "clean_differs": 3,
+            "clean_equal": 1442,
+            "clean_no_result": 0,
+            "clean_ws_equal": 1442,
+            "conflict": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "weave": {
+            "clean": 1391,
+            "clean_differs": 17,
+            "clean_equal": 1372,
+            "clean_no_result": 0,
+            "clean_ws_equal": 1374,
+            "conflict": 54,
+            "error": 0,
+            "timeout": 0
+          }
+        }
+      },
+      "git_conflict": {
+        "files": 3211,
+        "per_engine": {
+          "dibs": {
+            "clean": 218,
+            "clean_differs": 46,
+            "clean_equal": 158,
+            "clean_no_result": 0,
+            "clean_ws_equal": 172,
+            "conflict": 2993,
+            "error": 0,
+            "timeout": 0
+          },
+          "git": {
+            "clean": 0,
+            "clean_differs": 0,
+            "clean_equal": 0,
+            "clean_no_result": 0,
+            "clean_ws_equal": 0,
+            "conflict": 3211,
+            "error": 0,
+            "timeout": 0
+          },
+          "mergiraf": {
+            "clean": 1016,
+            "clean_differs": 203,
+            "clean_equal": 758,
+            "clean_no_result": 0,
+            "clean_ws_equal": 813,
+            "conflict": 2195,
+            "error": 0,
+            "timeout": 0
+          },
+          "weave": {
+            "clean": 399,
+            "clean_differs": 124,
+            "clean_equal": 248,
+            "clean_no_result": 0,
+            "clean_ws_equal": 275,
+            "conflict": 2790,
+            "error": 22,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "engines": [
+      "git",
+      "mergiraf",
+      "weave",
+      "dibs"
+    ],
+    "entity_overlap": {
+      "git_clean_with_overlap": 4980,
+      "git_conflict": 1662,
+      "git_conflict_with_overlap": 1492,
+      "git_conflict_without_overlap": 170,
+      "git_conflict_without_overlap_dibs_clean": 146,
+      "grammar_files": 20069,
+      "overlap": 6472
+    },
+    "examples": {
+      "dibs_clean_differs_git_conflict": [
+        {
+          "merge": "91efcf60653b2538b05625807293b97c07cb04f4",
+          "path": "git.c"
+        },
+        {
+          "merge": "33b292610dea9f94c986eb88f12e503f5b8375dd",
+          "path": "mailinfo.c"
+        },
+        {
+          "merge": "d177e584255aad351bbbff14aba8e73afc008c75",
+          "path": "mailinfo.c"
+        },
+        {
+          "merge": "3fbe2d54d7d91378934df7b16d70dc5877586fae",
+          "path": "upload-pack.c"
+        },
+        {
+          "merge": "cf2999eb4cbe39d5a40add574be9e5c019df758b",
+          "path": "cache.h"
+        },
+        {
+          "merge": "fed276e7524d6a80ae5dec037d586bd28543fc79",
+          "path": "diffcore.h"
+        },
+        {
+          "merge": "4eb39e9bcccc54eb23af8a7e2676c63e5bf32866",
+          "path": "cache.h"
+        },
+        {
+          "merge": "fef1c4c0a0766b83cfacaf6276d7bd0d1aa9a2e4",
+          "path": "cache.h"
+        },
+        {
+          "merge": "267123b4299ea2c2f090ef169f9fc5039897cd72",
+          "path": "commit.h"
+        },
+        {
+          "merge": "bb35fefbc952d5661d8b675aa5e0c1c49c515487",
+          "path": "diff.c"
+        },
+        {
+          "merge": "8ac7a77be668180d515e234d550cc661aa0c1ebd",
+          "path": "builtin-check-ref-format.c"
+        },
+        {
+          "merge": "1a507b9cf75bcb2de2391c584539e0ff202549bf",
+          "path": "builtin-check-ref-format.c"
+        },
+        {
+          "merge": "3cc3fb7df67dc9c83b71fec82e5bfb1df3724089",
+          "path": "diff.h"
+        },
+        {
+          "merge": "71b3ef11fa0aade4a514c51b83438858a4a3c03b",
+          "path": "advice.h"
+        },
+        {
+          "merge": "4af574dbdc543b43e16838ed69890470b763136d",
+          "path": "diff.h"
+        },
+        {
+          "merge": "3f29dd6c2344c56aad263a82a773ead0d9fded30",
+          "path": "merge-recursive.c"
+        },
+        {
+          "merge": "914584266c7675d3d0fa18e0eed05742327b22e5",
+          "path": "fast-import.c"
+        },
+        {
+          "merge": "2071fb015bc673d2514142d7614b56a37b3faaf2",
+          "path": "submodule.c"
+        },
+        {
+          "merge": "456a4c08b8d8ddefda939014c15877ace3e3f499",
+          "path": "diff.c"
+        },
+        {
+          "merge": "ca0c9764bfe4f5d33551b5cca74eb0966f796baf",
+          "path": "builtin/fetch-pack.c"
+        },
+        {
+          "merge": "5de89d3abfca98b0dfd0280d28576940c913d60d",
+          "path": "pretty.c"
+        },
+        {
+          "merge": "01a2a03c56e8d4cd9724b185a48a2a1ea9852f0c",
+          "path": "diff.c"
+        },
+        {
+          "merge": "2233ad4534db8a37b1bf726312d52d4a0a51db0a",
+          "path": "remote.c"
+        },
+        {
+          "merge": "a0a08d48d068551ea819847743d8f5a178b9f8ba",
+          "path": "builtin/config.c"
+        },
+        {
+          "merge": "4197361e39a304df30cc492122dbdfe90ae8af0e",
+          "path": "object.h"
+        },
+        {
+          "merge": "1a81f6ceea7795e2b78cebd356d276afe79e7626",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "2075a0c27fa5cf4f9f03964d407dc015c1749a7e",
+          "path": "strbuf.c"
+        },
+        {
+          "merge": "2075a0c27fa5cf4f9f03964d407dc015c1749a7e",
+          "path": "strbuf.h"
+        },
+        {
+          "merge": "94c734a60726c78048e0a7b136df88f1c9dc1d60",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "68a2e6a2c80303144807c8c91a087427e3c8e727",
+          "path": "cache.h"
+        },
+        {
+          "merge": "080cc646637f20494138c62fe6b8b0fee8d521fa",
+          "path": "refs.c"
+        },
+        {
+          "merge": "076c8278583b70547c1c5a65941a661f08210252",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "c1324e66d44b7d58915cd7e61c1ea85ed3db6a58",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "bdebbeb3346e9867005947aff356b99a7358e5ab",
+          "path": "strbuf.h"
+        },
+        {
+          "merge": "a460ea4a3cb1dad253604b5e2aeaa161637453a9",
+          "path": "refs.h"
+        },
+        {
+          "merge": "e1fae930193b3e8ff02cee936605625f63e1d1e4",
+          "path": "cache.h"
+        },
+        {
+          "merge": "3b48045c6c73a51834a2f83440a30225485ee431",
+          "path": "refs/files-backend.c"
+        },
+        {
+          "merge": "110240588d5c0ca88d3b55da52068f59d8d6367d",
+          "path": "commit.c"
+        },
+        {
+          "merge": "b49ef560ed66449d24a3fdfe25972c390bb44951",
+          "path": "strbuf.h"
+        },
+        {
+          "merge": "0b179f3175d1a152b1d22ce8352efda34b258ce2",
+          "path": "cache.h"
+        }
+      ],
+      "dibs_conflict_git_clean": [
+        {
+          "merge": "27ebd6e0443bdd795869f598ecebc9eadd64a26c",
+          "path": "Makefile"
+        },
+        {
+          "merge": "891e85a0c08e12d3f6174d8eb10b4ef284c4b01b",
+          "path": "Makefile"
+        },
+        {
+          "merge": "a031d76eebbe85c93f5d4a2a4cafacf417df9bce",
+          "path": "gitweb/gitweb.perl"
+        },
+        {
+          "merge": "2adf7247ec1f82032f52682918c200716145bffd",
+          "path": "git-compat-util.h"
+        },
+        {
+          "merge": "843fb919fd68739f3cc8f94e6a0225ead97e1e7e",
+          "path": "t/t5004-archive-corner-cases.sh"
+        },
+        {
+          "merge": "250ee16c14c8b37b437fbfc7345313d7db32b95d",
+          "path": "t/t5004-archive-corner-cases.sh"
+        },
+        {
+          "merge": "f4d8e191230b3d233005720085092b97e9bf32f1",
+          "path": "Makefile"
+        }
+      ],
+      "dibs_differs_git_matches": [
+        {
+          "merge": "4ca1b623865a9dc100f95a7867e35a9f73d7507a",
+          "path": "sha1_name.c"
+        },
+        {
+          "merge": "e22c1c7f19914aa0dc1b6fe65bbfafed265d6e7f",
+          "path": "path.c"
+        },
+        {
+          "merge": "45014beac004a610938a265698605c18ab126087",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "b50ceab48f46a74571ee2a89048563dd5d3322b9",
+          "path": "builtin/gc.c"
+        },
+        {
+          "merge": "5aa0b6c506c1f1336d0e713bf8225509e9ebb9f5",
+          "path": "submodule.c"
+        },
+        {
+          "merge": "5ade03446430f1190fdf1eca8b8fde5f63367110",
+          "path": "attr.h"
+        },
+        {
+          "merge": "6ee353d42f389ec9454161b64ffbeb4167edebaa",
+          "path": "fsck.h"
+        }
+      ],
+      "dibs_resolved_git_conflict": [
+        {
+          "merge": "93872e07008510340eec951f0d037f7b3a0b8567",
+          "path": "update-index.c"
+        },
+        {
+          "merge": "376bb3a352d6512a318706c2fba5737ffd7cc92b",
+          "path": "update-index.c"
+        },
+        {
+          "merge": "0c926a3d9c34396636c2fea7a0cd5a4200ea298b",
+          "path": "diff.c"
+        },
+        {
+          "merge": "9ee93dceb5dbef8052b0abde3eea94181bd9d95b",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "340adb8bccf48b9d933f0608fd99c75a5c28003c",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "eaf12a8c7d844be947c29954b658c17996abcd25",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "37818d7db070f67a20df58ac7d5e04cc63ef1867",
+          "path": "commit.h"
+        },
+        {
+          "merge": "5bd148bfe8a4f2df8487e029cd4ee6809bc4c963",
+          "path": "xdiff-interface.c"
+        },
+        {
+          "merge": "31cbb5d96151891491168d3f813e6898c9ef825b",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "f64fe7b48104c0da3fa2b9f3d927a7a7fbb0d8ea",
+          "path": "commit.h"
+        },
+        {
+          "merge": "27ee189163070f53a87e033171a45520f70b242e",
+          "path": "setup.c"
+        },
+        {
+          "merge": "60b188a9844cdcf865174c685a38acc053a9d43b",
+          "path": "cache.h"
+        },
+        {
+          "merge": "b84c343c885b8168047b2773b5c597d04337d9bd",
+          "path": "cache.h"
+        },
+        {
+          "merge": "17d778e710f9dacc770b5790e792b85cdba75a9d",
+          "path": "cache.h"
+        },
+        {
+          "merge": "fcab40a389e99786a8276108cdbc1cda8caf502f",
+          "path": "parse-options.c"
+        },
+        {
+          "merge": "2b603260f325b895baa20867bd45c8e251f19b78",
+          "path": "revision.h"
+        },
+        {
+          "merge": "e845e16ee6de99a203db47eeb840daf3b1914ec9",
+          "path": "read-cache.c"
+        },
+        {
+          "merge": "90b23e5f21e101f14da60375e4bda265a677e209",
+          "path": "diff.c"
+        },
+        {
+          "merge": "bb0cebd7d0ac9bf2ddf94fe5579603819c4a1fc7",
+          "path": "wrapper.c"
+        },
+        {
+          "merge": "2990034f1ed2c3d85d23d5611a1f04d317f785ac",
+          "path": "wrapper.c"
+        },
+        {
+          "merge": "f23336f5c15eb90df3275076181d10746479be5b",
+          "path": "transport.c"
+        },
+        {
+          "merge": "7d1b50981277c59a788298751f121567a1e75202",
+          "path": "upload-pack.c"
+        },
+        {
+          "merge": "e61f25f3a6bb5dcbb5ae5f8b4ad26c308982373c",
+          "path": "revision.c"
+        },
+        {
+          "merge": "0877510ad4e8b951b08f9cbb25cfc0d994468979",
+          "path": "builtin-commit.c"
+        },
+        {
+          "merge": "c2b456b8956c2091318edaee362119e0e96b86b7",
+          "path": "sha1_file.c"
+        },
+        {
+          "merge": "53997a30f8138f41d1d9c7a45e84106cc21c0558",
+          "path": "transport.h"
+        },
+        {
+          "merge": "8642abc76454a6e09344e27a7797ff08264abe76",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "c208e05bd9880028c980fafbc5dda3d17a603ac1",
+          "path": "merge-recursive.c"
+        },
+        {
+          "merge": "657072f3ac5519f146a947253c9959909b38c293",
+          "path": "builtin.h"
+        },
+        {
+          "merge": "3ea3860758cc2501388059a89c1e5f4a90acb50d",
+          "path": "builtin/commit.c"
+        },
+        {
+          "merge": "fc7ae9c156775cc9679c0bcc7156abb7dba1bd3a",
+          "path": "cache.h"
+        },
+        {
+          "merge": "9d59e6607a597a0a934566bfa547b45c7b57822c",
+          "path": "git-mergetool--lib.sh"
+        },
+        {
+          "merge": "b3369abfeb4b1630905de2ab516aeb946c0c19db",
+          "path": "builtin/fetch-pack.c"
+        },
+        {
+          "merge": "ffc5e3c958b66fb4babeba01483cc924bc2957a5",
+          "path": "builtin/merge.c"
+        },
+        {
+          "merge": "e2e4aed5defb2df8dbd523613ff4ef46050abb07",
+          "path": "revision.c"
+        },
+        {
+          "merge": "61d7503da141f13bc916b36012760791761cc909",
+          "path": "environment.c"
+        },
+        {
+          "merge": "2d11f21c365821ccba1e093f22b99ad71b955f21",
+          "path": "diff.c"
+        },
+        {
+          "merge": "2478bd8318c3ad6eceb7b99f01db29499f63b759",
+          "path": "builtin/clone.c"
+        },
+        {
+          "merge": "eb0e0dd5e6be4ce1254d200efe473ca7f56bca10",
+          "path": "Makefile"
+        },
+        {
+          "merge": "efc5fb6a77780c53c6636326ca82ff87b17e4c5f",
+          "path": "cache.h"
+        }
+      ],
+      "errors": [
+        {
+          "merge": "36d277c72d90d32f99616072b64a2652248f5264",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "f916ee427f3d7302c691e94229eed84c0c62534a",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "f3a2469b2583a88b84d12b1e819a177cf7d7670f",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "96535e615db869f096686b0ce8e79e30dec7ad25",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "abcb49cb56fc6fa047a8838cd47fbdfa48791798",
+          "note": "weave error",
+          "path": "builtin-branch.c"
+        },
+        {
+          "merge": "f0bc498ec17eeb046c3494126e2ff12339abde77",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "22faa032cae39b6758c5a83778bf9bd87305bbd4",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "e1341abc3759950e891822088cb0163b71b316b3",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "237ce836e770e8ead12a14ee4a8170009fa4a40b",
+          "note": "weave error",
+          "path": "git-gui/git-gui.sh"
+        },
+        {
+          "merge": "f8186e92e3399ddd742f2397e802467cabf2849f",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "3c409a06f1fb10390458b34a533d71ed017ed4a7",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "0373273d06f97239d379653d38f97590aa3dca2f",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "3de07118f0993e6f7bc7ce02276751795d80b877",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "7b3b1515288352149f3ed3b975b650a7f81046ed",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "4b08aa3fef4258bf27f1bfa11fb9c0a8315c61aa",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "5a534788eb0da129292e6a0e557156c66b272f9f",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "f31c14b30b49f76330e6e7c192865e0230dec8c9",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "e73bfa7709b108575e6ea73d6e97fc3efd967b38",
+          "note": "weave error",
+          "path": "git-gui.sh"
+        },
+        {
+          "merge": "00abadb9dd5605b626defe61f271098b0040c76b",
+          "note": "weave error",
+          "path": "gitk"
+        },
+        {
+          "merge": "c512b035556eff4d8f869afeda5fd78bc7a4966d",
+          "note": "weave error",
+          "path": "builtin-branch.c"
+        },
+        {
+          "merge": "07768e03b5a5efc9d768d6afc6246d2ec345cace",
+          "note": "weave error",
+          "path": "t/t4201-shortlog.sh"
+        },
+        {
+          "merge": "8675779454ed3007bd2a8f83d013e05a65c2d480",
+          "note": "weave error",
+          "path": "t/t4201-shortlog.sh"
+        }
+      ]
+    },
+    "files_add_add": 28,
+    "files_replayed": 31362,
+    "files_skipped": {
+      "deleted on one side": 978,
+      "several merge bases": 33329,
+      "symbolic link or submodule": 263
+    },
+    "files_total": 65932,
+    "git_agrees_with_corpus": 31362,
+    "git_disagrees_with_corpus": 0,
+    "merges": {
+      "complete": 12373,
+      "complete_git_clean": 10496,
+      "complete_git_conflicted": 1877,
+      "conflicted_where_git_clean": {
+        "dibs": 5,
+        "weave": 19
+      },
+      "considered": {
+        "dibs": 12373,
+        "git": 12373,
+        "mergiraf": 906,
+        "weave": 906
+      },
+      "considered_git_conflicted": {
+        "dibs": 1877,
+        "git": 1877,
+        "mergiraf": 583,
+        "weave": 583
+      },
+      "merges": 13900,
+      "resolved_git_conflicted": {
+        "dibs": 99,
+        "mergiraf": 171,
+        "weave": 45
+      },
+      "resolved_git_conflicted_ws_equal": {
+        "dibs": 77,
+        "mergiraf": 138,
+        "weave": 34
+      }
+    },
+    "per_engine": {
+      "dibs": {
+        "calls": 31362,
+        "clean": 28362,
+        "clean_differs": 184,
+        "clean_equal": 28160,
+        "clean_with_result": 28362,
+        "clean_ws_equal": 28178,
+        "conflict": 3000,
+        "error": 0,
+        "time": {
+          "calls": 31362,
+          "max_ms": 1623.043,
+          "mean_ms": 51.354,
+          "median_ms": 20.245,
+          "p90_ms": 136.736,
+          "p99_ms": 361.475,
+          "total_s": 1610.554
+        },
+        "timeout": 0,
+        "vs_git": {
+          "git_clean_this_conflict": 7,
+          "git_conflict_this_clean": 218,
+          "git_conflict_this_clean_differs": 46,
+          "git_conflict_this_clean_equal": 158,
+          "git_conflict_this_clean_ws_equal": 172,
+          "git_equal_this_clean_not_equal": 9,
+          "git_ws_equal_this_clean_ws_differs": 7
+        }
+      },
+      "git": {
+        "calls": 31362,
+        "clean": 28151,
+        "clean_differs": 135,
+        "clean_equal": 28012,
+        "clean_with_result": 28151,
+        "clean_ws_equal": 28016,
+        "conflict": 3211,
+        "error": 0,
+        "time": {
+          "calls": 31362,
+          "max_ms": 636.072,
+          "mean_ms": 36.535,
+          "median_ms": 32.552,
+          "p90_ms": 51.97,
+          "p99_ms": 95.055,
+          "total_s": 1145.807
+        },
+        "timeout": 0,
+        "vs_git": {
+          "git_clean_this_conflict": 0,
+          "git_conflict_this_clean": 0,
+          "git_conflict_this_clean_differs": 0,
+          "git_conflict_this_clean_equal": 0,
+          "git_conflict_this_clean_ws_equal": 0,
+          "git_equal_this_clean_not_equal": 0,
+          "git_ws_equal_this_clean_ws_differs": 0
+        }
+      },
+      "mergiraf": {
+        "calls": 4656,
+        "clean": 2461,
+        "clean_differs": 206,
+        "clean_equal": 2200,
+        "clean_with_result": 2461,
+        "clean_ws_equal": 2255,
+        "conflict": 2195,
+        "error": 0,
+        "time": {
+          "calls": 4656,
+          "max_ms": 12591.847,
+          "mean_ms": 288.431,
+          "median_ms": 82.118,
+          "p90_ms": 702.526,
+          "p99_ms": 2997.886,
+          "total_s": 1342.935
+        },
+        "timeout": 0,
+        "vs_git": {
+          "git_clean_this_conflict": 0,
+          "git_conflict_this_clean": 1016,
+          "git_conflict_this_clean_differs": 203,
+          "git_conflict_this_clean_equal": 758,
+          "git_conflict_this_clean_ws_equal": 813,
+          "git_equal_this_clean_not_equal": 0,
+          "git_ws_equal_this_clean_ws_differs": 0
+        }
+      },
+      "weave": {
+        "calls": 4656,
+        "clean": 1790,
+        "clean_differs": 141,
+        "clean_equal": 1620,
+        "clean_with_result": 1790,
+        "clean_ws_equal": 1649,
+        "conflict": 2844,
+        "error": 22,
+        "time": {
+          "calls": 4656,
+          "max_ms": 13652.377,
+          "mean_ms": 293.494,
+          "median_ms": 132.424,
+          "p90_ms": 640.094,
+          "p99_ms": 2129.462,
+          "total_s": 1366.507
+        },
+        "timeout": 0,
+        "vs_git": {
+          "git_clean_this_conflict": 54,
+          "git_conflict_this_clean": 399,
+          "git_conflict_this_clean_differs": 124,
+          "git_conflict_this_clean_equal": 248,
+          "git_conflict_this_clean_ws_equal": 275,
+          "git_equal_this_clean_not_equal": 16,
+          "git_ws_equal_this_clean_ws_differs": 14
+        }
+      }
+    }
+  },
   "plan": {
     "clean_rate": 0.05,
-    "full_engines": [],
+    "full_engines": [
+      "git",
+      "dibs"
+    ],
     "seed": 20261210,
-    "subset_engines": [],
+    "subset_engines": [
+      "mergiraf",
+      "weave"
+    ],
     "subset_files": "every file git reported as conflicted, and a seeded sample of the others"
   },
+  "progress": {
+    "complete": true,
+    "merges_from_checkpoint": 6177,
+    "merges_replayed": 13900,
+    "merges_wanted": 13900,
+    "stopped_early": false
+  },
   "provenance": {
-    "command": "corpus/bin/dibs-replay-collide run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.collide.json --no-engines --workers 2",
+    "command": "corpus/bin/dibs-replay-engines run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.engines.json --checkpoint corpus/git/replay-checkpoint.jsonl --calls corpus/git/replay-calls.jsonl --no-collide --workers 4 && corpus/bin/dibs-replay-collide run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.collide.json --no-engines --workers 2",
     "corpus": {
       "path": "corpus/git/merges.jsonl",
       "records": 21544,
@@ -61037,9 +61863,9 @@
         "repo": "git"
       }
     },
-    "date": "2026-12-10T09:02:46Z",
-    "dibs_commit": "eed4b750fa74678ff60c0a4b387149f844af0c3f",
-    "dibs_worktree_dirty": true,
+    "date": "2026-12-10T09:29:52Z",
+    "dibs_commit": "2ad05b89d2b043b1294c638b56efbf13b1e6c5bf",
+    "dibs_worktree_dirty": false,
     "failure_examples": [],
     "failures": 0,
     "host": {
@@ -61048,15 +61874,145 @@
       "cpu": "Apple M1",
       "os": "macos"
     },
+    "parts": {
+      "collide": {
+        "command": "corpus/bin/dibs-replay-collide run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.collide.json --no-engines --workers 2",
+        "corpus": {
+          "path": "corpus/git/merges.jsonl",
+          "records": 21544,
+          "summary": {
+            "command": "/Users/karthik/Developer/Dibs/corpus/bin/corpus extract --repo /Users/karthik/Developer/Dibs/corpus/src/git.git --out /Users/karthik/Developer/Dibs/corpus/git --name git --rev HEAD --workers 4 --keep-work --force",
+            "corpus_bytes": 1405831528,
+            "corpus_sha256": "dbeb21b6b4181a25d2f5c60cdfaec44871e36056c5d9bf824bc72df85d20466e",
+            "counts": {
+              "clean_hand_edited": 160,
+              "git_clean": 18818,
+              "git_conflicted": 2726,
+              "lossy_paths": 0,
+              "mainline": 15888,
+              "merge_tree_failed": 0,
+              "merges_total": 21581,
+              "multi_base": 883,
+              "no_base": 6,
+              "octopus_skipped": 37,
+              "records": 21544,
+              "with_attributes": {
+                "clean_hand_edited": 160,
+                "differ": 134,
+                "git_clean": 18818,
+                "git_conflicted": 2726,
+                "merge_tree_failed": 0
+              },
+              "with_both_changed": 13900
+            },
+            "extracted_at": "2026-12-10T08:22:46Z",
+            "extractor": "737d4c68b65ce2b773e3ec3785b9bb61083801ae",
+            "git_version": "git version 2.54.0 (Apple Git-157)",
+            "head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+            "repo": "git"
+          }
+        },
+        "date": "2026-12-10T09:02:46Z",
+        "dibs_commit": "eed4b750fa74678ff60c0a4b387149f844af0c3f",
+        "dibs_worktree_dirty": true,
+        "failure_examples": [],
+        "failures": 0,
+        "host": {
+          "arch": "aarch64",
+          "cores": 8,
+          "cpu": "Apple M1",
+          "os": "macos"
+        },
+        "repo_head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+        "timeout_ms": 30000,
+        "tools": {
+          "engines": {},
+          "git": "git version 2.54.0 (Apple Git-157)",
+          "missing": []
+        },
+        "wall_seconds": 1623.064,
+        "workers": 2
+      },
+      "combined_at": "2026-12-10T09:48:04Z",
+      "combined_by": "./target/release/dibs-replay combine --out results/replay/git.json --engines results/replay/git.engines.json --collide results/replay/git.collide.json",
+      "engines": {
+        "command": "corpus/bin/dibs-replay-engines run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.engines.json --checkpoint corpus/git/replay-checkpoint.jsonl --calls corpus/git/replay-calls.jsonl --no-collide --workers 4",
+        "corpus": {
+          "path": "corpus/git/merges.jsonl",
+          "records": 21544,
+          "summary": {
+            "command": "/Users/karthik/Developer/Dibs/corpus/bin/corpus extract --repo /Users/karthik/Developer/Dibs/corpus/src/git.git --out /Users/karthik/Developer/Dibs/corpus/git --name git --rev HEAD --workers 4 --keep-work --force",
+            "corpus_bytes": 1405831528,
+            "corpus_sha256": "dbeb21b6b4181a25d2f5c60cdfaec44871e36056c5d9bf824bc72df85d20466e",
+            "counts": {
+              "clean_hand_edited": 160,
+              "git_clean": 18818,
+              "git_conflicted": 2726,
+              "lossy_paths": 0,
+              "mainline": 15888,
+              "merge_tree_failed": 0,
+              "merges_total": 21581,
+              "multi_base": 883,
+              "no_base": 6,
+              "octopus_skipped": 37,
+              "records": 21544,
+              "with_attributes": {
+                "clean_hand_edited": 160,
+                "differ": 134,
+                "git_clean": 18818,
+                "git_conflicted": 2726,
+                "merge_tree_failed": 0
+              },
+              "with_both_changed": 13900
+            },
+            "extracted_at": "2026-12-10T08:22:46Z",
+            "extractor": "737d4c68b65ce2b773e3ec3785b9bb61083801ae",
+            "git_version": "git version 2.54.0 (Apple Git-157)",
+            "head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+            "repo": "git"
+          }
+        },
+        "date": "2026-12-10T09:29:52Z",
+        "dibs_commit": "2ad05b89d2b043b1294c638b56efbf13b1e6c5bf",
+        "dibs_worktree_dirty": false,
+        "failure_examples": [],
+        "failures": 0,
+        "host": {
+          "arch": "aarch64",
+          "cores": 8,
+          "cpu": "Apple M1",
+          "os": "macos"
+        },
+        "repo_head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+        "timeout_ms": 30000,
+        "tools": {
+          "engines": {
+            "dibs": "dibs-core workspace",
+            "git": "git version 2.54.0 (Apple Git-157)",
+            "mergiraf": "mergiraf 0.20.0",
+            "weave": "weave-driver 0.7.1"
+          },
+          "git": "git version 2.54.0 (Apple Git-157)",
+          "missing": []
+        },
+        "wall_seconds": 1078.453,
+        "workers": 4
+      }
+    },
     "repo_head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
     "timeout_ms": 30000,
     "tools": {
-      "engines": {},
+      "engines": {
+        "dibs": "dibs-core workspace",
+        "git": "git version 2.54.0 (Apple Git-157)",
+        "mergiraf": "mergiraf 0.20.0",
+        "weave": "weave-driver 0.7.1"
+      },
       "git": "git version 2.54.0 (Apple Git-157)",
       "missing": []
     },
-    "wall_seconds": 1623.064,
-    "workers": 2
+    "wall_seconds": 1078.453,
+    "workers": 4
   },
   "repo": "git",
   "schema": "dibs-replay/v1",
