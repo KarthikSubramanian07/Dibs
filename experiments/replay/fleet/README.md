@@ -65,7 +65,8 @@ The workflow has three jobs.
 
 A GitHub runner has 4 cores, 16 GB of memory, about 14 GB free on `/` and a
 larger disk on `/mnt`, and a 6 hour limit per job. The job uses the larger
-disk and has a 115 minute limit. Inside it, each stage has its own budget
+disk and has a 115 minute limit by default (input `job_minutes`, at most
+the 360 GitHub allows). Inside it, each stage has its own budget
 (inputs `extract_minutes`, `engine_minutes`, `collide_minutes`, by default 50,
 20 and 15), so a job ends near 90 minutes even for the largest histories.
 
