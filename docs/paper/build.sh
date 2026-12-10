@@ -5,9 +5,9 @@
 #   docs/paper/build.sh --no-png   skip the page images
 #
 # Needs uv (for the Python environment in model/), typst, and for page images
-# pdftoppm (poppler). Rerun it whenever results/ changes: pending results
-# (the replay fleet, the task-surface test, the live experiment) appear in the
-# paper as soon as their files exist.
+# pdftoppm (poppler). Rerun it whenever results/ changes: every number is read
+# from the result files at build time, including the fleet's conflicts.json,
+# whose commit the paper prints.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
