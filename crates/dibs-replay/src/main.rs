@@ -47,6 +47,18 @@ struct Cli {
 enum Cmd {
     /// Replay one corpus and write <repo>.json.
     Run(RunArgs),
+    /// Join an engines-only report and a collisions-only report of the same
+    /// repository into one <repo>.json.
+    Combine {
+        #[arg(long)]
+        out: PathBuf,
+        /// Report with the engine replay.
+        #[arg(long)]
+        engines: PathBuf,
+        /// Report with the collision curves.
+        #[arg(long)]
+        collide: PathBuf,
+    },
     /// Combine <repo>.json files into the compact summary the web app and
     /// the model loader read.
     Summary {
@@ -73,6 +85,15 @@ struct RunArgs {
     /// Also write every replayed merge, one JSON line each.
     #[arg(long)]
     calls: Option<PathBuf>,
+    /// Append every replayed merge to this file as soon as it is done, and
+    /// on start skip the merges it already holds. Lets a long run stop and
+    /// continue.
+    #[arg(long)]
+    checkpoint: Option<PathBuf>,
+    /// Stop handing out new merges after this many seconds, finish the ones
+    /// in flight and write a report marked partial. 0 means no limit.
+    #[arg(long, default_value_t = 0)]
+    stop_after_secs: u64,
     /// Name of the repository in the report. Defaults to the corpus summary.
     #[arg(long)]
     name: Option<String>,
@@ -129,6 +150,11 @@ fn main() -> Result<()> {
     match cli.command {
         Cmd::Run(args) => run(args),
         Cmd::Summary { out, reports } => summary(&out, &reports),
+        Cmd::Combine {
+            out,
+            engines,
+            collide,
+        } => combine(&out, &engines, &collide),
     }
 }
 
@@ -202,6 +228,39 @@ fn run(args: RunArgs) -> Result<()> {
         None
     };
     let collide = !args.no_collide;
+    // Merges already replayed by an earlier, interrupted run.
+    let mut done: Vec<MergeReplay> = Vec::new();
+    if let Some(path) = args.checkpoint.as_ref().filter(|p| p.exists()) {
+        let text = std::fs::read_to_string(path)?;
+        for line in text.lines() {
+            // A run killed mid-write leaves a partial last line.
+            if let Ok(m) = serde_json::from_str::<MergeReplay>(line) {
+                done.push(m);
+            }
+        }
+        eprintln!(
+            "resuming: {} merges already in {}",
+            done.len(),
+            path.display()
+        );
+    }
+    let done_idx: HashSet<usize> = done.iter().map(|m| m.idx).collect();
+    let wanted_total = match (&engine_lines, engines.is_empty()) {
+        (_, true) => 0,
+        (Some(set), _) => set.len(),
+        (None, _) => corpus::lines_with_both(&args.corpus)?.1.len(),
+    };
+    let mut checkpoint = match &args.checkpoint {
+        Some(path) => Some(
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+                .with_context(|| format!("open {}", path.display()))?,
+        ),
+        None => None,
+    };
+    let mut stopped_early = false;
     if engines.is_empty() && !collide {
         bail!("nothing to do: no engines and --no-collide");
     }
@@ -256,6 +315,11 @@ fn run(args: RunArgs) -> Result<()> {
             for out in out_rx {
                 match out {
                     Out::Merge(x) => {
+                        if let Some(file) = checkpoint.as_mut() {
+                            let mut line = serde_json::to_vec(&*x).expect("serialize");
+                            line.push(b'\n');
+                            file.write_all(&line).expect("write checkpoint");
+                        }
                         m.push(*x);
                         if m.len() % 250 == 0 {
                             eprintln!(
@@ -292,8 +356,13 @@ fn run(args: RunArgs) -> Result<()> {
             if reader.read_line(&mut line)? == 0 {
                 break;
             }
-            let wanted_engine =
-                !engines.is_empty() && engine_lines.as_ref().is_none_or(|set| set.contains(&idx));
+            if args.stop_after_secs > 0 && started.elapsed().as_secs() >= args.stop_after_secs {
+                stopped_early = true;
+                break;
+            }
+            let wanted_engine = !engines.is_empty()
+                && !done_idx.contains(&idx)
+                && engine_lines.as_ref().is_none_or(|set| set.contains(&idx));
             if wanted_engine || collide {
                 let rec: Record = serde_json::from_str(&line)
                     .with_context(|| format!("corpus line {}", idx + 1))?;
@@ -314,6 +383,9 @@ fn run(args: RunArgs) -> Result<()> {
             idx += 1;
         }
         records = idx;
+        if stopped_early {
+            records = corpus::lines_with_both(&args.corpus)?.0;
+        }
         drop(job_tx);
         let (m, t, f) = collector.join().expect("collector");
         merges = m;
@@ -322,7 +394,10 @@ fn run(args: RunArgs) -> Result<()> {
         Ok(())
     })?;
 
+    let resumed = done.len();
+    merges.extend(done);
     merges.sort_by_key(|m| m.idx);
+    merges.dedup_by_key(|m| m.idx);
     topics.sort_by_key(|t| t.idx);
     failures.sort();
     eprintln!(
@@ -377,6 +452,13 @@ fn run(args: RunArgs) -> Result<()> {
             "failure_examples": failures.iter().take(20).map(|(i, e)| json!({"line": i + 1, "error": e})).collect::<Vec<_>>(),
         },
         "selection": sample_info,
+        "progress": {
+            "complete": !stopped_early && (engines.is_empty() || merges.len() >= wanted_total),
+            "merges_wanted": wanted_total,
+            "merges_replayed": merges.len(),
+            "merges_from_checkpoint": resumed,
+            "stopped_early": stopped_early,
+        },
         "plan": {
             "full_engines": plan.full,
             "subset_engines": plan.subset,
@@ -431,6 +513,38 @@ fn host() -> Value {
     })
 }
 
+fn read_json(path: &Path) -> Result<Value> {
+    let text = std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
+    Ok(serde_json::from_str(&text)?)
+}
+
+fn combine(out: &Path, engines: &Path, collide: &Path) -> Result<()> {
+    let (e, c) = (read_json(engines)?, read_json(collide)?);
+    if e["repo"] != c["repo"] {
+        bail!("different repositories: {} and {}", e["repo"], c["repo"]);
+    }
+    if e["engines"].is_null() || c["collide"].is_null() {
+        bail!("the first report must hold engines and the second collisions");
+    }
+    let mut doc = e.clone();
+    doc["collide"] = c["collide"].clone();
+    // Each half keeps its own provenance; the top level is the engine run's.
+    doc["provenance"]["parts"] = json!({
+        "engines": e["provenance"],
+        "collide": c["provenance"],
+        "combined_by": std::env::args().collect::<Vec<_>>().join(" "),
+        "combined_at": util::utc_now(),
+    });
+    doc["provenance"]["command"] = json!(format!(
+        "{} && {}",
+        e["provenance"]["command"].as_str().unwrap_or(""),
+        c["provenance"]["command"].as_str().unwrap_or("")
+    ));
+    write_json(out, &doc)?;
+    eprintln!("wrote {}", out.display());
+    Ok(())
+}
+
 /// The compact summary: the model loader format
 /// (`dibs-model/replay-input/v0`) with extra keys for the web app. The
 /// loader ignores keys it does not know.
@@ -439,9 +553,7 @@ fn summary(out: &Path, reports: &[PathBuf]) -> Result<()> {
     let mut sources = Vec::new();
     let mut commits = Vec::new();
     for path in reports {
-        let doc: Value = serde_json::from_str(
-            &std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?,
-        )?;
+        let doc = read_json(path)?;
         if doc["synthetic"] != json!(false) {
             bail!("{} is not a recorded replay", path.display());
         }
@@ -504,6 +616,9 @@ fn summary(out: &Path, reports: &[PathBuf]) -> Result<()> {
             }
             repo["engines"] = json!({
                 "selection": doc["selection"],
+                "progress": doc["progress"],
+                "plan": doc["plan"],
+                "common": engines["common"],
                 "files_total": engines["files_total"],
                 "files_replayed": engines["files_replayed"],
                 "files_skipped": engines["files_skipped"],

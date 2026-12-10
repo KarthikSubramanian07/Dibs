@@ -291,7 +291,7 @@ mod tests {
         assert!(a.lo <= a.p && a.p <= a.hi);
         assert!((a.p - 0.3).abs() < 0.03);
         assert!(a.hi - a.lo < 0.1 && a.hi > a.lo);
-        let all = point(2, &vec![true; 100], &boot).unwrap();
+        let all = point(2, &[true; 100], &boot).unwrap();
         assert_eq!((all.lo, all.p, all.hi), (1.0, 1.0, 1.0));
     }
 
