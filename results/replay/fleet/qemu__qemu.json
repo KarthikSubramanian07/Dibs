@@ -57,6 +57,7 @@
   "commits": 135837,
   "corpus_mb": 105,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 89,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/qemu__qemu/src.git --out /home/runner/work/_temp/fleet/qemu__qemu/corpus --name qemu --rev 7223ad1c9ba358d5ead37c5b536061dfe2b3257c --workers 4",
@@ -1821,12 +1822,12 @@
      "error": 0,
      "time": {
       "calls": 4742,
-      "max_ms": 421.613,
-      "mean_ms": 25.985,
-      "median_ms": 10.63,
-      "p90_ms": 70.941,
-      "p99_ms": 179.387,
-      "total_s": 123.221
+      "max_ms": 473.568,
+      "mean_ms": 26.772,
+      "median_ms": 10.804,
+      "p90_ms": 72.621,
+      "p99_ms": 196.389,
+      "total_s": 126.953
      },
      "timeout": 0,
      "vs_git": {
@@ -1850,12 +1851,12 @@
      "error": 0,
      "time": {
       "calls": 4742,
-      "max_ms": 16.594,
-      "mean_ms": 2.348,
-      "median_ms": 2.115,
-      "p90_ms": 3.646,
-      "p99_ms": 6.897,
-      "total_s": 11.132
+      "max_ms": 15.37,
+      "mean_ms": 2.709,
+      "median_ms": 2.438,
+      "p90_ms": 4.13,
+      "p99_ms": 7.46,
+      "total_s": 12.847
      },
      "timeout": 0,
      "vs_git": {
@@ -1879,12 +1880,12 @@
      "error": 0,
      "time": {
       "calls": 379,
-      "max_ms": 4798.795,
-      "mean_ms": 112.527,
-      "median_ms": 17.593,
-      "p90_ms": 259.336,
-      "p99_ms": 1087.538,
-      "total_s": 42.648
+      "max_ms": 5563.701,
+      "mean_ms": 126.607,
+      "median_ms": 18.479,
+      "p90_ms": 301.94,
+      "p99_ms": 1243.532,
+      "total_s": 47.984
      },
      "timeout": 0,
      "vs_git": {
@@ -1908,12 +1909,12 @@
      "error": 0,
      "time": {
       "calls": 379,
-      "max_ms": 1022.157,
-      "mean_ms": 101.444,
-      "median_ms": 46.848,
-      "p90_ms": 256.032,
-      "p99_ms": 839.271,
-      "total_s": 38.447
+      "max_ms": 1118.017,
+      "mean_ms": 106.362,
+      "median_ms": 47.997,
+      "p90_ms": 270.697,
+      "p99_ms": 879.814,
+      "total_s": 40.311
      },
      "timeout": 0,
      "vs_git": {
@@ -2136,15 +2137,73 @@
    "wall_seconds": 88.967,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/qemu__qemu/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/qemu__qemu/src.git --name qemu --out /home/runner/work/_temp/fleet/qemu__qemu/result/engines.json --checkpoint /home/runner/work/_temp/fleet/qemu__qemu/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/qemu__qemu/corpus/merges.jsonl",
+    "records": 8387,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/qemu__qemu/src.git --out /home/runner/work/_temp/fleet/qemu__qemu/corpus --name qemu --rev 7223ad1c9ba358d5ead37c5b536061dfe2b3257c --workers 4",
+     "corpus_bytes": 109961151,
+     "corpus_sha256": "35ef07c37d6920f9e8506de9018c128bee5a7f4963cbc9562376e70ee5a1bac3",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 8246,
+      "git_conflicted": 141,
+      "lossy_paths": 0,
+      "mainline": 8254,
+      "merge_tree_failed": 0,
+      "merges_total": 8387,
+      "multi_base": 4,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 8387,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 8246,
+       "git_conflicted": 141,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1929
+     },
+     "extracted_at": "2026-12-10T11:02:21Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "7223ad1c9ba358d5ead37c5b536061dfe2b3257c",
+     "repo": "qemu"
+    }
+   },
+   "date": "2026-12-10T11:02:22Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "7223ad1c9ba358d5ead37c5b536061dfe2b3257c",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 93.503,
+   "workers": 4
+  },
   "repo": "qemu",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 8387,
-   "records_with_both": 1929,
-   "sampled": 1929,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 30571,
   "corpus_mb": 52,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 71,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
@@ -1225,12 +1226,12 @@
      "error": 0,
      "time": {
       "calls": 2897,
-      "max_ms": 103.731,
-      "mean_ms": 6.528,
-      "median_ms": 4.444,
-      "p90_ms": 16.091,
-      "p99_ms": 45.714,
-      "total_s": 18.913
+      "max_ms": 162.651,
+      "mean_ms": 7.149,
+      "median_ms": 4.841,
+      "p90_ms": 17.358,
+      "p99_ms": 48.588,
+      "total_s": 20.711
      },
      "timeout": 0,
      "vs_git": {
@@ -1254,12 +1255,12 @@
      "error": 0,
      "time": {
       "calls": 2897,
-      "max_ms": 38.743,
-      "mean_ms": 3.102,
-      "median_ms": 2.33,
-      "p90_ms": 5.693,
-      "p99_ms": 13.585,
-      "total_s": 8.985
+      "max_ms": 30.118,
+      "mean_ms": 2.34,
+      "median_ms": 1.572,
+      "p90_ms": 5.011,
+      "p99_ms": 11.693,
+      "total_s": 6.779
      },
      "timeout": 0,
      "vs_git": {
@@ -1283,12 +1284,12 @@
      "error": 0,
      "time": {
       "calls": 527,
-      "max_ms": 11916.446,
-      "mean_ms": 341.433,
-      "median_ms": 33.533,
-      "p90_ms": 274.779,
-      "p99_ms": 10940.808,
-      "total_s": 179.935
+      "max_ms": 11149.622,
+      "mean_ms": 315.318,
+      "median_ms": 24.584,
+      "p90_ms": 219.661,
+      "p99_ms": 10789.134,
+      "total_s": 166.173
      },
      "timeout": 0,
      "vs_git": {
@@ -1312,12 +1313,12 @@
      "error": 0,
      "time": {
       "calls": 527,
-      "max_ms": 1607.705,
-      "mean_ms": 53.025,
-      "median_ms": 17.375,
-      "p90_ms": 80.638,
-      "p99_ms": 975.981,
-      "total_s": 27.944
+      "max_ms": 1595.82,
+      "mean_ms": 53.804,
+      "median_ms": 15.95,
+      "p90_ms": 78.155,
+      "p99_ms": 1030.643,
+      "total_s": 28.355
      },
      "timeout": 0,
      "vs_git": {
@@ -1540,15 +1541,73 @@
    "wall_seconds": 71.535,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --name ember.js --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/engines.json --checkpoint /home/runner/work/_temp/fleet/emberjs__ember.js/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl",
+    "records": 10114,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+     "corpus_bytes": 54071086,
+     "corpus_sha256": "c0ec6e73c45ca1d329e388fb3f8d9339101cdd0d61aa180394bc52c34c35aa5f",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 9977,
+      "git_conflicted": 137,
+      "lossy_paths": 0,
+      "mainline": 8182,
+      "merge_tree_failed": 0,
+      "merges_total": 10114,
+      "multi_base": 6,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 10114,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 9977,
+       "git_conflicted": 137,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1589
+     },
+     "extracted_at": "2026-12-10T10:58:32Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+     "repo": "ember.js"
+    }
+   },
+   "date": "2026-12-10T10:58:38Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 68.018,
+   "workers": 4
+  },
   "repo": "ember.js",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 10114,
-   "records_with_both": 1589,
-   "sampled": 1589,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
