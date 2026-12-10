@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"syscall"
 
@@ -77,6 +78,41 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 }
 
+// revision is the commit of this repository the binary was built from. The
+// Makefile sets it at link time and adds "+modified" when the extractor's
+// sources had uncommitted changes.
+var revision string
+
+// extractorRevision returns revision, or what the Go toolchain recorded
+// when the binary was built without the Makefile, or "unknown" (for example
+// under "go test" and "go run").
+func extractorRevision() string {
+	if revision != "" {
+		return revision
+	}
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "unknown"
+	}
+	commit, modified := "", false
+	for _, s := range info.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			commit = s.Value
+		case "vcs.modified":
+			modified = s.Value == "true"
+		}
+	}
+	switch {
+	case commit == "":
+		return "unknown"
+	case modified:
+		return commit + "+modified"
+	default:
+		return commit
+	}
+}
+
 var (
 	errUsage    = errors.New("usage error")
 	errMismatch = errors.New("the corpus does not match the repository")
@@ -85,7 +121,7 @@ var (
 func runExtract(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("corpus extract", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	opt := extract.Options{Command: quote(args), Progress: stderr}
+	opt := extract.Options{Command: quote(args), Extractor: extractorRevision(), Progress: stderr}
 	fs.StringVar(&opt.Repo, "repo", "", "git repository to read (bare or with a working tree)")
 	fs.StringVar(&opt.Out, "out", "", "directory for merges.jsonl and summary.json")
 	fs.StringVar(&opt.Name, "name", "", "short repository name stored in every record (default: from --repo)")

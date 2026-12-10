@@ -207,7 +207,7 @@ func (w *Workspace) ResolveCommit(ctx context.Context, rev string) (string, erro
 
 // WriteCommitGraph writes a commit-graph for everything reachable from tip
 // into the workspace. Without it each "merge-base" has to inflate commits
-// from the pack, which is about ten times slower on a large history.
+// from the pack, which measured about four times slower on git.git.
 func (w *Workspace) WriteCommitGraph(ctx context.Context, tip string) error {
 	cmd := exec.CommandContext(ctx, w.git, "--git-dir="+w.dir, "commit-graph", "write", "--stdin-commits")
 	cmd.Env = w.env

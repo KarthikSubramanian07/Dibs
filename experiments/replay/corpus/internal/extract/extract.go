@@ -45,8 +45,9 @@ type Options struct {
 	// KeepWork leaves the workspace in place after a finished run, so that
 	// the trees named by auto_tree can still be read.
 	KeepWork bool
-	// Command is recorded in the summary.
-	Command string
+	// Command and Extractor are recorded in the summary: the command line
+	// of this run and the commit the extractor was built from.
+	Command, Extractor string
 	// Progress receives one line every few seconds. It may be nil.
 	Progress io.Writer
 }
@@ -176,6 +177,7 @@ func run(ctx context.Context, opt Options) (*Summary, error) {
 		Counts:         counts,
 		ExtractedAt:    time.Now().UTC().Format(record.DateLayout),
 		Command:        opt.Command,
+		Extractor:      opt.Extractor,
 		GitVersion:     ws.Version(),
 		Workers:        opt.Workers,
 		WallSeconds:    float64(time.Since(started).Milliseconds()) / 1000,

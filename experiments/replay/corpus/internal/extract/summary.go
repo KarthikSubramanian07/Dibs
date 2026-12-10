@@ -101,6 +101,9 @@ type Summary struct {
 	ExtractedAt string `json:"extracted_at"`
 	// Command is the command line of that run.
 	Command string `json:"command"`
+	// Extractor is the commit of the Dibs repository the extractor was
+	// built from, with "+modified" if its sources had uncommitted changes.
+	Extractor string `json:"extractor"`
 	// GitVersion matters because merge results can change between git
 	// releases.
 	GitVersion string `json:"git_version"`

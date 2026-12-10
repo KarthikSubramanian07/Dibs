@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/KarthikSubramanian07/Dibs/experiments/replay/corpus/internal/extract"
 	"github.com/KarthikSubramanian07/Dibs/experiments/replay/corpus/internal/record"
@@ -215,8 +216,11 @@ func TestSyntheticHistory(t *testing.T) {
 		if s.Repo != "synthetic" || s.Head != repo.Git("rev-parse", "HEAD") || s.Rev != "HEAD" {
 			t.Errorf("summary identifies %q at %s (%s)", s.Repo, s.Head, s.Rev)
 		}
-		if !strings.HasPrefix(s.Command, "corpus extract --repo ") || !strings.Contains(s.GitVersion, "git version") {
-			t.Errorf("provenance: command %q, git %q", s.Command, s.GitVersion)
+		if !strings.HasPrefix(s.Command, "corpus extract --repo ") || !strings.Contains(s.GitVersion, "git version") || s.Extractor == "" {
+			t.Errorf("provenance: command %q, git %q, extractor %q", s.Command, s.GitVersion, s.Extractor)
+		}
+		if _, err := time.Parse(record.DateLayout, s.ExtractedAt); err != nil {
+			t.Errorf("extracted_at %q is not an ISO 8601 UTC time", s.ExtractedAt)
 		}
 		info, err := os.Stat(corpusPath)
 		if err != nil {
