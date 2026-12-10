@@ -74,6 +74,15 @@ export interface AgentView {
   landed: number;
   rejected: number;
   denied: number;
+  /**
+   * Time spent blocked, as Simon's /v1/stats counts it: a spell runs from the
+   * first denial or queued answer to the agent's next granted claim. This is
+   * the sum of the spells that have ended.
+   */
+  blockedMs: number;
+  blockedSpells: number;
+  /** Start of a blocked spell that has not ended, or null. */
+  blockedSince: number | null;
 }
 
 export type LandingStatus = 'in_pass' | 'landed' | 'rejected';
@@ -140,6 +149,8 @@ export interface RunInfo {
   agents: number | null;
   repo: string | null;
   trunk: string | null;
+  /** Spending limit for the whole run, when the coordinator announced one. */
+  budgetMicroUsd: number | null;
 }
 
 export interface Counts {
@@ -339,6 +350,7 @@ const handlers: Record<string, Handler | undefined> = {
       agents: decode.num(event.data, 'agents', 'agent_count') ?? null,
       repo: decode.str(event.data, 'repo') ?? null,
       trunk: decode.str(event.data, 'trunk') ?? null,
+      budgetMicroUsd: budgetOf(event.data),
     },
     trunk: { ...state.trunk, commit: decode.str(event.data, 'trunk') ?? state.trunk.commit },
   }),
@@ -404,7 +416,7 @@ const handlers: Record<string, Handler | undefined> = {
     };
     const holders = { ...state.holders };
     for (const id of ids) holders[id] = claim;
-    const next = withEntities(touchAgent(state, name, at, same), ids);
+    const next = withEntities(touchAgent(state, name, at, endBlocked(at)), ids);
     return {
       ...next,
       holders,
@@ -426,7 +438,7 @@ const handlers: Record<string, Handler | undefined> = {
       suggestions: decode.strList(event.data, 'suggestions'),
     };
     const next = withEntities(
-      touchAgent(state, name, at, (agent) => ({ ...agent, denied: agent.denied + 1 })),
+      touchAgent(state, name, at, (agent) => ({ ...agent, denied: agent.denied + 1, blockedSince: agent.blockedSince ?? at })),
       [...ids, ...denial.suggestions],
     );
     return {
@@ -445,7 +457,7 @@ const handlers: Record<string, Handler | undefined> = {
       const line = queues[id] ?? [];
       if (!line.includes(name)) queues[id] = [...line, name];
     }
-    const next = withEntities(touchAgent(state, name, at, same), ids);
+    const next = withEntities(touchAgent(state, name, at, startBlocked(at)), ids);
     return { ...next, queues, counts: { ...next.counts, queued: next.counts.queued + 1 } };
   },
 
@@ -624,6 +636,26 @@ const handlers: Record<string, Handler | undefined> = {
 
 const same = (agent: AgentView): AgentView => agent;
 
+const startBlocked =
+  (at: number) =>
+  (agent: AgentView): AgentView =>
+    agent.blockedSince === null ? { ...agent, blockedSince: at } : agent;
+
+const endBlocked =
+  (at: number) =>
+  (agent: AgentView): AgentView =>
+    agent.blockedSince === null
+      ? agent
+      : { ...agent, blockedSince: null, blockedMs: agent.blockedMs + Math.max(0, at - agent.blockedSince), blockedSpells: agent.blockedSpells + 1 };
+
+/** A run budget from `run.start`, in micro-dollars. Accepts dollars or micro-dollars. */
+function budgetOf(data: DibsEvent['data']): number | null {
+  const micro = decode.num(data, 'budget_micro_usd');
+  if (micro !== undefined && micro > 0) return micro;
+  const usd = decode.num(data, 'budget_usd');
+  return usd !== undefined && usd > 0 ? Math.round(usd * 1e6) : null;
+}
+
 function skip(state: ViewState): ViewState {
   return { ...state, ignored: state.ignored + 1 };
 }
@@ -645,6 +677,9 @@ function newAgent(name: string, index: number, at: number): AgentView {
     landed: 0,
     rejected: 0,
     denied: 0,
+    blockedMs: 0,
+    blockedSpells: 0,
+    blockedSince: null,
   };
 }
 

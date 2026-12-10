@@ -320,3 +320,248 @@
     transform: translateY(-100%);
   }
 }
+
+/* Meters: spend and blocked time. Two lanes, one gap apart. */
+
+.meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.meter {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.meter__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.meter__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.meter__of {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.meter__track {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  background: var(--seat);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.meter__bar {
+  display: block;
+  height: 100%;
+  transition: width 240ms var(--ease);
+}
+
+.meter__bar--landed,
+.meter__key--landed {
+  background: var(--ink);
+}
+
+.meter__bar--wasted,
+.meter__key--wasted {
+  background: repeating-linear-gradient(135deg, var(--bad) 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+
+.meter__bar--flight {
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+
+.meter__bar--blocked {
+  background: var(--dibs);
+  box-shadow: inset 0 0 0 1px var(--on-dibs);
+  min-width: 2px;
+}
+
+.meter__note {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.meter__key {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  vertical-align: -0.02rem;
+  margin-left: 0.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter__bar {
+    transition: none;
+  }
+}
+
+.meter__note--keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.meter__note--keys > span {
+  white-space: nowrap;
+}
+
+/* Try it: a visitor's seat at a live Simon. The one panel with a yellow edge, because it is where you call dibs. */
+
+.tryit {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--surface);
+  box-shadow: inset 0.3rem 0 0 var(--dibs);
+  border-radius: var(--radius);
+}
+
+.tryit .panel__head {
+  margin-bottom: 0;
+}
+
+.tryit__form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tryit__field {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.tryit__input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+}
+
+.tryit__input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.tryit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tryit__me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+}
+
+.tryit__holds {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.tryit__leave {
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tryit__result {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.tryit__result:empty {
+  display: none;
+}
+
+.tryit__ok {
+  padding: 0.45rem 0.6rem;
+  background: var(--dibs);
+  color: var(--on-dibs);
+  border-radius: 2px;
+}
+
+.tryit__ok code {
+  font-weight: 700;
+}
+
+.tryit__no {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--bad);
+  background: var(--bad-soft);
+}
+
+.tryit__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tryit__chip {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px dashed var(--ink-3);
+  border-radius: 2px;
+  padding: 0.15rem 0.45rem;
+  cursor: pointer;
+}
+
+.tryit__chip:hover {
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.tryit__err {
+  color: var(--bad);
+}
+
+.tryit__house {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.ticker__list--clock .ticker__line {
+  grid-template-columns: 4.4rem 1.2rem 1fr;
+}

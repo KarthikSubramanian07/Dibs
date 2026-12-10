@@ -112,7 +112,7 @@ describe('run and agents', () => {
       ev('run.start', undefined, undefined, { arm: 'dibs', agents: 8, repo: 'demo', trunk: 'abc' }),
       ev('run.end'),
     ]);
-    expect(state.run).toEqual({ arm: 'dibs', agents: 8, repo: 'demo', trunk: 'abc' });
+    expect(state.run).toEqual({ arm: 'dibs', agents: 8, repo: 'demo', trunk: 'abc', budgetMicroUsd: null });
     expect(state.startedAt).toBe(T0);
     expect(state.endedAt).toBe(T0 + 1000);
     expect(state.trunk.commit).toBe('abc');

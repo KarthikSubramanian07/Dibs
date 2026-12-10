@@ -21,7 +21,9 @@ export function onAgentColor(index: number): string {
 export function agentGlyph(name: string): string {
   const digits = /(\d+)\D*$/.exec(name)?.[1];
   if (digits) return digits.length > 2 ? digits.slice(-2) : digits;
-  return name.slice(0, 1).toUpperCase();
+  // "house-ada" gives "A": the last part of the name tells the bots apart.
+  const last = name.split(/[-_.]/).filter(Boolean).at(-1) ?? name;
+  return last.slice(0, 1).toUpperCase();
 }
 
 /** A small tag in the agent's color carrying its glyph. */

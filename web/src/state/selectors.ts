@@ -158,3 +158,35 @@ export function stageResults(landing: Landing): Record<PassStage, StageResult> {
   }
   return result;
 }
+
+/** Time the team spent blocked, against the time its agents were present. */
+export interface Blocked {
+  /** Ended spells plus spells still open, measured to `now`. */
+  blockedMs: number;
+  /** Spells that have ended in a grant. */
+  spells: number;
+  /** Agents blocked right now. */
+  blockedNow: number;
+  /** Sum over agents of the time from joining to `now` (or the end of the run). */
+  agentMs: number;
+}
+
+/**
+ * Blocked time across the team at time `now`. A spell runs from a denial or
+ * a queued answer to the agent's next grant, the same rule Simon's
+ * /v1/stats uses, so the two agree for the same events.
+ */
+export function blocked(state: ViewState, now: number): Blocked {
+  const end = state.endedAt !== null ? Math.min(now, state.endedAt) : now;
+  const total: Blocked = { blockedMs: 0, spells: 0, blockedNow: 0, agentMs: 0 };
+  for (const agent of Object.values(state.agents)) {
+    total.blockedMs += agent.blockedMs;
+    total.spells += agent.blockedSpells;
+    if (agent.blockedSince !== null) {
+      total.blockedNow += 1;
+      total.blockedMs += Math.max(0, end - agent.blockedSince);
+    }
+    total.agentMs += Math.max(0, end - agent.joinedAt);
+  }
+  return total;
+}

@@ -3,9 +3,11 @@
  * receipt printer, for a live coordinator or a recorded run.
  */
 
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { Agents } from '../chart/Agents';
+import { Meters } from '../chart/Meters';
+import { TryIt } from '../chart/TryIt';
 import { Pass } from '../chart/Pass';
 import { Printer } from '../chart/Printer';
 import { ChartLegend, SeatingChart } from '../chart/SeatingChart';
@@ -32,9 +34,11 @@ interface BoardProps {
   effectMs: number;
   simulated: boolean;
   ledgerHref: string;
+  /** Offer the visitor a seat at a live Simon. */
+  tryIt?: boolean;
 }
 
-function Board({ state, now, effectMs, simulated, ledgerHref }: BoardProps) {
+function Board({ state, now, effectMs, simulated, ledgerHref, tryIt = false }: BoardProps) {
   const wide = useMedia('(min-width: 64rem)');
   const paint = state.run?.arm === 'plain' ? 'editors' : 'holders';
   return (
@@ -46,7 +50,9 @@ function Board({ state, now, effectMs, simulated, ledgerHref }: BoardProps) {
         <ChartLegend paint={paint} />
         <Ticker state={state} limit={wide ? 6 : 8} />
       </div>
-      <aside className="board__side" aria-label="The gate, the agents and the receipts">
+      <aside className="board__side" aria-label="Spend, blocked time, the gate, the agents and the receipts">
+        {tryIt && <TryIt state={state} />}
+        <Meters state={state} now={now} />
         <Pass state={state} />
         <Agents state={state} />
         <Printer state={state} simulated={simulated} ledgerHref={ledgerHref} />
@@ -112,6 +118,17 @@ function Replay({ run, picker, startAt }: { run: LoadedRun; picker: ReactNode; s
   );
 }
 
+/**
+ * The time a live board is read at: the newest event, or the wall clock when
+ * that is later, so blocked time keeps counting between events. The wall
+ * clock is only trusted within a minute of the newest event, in case this
+ * computer's clock is off.
+ */
+function liveNow(clock: number): number {
+  const wall = Date.now();
+  return wall > clock && wall - clock < 60_000 ? wall : clock;
+}
+
 const LIVE_WORDS: Record<Live['status'], string> = {
   checking: 'Looking for a coordinator',
   absent: 'No coordinator',
@@ -121,6 +138,12 @@ const LIVE_WORDS: Record<Live['status'], string> = {
 };
 
 function LiveBoard({ live, picker }: { live: Live; picker: ReactNode }) {
+  // Redraw once a second so the blocked-time meter keeps counting between events.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   if (!live.state) return <div className="page" aria-busy="true" />;
   return (
     <div className="chartview">
@@ -134,7 +157,7 @@ function LiveBoard({ live, picker }: { live: Live; picker: ReactNode }) {
         <p className="runbar__note">Showing the coordinator at this address as it works.</p>
       </div>
       {/* A live board has no playhead. Effects fade against the time of the newest event. */}
-      <Board state={live.state} now={live.state.clock} effectMs={EFFECT_REAL_MS * 1.5} simulated={false} ledgerHref="/receipts?run=live" />
+      <Board state={live.state} now={liveNow(live.state.clock)} effectMs={EFFECT_REAL_MS * 1.5} simulated={false} ledgerHref="/receipts?run=live" tryIt />
     </div>
   );
 }

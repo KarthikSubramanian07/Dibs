@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { mapSnapshot, parseEventLine } from '../protocol/decode';
 import { type DibsEvent, EVENT_TYPES, type Receipt } from '../protocol/types';
 import { type ViewState, initialState, reduceAll } from '../state/reducer';
+import { api } from './api';
 
 export type LiveStatus = 'checking' | 'absent' | 'connecting' | 'live' | 'lost';
 
@@ -39,7 +40,7 @@ async function getJson(url: string, timeoutMs: number): Promise<unknown> {
  */
 export async function probeCoordinator(): Promise<boolean> {
   try {
-    const response = await fetch('/v1/healthz', { signal: AbortSignal.timeout(1500) });
+    const response = await fetch(api('/v1/healthz'), { signal: AbortSignal.timeout(2500) });
     if (!response.ok) return false;
     const text = await response.text();
     return !text.trimStart().startsWith('<') && !text.includes('"static"');
@@ -117,9 +118,9 @@ export function useLive(enabled: boolean): Live {
       }
       try {
         const [rawMap, rawKey, rawLedger] = await Promise.all([
-          getJson('/v1/map', 5000),
-          getJson('/v1/pubkey', 5000).catch(() => null),
-          getJson('/v1/receipts', 5000).catch(() => null),
+          getJson(api('/v1/map'), 5000),
+          getJson(api('/v1/pubkey'), 5000).catch(() => null),
+          getJson(api('/v1/receipts'), 5000).catch(() => null),
         ]);
         if (closed) return;
         const map = mapSnapshot(rawMap);
@@ -130,7 +131,7 @@ export function useLive(enabled: boolean): Live {
         const start = initialState(resumable ? map : { ...map, holders: [] });
         const state = { ...start, receipts: resumable ? readLedger(rawLedger) : [] };
         setLive({ status: 'connecting', state, pubkey: readPubkey(rawKey) });
-        source = new EventSource(`/v1/events?after=${resumable ? map.seq : 0}`);
+        source = new EventSource(api(`/v1/events?after=${resumable ? map.seq : 0}`));
         source.onopen = () => setLive((current) => ({ ...current, status: 'live' }));
         // The stream may send plain messages or name each one by event type. Listen for both.
         source.onmessage = onEvent;

@@ -75,14 +75,28 @@
     min-height: 0;
   }
 
+  /* The side column holds a variable number of panels (live mode adds the
+     try-it seat), so it scrolls on its own instead of overlapping. The
+     receipt printer takes whatever height is left. */
   .board__side {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 0.9rem;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .board__side > .panel {
+    flex: none;
+  }
+
+  .board__side > .printer {
+    flex: 1 0 auto;
   }
 
   .printer {
-    min-height: 0;
+    min-height: 9rem;
     overflow: hidden;
   }
 }
