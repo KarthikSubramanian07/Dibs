@@ -7,11 +7,11 @@ Merges of public repositories replayed on GitHub Actions runners by `.github/wor
 - Candidate repositories counted: 241; replayed: 113; dropped for fewer than 500 two-parent merges: 127; failed: 1; counted but not yet replayed: 0.
 - Two-parent merges in the histories of the replayed repositories: 1,185,864.
 - Merges extracted and given git's verdict: 1,176,290 (70,855 conflicted under git, 6.02%).
-- Merges replayed through the engines (seeded samples, not every merge): 214,597, holding 102,923 files that git reported as conflicted.
+- Merges replayed through the engines (seeded samples, not every merge): 244,992, holding 108,878 files that git reported as conflicted.
 - git: on git-conflicted files, clean on 16, of which 16 match what the maintainer committed (whitespace ignored) and 0 differ from it.
-- mergiraf: on git-conflicted files, clean on 30,112, of which 18,617 match what the maintainer committed (whitespace ignored) and 11,485 differ from it.
-- weave: on git-conflicted files, clean on 18,681, of which 13,104 match what the maintainer committed (whitespace ignored) and 5,568 differ from it.
-- dibs: on git-conflicted files, clean on 3,259, of which 2,198 match what the maintainer committed (whitespace ignored) and 1,060 differ from it.
+- mergiraf: on git-conflicted files, clean on 31,382, of which 19,289 match what the maintainer committed (whitespace ignored) and 12,083 differ from it.
+- weave: on git-conflicted files, clean on 20,082, of which 14,188 match what the maintainer committed (whitespace ignored) and 5,885 differ from it.
+- dibs: on git-conflicted files, clean on 3,372, of which 2,279 match what the maintainer committed (whitespace ignored) and 1,092 differ from it.
 
 ## Headcount
 
@@ -219,7 +219,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | redis/redis | ok | 1,445 | 1,445 | 61 (4.22%) | 531 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | remix-run/react-router | ok | 1,111 | 1,111 | 123 (11.07%) | 326 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | rust-lang/cargo | ok | 7,737 | 7,737 | 56 (0.72%) | 1,189 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| rust-lang/rust | ok | 111,453 | 111,453 | 1,253 (1.12%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832) |
+| rust-lang/rust | ok | 111,453 | 111,453 | 1,253 (1.12%) | 32,395 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832) |
 | rust-lang/rust-analyzer | ok | 17,597 | 17,597 | 51 (0.29%) | 1,805 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | rust-lang/rust-clippy | ok | 9,219 | 9,219 | 261 (2.83%) | 1,942 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | rust-lang/rustfmt | ok | 1,692 | 1,692 | 36 (2.13%) | 384 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
@@ -339,7 +339,7 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 | redis/redis | 96 | 0 / 0 / 0 | 15 / 12 / 3 | 9 / 4 / 5 | 10 / 6 / 4 |
 | remix-run/react-router | 321 | 0 / 0 / 0 | 132 / 92 / 40 | 98 / 76 / 22 | 4 / 4 / 0 |
 | rust-lang/cargo | 103 | 0 / 0 / 0 | 48 / 31 / 17 | 21 / 8 / 13 | 6 / 5 / 1 |
-| rust-lang/rust | 358 | 0 / 0 / 0 | 68 / 39 / 29 | 97 / 79 / 18 | 6 / 5 / 1 |
+| rust-lang/rust | 6,313 | 0 / 0 / 0 | 1338 / 711 / 627 | 1498 / 1163 / 335 | 119 / 86 / 33 |
 | rust-lang/rust-analyzer | 102 | 0 / 0 / 0 | 41 / 21 / 20 | 20 / 14 / 6 | 2 / 1 / 1 |
 | rust-lang/rust-clippy | 2,841 | 0 / 0 / 0 | 682 / 403 / 279 | 921 / 787 / 134 | 65 / 53 / 12 |
 | rust-lang/rustfmt | 149 | 0 / 0 / 0 | 51 / 33 / 18 | 52 / 45 / 7 | 9 / 9 / 0 |
@@ -457,7 +457,7 @@ Whole merges: of the sampled merges that git reported as conflicted, how many ea
 | redis/redis | 0 / 53 | 6 / 19 | 1 / 19 | 6 / 53 |
 | remix-run/react-router | 0 / 90 | 7 / 31 | 3 / 31 | 2 / 90 |
 | rust-lang/cargo | 0 / 50 | 7 / 18 | 3 / 18 | 1 / 50 |
-| rust-lang/rust | 0 / 49 | 5 / 13 | 4 / 13 | 2 / 49 |
+| rust-lang/rust | 0 / 727 | 50 / 186 | 28 / 186 | 19 / 727 |
 | rust-lang/rust-analyzer | 0 / 43 | 4 / 11 | 2 / 11 | 0 / 43 |
 | rust-lang/rust-clippy | 0 / 212 | 5 / 29 | 4 / 29 | 2 / 212 |
 | rust-lang/rustfmt | 0 / 31 | 3 / 7 | 0 / 7 | 0 / 31 |
@@ -629,51 +629,51 @@ Spread across repositories (not pooled: each repository is its own population):
 
 ## What a claim on a function would have caught
 
-Across 107 open-source repositories and 202,597 real merges where both sides changed the same file, git could not merge 94,132 files. Of the 45,126 of those in a language dibs parses, 43,378 (96.1%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 150,017 same-entity overlaps, git merged 106,639 (71.1%) cleanly anyway, work a claim would have held up for nothing.
+Across 108 open-source repositories and 234,992 real merges where both sides changed the same file, git could not merge 100,509 files. Of the 49,442 of those in a language dibs parses, 47,648 (96.4%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 180,001 same-entity overlaps, git merged 132,353 (73.5%) cleanly anyway, work a claim would have held up for nothing.
 
-Pooled over 107 repositories (every merge; 107 repositories replayed over every merge, 6 on a sample so far: ClickHouse/ClickHouse, openshift/origin, php/php-src, rust-lang/rust, saltstack/salt, torvalds/linux).
+Pooled over 108 repositories (every merge; 108 repositories replayed over every merge, 5 on a sample so far: ClickHouse/ClickHouse, openshift/origin, php/php-src, saltstack/salt, torvalds/linux).
 
 | | Count |
 | --- | ---: |
-| Merges replayed (two parents, at least one both-changed file) | 202,597 |
-| Both-changed files | 599,130 |
-| Files replayed | 521,571 |
-| Real conflicts (git merge-file fails) | 94,132 |
-| Real conflicts in a parsed language | 45,126 |
-| of which both sides changed the same function or entity | 43,378 |
-| of which the sides changed different entities | 1,748 |
-| Same-entity overlaps in parsed files (conflicted or not) | 150,017 |
-| of which git merged cleanly anyway | 106,639 |
+| Merges replayed (two parents, at least one both-changed file) | 234,992 |
+| Both-changed files | 734,002 |
+| Files replayed | 599,985 |
+| Real conflicts (git merge-file fails) | 100,509 |
+| Real conflicts in a parsed language | 49,442 |
+| of which both sides changed the same function or entity | 47,648 |
+| of which the sides changed different entities | 1,794 |
+| Same-entity overlaps in parsed files (conflicted or not) | 180,001 |
+| of which git merged cleanly anyway | 132,353 |
 | Left out: binary | 2,159 |
-| Left out: deleted on one side | 21,671 |
-| Left out: larger than 2 MiB | 1,985 |
-| Left out: several merge bases | 51,401 |
-| Left out: symbolic link or submodule | 343 |
+| Left out: deleted on one side | 72,716 |
+| Left out: larger than 2 MiB | 2,004 |
+| Left out: several merge bases | 56,782 |
+| Left out: symbolic link or submodule | 356 |
 
-- Share of real conflicts a function claim would have surfaced first: **96.1% (95% interval over repositories 94.7% to 97.2%)**.
-- Share of same-function overlaps git merged cleanly anyway (the cost of claiming): **71.1% (95% interval over repositories 65.2% to 76.8%)**.
+- Share of real conflicts a function claim would have surfaced first: **96.4% (95% interval over repositories 94.9% to 97.5%)**.
+- Share of same-function overlaps git merged cleanly anyway (the cost of claiming): **73.5% (95% interval over repositories 66.4% to 79.1%)**.
 
 Four engines on every real conflict (each engine on every file git could not merge), pooled:
 
 | Engine | Clean | Clean and matches the commit | Clean but different | Conflict | Error or timeout |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| git | 9 (0.0%) | 9 (0.0%) | 0 | 93,911 | 0 |
-| mergiraf | 28,451 (30.3%) | 17,555 (18.7%) | 10,887 | 65,464 | 5 |
-| weave | 17,208 (18.3%) | 11,933 (12.7%) | 5,267 | 76,560 | 152 |
-| dibs | 2,979 (3.2%) | 1,974 (2.1%) | 1,004 | 90,941 | 0 |
+| git | 9 (0.0%) | 9 (0.0%) | 0 | 100,224 | 0 |
+| mergiraf | 29,789 (29.7%) | 18,266 (18.2%) | 11,514 | 70,439 | 5 |
+| weave | 18,706 (18.7%) | 13,096 (13.1%) | 5,602 | 81,375 | 152 |
+| dibs | 3,098 (3.1%) | 2,060 (2.1%) | 1,037 | 97,135 | 0 |
 
-Files: 93,920. Matches means equal to the committed file once whitespace is removed.
+Files: 100,233. Matches means equal to the committed file once whitespace is removed.
 
 The same engines on files git merged cleanly (seeded 5% sample, every engine on every file of it):
 
 | Engine | Clean | Matches the commit | Clean but different | Conflict |
 | --- | ---: | ---: | ---: | ---: |
-| git | 21,386 | 21,098 | 288 | 8 |
-| mergiraf | 21,329 | 20,900 | 429 | 65 |
-| weave | 20,687 | 20,300 | 387 | 702 |
-| dibs | 21,345 | 21,070 | 275 | 49 |
+| git | 24,981 | 24,631 | 350 | 9 |
+| mergiraf | 24,913 | 24,394 | 519 | 77 |
+| weave | 24,184 | 23,739 | 445 | 801 |
+| dibs | 24,935 | 24,601 | 334 | 55 |
 
-Files: 21,394.
+Files: 24,990.
 
 Per repository:
 
@@ -761,7 +761,7 @@ Per repository:
 | redis/redis | every merge | 96 | 56 | 50 | 89.3% | 301 | 251 | 83.4% |
 | remix-run/react-router | every merge | 321 | 96 | 95 | 99.0% | 231 | 136 | 58.9% |
 | rust-lang/cargo | every merge | 103 | 80 | 76 | 95.0% | 672 | 596 | 88.7% |
-| rust-lang/rust | sample | 359 | 233 | 231 | 99.1% | 1,837 | 1,606 | 87.4% |
+| rust-lang/rust | every merge | 6,377 | 4,316 | 4,270 | 98.9% | 29,984 | 25,714 | 85.8% |
 | rust-lang/rust-analyzer | every merge | 102 | 82 | 79 | 96.3% | 1,000 | 921 | 92.1% |
 | rust-lang/rust-clippy | every merge | 2,861 | 1,995 | 1,987 | 99.6% | 7,026 | 5,039 | 71.7% |
 | rust-lang/rustfmt | every merge | 149 | 115 | 114 | 99.1% | 496 | 382 | 77.0% |

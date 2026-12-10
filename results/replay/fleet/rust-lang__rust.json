@@ -57,6 +57,7 @@
   "commits": 351461,
   "corpus_mb": 12218,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 203,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust/corpus --name rust --rev 7ac8cbef10cb7a7b5871cf705540c4a260ec146b --workers 4",
@@ -2249,141 +2250,149 @@
    "by_language": {
     "c": {
      "clean": {
-      "dibs": 2,
-      "git": 2
+      "dibs": 17,
+      "git": 17,
+      "mergiraf": 1
      },
      "clean_ws_equal": {
-      "dibs": 2,
-      "git": 2
+      "dibs": 16,
+      "git": 16,
+      "mergiraf": 1
      },
-     "files": 2
+     "files": 18
     },
     "javascript": {
      "clean": {
-      "dibs": 13,
-      "git": 13,
-      "mergiraf": 1,
-      "weave": 1
+      "dibs": 211,
+      "git": 211,
+      "mergiraf": 21,
+      "weave": 19
      },
      "clean_ws_equal": {
-      "dibs": 13,
-      "git": 13,
-      "mergiraf": 1,
-      "weave": 1
+      "dibs": 208,
+      "git": 208,
+      "mergiraf": 19,
+      "weave": 19
      },
-     "files": 13
+     "files": 219
     },
     "none": {
      "clean": {
-      "dibs": 553,
-      "git": 550,
-      "mergiraf": 53,
-      "weave": 73
+      "dibs": 8548,
+      "git": 8540,
+      "mergiraf": 702,
+      "weave": 835
      },
      "clean_ws_equal": {
-      "dibs": 540,
-      "git": 537,
-      "mergiraf": 43,
-      "weave": 64
+      "dibs": 8410,
+      "git": 8400,
+      "mergiraf": 539,
+      "weave": 737
      },
-     "files": 676
+     "files": 10601
     },
     "python": {
      "clean": {
-      "dibs": 7,
-      "git": 7,
-      "mergiraf": 1
+      "dibs": 143,
+      "git": 143,
+      "mergiraf": 8,
+      "weave": 8
      },
      "clean_ws_equal": {
-      "dibs": 7,
-      "git": 7,
-      "mergiraf": 1
+      "dibs": 137,
+      "git": 137,
+      "mergiraf": 7,
+      "weave": 8
      },
-     "files": 7
+     "files": 148
     },
     "rust": {
      "clean": {
-      "dibs": 3978,
-      "git": 3981,
-      "mergiraf": 258,
-      "weave": 263
+      "dibs": 63142,
+      "git": 63063,
+      "mergiraf": 4187,
+      "weave": 4129
      },
      "clean_ws_equal": {
-      "dibs": 3950,
-      "git": 3952,
-      "mergiraf": 234,
-      "weave": 252
+      "dibs": 62263,
+      "git": 62213,
+      "mergiraf": 3637,
+      "weave": 3834
      },
-     "files": 4214
+     "files": 67352
     },
     "typescript": {
      "clean": {
-      "dibs": 7,
-      "git": 7
+      "dibs": 63,
+      "git": 63,
+      "mergiraf": 3,
+      "weave": 4
      },
      "clean_ws_equal": {
-      "dibs": 7,
-      "git": 7
+      "dibs": 63,
+      "git": 63,
+      "mergiraf": 2,
+      "weave": 4
      },
-     "files": 7
+     "files": 76
     }
    },
    "common": {
     "git_clean_sample": {
-     "files": 245,
+     "files": 3596,
      "per_engine": {
       "dibs": {
-       "clean": 245,
-       "clean_differs": 3,
-       "clean_equal": 242,
+       "clean": 3590,
+       "clean_differs": 59,
+       "clean_equal": 3526,
        "clean_no_result": 0,
-       "clean_ws_equal": 242,
-       "conflict": 0,
+       "clean_ws_equal": 3531,
+       "conflict": 6,
        "error": 0,
        "timeout": 0
       },
       "git": {
-       "clean": 245,
-       "clean_differs": 3,
-       "clean_equal": 242,
+       "clean": 3595,
+       "clean_differs": 62,
+       "clean_equal": 3528,
        "clean_no_result": 0,
-       "clean_ws_equal": 242,
-       "conflict": 0,
+       "clean_ws_equal": 3533,
+       "conflict": 1,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 245,
-       "clean_differs": 5,
-       "clean_equal": 239,
+       "clean": 3584,
+       "clean_differs": 90,
+       "clean_equal": 3486,
        "clean_no_result": 0,
-       "clean_ws_equal": 240,
-       "conflict": 0,
+       "clean_ws_equal": 3494,
+       "conflict": 12,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 240,
-       "clean_differs": 2,
-       "clean_equal": 238,
+       "clean": 3497,
+       "clean_differs": 58,
+       "clean_equal": 3422,
        "clean_no_result": 0,
-       "clean_ws_equal": 238,
-       "conflict": 5,
+       "clean_ws_equal": 3439,
+       "conflict": 99,
        "error": 0,
        "timeout": 0
       }
      }
     },
     "git_conflict": {
-     "files": 358,
+     "files": 6313,
      "per_engine": {
       "dibs": {
-       "clean": 6,
-       "clean_differs": 1,
-       "clean_equal": 5,
+       "clean": 119,
+       "clean_differs": 33,
+       "clean_equal": 50,
        "clean_no_result": 0,
-       "clean_ws_equal": 5,
-       "conflict": 352,
+       "clean_ws_equal": 86,
+       "conflict": 6194,
        "error": 0,
        "timeout": 0
       },
@@ -2393,27 +2402,27 @@
        "clean_equal": 0,
        "clean_no_result": 0,
        "clean_ws_equal": 0,
-       "conflict": 358,
+       "conflict": 6313,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 68,
-       "clean_differs": 29,
-       "clean_equal": 35,
+       "clean": 1338,
+       "clean_differs": 627,
+       "clean_equal": 644,
        "clean_no_result": 0,
-       "clean_ws_equal": 39,
-       "conflict": 290,
+       "clean_ws_equal": 711,
+       "conflict": 4975,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 97,
-       "clean_differs": 18,
-       "clean_equal": 77,
+       "clean": 1498,
+       "clean_differs": 335,
+       "clean_equal": 1105,
        "clean_no_result": 0,
-       "clean_ws_equal": 79,
-       "conflict": 261,
+       "clean_ws_equal": 1163,
+       "conflict": 4815,
        "error": 0,
        "timeout": 0
       }
@@ -2427,25 +2436,233 @@
     "dibs"
    ],
    "entity_overlap": {
-    "git_clean_with_overlap": 1606,
-    "git_conflict": 233,
-    "git_conflict_with_overlap": 231,
-    "git_conflict_without_overlap": 2,
-    "git_conflict_without_overlap_dibs_clean": 0,
-    "grammar_files": 4243,
-    "overlap": 1837
+    "git_clean_with_overlap": 25714,
+    "git_conflict": 4316,
+    "git_conflict_with_overlap": 4270,
+    "git_conflict_without_overlap": 46,
+    "git_conflict_without_overlap_dibs_clean": 24,
+    "grammar_files": 67813,
+    "overlap": 29984
    },
    "examples": {
     "dibs_clean_differs_git_conflict": [
      {
+      "merge": "178c3e135a2a249692f7784712492e7884ae0c00",
+      "path": "xtask/src/codegen.rs"
+     },
+     {
+      "merge": "9fc4db6b89213afdf45c02fc2bd2be62b0ddc40c",
+      "path": "src/comp/middle/typeck.rs"
+     },
+     {
+      "merge": "393deeb06ff8017a93b0fd26c1f6968fdff2b15b",
+      "path": "src/comp/middle/trans_build.rs"
+     },
+     {
+      "merge": "fae33367692c634356d861dc4badb967dc72a573",
+      "path": "src/libstd/rt/global_heap.rs"
+     },
+     {
+      "merge": "340f3fd7a909b30509a63916df06f2b885d113f7",
+      "path": "src/test/run-pass/deref-mut-on-ref.rs"
+     },
+     {
+      "merge": "384e21878904ad1f139d9452c122b10a28a3c28c",
+      "path": "src/test/compile-fail/unsized3.rs"
+     },
+     {
+      "merge": "7975fd9cee750f26f9f6ef85b92a20b24ee24120",
+      "path": "src/libsyntax/show_span.rs"
+     },
+     {
+      "merge": "5fda9bccaddbbd9b9516f837d2efefc62b9c881c",
+      "path": "src/librustdoc/clean/mod.rs"
+     },
+     {
+      "merge": "b2ddd937b20d8fc26132cb7ec665784422d92926",
+      "path": "src/test/auxiliary/macro_crate_test.rs"
+     },
+     {
+      "merge": "b3c91dfb6a2e21c82966d0a13f9cd3e51da94654",
+      "path": "src/libstd/fs.rs"
+     },
+     {
       "merge": "9cfb8b730a473814c2ae090c342abb95e53502db",
       "path": "src/librustc/lint/context.rs"
+     },
+     {
+      "merge": "ecba8d6a23d8bafd6296d619180a5f3e09bb21b1",
+      "path": "src/librustc_metadata/cstore.rs"
+     },
+     {
+      "merge": "fd95db25b367d5d61ee9bc86b928c529747b3622",
+      "path": "src/libsyntax/parse/token.rs"
+     },
+     {
+      "merge": "b31998ec93c1738642fd1557b419fa651bb6b543",
+      "path": "src/librustc_borrowck/borrowck/mod.rs"
+     },
+     {
+      "merge": "cf1e83b6dcc9122691325681028ba6e13a7c2e6b",
+      "path": "src/utils.rs"
+     },
+     {
+      "merge": "2c9e27b759a9e9feeb943fb855e32d7383d1dcc6",
+      "path": "library/std/src/sys/unix/fs.rs"
+     },
+     {
+      "merge": "1cc21db8c624c6cc9c53f1b30d9170d6fb2e6030",
+      "path": "clippy_utils/src/lib.rs"
+     },
+     {
+      "merge": "e413c96ec597f099c2cc8954f643a366f07aba75",
+      "path": "src/tools/clippy/tests/ui/min_rust_version_attr.stderr"
+     },
+     {
+      "merge": "9ffc54d2eec198a7ccf359a1c9693fcf9c72d867",
+      "path": "tests/ui/min_rust_version_attr.stderr"
+     },
+     {
+      "merge": "fe0df5a15546ef9b1448f31e65d68dd6d8eb54fc",
+      "path": "compiler/rustc_parse/src/errors.rs"
+     },
+     {
+      "merge": "583c97e9bbd0baeb9863c00da4190927f6c6c82e",
+      "path": "tests/ui/collection_is_never_read.rs"
+     },
+     {
+      "merge": "3d4c59ed75cdc0e6162e36279dba85acc6fe73d2",
+      "path": "src/type_.rs"
+     },
+     {
+      "merge": "415fdb2d1a760caf57ef9b27afbc86c030d883dd",
+      "path": "tests/ui/vec.rs"
+     },
+     {
+      "merge": "7d42d736c53dce04ec02c2ffdf876d86901de2e7",
+      "path": "clippy_lints/src/macro_use.rs"
+     },
+     {
+      "merge": "846f6e7e006695ad56ea5a9665b60b7d732cff5e",
+      "path": "tests/ui/cast.rs"
+     },
+     {
+      "merge": "c166ee1fc87c58afbe181527efeff163a13d0a2a",
+      "path": "tests/ui-toml/large_include_file/large_include_file.rs"
+     },
+     {
+      "merge": "b24360aa87ba1e282c60c47a2b3f36f9def01d49",
+      "path": "clippy_utils/src/hir_utils.rs"
+     },
+     {
+      "merge": "a2c745e75dd770e627397145ee5349c9feb53d3b",
+      "path": "crates/core_simd/src/masks/bitmask.rs"
+     },
+     {
+      "merge": "a2c745e75dd770e627397145ee5349c9feb53d3b",
+      "path": "crates/core_simd/src/masks/full_masks.rs"
+     },
+     {
+      "merge": "15530322e634be2e7d81c71deab35312b5d7e69b",
+      "path": "library/stdarch/src/x86/sse.rs"
+     },
+     {
+      "merge": "c98e60a56e493c8d074b10eb6788425ee57b5c86",
+      "path": "clippy_utils/src/lib.rs"
+     },
+     {
+      "merge": "4b73b961e6e301770ae67c6e66861afa4cf72517",
+      "path": "tests/ui/eta.rs"
+     },
+     {
+      "merge": "2d3efb0f0b68b4233f4bb0be52a064ec7f92d791",
+      "path": "tests/ui/semicolon_inside_block.rs"
      }
     ],
     "dibs_conflict_git_clean": [
      {
       "merge": "4300d4d2fa9d35ac73742c7d815ee157ce0f9c17",
       "path": "src/libcore/hashmap.rs"
+     },
+     {
+      "merge": "e10ee2c8572421c056ea68e6656fee936e0330d8",
+      "path": "src/libcore/convert.rs"
+     },
+     {
+      "merge": "e3bcddb44bc810ddf5b0443e45e42a835d17d868",
+      "path": "src/libstd/sys/unix/fs.rs"
+     },
+     {
+      "merge": "fe58398314f0647573cba4ad4ccb5331aaa85062",
+      "path": "src/bootstrap/check.rs"
+     },
+     {
+      "merge": "c9c29807362b52dcf8e7736e0925233c2526aa18",
+      "path": "src/librustc_metadata/encoder.rs"
+     },
+     {
+      "merge": "44c8057f4d48157193eaa9a7b5ced772cc6ae81a",
+      "path": "tests/ui/needless_return.fixed"
+     },
+     {
+      "merge": "44c8057f4d48157193eaa9a7b5ced772cc6ae81a",
+      "path": "tests/ui/needless_return.rs"
+     },
+     {
+      "merge": "c5c8f6122fd20d3750c07b109a13dcbf04e65de1",
+      "path": "tests/ui/derive_partial_eq_without_eq.rs"
+     },
+     {
+      "merge": "591b0563763955b6e666a3b010dc379e3ec3afe9",
+      "path": "Cargo.lock"
+     },
+     {
+      "merge": "957d18c343d5580ae80b8ac606f6d9dc5e83f659",
+      "path": "src/fn_call.rs"
+     },
+     {
+      "merge": "e413c96ec597f099c2cc8954f643a366f07aba75",
+      "path": "compiler/rustc_infer/src/infer/error_reporting/mod.rs"
+     },
+     {
+      "merge": "96737e3a52306192c23bf30b4108c568ec1f7701",
+      "path": "compiler/rustc_trait_selection/src/traits/error_reporting/suggestions.rs"
+     },
+     {
+      "merge": "8e1e67dbaada3f14f32a2066dbf785b262769ed6",
+      "path": "Cargo.lock"
+     },
+     {
+      "merge": "04c387efe7bef9b071596a7a4004297bf9e3c77c",
+      "path": "tests/ui/redundant_async_block.rs"
+     },
+     {
+      "merge": "312a86b46b5774a126795b480ace5179c199a322",
+      "path": "config_proc_macro/src/attrs.rs"
+     },
+     {
+      "merge": "415fdb2d1a760caf57ef9b27afbc86c030d883dd",
+      "path": "tests/ui/map_unwrap_or.stderr"
+     },
+     {
+      "merge": "fa52edaa51b0f3651a5f8abf8c2d2bb6d0bf587d",
+      "path": "compiler/rustc_middle/src/query/erase.rs"
+     },
+     {
+      "merge": "9f53fc32cfb62724d95de44779259ce4e24bc085",
+      "path": "clippy.toml"
+     },
+     {
+      "merge": "5f10a99c7a0186994059f05a580e26070168ed58",
+      "path": "compiler/rustc_metadata/src/rmeta/decoder/cstore_impl.rs"
+     },
+     {
+      "merge": "259ddf9b50df634962320fcd3cca2c7395cf7b0d",
+      "path": "compiler/rustc_abi/src/lib.rs"
+     },
+     {
+      "merge": "562aeb4c32ce529334dfe732e18939a8cce12bba",
+      "path": "src/type_.rs"
      },
      {
       "merge": "12025085b94b67d08bfa78c6e15ed39df4655d5e",
@@ -2456,138 +2673,351 @@
       "path": "tests/ui/write_literal.rs"
      },
      {
+      "merge": "46c9cfcc0c14dbd3f8391b7e392a8d9b29b9acc3",
+      "path": "src/config/options.rs"
+     },
+     {
+      "merge": "19f7c9442ce9e993328b90879eaab31da46aeb88",
+      "path": "compiler/rustc_middle/src/query/erase.rs"
+     },
+     {
       "merge": "079b401b62310747470ed82b1c643e36633d6e26",
       "path": "src/tools/rust-analyzer/crates/hir-def/src/hir.rs"
+     },
+     {
+      "merge": "56e911d75088cf8ab1158c1b10a7c8ff6de212b7",
+      "path": "Configurations.md"
      },
      {
       "merge": "2cb532c4ab5015aed8d9c3db2b74f0ef259ec0e1",
       "path": "src/bootstrap/src/core/session.rs"
      },
      {
+      "merge": "593a42ba294a73c0645cac8f6660b944cc742320",
+      "path": "library/core/src/attribute_docs.rs"
+     },
+     {
       "merge": "48e54f88a711bc12c8e1658c6ba8132a23d5dec3",
       "path": "library/core/src/attribute_docs.rs"
+     },
+     {
+      "merge": "e16234c9e91aefd259658f0883fc763586a05522",
+      "path": "library/core/src/attribute_docs.rs"
+     },
+     {
+      "merge": "7de445206575675c038eada8671f1dac23c53c5c",
+      "path": "library/hashbrown/src/set.rs"
      }
     ],
     "dibs_differs_git_matches": [
      {
+      "merge": "45272efec5fcb8bc46e303d6ced8bd2ba095a667",
+      "path": "crates/ide-diagnostics/src/handlers/mutability_errors.rs"
+     },
+     {
+      "merge": "eac0200f18bfe19646ae5dce56acc325629224cb",
+      "path": "src/librustpkg/tests.rs"
+     },
+     {
+      "merge": "0dd07429ab71e832de1206a5f07a81f2c71f8c13",
+      "path": "src/librustc/session/mod.rs"
+     },
+     {
+      "merge": "2b01a37ec38db9301239f0c0abcf3c695055b0ff",
+      "path": "src/test/run-pass/rec-align-u64.rs"
+     },
+     {
+      "merge": "3ca54390095085eaae0baf85b0d1552067c5ee1b",
+      "path": "src/libsyntax/ext/build.rs"
+     },
+     {
+      "merge": "b0aad7dd4fad8d7e2e2f877a511a637258949597",
+      "path": "src/librustc_trans/trans/expr.rs"
+     },
+     {
+      "merge": "753efb5042563dd34a4a524197fa14a129ddf449",
+      "path": "src/libstd/ffi/os_str.rs"
+     },
+     {
       "merge": "8b7f164eab538025a29488e2e47ae7b4bbee2ad9",
       "path": "src/libcore/str/mod.rs"
+     },
+     {
+      "merge": "27e84b89dae055fef9fd9e705be65c244b54e4c7",
+      "path": "compiler/rustc_codegen_ssa/src/back/link.rs"
+     },
+     {
+      "merge": "1cc21db8c624c6cc9c53f1b30d9170d6fb2e6030",
+      "path": "clippy_lints/src/format.rs"
+     },
+     {
+      "merge": "343c916332a2bf87d3084c9ebdd9022f4e902716",
+      "path": "library/std/src/sys/pal/uefi/helpers.rs"
+     },
+     {
+      "merge": "9e36d3ca5e651a4c6a8da494949aac873f01ebbd",
+      "path": "src/gcc_util.rs"
+     },
+     {
+      "merge": "e768f0b023ca4ba99703971c8f52c798b541ad82",
+      "path": "compiler/rustc_trait_selection/src/error_reporting/traits/fulfillment_errors.rs"
      }
     ],
     "dibs_resolved_git_conflict": [
+     {
+      "merge": "610eafe0093f11ac3cb8c8c23baa2391d3bf4a1b",
+      "path": "crates/ide-diagnostics/src/handlers/mutability_errors.rs"
+     },
+     {
+      "merge": "1b0f5b23fc08ff22dc513c5f333569b7e8b9313d",
+      "path": "src/libstd/num/mod.rs"
+     },
+     {
+      "merge": "1f2ead1629ce544d98f35225061d216abd86d5a6",
+      "path": "src/test/compile-fail/borrowck-loan-rcvr-overloaded-op.rs"
+     },
+     {
+      "merge": "4459b1dcedc5b0cb195c2494beda56b87105a980",
+      "path": "src/librustc/middle/traits/mod.rs"
+     },
+     {
+      "merge": "4459b1dcedc5b0cb195c2494beda56b87105a980",
+      "path": "src/test/run-pass/builtin-superkinds-self-type.rs"
+     },
+     {
+      "merge": "340f3fd7a909b30509a63916df06f2b885d113f7",
+      "path": "src/test/run-pass/deref-on-ref.rs"
+     },
+     {
+      "merge": "fad4c380e8da106baca0c6259306be6e3574d4ba",
+      "path": "src/test/run-pass/test-fn-signature-verification-for-explicit-return-type.rs"
+     },
+     {
+      "merge": "990202cd0e14421a49734bb463aa323e79066062",
+      "path": "src/test/run-pass/issue-13027.rs"
+     },
+     {
+      "merge": "ae7959d298c95d5ffdeae8e7c3f3659d7fc28cdb",
+      "path": "src/libstd/net/ip.rs"
+     },
+     {
+      "merge": "b9d9a376ea8843f46ccf9f043dbffa5ac2d1c073",
+      "path": "src/libstd/thread/mod.rs"
+     },
+     {
+      "merge": "cc04cd4bb169141c12b1f44ea75f265826dfbda9",
+      "path": "src/libstd/sys/windows/fs2.rs"
+     },
+     {
+      "merge": "6da912e2a1f8ef5df8e0669713d15258a039325f",
+      "path": "src/librustc/session/mod.rs"
+     },
+     {
+      "merge": "56016cb1e02ece29f25c619b297f9c9797db821c",
+      "path": "src/libcore/tests/option.rs"
+     },
+     {
+      "merge": "5c7b837c4e0b7405726440533393c68521acfefe",
+      "path": "src/libsyntax/feature_gate.rs"
+     },
+     {
+      "merge": "bcfd1f39e7dcb824594d68b5d74732dc6d23cae9",
+      "path": "src/libcore/tests/slice.rs"
+     },
+     {
+      "merge": "d6182b365c09d6729b2ebd1c08e654e064072f67",
+      "path": "clippy_lints/src/collapsible_if.rs"
+     },
+     {
+      "merge": "7778f314f2dfdc1b9749b6e4f21686dff27df6ac",
+      "path": "clippy_lints/src/utils/mod.rs"
+     },
+     {
+      "merge": "c68060200572119c2a48a0d3fccca21ae10eb51f",
+      "path": "clippy_lints/src/utils/paths.rs"
+     },
+     {
+      "merge": "9bd037d0b59e623697d7429d2bcfe583c8c2989e",
+      "path": "tests/ui/auxiliary/macro_rules.rs"
+     },
+     {
+      "merge": "96d6f22a8e7f04f2ae0712f7359470a78c77a9e0",
+      "path": "library/alloc/tests/vec.rs"
+     },
+     {
+      "merge": "ffa2b7da2942a4dd27375a339582d78b7bb154e7",
+      "path": "tests/ui-toml/upper_case_acronyms_aggressive/upper_case_acronyms.rs"
+     },
+     {
+      "merge": "ffa2b7da2942a4dd27375a339582d78b7bb154e7",
+      "path": "tests/ui/upper_case_acronyms.rs"
+     },
+     {
+      "merge": "767cc7cd894085c67776c96b7e0bfed95031c2fd",
+      "path": "clippy_utils/src/paths.rs"
+     },
+     {
+      "merge": "9b454a59906b472022855b7044a01f7bc89210cf",
+      "path": "src/test/mod_resolver.rs"
+     },
+     {
+      "merge": "18b53cefdf7456bf68937b08e377b7e622a115c2",
+      "path": "compiler/rustc_codegen_ssa/src/back/linker.rs"
+     },
+     {
+      "merge": "7f402b15c78d32b8a536960816fa4f1d7f75ac4a",
+      "path": "tests/ui/significant_drop_in_scrutinee.rs"
+     },
+     {
+      "merge": "1ac2ac0db6be7a762021fef9fb0a0951bc517aea",
+      "path": "Cargo.lock"
+     },
+     {
+      "merge": "1ac2ac0db6be7a762021fef9fb0a0951bc517aea",
+      "path": "src/test/mod.rs"
+     },
+     {
+      "merge": "f074034590bdcdfbf31114924df091017097f0fa",
+      "path": "tests/ui/auxiliary/macro_rules.rs"
+     },
+     {
+      "merge": "f074034590bdcdfbf31114924df091017097f0fa",
+      "path": "tests/ui/significant_drop_in_scrutinee.rs"
+     },
      {
       "merge": "6cbe28009486ba517efe9afaa9564549d4273ce0",
       "path": "tests/compiletest.rs"
      },
      {
-      "merge": "ef4d64f1bd3f2a5693f062136f8411ac641bece8",
-      "path": "tests/ui/suspicious_xor_used_as_pow.stderr"
+      "merge": "e2808afd60ea0f0e17c3aced354adfd58a1f825f",
+      "path": "tests/ui/min_rust_version_attr.stderr"
      },
      {
-      "merge": "12025085b94b67d08bfa78c6e15ed39df4655d5e",
-      "path": "tests/ui/manual_ignore_case_cmp.stderr"
+      "merge": "fb8ecb983258aafdf0e8a56c565a615e1e1dafb4",
+      "path": "clippy_utils/src/paths.rs"
      },
      {
-      "merge": "dc4c77608e17a1fe5de0b1116921ea092ed636f0",
-      "path": "tests/ui/manual_arithmetic_check-2.stderr"
+      "merge": "fb8ecb983258aafdf0e8a56c565a615e1e1dafb4",
+      "path": "tests/ui/unnecessary_cast.rs"
      },
      {
-      "merge": "dc4c77608e17a1fe5de0b1116921ea092ed636f0",
-      "path": "tests/ui/struct_fields.rs"
+      "merge": "631481ffb300d768c4c9a25f3f95b970f10efa30",
+      "path": "tests/ui/needless_return.rs"
+     },
+     {
+      "merge": "04c387efe7bef9b071596a7a4004297bf9e3c77c",
+      "path": "tests/ui/nonminimal_bool.rs"
+     },
+     {
+      "merge": "96b32b1cb8126f1ce96fcde0b694419763366700",
+      "path": "clippy_lints/src/matches/redundant_pattern_match.rs"
+     },
+     {
+      "merge": "312a86b46b5774a126795b480ace5179c199a322",
+      "path": "tests/rustfmt/main.rs"
+     },
+     {
+      "merge": "3d4c59ed75cdc0e6162e36279dba85acc6fe73d2",
+      "path": "example/mini_core.rs"
+     },
+     {
+      "merge": "415fdb2d1a760caf57ef9b27afbc86c030d883dd",
+      "path": "tests/ui/arithmetic_side_effects.rs"
      }
     ],
     "errors": []
    },
-   "files_add_add": 42,
-   "files_replayed": 4919,
+   "files_add_add": 1878,
+   "files_replayed": 78414,
    "files_skipped": {
-    "deleted on one side": 3454,
-    "larger than 2 MiB": 4,
-    "several merge bases": 481,
-    "symbolic link or submodule": 2
+    "deleted on one side": 51045,
+    "larger than 2 MiB": 19,
+    "several merge bases": 5381,
+    "symbolic link or submodule": 13
    },
-   "files_total": 8860,
-   "git_agrees_with_corpus": 4918,
-   "git_disagrees_with_corpus": 1,
+   "files_total": 134872,
+   "git_agrees_with_corpus": 78350,
+   "git_disagrees_with_corpus": 64,
    "merges": {
-    "complete": 1955,
-    "complete_git_clean": 1906,
-    "complete_git_conflicted": 49,
+    "complete": 31650,
+    "complete_git_clean": 30923,
+    "complete_git_conflicted": 727,
     "conflicted_where_git_clean": {
-     "dibs": 3,
-     "weave": 1
+     "dibs": 11,
+     "mergiraf": 3,
+     "weave": 28
     },
     "considered": {
-     "dibs": 1955,
-     "git": 1955,
-     "mergiraf": 83,
-     "weave": 83
+     "dibs": 31650,
+     "git": 31650,
+     "mergiraf": 1141,
+     "weave": 1141
     },
     "considered_git_conflicted": {
-     "dibs": 49,
-     "git": 49,
-     "mergiraf": 13,
-     "weave": 13
+     "dibs": 727,
+     "git": 727,
+     "mergiraf": 186,
+     "weave": 186
     },
-    "merges": 2000,
+    "merges": 32395,
     "resolved_git_conflicted": {
-     "dibs": 2,
-     "mergiraf": 5,
-     "weave": 4
+     "dibs": 19,
+     "mergiraf": 50,
+     "weave": 28
     },
     "resolved_git_conflicted_ws_equal": {
-     "dibs": 1,
-     "mergiraf": 1,
-     "weave": 3
+     "dibs": 12,
+     "mergiraf": 27,
+     "weave": 18
     }
    },
    "per_engine": {
     "dibs": {
-     "calls": 4919,
-     "clean": 4560,
-     "clean_differs": 41,
-     "clean_equal": 4511,
-     "clean_with_result": 4560,
-     "clean_ws_equal": 4519,
-     "conflict": 359,
+     "calls": 78414,
+     "clean": 72124,
+     "clean_differs": 1027,
+     "clean_equal": 70972,
+     "clean_with_result": 72124,
+     "clean_ws_equal": 71097,
+     "conflict": 6290,
      "error": 0,
      "time": {
-      "calls": 4919,
-      "max_ms": 1629.955,
-      "mean_ms": 43.866,
-      "median_ms": 29.321,
-      "p90_ms": 100.417,
-      "p99_ms": 209.948,
-      "total_s": 215.776
+      "calls": 78414,
+      "max_ms": 2683.724,
+      "mean_ms": 30.749,
+      "median_ms": 20.495,
+      "p90_ms": 71.388,
+      "p99_ms": 149.21,
+      "total_s": 2411.167
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 6,
-      "git_conflict_this_clean": 6,
-      "git_conflict_this_clean_differs": 1,
-      "git_conflict_this_clean_equal": 5,
-      "git_conflict_this_clean_ws_equal": 5,
-      "git_equal_this_clean_not_equal": 2,
-      "git_ws_equal_this_clean_ws_differs": 1
+      "git_clean_this_conflict": 32,
+      "git_conflict_this_clean": 119,
+      "git_conflict_this_clean_differs": 33,
+      "git_conflict_this_clean_equal": 50,
+      "git_conflict_this_clean_ws_equal": 86,
+      "git_equal_this_clean_not_equal": 14,
+      "git_ws_equal_this_clean_ws_differs": 13
      }
     },
     "git": {
-     "calls": 4919,
-     "clean": 4560,
-     "clean_differs": 42,
-     "clean_equal": 4511,
-     "clean_with_result": 4560,
-     "clean_ws_equal": 4518,
-     "conflict": 359,
+     "calls": 78414,
+     "clean": 72037,
+     "clean_differs": 1000,
+     "clean_equal": 70951,
+     "clean_with_result": 72037,
+     "clean_ws_equal": 71037,
+     "conflict": 6377,
      "error": 0,
      "time": {
-      "calls": 4919,
-      "max_ms": 20.766,
-      "mean_ms": 3.571,
-      "median_ms": 3.137,
-      "p90_ms": 5.591,
-      "p99_ms": 9.596,
-      "total_s": 17.563
+      "calls": 78414,
+      "max_ms": 24.76,
+      "mean_ms": 3.098,
+      "median_ms": 2.838,
+      "p90_ms": 4.603,
+      "p99_ms": 7.603,
+      "total_s": 242.931
      },
      "timeout": 0,
      "vs_git": {
@@ -2601,61 +3031,61 @@
      }
     },
     "mergiraf": {
-     "calls": 603,
-     "clean": 313,
-     "clean_differs": 34,
-     "clean_equal": 274,
-     "clean_with_result": 313,
-     "clean_ws_equal": 279,
-     "conflict": 290,
+     "calls": 9909,
+     "clean": 4922,
+     "clean_differs": 717,
+     "clean_equal": 4130,
+     "clean_with_result": 4922,
+     "clean_ws_equal": 4205,
+     "conflict": 4987,
      "error": 0,
      "time": {
-      "calls": 603,
-      "max_ms": 11706.551,
-      "mean_ms": 337.717,
-      "median_ms": 119.631,
-      "p90_ms": 724.799,
-      "p99_ms": 3272.824,
-      "total_s": 203.644
+      "calls": 9909,
+      "max_ms": 11842.114,
+      "mean_ms": 311.449,
+      "median_ms": 141.61,
+      "p90_ms": 720.398,
+      "p99_ms": 2429.738,
+      "total_s": 3086.151
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 0,
-      "git_conflict_this_clean": 68,
-      "git_conflict_this_clean_differs": 29,
-      "git_conflict_this_clean_equal": 35,
-      "git_conflict_this_clean_ws_equal": 39,
-      "git_equal_this_clean_not_equal": 3,
-      "git_ws_equal_this_clean_ws_differs": 2
+      "git_clean_this_conflict": 11,
+      "git_conflict_this_clean": 1338,
+      "git_conflict_this_clean_differs": 627,
+      "git_conflict_this_clean_equal": 644,
+      "git_conflict_this_clean_ws_equal": 711,
+      "git_equal_this_clean_not_equal": 33,
+      "git_ws_equal_this_clean_ws_differs": 30
      }
     },
     "weave": {
-     "calls": 603,
-     "clean": 337,
-     "clean_differs": 20,
-     "clean_equal": 315,
-     "clean_with_result": 337,
-     "clean_ws_equal": 317,
-     "conflict": 266,
+     "calls": 9909,
+     "clean": 4995,
+     "clean_differs": 393,
+     "clean_equal": 4527,
+     "clean_with_result": 4995,
+     "clean_ws_equal": 4602,
+     "conflict": 4914,
      "error": 0,
      "time": {
-      "calls": 603,
-      "max_ms": 1650.498,
-      "mean_ms": 131.742,
-      "median_ms": 49.172,
-      "p90_ms": 356.924,
-      "p99_ms": 959.563,
-      "total_s": 79.441
+      "calls": 9909,
+      "max_ms": 3951.952,
+      "mean_ms": 94.303,
+      "median_ms": 36.783,
+      "p90_ms": 259.58,
+      "p99_ms": 662.491,
+      "total_s": 934.451
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 5,
-      "git_conflict_this_clean": 97,
-      "git_conflict_this_clean_differs": 18,
-      "git_conflict_this_clean_equal": 77,
-      "git_conflict_this_clean_ws_equal": 79,
-      "git_equal_this_clean_not_equal": 0,
-      "git_ws_equal_this_clean_ws_differs": 0
+      "git_clean_this_conflict": 99,
+      "git_conflict_this_clean": 1499,
+      "git_conflict_this_clean_differs": 335,
+      "git_conflict_this_clean_equal": 1105,
+      "git_conflict_this_clean_ws_equal": 1164,
+      "git_equal_this_clean_not_equal": 15,
+      "git_ws_equal_this_clean_ws_differs": 3
      }
     }
    }
@@ -2676,8 +3106,8 @@
   "progress": {
    "complete": true,
    "merges_from_checkpoint": 0,
-   "merges_replayed": 2000,
-   "merges_wanted": 2000,
+   "merges_replayed": 32395,
+   "merges_wanted": 32395,
    "stopped_early": false
   },
   "provenance": {
@@ -2868,15 +3298,73 @@
    "wall_seconds": 203.225,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/rust-lang__rust/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/rust-lang__rust/src.git --name rust --out /home/runner/work/_temp/fleet/rust-lang__rust/result/engines.json --checkpoint /home/runner/work/_temp/fleet/rust-lang__rust/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/rust-lang__rust/corpus/merges.jsonl",
+    "records": 111453,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust/corpus --name rust --rev 7ac8cbef10cb7a7b5871cf705540c4a260ec146b --workers 4",
+     "corpus_bytes": 12811493485,
+     "corpus_sha256": "acded5373657c445d57f090aa2fc39a3c04d48386a63e79f63558aee31577148",
+     "counts": {
+      "clean_hand_edited": 80,
+      "git_clean": 110200,
+      "git_conflicted": 1253,
+      "lossy_paths": 0,
+      "mainline": 32283,
+      "merge_tree_failed": 0,
+      "merges_total": 111564,
+      "multi_base": 300,
+      "no_base": 21,
+      "octopus_skipped": 111,
+      "records": 111453,
+      "with_attributes": {
+       "clean_hand_edited": 78,
+       "differ": 68,
+       "git_clean": 110134,
+       "git_conflicted": 1319,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 32395
+     },
+     "extracted_at": "2026-12-10T11:16:56Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "7ac8cbef10cb7a7b5871cf705540c4a260ec146b",
+     "repo": "rust"
+    }
+   },
+   "date": "2026-12-10T11:17:45Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "7ac8cbef10cb7a7b5871cf705540c4a260ec146b",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 2365.99,
+   "workers": 4
+  },
   "repo": "rust",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 111453,
-   "records_with_both": 32395,
-   "sampled": 2000,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
