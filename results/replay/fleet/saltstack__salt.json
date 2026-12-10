@@ -57,6 +57,7 @@
   "commits": 126723,
   "corpus_mb": 639,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48551514493",
   "engines_seconds": 568,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/saltstack__salt/src.git --out /home/runner/work/_temp/fleet/saltstack__salt/corpus --name salt --rev 308adc9d67c348772051abf0b4be5b9bcdaba3f8 --workers 4",
@@ -1154,93 +1155,98 @@
   },
   "engines": {
    "by_language": {
+    "javascript": {
+     "clean": {},
+     "clean_ws_equal": {},
+     "files": 1
+    },
     "none": {
      "clean": {
-      "dibs": 1897,
-      "git": 1898,
-      "mergiraf": 219,
-      "weave": 248
+      "dibs": 4667,
+      "git": 4672,
+      "mergiraf": 531,
+      "weave": 588
      },
      "clean_ws_equal": {
-      "dibs": 1762,
-      "git": 1763,
-      "mergiraf": 190,
-      "weave": 220
+      "dibs": 4342,
+      "git": 4344,
+      "mergiraf": 433,
+      "weave": 512
      },
-     "files": 3756
+     "files": 9162
     },
     "python": {
      "clean": {
-      "dibs": 5919,
-      "git": 5830,
-      "mergiraf": 893,
-      "weave": 646
+      "dibs": 16053,
+      "git": 15841,
+      "mergiraf": 2219,
+      "weave": 1581
      },
      "clean_ws_equal": {
-      "dibs": 5809,
-      "git": 5740,
-      "mergiraf": 642,
-      "weave": 537
+      "dibs": 15856,
+      "git": 15701,
+      "mergiraf": 1628,
+      "weave": 1339
      },
-     "files": 7604
+     "files": 19989
     }
    },
    "common": {
     "git_clean_sample": {
-     "files": 351,
+     "files": 1021,
      "per_engine": {
       "dibs": {
-       "clean": 350,
-       "clean_differs": 12,
-       "clean_equal": 338,
+       "clean": 1020,
+       "clean_differs": 28,
+       "clean_equal": 992,
        "clean_no_result": 0,
-       "clean_ws_equal": 338,
+       "clean_ws_equal": 992,
        "conflict": 1,
        "error": 0,
        "timeout": 0
       },
       "git": {
-       "clean": 350,
-       "clean_differs": 12,
-       "clean_equal": 338,
+       "clean": 1020,
+       "clean_differs": 27,
+       "clean_equal": 993,
        "clean_no_result": 0,
-       "clean_ws_equal": 338,
+       "clean_ws_equal": 993,
        "conflict": 1,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 349,
-       "clean_differs": 16,
-       "clean_equal": 330,
+       "clean": 1019,
+       "clean_differs": 38,
+       "clean_equal": 974,
        "clean_no_result": 0,
-       "clean_ws_equal": 333,
+       "clean_ws_equal": 981,
        "conflict": 2,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 344,
-       "clean_differs": 13,
-       "clean_equal": 331,
+       "clean": 998,
+       "clean_differs": 27,
+       "clean_equal": 967,
        "clean_no_result": 0,
-       "clean_ws_equal": 331,
-       "conflict": 7,
+       "clean_ws_equal": 971,
+       "conflict": 23,
        "error": 0,
        "timeout": 0
       }
      }
     },
     "git_conflict": {
-     "files": 3608,
+     "files": 8594,
      "per_engine": {
       "dibs": {
-       "clean": 95,
-       "clean_differs": 17,
-       "clean_equal": 62,
+       "clean": 229,
+       "clean_differs": 55,
+       "clean_equal": 137,
        "clean_no_result": 0,
-       "clean_ws_equal": 78,
-       "conflict": 3513,
+       "clean_ws_equal": 174,
+       "conflict": 8365,
        "error": 0,
        "timeout": 0
       },
@@ -1250,27 +1256,27 @@
        "clean_equal": 0,
        "clean_no_result": 0,
        "clean_ws_equal": 0,
-       "conflict": 3608,
+       "conflict": 8594,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 763,
-       "clean_differs": 263,
-       "clean_equal": 431,
+       "clean": 1731,
+       "clean_differs": 650,
+       "clean_equal": 925,
        "clean_no_result": 1,
-       "clean_ws_equal": 499,
-       "conflict": 2845,
+       "clean_ws_equal": 1080,
+       "conflict": 6863,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 550,
-       "clean_differs": 123,
-       "clean_equal": 323,
+       "clean": 1171,
+       "clean_differs": 290,
+       "clean_equal": 717,
        "clean_no_result": 1,
-       "clean_ws_equal": 426,
-       "conflict": 3058,
+       "clean_ws_equal": 880,
+       "conflict": 7423,
        "error": 0,
        "timeout": 0
       }
@@ -1284,26 +1290,54 @@
     "dibs"
    ],
    "entity_overlap": {
-    "git_clean_with_overlap": 2808,
-    "git_conflict": 1774,
-    "git_conflict_with_overlap": 1695,
-    "git_conflict_without_overlap": 79,
-    "git_conflict_without_overlap_dibs_clean": 58,
-    "grammar_files": 7604,
-    "overlap": 4503
+    "git_clean_with_overlap": 7720,
+    "git_conflict": 4149,
+    "git_conflict_with_overlap": 3988,
+    "git_conflict_without_overlap": 161,
+    "git_conflict_without_overlap_dibs_clean": 126,
+    "grammar_files": 19990,
+    "overlap": 11708
    },
    "examples": {
     "dibs_clean_differs_git_conflict": [
      {
+      "merge": "036e609e64b9a1e5560fb2f347626395d044dc0d",
+      "path": "salt/cloud/__init__.py"
+     },
+     {
       "merge": "43df12b6cc16f3fee05685d13e7c6984004ff094",
       "path": "tests/integration/states/file.py"
+     },
+     {
+      "merge": "c3bc043b23a85819d830d7f38b7c07dbfe189716",
+      "path": "setup.py"
+     },
+     {
+      "merge": "c9610bc4f27a445295b47b6c1b673eccacedba38",
+      "path": "salt/runners/fileserver.py"
+     },
+     {
+      "merge": "8c1fa5358e07959aea4bc4876d77d15bc50c4595",
+      "path": "salt/modules/debian_ip.py"
      },
      {
       "merge": "36323658bb5fc30988ce5a9ee7325729c7f5844d",
       "path": "salt/modules/network.py"
      },
      {
+      "merge": "46bde83216dbf87cde4f4b366ed8b55681a5065d",
+      "path": "salt/modules/boto_ec2.py"
+     },
+     {
+      "merge": "8f53adb4e6409326a4650290e00f59e98f278413",
+      "path": "salt/modules/lxc.py"
+     },
+     {
       "merge": "28b40de8da6112350aac82b72e97ea8f4fdac277",
+      "path": "salt/modules/dracr.py"
+     },
+     {
+      "merge": "076b49a4ca5fc9f88a44b734a48b80476724e91e",
       "path": "salt/modules/dracr.py"
      },
      {
@@ -1315,20 +1349,96 @@
       "path": "tests/unit/config/config_test.py"
      },
      {
+      "merge": "de4b33f2e1e86e2203743251c53f0ae57294cf3a",
+      "path": "salt/grains/core.py"
+     },
+     {
       "merge": "3e4ac617d33ec0e7d75bcad865fb6a67433ecbdc",
       "path": "tests/integration/modules/pip.py"
+     },
+     {
+      "merge": "5d8d6225b597dd03f85becff5f4b824c02873df2",
+      "path": "tests/integration/states/test_pkg.py"
+     },
+     {
+      "merge": "84829a6f8c8ccbf51ce5a119e5f11d3c5db96d03",
+      "path": "salt/modules/jenkins.py"
+     },
+     {
+      "merge": "d80547e0b87bcb988d28b9833ba6a1ac5bab29fb",
+      "path": "salt/state.py"
+     },
+     {
+      "merge": "29b05ffdd131c2563b11e9185269f64d7e3f5baa",
+      "path": "tests/integration/states/test_file.py"
+     },
+     {
+      "merge": "0b29da34b87ec33488bc039442ef7491aa2340d6",
+      "path": "tests/unit/modules/test_status.py"
+     },
+     {
+      "merge": "0eab957281dfa23de2a7f6eb4694d9b1e41b99c8",
+      "path": "tests/integration/states/test_file.py"
+     },
+     {
+      "merge": "bd184a257f3488175b0626a170e93433ec77e79e",
+      "path": "tests/unit/grains/test_core.py"
+     },
+     {
+      "merge": "7dc1e770c4de55661b38ac7360b7f1d71eacaa68",
+      "path": "salt/modules/win_wua.py"
      },
      {
       "merge": "a02564c7c00f9ab1f3a2ee71de3045540e86d5b7",
       "path": "salt/utils/win_dacl.py"
      },
      {
+      "merge": "09815e7f77724443865c9e64b8be77652ac2f7ed",
+      "path": "salt/utils/minions.py"
+     },
+     {
+      "merge": "d47fd64deb03121d21047b02d8038be33fc7516c",
+      "path": "tests/unit/modules/test_schedule.py"
+     },
+     {
+      "merge": "eb8814064242f993ef2ca3b24c99a89f28be6574",
+      "path": "tests/unit/modules/test_yumpkg.py"
+     },
+     {
+      "merge": "297e86cda9f669889c093b32359605f4c30e6c84",
+      "path": "salt/modules/cron.py"
+     },
+     {
+      "merge": "6c61dc7a5123b332484ebcaad60932437b6360e8",
+      "path": "tests/integration/modules/test_state.py"
+     },
+     {
+      "merge": "b9c90171d98b875990cb9997d311c69690f6554e",
+      "path": "tests/unit/modules/test_yumpkg.py"
+     },
+     {
+      "merge": "ea2b324fb77c6c39bc91538b6d0cd05fb6ba4902",
+      "path": "tests/integration/modules/test_cmdmod.py"
+     },
+     {
       "merge": "31e4b99d8e0f7ab0c6b9b5462cff3ae63c6a37cf",
       "path": "tests/integration/modules/test_cmdmod.py"
      },
      {
+      "merge": "18dcaa5cefed8e5493cb248f29f62f513c2dcb87",
+      "path": "tests/pytests/unit/modules/test_match.py"
+     },
+     {
       "merge": "f067969b652a019cb334a3d7a65d3c537608d357",
       "path": "tests/pytests/integration/cli/test_salt_call.py"
+     },
+     {
+      "merge": "830daeee977e23c41702585e827684f268faa001",
+      "path": "tests/pytests/unit/modules/test_aptpkg.py"
+     },
+     {
+      "merge": "a420d94431057184b112e2118b059d09db885c51",
+      "path": "tests/pytests/unit/transport/test_zeromq.py"
      },
      {
       "merge": "297e2003b116172745012098f43e7d9dcdbf7473",
@@ -1343,34 +1453,58 @@
       "path": "salt/transport/zeromq.py"
      },
      {
-      "merge": "d44c57cf3713585ad0240f1c9253b77721ed6161",
-      "path": "tests/pytests/pkg/upgrade/test_salt_upgrade.py"
+      "merge": "f7570047bd090aaec232fc2c8b176b56e6796b96",
+      "path": "tests/pytests/unit/modules/test_aptpkg.py"
      },
      {
-      "merge": "ce7d382bcb374e7cddfcb5bdc4fc145989997872",
-      "path": "tests/pytests/unit/test_minion.py"
-     },
-     {
-      "merge": "a11ee416e6753b76df13c114b2cf0a66369528d6",
-      "path": "salt/modules/postgres.py"
-     },
-     {
-      "merge": "a11ee416e6753b76df13c114b2cf0a66369528d6",
-      "path": "tests/pytests/unit/channel/test_client.py"
-     },
-     {
-      "merge": "a11ee416e6753b76df13c114b2cf0a66369528d6",
-      "path": "tests/pytests/unit/test_crypt.py"
+      "merge": "65eebb54d3f15592bfff7539f584df5c9c4fd6ff",
+      "path": "tests/pytests/unit/modules/test_aptpkg.py"
      }
     ],
     "dibs_conflict_git_clean": [
+     {
+      "merge": "8a60ce535163fabf6568ba75c242fb721b95a6c4",
+      "path": "doc/topics/development/conventions/formulas.rst"
+     },
+     {
+      "merge": "99e97320e10969ef8af9180c48f918c9d8763a8d",
+      "path": "doc/topics/tutorials/index.rst"
+     },
      {
       "merge": "f3111503da1d7a4062b9790e363e45b741cfe839",
       "path": "salt/utils/event.py"
      },
      {
+      "merge": "c9610bc4f27a445295b47b6c1b673eccacedba38",
+      "path": "salt/modules/cmdmod.py"
+     },
+     {
+      "merge": "c9610bc4f27a445295b47b6c1b673eccacedba38",
+      "path": "salt/states/mount.py"
+     },
+     {
+      "merge": "70406867a4fbd97a71cc09aed44452de7effcf08",
+      "path": "salt/modules/rpm.py"
+     },
+     {
+      "merge": "117fb205dea183c6d743b3feb8de6a867b12e308",
+      "path": "tests/unit/pyobjects_test.py"
+     },
+     {
+      "merge": "b80ef26cf2a7838dd6fe2bf63109dc268061506e",
+      "path": "tests/integration/states/cmd.py"
+     },
+     {
+      "merge": "bd58650af2e20322840990448387236cd88e0d51",
+      "path": "salt/minion.py"
+     },
+     {
       "merge": "ce4b82fdee9c9a9ba29b1412e35d79bc49383e10",
       "path": "salt/modules/status.py"
+     },
+     {
+      "merge": "4998b8d116f354868254af9c56e00bb7e27dfea7",
+      "path": "salt/modules/freebsd_sysctl.py"
      },
      {
       "merge": "24e812add6327338ae2975d619e7a9728796cc7a",
@@ -1381,6 +1515,10 @@
       "path": "salt/pillar/git_pillar.py"
      },
      {
+      "merge": "f7226f400f431e68e7f4dcec6e92b200ead7836d",
+      "path": "tests/integration/modules/test_system.py"
+     },
+     {
       "merge": "0f87812aff838db14cff4cbf14d99147a7e49720",
       "path": "tests/unit/utils/test_network.py"
      },
@@ -1389,11 +1527,35 @@
       "path": "salt/client/ssh/wrapper/mine.py"
      },
      {
+      "merge": "d8134503698cd3fb62044c23f56442b740857ee2",
+      "path": "requirements/static/ci/py3.11/windows.txt"
+     },
+     {
+      "merge": "d8134503698cd3fb62044c23f56442b740857ee2",
+      "path": "requirements/static/ci/py3.12/windows.txt"
+     },
+     {
+      "merge": "86f9ee5d9a793490a114d2914461372c2d94cac0",
+      "path": "tests/support/pytest/helpers.py"
+     },
+     {
       "merge": "beb362b10c6f588c77004fa22b06b8c9d1f89253",
       "path": ".pre-commit-config.yaml"
+     },
+     {
+      "merge": "611b4be5065ffc13138edbe1c9f4f8a27b159a9f",
+      "path": "tests/pytests/unit/modules/test_yumpkg.py"
+     },
+     {
+      "merge": "1b62606761b0e6ca9bd117af49216a4f61c5dcdb",
+      "path": "tests/pytests/unit/states/test_pkg.py"
      }
     ],
     "dibs_differs_git_matches": [
+     {
+      "merge": "daf1f4a974fb3b30335a8fe64e19aa1791bc0ea5",
+      "path": "salt/modules/pkgng.py"
+     },
      {
       "merge": "d82d7645c9ea88348b3535cc27929e1ef46a5433",
       "path": "salt/modules/yumpkg.py"
@@ -1401,6 +1563,10 @@
      {
       "merge": "4baea26c5833e376975f0c75e3ef2492ff581738",
       "path": "tests/unit/netapi/rest_tornado/test_handlers.py"
+     },
+     {
+      "merge": "7243baf2c080f8efa90429ec7dbdc3c7ade5e5d1",
+      "path": "tests/unit/templates/test_jinja.py"
      },
      {
       "merge": "355551c83b5a99e9ecdbc411daa1849f3771925d",
@@ -1413,6 +1579,10 @@
      {
       "merge": "d44c57cf3713585ad0240f1c9253b77721ed6161",
       "path": "tests/pytests/integration/ssh/conftest.py"
+     },
+     {
+      "merge": "17c1f44bb3fa2dec7929959025734949f71d3902",
+      "path": "tools/ci.py"
      }
     ],
     "dibs_resolved_git_conflict": [
@@ -1421,12 +1591,64 @@
       "path": "salt/utils/__init__.py"
      },
      {
+      "merge": "e72fa580b0a013788f2e6b6ba6dca93bd61ba540",
+      "path": "salt/modules/network.py"
+     },
+     {
+      "merge": "fb2b87a6752e3b2af2403036acee453182b9a474",
+      "path": "tests/integration/states/pip.py"
+     },
+     {
+      "merge": "195fadd3d6e08f9d48e3d6f4ff980a52c0e066b0",
+      "path": "salt/utils/__init__.py"
+     },
+     {
       "merge": "cbf18e60b32d2d98c4c9bddff5c4b587a4f2286f",
       "path": "salt/modules/dnsutil.py"
      },
      {
+      "merge": "28ea880dafa0169a96d1d951f390e71b70ab1b70",
+      "path": "salt/transport/road/raet/transacting.py"
+     },
+     {
+      "merge": "76a0d9c65dcfd132cbf20bdf8b537ee8a087f29c",
+      "path": "salt/modules/file.py"
+     },
+     {
       "merge": "916141fac0db897840911645f312b3bf42fd801d",
       "path": "tests/integration/shell/call.py"
+     },
+     {
+      "merge": "57e187d46fee58cdffbddeadfcf5e2813f69cfc4",
+      "path": "salt/modules/mount.py"
+     },
+     {
+      "merge": "1468c26ec1d11aeb3a5d70902bc99e10e850c87e",
+      "path": "salt/grains/core.py"
+     },
+     {
+      "merge": "f625c21d77da7a4af950c6264046a7e1f12ce69a",
+      "path": "salt/client/__init__.py"
+     },
+     {
+      "merge": "ad87a712ee118877314c2d03b7087ef7fe2cac88",
+      "path": "salt/modules/linux_lvm.py"
+     },
+     {
+      "merge": "dc43840ceee161f8b46970d528c5914dc9e2102e",
+      "path": "tests/integration/netapi/rest_tornado/test_app.py"
+     },
+     {
+      "merge": "dc43840ceee161f8b46970d528c5914dc9e2102e",
+      "path": "tests/unit/netapi/rest_tornado/test_handlers.py"
+     },
+     {
+      "merge": "cca20fa984fae3ee3c96c0ec2939535bd0b81759",
+      "path": "salt/utils/raetevent.py"
+     },
+     {
+      "merge": "3d738165075acb51d1e25471abadf57de9f440b3",
+      "path": "salt/master.py"
      },
      {
       "merge": "f6eae029f0e2c2b8b42a388900729a5c4cbcd907",
@@ -1437,6 +1659,10 @@
       "path": "salt/utils/__init__.py"
      },
      {
+      "merge": "06e1a4f519fbe4fc16b86833e7b0908cfd7364b8",
+      "path": "salt/modules/pillar.py"
+     },
+     {
       "merge": "7e343465adf16eda64e57a37a68fbe1877389e2e",
       "path": "tests/integration/fileserver/gitfs_test.py"
      },
@@ -1445,12 +1671,36 @@
       "path": "tests/unit/pyobjects_test.py"
      },
      {
+      "merge": "90998848090d451f8d8c90334e0fcdb26a8babe6",
+      "path": "salt/utils/minions.py"
+     },
+     {
       "merge": "8efe6b3face17714b1e1b2548c7bbb12ded0970d",
       "path": "salt/cloud/clouds/vmware.py"
      },
      {
+      "merge": "21d9de2995143a10d74cadb28460529af669ee8b",
+      "path": "salt/fileclient.py"
+     },
+     {
+      "merge": "c4f5e231fa411863d57518e5caa08dcba6ac4be0",
+      "path": "salt/modules/boto_route53.py"
+     },
+     {
+      "merge": "c4f5e231fa411863d57518e5caa08dcba6ac4be0",
+      "path": "salt/modules/data.py"
+     },
+     {
+      "merge": "a5c968167277a298f2e5bf1fd14ec2b5b86a47ec",
+      "path": "setup.py"
+     },
+     {
       "merge": "4980fd547b51bf6d0716015c8d446553c872c958",
       "path": "salt/modules/ps.py"
+     },
+     {
+      "merge": "1bbe45538e44342ea7c04f62deeeb48feae82a76",
+      "path": "salt/minion.py"
      },
      {
       "merge": "3286a5250fdf2d5e8c9c47ec8fd199f9226631a1",
@@ -1459,6 +1709,18 @@
      {
       "merge": "32969b24086e2970b31499bdf8afd36ed6476902",
       "path": "salt/modules/win_network.py"
+     },
+     {
+      "merge": "79187366562122443cc7f2d2c9c74324ce0605c1",
+      "path": "salt/modules/dracr.py"
+     },
+     {
+      "merge": "5ac96cc8ba80a07366399cef0c4ec440b4e524a3",
+      "path": "salt/transport/tcp.py"
+     },
+     {
+      "merge": "76791f337aeb2e6f5ab4c788850ad826d706b1dc",
+      "path": "salt/modules/dracr.py"
      },
      {
       "merge": "d64e6288de033919ead7cbbe1d233f530d98fb11",
@@ -1473,201 +1735,110 @@
       "path": "salt/utils/__init__.py"
      },
      {
-      "merge": "f6bfaede211c45bc6016a27deecebaa13fc4302f",
-      "path": "salt/returners/postgres_local_cache.py"
+      "merge": "80fcdfb9d8f56add42b8c2414d3be69d4381a42e",
+      "path": "salt/exceptions.py"
      },
      {
-      "merge": "ae8ad9329ced2133145331afc18d1c2623445532",
-      "path": "tests/unit/renderers/gpg_test.py"
+      "merge": "9220ea0729e3c5ba7712f234259a01d4effedc3f",
+      "path": "salt/minion.py"
      },
      {
-      "merge": "8b295fe4eafa215a76f62c5c58a2cf5846356468",
-      "path": "tests/integration/__init__.py"
-     },
-     {
-      "merge": "48cc3bdfaa5a45fc10959fc310b8b7633ae918c3",
-      "path": "tests/unit/modules/dockerng_test.py"
-     },
-     {
-      "merge": "caa8fc91695697f87b18654efdb5e79ca6464d79",
-      "path": "tests/integration/modules/cp.py"
-     },
-     {
-      "merge": "190ec32283df1cd1027f9c3f9434f12431176250",
-      "path": "salt/cloud/clouds/vmware.py"
-     },
-     {
-      "merge": "9ddf032e8ede4bebc0e95b211e6ee31174dd3aac",
-      "path": "salt/modules/saltutil.py"
-     },
-     {
-      "merge": "2d73fca4d0576280d286c1a874c7fe0f7d0e68e8",
-      "path": "salt/cloud/clouds/vmware.py"
-     },
-     {
-      "merge": "de85b49b900ff9dd0702ce87def1845405baf776",
-      "path": "salt/utils/__init__.py"
-     },
-     {
-      "merge": "5701d54516b5db0595fdca6bd0435ed090820353",
-      "path": "salt/utils/gitfs.py"
-     },
-     {
-      "merge": "e97651d49b6623d437bc4a7635bc38a9454babcb",
-      "path": "salt/utils/files.py"
-     },
-     {
-      "merge": "06080612bcc71c546be55fa651001b3b6532214e",
-      "path": "tests/unit/grains/test_core.py"
-     },
-     {
-      "merge": "da1e33abea6c8d2dc5b0dbecbff6edf6377a8b9f",
-      "path": "tests/integration/modules/test_cmdmod.py"
-     },
-     {
-      "merge": "13e8124031ff4c7985297e72abd6ab84784b690f",
-      "path": "tests/unit/grains/test_core.py"
-     },
-     {
-      "merge": "3e6445a9d61eb960cc5250f7de78ec18735b6a79",
-      "path": "salt/utils/win_functions.py"
-     },
-     {
-      "merge": "3e6445a9d61eb960cc5250f7de78ec18735b6a79",
-      "path": "tests/integration/modules/test_cmdmod.py"
-     },
-     {
-      "merge": "a65c60d8625e7053e5cb60c2fa27743aa05bbeda",
-      "path": "salt/utils/hashutils.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/engines/slack.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/dockermod.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/git.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/incron.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/lxc.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/memcached.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/network.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/nspawn.py"
-     },
-     {
-      "merge": "547889b37587c1de38e5d2a6e11e1aa2596fa2a1",
-      "path": "salt/modules/win_network.py"
+      "merge": "f078d57b57b58c05fe7d5b9cebbe7cbc6ff54fef",
+      "path": "tests/unit/states/dockerng_test.py"
      }
     ],
     "errors": []
    },
-   "files_add_add": 353,
-   "files_replayed": 11360,
+   "files_add_add": 494,
+   "files_replayed": 29152,
    "files_skipped": {
-    "binary": 2,
-    "deleted on one side": 374,
-    "larger than 2 MiB": 30,
-    "several merge bases": 450
+    "binary": 3,
+    "deleted on one side": 1174,
+    "larger than 2 MiB": 75,
+    "several merge bases": 893
    },
-   "files_total": 12216,
-   "git_agrees_with_corpus": 11336,
-   "git_disagrees_with_corpus": 24,
+   "files_total": 31297,
+   "git_agrees_with_corpus": 29107,
+   "git_disagrees_with_corpus": 45,
    "merges": {
-    "complete": 1833,
-    "complete_git_clean": 1356,
-    "complete_git_conflicted": 477,
+    "complete": 5094,
+    "complete_git_clean": 3800,
+    "complete_git_conflicted": 1294,
     "conflicted_where_git_clean": {
-     "weave": 2
+     "dibs": 1,
+     "weave": 5
     },
     "considered": {
-     "dibs": 1833,
-     "git": 1833,
-     "mergiraf": 189,
-     "weave": 189
+     "dibs": 5094,
+     "git": 5094,
+     "mergiraf": 527,
+     "weave": 527
     },
     "considered_git_conflicted": {
-     "dibs": 477,
-     "git": 477,
-     "mergiraf": 136,
-     "weave": 136
+     "dibs": 1294,
+     "git": 1294,
+     "mergiraf": 365,
+     "weave": 365
     },
-    "merges": 2000,
+    "merges": 5537,
     "resolved_git_conflicted": {
-     "dibs": 15,
-     "mergiraf": 38,
-     "weave": 26
+     "dibs": 45,
+     "mergiraf": 94,
+     "weave": 64
     },
     "resolved_git_conflicted_ws_equal": {
-     "dibs": 12,
-     "mergiraf": 21,
-     "weave": 22
+     "dibs": 31,
+     "mergiraf": 52,
+     "weave": 49
     }
    },
    "per_engine": {
     "dibs": {
-     "calls": 11360,
-     "clean": 7816,
-     "clean_differs": 245,
-     "clean_equal": 7549,
-     "clean_with_result": 7816,
-     "clean_ws_equal": 7571,
-     "conflict": 3544,
+     "calls": 29152,
+     "clean": 20720,
+     "clean_differs": 522,
+     "clean_equal": 20148,
+     "clean_with_result": 20720,
+     "clean_ws_equal": 20198,
+     "conflict": 8432,
      "error": 0,
      "time": {
-      "calls": 11360,
-      "max_ms": 381.432,
-      "mean_ms": 25.053,
-      "median_ms": 9.536,
-      "p90_ms": 76.09,
-      "p99_ms": 150.446,
-      "total_s": 284.601
+      "calls": 29152,
+      "max_ms": 204.81,
+      "mean_ms": 17.503,
+      "median_ms": 6.793,
+      "p90_ms": 52.088,
+      "p99_ms": 107.572,
+      "total_s": 510.236
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 7,
-      "git_conflict_this_clean": 95,
-      "git_conflict_this_clean_differs": 17,
-      "git_conflict_this_clean_equal": 62,
-      "git_conflict_this_clean_ws_equal": 78,
-      "git_equal_this_clean_not_equal": 5,
-      "git_ws_equal_this_clean_ws_differs": 5
+      "git_clean_this_conflict": 22,
+      "git_conflict_this_clean": 229,
+      "git_conflict_this_clean_differs": 55,
+      "git_conflict_this_clean_equal": 137,
+      "git_conflict_this_clean_ws_equal": 174,
+      "git_equal_this_clean_not_equal": 8,
+      "git_ws_equal_this_clean_ws_differs": 8
      }
     },
     "git": {
-     "calls": 11360,
-     "clean": 7728,
-     "clean_differs": 225,
-     "clean_equal": 7497,
-     "clean_with_result": 7728,
-     "clean_ws_equal": 7503,
-     "conflict": 3632,
+     "calls": 29152,
+     "clean": 20513,
+     "clean_differs": 468,
+     "clean_equal": 20032,
+     "clean_with_result": 20513,
+     "clean_ws_equal": 20045,
+     "conflict": 8639,
      "error": 0,
      "time": {
-      "calls": 11360,
-      "max_ms": 26.023,
-      "mean_ms": 3.034,
-      "median_ms": 2.662,
-      "p90_ms": 4.78,
-      "p99_ms": 7.854,
-      "total_s": 34.469
+      "calls": 29152,
+      "max_ms": 18.111,
+      "mean_ms": 2.237,
+      "median_ms": 1.944,
+      "p90_ms": 3.603,
+      "p99_ms": 5.837,
+      "total_s": 65.211
      },
      "timeout": 0,
      "vs_git": {
@@ -1681,61 +1852,61 @@
      }
     },
     "mergiraf": {
-     "calls": 3959,
-     "clean": 1112,
-     "clean_differs": 279,
-     "clean_equal": 761,
-     "clean_with_result": 1111,
-     "clean_ws_equal": 832,
-     "conflict": 2847,
+     "calls": 9615,
+     "clean": 2750,
+     "clean_differs": 688,
+     "clean_equal": 1899,
+     "clean_with_result": 2749,
+     "clean_ws_equal": 2061,
+     "conflict": 6865,
      "error": 0,
      "time": {
-      "calls": 3959,
-      "max_ms": 6957.138,
-      "mean_ms": 289.052,
-      "median_ms": 59.893,
-      "p90_ms": 808.636,
-      "p99_ms": 2543.568,
-      "total_s": 1144.355
+      "calls": 9615,
+      "max_ms": 4868.716,
+      "mean_ms": 190.027,
+      "median_ms": 31.301,
+      "p90_ms": 532.548,
+      "p99_ms": 1834.272,
+      "total_s": 1827.11
      },
      "timeout": 0,
      "vs_git": {
       "git_clean_this_conflict": 1,
-      "git_conflict_this_clean": 763,
-      "git_conflict_this_clean_differs": 263,
-      "git_conflict_this_clean_equal": 431,
-      "git_conflict_this_clean_ws_equal": 499,
-      "git_equal_this_clean_not_equal": 7,
-      "git_ws_equal_this_clean_ws_differs": 4
+      "git_conflict_this_clean": 1731,
+      "git_conflict_this_clean_differs": 650,
+      "git_conflict_this_clean_equal": 925,
+      "git_conflict_this_clean_ws_equal": 1080,
+      "git_equal_this_clean_not_equal": 18,
+      "git_ws_equal_this_clean_ws_differs": 11
      }
     },
     "weave": {
-     "calls": 3959,
-     "clean": 894,
-     "clean_differs": 136,
-     "clean_equal": 654,
-     "clean_with_result": 893,
-     "clean_ws_equal": 757,
-     "conflict": 3065,
+     "calls": 9615,
+     "clean": 2169,
+     "clean_differs": 317,
+     "clean_equal": 1684,
+     "clean_with_result": 2168,
+     "clean_ws_equal": 1851,
+     "conflict": 7446,
      "error": 0,
      "time": {
-      "calls": 3959,
-      "max_ms": 1592.069,
-      "mean_ms": 104.831,
-      "median_ms": 17.805,
-      "p90_ms": 323.052,
-      "p99_ms": 863.891,
-      "total_s": 415.026
+      "calls": 9615,
+      "max_ms": 1266.321,
+      "mean_ms": 73.323,
+      "median_ms": 14.272,
+      "p90_ms": 223.531,
+      "p99_ms": 585.429,
+      "total_s": 705.002
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 7,
-      "git_conflict_this_clean": 551,
-      "git_conflict_this_clean_differs": 124,
-      "git_conflict_this_clean_equal": 323,
-      "git_conflict_this_clean_ws_equal": 426,
-      "git_equal_this_clean_not_equal": 0,
-      "git_ws_equal_this_clean_ws_differs": 0
+      "git_clean_this_conflict": 23,
+      "git_conflict_this_clean": 1172,
+      "git_conflict_this_clean_differs": 291,
+      "git_conflict_this_clean_equal": 717,
+      "git_conflict_this_clean_ws_equal": 880,
+      "git_equal_this_clean_not_equal": 5,
+      "git_ws_equal_this_clean_ws_differs": 1
      }
     }
    }
@@ -1756,8 +1927,8 @@
   "progress": {
    "complete": true,
    "merges_from_checkpoint": 0,
-   "merges_replayed": 2000,
-   "merges_wanted": 2000,
+   "merges_replayed": 5537,
+   "merges_wanted": 5537,
    "stopped_early": false
   },
   "provenance": {
@@ -1948,15 +2119,73 @@
    "wall_seconds": 568.707,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/saltstack__salt/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/saltstack__salt/src.git --name salt --out /home/runner/work/_temp/fleet/saltstack__salt/result/engines.json --checkpoint /home/runner/work/_temp/fleet/saltstack__salt/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 6600",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/saltstack__salt/corpus/merges.jsonl",
+    "records": 36742,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/saltstack__salt/src.git --out /home/runner/work/_temp/fleet/saltstack__salt/corpus --name salt --rev 308adc9d67c348772051abf0b4be5b9bcdaba3f8 --workers 4",
+     "corpus_bytes": 669197162,
+     "corpus_sha256": "cbf6a88a5cfc04dea8579c607495147cd2ab9b1b6b6c2be1158cc798916f4f78",
+     "counts": {
+      "clean_hand_edited": 15,
+      "git_clean": 35100,
+      "git_conflicted": 1642,
+      "lossy_paths": 0,
+      "mainline": 18129,
+      "merge_tree_failed": 0,
+      "merges_total": 36742,
+      "multi_base": 146,
+      "no_base": 5,
+      "octopus_skipped": 0,
+      "records": 36742,
+      "with_attributes": {
+       "clean_hand_edited": 17,
+       "differ": 31,
+       "git_clean": 35103,
+       "git_conflicted": 1639,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 5537
+     },
+     "extracted_at": "2026-12-10T13:03:40Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "308adc9d67c348772051abf0b4be5b9bcdaba3f8",
+     "repo": "salt"
+    }
+   },
+   "date": "2026-12-10T13:03:47Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "308adc9d67c348772051abf0b4be5b9bcdaba3f8",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 930.051,
+   "workers": 4
+  },
   "repo": "salt",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 36742,
-   "records_with_both": 5537,
-   "sampled": 2000,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

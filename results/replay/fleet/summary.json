@@ -15330,66 +15330,70 @@
     "topics": 15560
    },
    "engines": {
-    "coverage": "seeded uniform sample of 2,000 of 3,708 merges",
+    "coverage": "every merge",
     "engines_run": [
      "git",
      "mergiraf",
      "weave",
      "dibs"
     ],
-    "every_merge": false,
-    "git_conflicted_files": 1426,
-    "merges_complete": 1642,
+    "every_merge": true,
+    "git_conflicted_files": 2006,
+    "merges_complete": 3040,
     "merges_considered_git_conflicted": {
-     "dibs": 6,
-     "git": 6,
-     "mergiraf": 5,
-     "weave": 5
+     "dibs": 18,
+     "git": 18,
+     "mergiraf": 11,
+     "weave": 11
     },
-    "merges_git_conflicted": 6,
-    "merges_replayed": 2000,
+    "merges_git_conflicted": 18,
+    "merges_replayed": 3708,
     "merges_resolved": {
      "dibs": 1,
-     "mergiraf": 2
+     "mergiraf": 5,
+     "weave": 2
     },
-    "merges_resolved_ws_equal": {},
+    "merges_resolved_ws_equal": {
+     "mergiraf": 2,
+     "weave": 2
+    },
     "missing": [],
     "on_all_files": {
      "dibs": {
-      "calls": 4992,
-      "clean": 3648,
-      "clean_differs_from_maintainer": 11,
-      "git_clean_this_conflict": 0,
-      "median_ms": 3.636
+      "calls": 8361,
+      "clean": 6438,
+      "clean_differs_from_maintainer": 312,
+      "git_clean_this_conflict": 1,
+      "median_ms": 6.963
      },
      "git": {
-      "calls": 4992,
-      "clean": 3566,
-      "clean_differs_from_maintainer": 6,
+      "calls": 8361,
+      "clean": 6344,
+      "clean_differs_from_maintainer": 295,
       "git_clean_this_conflict": 0,
-      "median_ms": 2.206
+      "median_ms": 2.664
      },
      "mergiraf": {
-      "calls": 1585,
-      "clean": 270,
-      "clean_differs_from_maintainer": 83,
-      "git_clean_this_conflict": 0,
-      "median_ms": 69.842
+      "calls": 2307,
+      "clean": 580,
+      "clean_differs_from_maintainer": 258,
+      "git_clean_this_conflict": 1,
+      "median_ms": 84.932
      },
      "weave": {
-      "calls": 1585,
-      "clean": 553,
-      "clean_differs_from_maintainer": 45,
-      "git_clean_this_conflict": 9,
-      "median_ms": 13.28
+      "calls": 2307,
+      "clean": 843,
+      "clean_differs_from_maintainer": 207,
+      "git_clean_this_conflict": 16,
+      "median_ms": 18.011
      }
     },
     "on_git_conflicted_files": {
      "dibs": {
-      "clean": 82,
-      "clean_differs_from_maintainer": 4,
+      "clean": 95,
+      "clean_differs_from_maintainer": 17,
       "clean_matches_maintainer_ws": 78,
-      "conflict": 1344,
+      "conflict": 1911,
       "error": 0,
       "timeout": 0
      },
@@ -15397,23 +15401,23 @@
       "clean": 0,
       "clean_differs_from_maintainer": 0,
       "clean_matches_maintainer_ws": 0,
-      "conflict": 1426,
+      "conflict": 2006,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 111,
-      "clean_differs_from_maintainer": 83,
-      "clean_matches_maintainer_ws": 28,
-      "conflict": 1315,
+      "clean": 280,
+      "clean_differs_from_maintainer": 239,
+      "clean_matches_maintainer_ws": 41,
+      "conflict": 1726,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 403,
-      "clean_differs_from_maintainer": 45,
-      "clean_matches_maintainer_ws": 358,
-      "conflict": 1023,
+      "clean": 558,
+      "clean_differs_from_maintainer": 187,
+      "clean_matches_maintainer_ws": 371,
+      "conflict": 1448,
       "error": 0,
       "timeout": 0
      }
@@ -15421,17 +15425,12 @@
     "progress": {
      "complete": true,
      "merges_from_checkpoint": 0,
-     "merges_replayed": 2000,
-     "merges_wanted": 2000,
+     "merges_replayed": 3708,
+     "merges_wanted": 3708,
      "stopped_early": false
     },
     "sample": {
-     "how": "uniform without replacement over records with a non-empty both list",
-     "mode": "sample",
-     "records": 15882,
-     "records_with_both": 3708,
-     "sampled": 2000,
-     "seed": 20261210
+     "mode": "all"
     },
     "versions": {
      "dibs": "dibs-core workspace",
@@ -19970,71 +19969,71 @@
     "topics": 18113
    },
    "engines": {
-    "coverage": "seeded uniform sample of 2,000 of 5,537 merges",
+    "coverage": "every merge",
     "engines_run": [
      "git",
      "mergiraf",
      "weave",
      "dibs"
     ],
-    "every_merge": false,
-    "git_conflicted_files": 3608,
-    "merges_complete": 1833,
+    "every_merge": true,
+    "git_conflicted_files": 8594,
+    "merges_complete": 5094,
     "merges_considered_git_conflicted": {
-     "dibs": 477,
-     "git": 477,
-     "mergiraf": 136,
-     "weave": 136
+     "dibs": 1294,
+     "git": 1294,
+     "mergiraf": 365,
+     "weave": 365
     },
-    "merges_git_conflicted": 477,
-    "merges_replayed": 2000,
+    "merges_git_conflicted": 1294,
+    "merges_replayed": 5537,
     "merges_resolved": {
-     "dibs": 15,
-     "mergiraf": 38,
-     "weave": 26
+     "dibs": 45,
+     "mergiraf": 94,
+     "weave": 64
     },
     "merges_resolved_ws_equal": {
-     "dibs": 12,
-     "mergiraf": 21,
-     "weave": 22
+     "dibs": 31,
+     "mergiraf": 52,
+     "weave": 49
     },
     "missing": [],
     "on_all_files": {
      "dibs": {
-      "calls": 11360,
-      "clean": 7816,
-      "clean_differs_from_maintainer": 245,
-      "git_clean_this_conflict": 7,
-      "median_ms": 9.536
+      "calls": 29152,
+      "clean": 20720,
+      "clean_differs_from_maintainer": 522,
+      "git_clean_this_conflict": 22,
+      "median_ms": 6.793
      },
      "git": {
-      "calls": 11360,
-      "clean": 7728,
-      "clean_differs_from_maintainer": 225,
+      "calls": 29152,
+      "clean": 20513,
+      "clean_differs_from_maintainer": 468,
       "git_clean_this_conflict": 0,
-      "median_ms": 2.662
+      "median_ms": 1.944
      },
      "mergiraf": {
-      "calls": 3959,
-      "clean": 1112,
-      "clean_differs_from_maintainer": 279,
+      "calls": 9615,
+      "clean": 2750,
+      "clean_differs_from_maintainer": 688,
       "git_clean_this_conflict": 1,
-      "median_ms": 59.893
+      "median_ms": 31.301
      },
      "weave": {
-      "calls": 3959,
-      "clean": 894,
-      "clean_differs_from_maintainer": 136,
-      "git_clean_this_conflict": 7,
-      "median_ms": 17.805
+      "calls": 9615,
+      "clean": 2169,
+      "clean_differs_from_maintainer": 317,
+      "git_clean_this_conflict": 23,
+      "median_ms": 14.272
      }
     },
     "on_git_conflicted_files": {
      "dibs": {
-      "clean": 95,
-      "clean_differs_from_maintainer": 17,
-      "clean_matches_maintainer_ws": 78,
-      "conflict": 3513,
+      "clean": 229,
+      "clean_differs_from_maintainer": 55,
+      "clean_matches_maintainer_ws": 174,
+      "conflict": 8365,
       "error": 0,
       "timeout": 0
      },
@@ -20042,23 +20041,23 @@
       "clean": 0,
       "clean_differs_from_maintainer": 0,
       "clean_matches_maintainer_ws": 0,
-      "conflict": 3608,
+      "conflict": 8594,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 763,
-      "clean_differs_from_maintainer": 263,
-      "clean_matches_maintainer_ws": 499,
-      "conflict": 2845,
+      "clean": 1731,
+      "clean_differs_from_maintainer": 650,
+      "clean_matches_maintainer_ws": 1080,
+      "conflict": 6863,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 550,
-      "clean_differs_from_maintainer": 123,
-      "clean_matches_maintainer_ws": 426,
-      "conflict": 3058,
+      "clean": 1171,
+      "clean_differs_from_maintainer": 290,
+      "clean_matches_maintainer_ws": 880,
+      "conflict": 7423,
       "error": 0,
       "timeout": 0
      }
@@ -20066,17 +20065,12 @@
     "progress": {
      "complete": true,
      "merges_from_checkpoint": 0,
-     "merges_replayed": 2000,
-     "merges_wanted": 2000,
+     "merges_replayed": 5537,
+     "merges_wanted": 5537,
      "stopped_early": false
     },
     "sample": {
-     "how": "uniform without replacement over records with a non-empty both list",
-     "mode": "sample",
-     "records": 36742,
-     "records_with_both": 5537,
-     "sampled": 2000,
-     "seed": 20261210
+     "mode": "all"
     },
     "versions": {
      "dibs": "dibs-core workspace",
@@ -132088,19 +132082,17 @@
     "repos": 113
    }
   },
-  "engine_merges_replayed": 301415,
-  "engine_repos_every_merge": 110,
+  "engine_merges_replayed": 306660,
+  "engine_repos_every_merge": 112,
   "engine_repos_partial": {
-   "ClickHouse/ClickHouse": "seeded uniform sample of 2,000 of 37,898 merges",
-   "openshift/origin": "seeded uniform sample of 2,000 of 3,708 merges",
-   "saltstack/salt": "seeded uniform sample of 2,000 of 5,537 merges"
+   "ClickHouse/ClickHouse": "seeded uniform sample of 2,000 of 37,898 merges"
   },
   "engines_on_git_conflicted_files": {
    "dibs": {
-    "clean": 4568,
-    "clean_differs_from_maintainer": 1489,
-    "clean_matches_maintainer_ws": 3078,
-    "conflict": 138470,
+    "clean": 4715,
+    "clean_differs_from_maintainer": 1540,
+    "clean_matches_maintainer_ws": 3174,
+    "conflict": 143889,
     "error": 0,
     "timeout": 0
    },
@@ -132108,29 +132100,29 @@
     "clean": 23,
     "clean_differs_from_maintainer": 0,
     "clean_matches_maintainer_ws": 23,
-    "conflict": 143015,
+    "conflict": 148581,
     "error": 0,
     "timeout": 0
    },
    "mergiraf": {
-    "clean": 37699,
-    "clean_differs_from_maintainer": 13536,
-    "clean_matches_maintainer_ws": 24153,
-    "conflict": 105334,
+    "clean": 38836,
+    "clean_differs_from_maintainer": 14079,
+    "clean_matches_maintainer_ws": 24747,
+    "conflict": 109763,
     "error": 5,
     "timeout": 0
    },
    "weave": {
-    "clean": 25248,
-    "clean_differs_from_maintainer": 6867,
-    "clean_matches_maintainer_ws": 18372,
-    "conflict": 117409,
+    "clean": 26024,
+    "clean_differs_from_maintainer": 7176,
+    "clean_matches_maintainer_ws": 18839,
+    "conflict": 122199,
     "error": 377,
     "timeout": 4
    }
   },
   "git_conflicted": 70855,
-  "git_conflicted_files": 143038,
+  "git_conflicted_files": 148604,
   "git_conflicted_pct": 6.02,
   "merges_extracted": 1176290,
   "merges_in_history": 1185864,
