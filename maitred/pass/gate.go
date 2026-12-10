@@ -100,6 +100,8 @@ type Rejection struct {
 	Entities []Contested `json:"entities,omitempty"`
 	// Files lists the conflicted paths of a merge conflict.
 	Files []string `json:"files,omitempty"`
+	// Detail says more about a merge that went wrong without a conflict.
+	Detail string `json:"detail,omitempty"`
 	// LogTail is the end of the check log.
 	LogTail  string `json:"log_tail,omitempty"`
 	TimedOut bool   `json:"timed_out,omitempty"`
@@ -112,6 +114,9 @@ func (r *Rejection) Error() string {
 	case Stale:
 		return fmt.Sprintf("%d entities changed on the trunk since the commit's base, run dibs sync and redo the edit", len(r.Entities))
 	case MergeConflict:
+		if r.Detail != "" {
+			return r.Detail
+		}
 		return "the commit does not merge cleanly onto the trunk"
 	case CheckFailed:
 		if r.TimedOut {
@@ -330,6 +335,27 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	if merged == "" {
 		return nil, g.reject(req.Agent, &Rejection{Reason: MergeConflict, Commit: commit, Files: conflicts})
 	}
+	// The merge must do to the trunk what the commit did to its base, no
+	// more and no less. A merge driver that drops the agent's change, or
+	// that brings back old text of an entity somebody else changed, ends
+	// without a conflict. It is caught here, so that the receipt never
+	// lists other entities than the trunk commit really changes.
+	if base != trunk {
+		landed, err := g.core.Footprint(ctx, trunk, merged)
+		if err != nil {
+			return nil, fmt.Errorf("footprint of the merged tree: %w", err)
+		}
+		if diff := difference(footprint, landed); len(diff) > 0 {
+			return nil, g.reject(req.Agent, &Rejection{
+				Reason: MergeConflict, Commit: commit, Entities: diff,
+				Detail: "the merge onto the trunk does not change the same entities as the commit",
+			})
+		}
+		// What the receipt lists is the change from trunk_before to
+		// trunk_after, which anyone can compute again from those two
+		// commits.
+		footprint = landed
+	}
 
 	// 4. Check the merged tree.
 	started := g.cfg.Now()
@@ -406,6 +432,31 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		}
 	}
 	return out, nil
+}
+
+// difference returns the entities that are in only one of two footprints:
+// first what the commit changed and the merge did not, then the reverse.
+func difference(commit, merged []core.Change) []Contested {
+	in := func(list []core.Change) map[string]bool {
+		ids := make(map[string]bool, len(list))
+		for _, c := range list {
+			ids[c.ID] = true
+		}
+		return ids
+	}
+	var out []Contested
+	inMerged, inCommit := in(merged), in(commit)
+	for _, c := range commit {
+		if !inMerged[c.ID] {
+			out = append(out, Contested{ID: c.ID, Change: c.Change})
+		}
+	}
+	for _, c := range merged {
+		if !inCommit[c.ID] {
+			out = append(out, Contested{ID: c.ID, Change: c.Change})
+		}
+	}
+	return out
 }
 
 // reject records a rejection and returns it as the error of the landing.

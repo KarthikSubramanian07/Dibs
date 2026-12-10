@@ -88,6 +88,12 @@ All of section 9, as JSON. A few shapes that the protocol leaves open:
   A denied claim (409, `claim_denied`) adds `holders` and `suggestions`. A
   rejected landing (422, `land_rejected`) adds `reason`, `entities`, `files`,
   `log_tail` and `timed_out` as they apply.
+- **`merge_conflict`** covers one more case than a textual conflict. After
+  the merge, the pass computes the footprint from the old trunk to the merged
+  tree and compares it with the footprint of the commit. If the merge dropped
+  the change or touched another entity, the landing is rejected with the
+  entities that differ and a `detail`. The receipt lists the footprint from
+  `trunk_before` to `trunk_after`, which anyone can compute again.
 - **`POST /v1/claims`** accepts `wait_ms` next to `wait`: hold the request
   open for that long, at most half a lease, and answer 200 if the claim
   comes through. Posting the same request again keeps the place in line.

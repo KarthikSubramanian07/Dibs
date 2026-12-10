@@ -89,7 +89,7 @@ func (r *rig) mustLand(agent, commit string) *Landed {
 	if err != nil {
 		var rej *Rejection
 		if errors.As(err, &rej) {
-			r.t.Fatalf("landing rejected: %s: %+v", rej.Reason, rej)
+			r.t.Fatalf("landing rejected: %s: %+v", rej.Reason, *rej)
 		}
 		r.t.Fatalf("landing failed: %v", err)
 	}
@@ -378,12 +378,14 @@ func TestLineMergeConflictIsRejected(t *testing.T) {
 	}
 }
 
-// TestMergeDriverIsUsed registers a stand-in merge driver that keeps both
-// sides, and checks that the gate's merge goes through it. It shows the
-// wiring, not the quality of the real entity merge.
+// TestMergeDriverIsUsed registers a stand-in merge driver and checks that
+// the gate's merge goes through it. The stand-in handles the one case of
+// this test, two sides that both append to a file: it adds to ours what
+// theirs has after the end of the base. It shows the wiring, not the quality
+// of the real entity merge.
 func TestMergeDriverIsUsed(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "driver-ran")
-	driver := "sh -c 'echo \"$4\" >> " + marker + "; git merge-file --union \"$2\" \"$1\" \"$3\"' driver %O %A %B %P"
+	driver := "sh -c 'echo \"$4\" >> " + marker + "; tail -c +$(($(wc -c < \"$1\") + 1)) \"$3\" >> \"$2\"' driver %O %A %B %P"
 	r := newRig(t, nil, func(cfg *Config) { cfg.MergeDriver = driver })
 
 	if got := r.repo.Git("config", "merge.dibs.driver"); got != driver {
@@ -397,9 +399,9 @@ func TestMergeDriverIsUsed(t *testing.T) {
 	first, second := addAtEnd(t, r, "ann", "bob")
 	r.mustLand("ann", first)
 	r.mustLand("bob", second)
-	got := r.repo.Show("main", "lib.toy")
-	if !strings.Contains(got, "func delta()") || !strings.Contains(got, "func epsilon()") {
-		t.Fatalf("the merged file lost a function:\n%s", got)
+	want := testrepo.Lib + "func delta() {\n  return 4\n}\nfunc epsilon() {\n  return 5\n}\n"
+	if got := r.repo.Show("main", "lib.toy"); got != want {
+		t.Fatalf("the merged file:\n%s", got)
 	}
 	ran, _ := os.ReadFile(marker)
 	if strings.TrimSpace(string(ran)) != "lib.toy" {
@@ -414,6 +416,43 @@ func TestMergeDriverIsUsed(t *testing.T) {
 	attributes, _ = os.ReadFile(filepath.Join(r.repo.Dir, ".git", "info", "attributes"))
 	if strings.Count(string(attributes), "merge=dibs") != 1 {
 		t.Fatalf("info/attributes = %q", attributes)
+	}
+}
+
+// A merge driver can end without a conflict and still be wrong. The gate
+// compares what the merge did to the trunk with what the commit did to its
+// base, and turns the landing down if they differ.
+func TestAMergeThatChangesOtherEntitiesIsRejected(t *testing.T) {
+	for name, c := range map[string]struct {
+		driver string
+		want   []Contested
+	}{
+		// Leaves the trunk's file as it is: the agent's change is gone.
+		"the driver drops the change": {"true %A", []Contested{{ID: gamma, Change: "body"}}},
+		// Takes the agent's file whole: alpha goes back to its old text.
+		"the driver reverts the trunk": {"cp %B %A", []Contested{{ID: alpha, Change: "body"}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t, nil, func(cfg *Config) { cfg.MergeDriver = c.driver })
+			ann, bob := r.repo.Worktree("ann"), r.repo.Worktree("bob")
+			r.claim("ann", alpha)
+			r.claim("bob", gamma)
+			ann.Edit("lib.toy", "return 1", "return 10")
+			bob.Edit("lib.toy", "return beta()", "return beta() + 30")
+			r.mustLand("ann", ann.Commit("alpha"))
+
+			rej := r.mustReject("bob", bob.Commit("gamma"), MergeConflict)
+			if !reflect.DeepEqual(rej.Entities, c.want) || rej.Detail == "" || len(rej.Files) != 0 {
+				t.Fatalf("rejection: %+v", rej)
+			}
+			if len(r.ledger.After(0)) != 1 || !r.scratchIsEmpty() {
+				t.Fatal("the rejected landing left a receipt or a worktree behind")
+			}
+			// bob still holds gamma and can land once the merge works.
+			if _, covered := r.table.Covering(gamma); !covered {
+				t.Fatal("the rejection took bob's claim away")
+			}
+		})
 	}
 }
 

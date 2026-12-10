@@ -347,6 +347,9 @@ func (s *Server) land(w http.ResponseWriter, r *http.Request, agent string) {
 		if rejection.Files != nil {
 			details["files"] = rejection.Files
 		}
+		if rejection.Detail != "" {
+			details["detail"] = rejection.Detail
+		}
 		if rejection.Reason == pass.CheckFailed {
 			details["log_tail"] = rejection.LogTail
 			details["timed_out"] = rejection.TimedOut
