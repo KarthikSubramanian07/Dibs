@@ -1,0 +1,573 @@
+{
+ "provenance": {
+  "generated_by": "model/dibs_model/report.py",
+  "command": "uv run python -m dibs_model.report ",
+  "working_directory": "model/",
+  "date_utc": "2026-12-10T09:20:07Z",
+  "repo_commit": "0e8a36d36136ce1ed91bfa6353edee1b2658b09b",
+  "model_dir_uncommitted_changes": false,
+  "dibs_model_version": "0.1.0",
+  "python": "3.15.2",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "data": {
+   "path": "model/data/frontier_headcount.csv",
+   "sha256": "e7cb9cdf8debe08297001d5d6221b4b44a6b05d3e371f4ed151de9dd00aeb4d3",
+   "source": {
+    "title": "Throwing Headcount at the Problem",
+    "publisher": "Replit Frontier",
+    "published": "2026-11-19",
+    "url": "https://frontier.replit.com/throwing-headcount-at-the-problem/",
+    "chart_data_url": "https://frontier.replit.com/_astro/SpeedupChart.Bm2tsHEe.js",
+    "quantity": "Median over the task's workloads of the speedup of the optimised code over the original code. One run per point. Cost in US dollars."
+   }
+  },
+  "source_check": {
+   "checked": true,
+   "url": "https://frontier.replit.com/_astro/SpeedupChart.Bm2tsHEe.js",
+   "fetched_utc": "2026-12-10T09:20:07Z",
+   "sha256": "dfa2fb7c5032e9bdc19c4935ed2fa02fd42f09de29e62883235091abe4356fcc",
+   "values_compared": 192,
+   "mismatches": [],
+   "matches": true
+  }
+ },
+ "label": "MODEL PREDICTION, not a measurement",
+ "question": "Speedup of the Git task at 8, 16 and 32 agents under file-level versus function-level ownership, given the measured pair overlap at each level.",
+ "assumptions": [
+  "Replit's published Git curves are the file-level regime: the fitted coherence kappa equals phi r c_file / 2.",
+  "Function-level ownership changes only the pair collision probability: kappa is multiplied by R = c_function / c_file. The redo cost per collision (r) and the share of it that blocks the team (phi) do not change.",
+  "Cautious reading: contention sigma is unchanged (none of it is collision redo). Generous reading: sigma is also multiplied by R (all of it is). A speedup curve cannot tell these apart.",
+  "The y axis is a median artifact speedup, not a rate of work. The law is applied to it descriptively."
+ ],
+ "status": "pending: no replay summary yet",
+ "expected_input": "results/replay/summary.json",
+ "conditional_on_assumed_R": {
+  "label": "CONDITIONAL on an assumed R, not measured. Cautious reading.",
+  "curves": {
+   "git/opus": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.308941021554809
+      },
+      {
+       "agents": 16,
+       "speedup": 1.3051147192502865
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2924827391240414
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.310534230420498
+      },
+      {
+       "agents": 16,
+       "speedup": 1.308513509663669
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2993904210808058
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.3121313224371969
+      },
+      {
+       "agents": 16,
+       "speedup": 1.3119300486134542
+      },
+      {
+       "agents": 32,
+       "speedup": 1.306372336073984
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.313219570314591
+      },
+      {
+       "agents": 16,
+       "speedup": 1.31426350412989
+      },
+      {
+       "agents": 32,
+       "speedup": 1.3111630530165526
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.3137323118189184
+      },
+      {
+       "agents": 16,
+       "speedup": 1.3153644754882858
+      },
+      {
+       "agents": 32,
+       "speedup": 1.313429687180036
+      }
+     ]
+    }
+   ],
+   "git/sonnet": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.1026374517115187
+      },
+      {
+       "agents": 16,
+       "speedup": 1.1062948707653333
+      },
+      {
+       "agents": 32,
+       "speedup": 1.1081326940785112
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.1026374517115187
+      },
+      {
+       "agents": 16,
+       "speedup": 1.1062948707653333
+      },
+      {
+       "agents": 32,
+       "speedup": 1.1081326940785112
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.1026374517115187
+      },
+      {
+       "agents": 16,
+       "speedup": 1.1062948707653333
+      },
+      {
+       "agents": 32,
+       "speedup": 1.1081326940785112
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.1026374517115187
+      },
+      {
+       "agents": 16,
+       "speedup": 1.1062948707653333
+      },
+      {
+       "agents": 32,
+       "speedup": 1.1081326940785112
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.1026374517115187
+      },
+      {
+       "agents": 16,
+       "speedup": 1.1062948707653333
+      },
+      {
+       "agents": 32,
+       "speedup": 1.1081326940785112
+      }
+     ]
+    }
+   ],
+   "git/astra62": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.6450611148383216
+      },
+      {
+       "agents": 16,
+       "speedup": 1.5251201753304562
+      },
+      {
+       "agents": 32,
+       "speedup": 1.3082351988555359
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.6792229220589723
+      },
+      {
+       "agents": 16,
+       "speedup": 1.5893547073896437
+      },
+      {
+       "agents": 32,
+       "speedup": 1.409200643792124
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.7148336455055617
+      },
+      {
+       "agents": 16,
+       "speedup": 1.6592379705837657
+      },
+      {
+       "agents": 32,
+       "speedup": 1.5270538158305504
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.7399242835214546
+      },
+      {
+       "agents": 16,
+       "speedup": 1.7103770756121874
+      },
+      {
+       "agents": 32,
+       "speedup": 1.619132644252445
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.7519874624208662
+      },
+      {
+       "agents": 16,
+       "speedup": 1.7355493512569165
+      },
+      {
+       "agents": 32,
+       "speedup": 1.666418425283504
+      }
+     ]
+    }
+   ],
+   "git/sol61": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2394331000711472
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2309296076121754
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2097624353541676
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2419985052329805
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2363644222590544
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2206610332785954
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.244574552282659
+      },
+      {
+       "agents": 16,
+       "speedup": 1.241847441452237
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2317577845428935
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2463323767594268
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2456037571837886
+      },
+      {
+       "agents": 32,
+       "speedup": 1.239419535304069
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2471613075752914
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2473793093799894
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2430581428257732
+      }
+     ]
+    }
+   ],
+   "git/astra6": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2341857550824054
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2341857550824051
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2341857550824045
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2341857550824054
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2341857550824047
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2341857550824054
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2341857550824051
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2341857550824054
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 16,
+       "speedup": 1.2341857550824056
+      },
+      {
+       "agents": 32,
+       "speedup": 1.2341857550824054
+      }
+     ]
+    }
+   ],
+   "git/luna": [
+    {
+     "assumed_R": 1.0,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 0.9978400094052995
+      },
+      {
+       "agents": 16,
+       "speedup": 0.9978547906610067
+      },
+      {
+       "agents": 32,
+       "speedup": 0.9978621814530806
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.75,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 0.9978400094052995
+      },
+      {
+       "agents": 16,
+       "speedup": 0.9978547906610067
+      },
+      {
+       "agents": 32,
+       "speedup": 0.9978621814530806
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.5,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 0.9978400094052995
+      },
+      {
+       "agents": 16,
+       "speedup": 0.9978547906610067
+      },
+      {
+       "agents": 32,
+       "speedup": 0.9978621814530806
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.33,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 0.9978400094052995
+      },
+      {
+       "agents": 16,
+       "speedup": 0.9978547906610067
+      },
+      {
+       "agents": 32,
+       "speedup": 0.9978621814530806
+      }
+     ]
+    },
+    {
+     "assumed_R": 0.25,
+     "points": [
+      {
+       "agents": 8,
+       "speedup": 0.9978400094052995
+      },
+      {
+       "agents": 16,
+       "speedup": 0.9978547906610067
+      },
+      {
+       "agents": 32,
+       "speedup": 0.9978621814530806
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
