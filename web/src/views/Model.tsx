@@ -170,7 +170,7 @@ export function Model() {
           <div aria-busy="true" style={{ minHeight: '4rem' }} />
         ) : data ? (
           <>
-            <p className="results__caption">
+            <p className="data-caption">
               <Stamp kind={data.provenance.kind} flat />
               <span>
                 {data.points.length} {data.points.length === 1 ? 'point' : 'points'} drawn on the chart above.

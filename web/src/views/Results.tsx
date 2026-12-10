@@ -61,7 +61,7 @@ function Collisions({ data }: { data: CollisionResult }) {
   const banded = data.confidence !== undefined && series.some((item) => item.points.some((point) => point.lo !== undefined));
   return (
     <>
-      <p className="results__caption">
+      <p className="data-caption">
         <Stamp kind={data.provenance.kind} flat />
         <span>
           {data.repo}, {formatCount(data.trials)} sampled groups per point.
@@ -96,7 +96,7 @@ function Conflicts({ data }: { data: ConflictResult }) {
   const total = outcomes.reduce((sum, outcome) => sum + outcome.count, 0);
   return (
     <>
-      <p className="results__caption">
+      <p className="data-caption">
         <Stamp kind={data.provenance.kind} flat />
         <span>
           {data.repo}: {formatCount(data.conflicted)} of {formatCount(data.merges)} merges conflicted
@@ -119,9 +119,11 @@ function Conflicts({ data }: { data: ConflictResult }) {
                 {outcome.label}
                 {outcome.description && <span className="bars__about">{outcome.description}</span>}
               </th>
-              <td className="bars__track">
-                <span className="bars__bar" style={{ width: `${(outcome.count / most) * 100}%` }} />
-                <span className="bars__value num">{formatCount(outcome.count)}</span>
+              <td>
+                <div className="bars__track">
+                  <span className="bars__bar" style={{ width: `${(outcome.count / most) * 88}%` }} />
+                  <span className="bars__value num">{formatCount(outcome.count)}</span>
+                </div>
               </td>
               <td className="bars__share num">{total > 0 ? formatPercent(outcome.count / total) : ''}</td>
             </tr>
