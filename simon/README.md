@@ -117,9 +117,12 @@ bots. Nothing is kept: a restart begins from a fresh sandbox.
   `"scripted": true`. They call dibs (sometimes on a taken function, to show
   a denial and its suggestions), report an edit, land through the gate and
   rest.
-- **No code from visitors.** A visitor holding dibs on a function can ask
-  `POST /v1/house/land`; the house writes the change itself, a counter line
-  at the top of the body, and lands it through the real gate.
+- **No code from visitors.** A visitor holding dibs on a function or a
+  variable can ask `POST /v1/house/land`; the house writes the change
+  itself and lands it through the real gate. In a function it is a
+  `_revision = N` line at the top of the body; on a variable it is a
+  `# _revision N` comment at the end of its last line, so the change stays
+  inside the entity the visitor holds.
   `POST /v1/lands` and `POST /v1/cost` are closed to visitors.
 - **The gate's check reads, never runs.** The merged tree must index with no
   parse errors: `dibs index --json` with zero `error_nodes`.

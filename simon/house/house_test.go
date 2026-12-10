@@ -33,11 +33,50 @@ func TestBump(t *testing.T) {
 	if err != nil || !strings.Contains(string(twice), "    _revision = 2\n") || strings.Contains(string(twice), "_revision = 1") {
 		t.Fatalf("second bump: %v\n%s", err, twice)
 	}
-	if _, err := Bump([]byte("x = 1\n"), core.Entity{ID: "m.py#var:x", StartByte: 0, EndByte: 5}); err == nil {
-		t.Fatal("a one-line entity was bumped")
+	if _, err := Bump([]byte("def f(): pass\n"), core.Entity{ID: "m.py#fn:f", StartByte: 0, EndByte: 13}); err == nil {
+		t.Fatal("a one-line function was bumped")
 	}
 	if _, err := Bump(src, core.Entity{ID: "m.py#fn:f", StartByte: 7, EndByte: 999}); err == nil {
 		t.Fatal("a range outside the file was accepted")
+	}
+}
+
+// A variable is changed on its own last line, with a comment, so that the
+// change stays inside the variable. A "_revision = 1" line next to it would
+// be a new variable that the visitor holds no dibs on.
+func TestBumpVariable(t *testing.T) {
+	src := []byte("\"\"\"P.\"\"\"\n\nPRICES = {\"flour\": 250}\nLOW = {\n    \"a\": 1,\n}\n\n\ndef f():\n    return 1\n")
+	prices := core.Entity{ID: "p.py#var:PRICES", Path: "p.py", Kind: "var", StartByte: 10, EndByte: 33}
+	low := core.Entity{ID: "p.py#var:LOW", Path: "p.py", Kind: "var", StartByte: 34, EndByte: 55}
+	once, err := Bump(src, prices)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := strings.Replace(string(src), "250}\n", "250}  # _revision 1\n", 1); string(once) != want {
+		t.Fatalf("first bump:\n%s", once)
+	}
+	prices.EndByte += len("  # _revision 1")
+	twice, err := Bump(once, prices)
+	if err != nil || !strings.Contains(string(twice), "250}  # _revision 2\nLOW") || strings.Contains(string(twice), "_revision 1") {
+		t.Fatalf("second bump: %v\n%s", err, twice)
+	}
+	// A variable over several lines takes the comment on its last line.
+	multi, err := Bump(src, low)
+	if err != nil || !strings.Contains(string(multi), "    \"a\": 1,\n}  # _revision 1\n\n") {
+		t.Fatalf("multi-line variable: %v\n%s", err, multi)
+	}
+	if strings.Contains(string(once)+string(twice)+string(multi), "_revision =") {
+		t.Fatal("a variable got a _revision statement, which is a variable of its own")
+	}
+	// The comment syntax follows the language, and an unknown one is an
+	// error rather than a broken file.
+	goSrc := []byte("package p\n\nvar Limit = 3\n")
+	got, err := Bump(goSrc, core.Entity{ID: "p.go#var:Limit", Path: "p.go", Kind: "var", StartByte: 11, EndByte: 24})
+	if err != nil || string(got) != "package p\n\nvar Limit = 3  // _revision 1\n" {
+		t.Fatalf("go variable: %v %q", err, got)
+	}
+	if _, err := Bump([]byte("x = 1\n"), core.Entity{ID: "x.unknown#var:x", Path: "x.unknown", Kind: "var", StartByte: 0, EndByte: 5}); err == nil {
+		t.Fatal("a file with unknown comment syntax was bumped")
 	}
 }
 

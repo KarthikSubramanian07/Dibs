@@ -18,7 +18,7 @@ const BotModel = "scripted house bot (no model)"
 var BotNames = []string{"house-ada", "house-lin", "house-kay", "house-oz", "house-bea", "house-sol"}
 
 // intents are what the bots say they are doing. They are scripts: the
-// change they land is always the same counter line.
+// change they land is always the same counter.
 var intents = []string{
 	"tidy the error message",
 	"handle an empty shelf",
@@ -156,9 +156,10 @@ func (b *Bot) Step(ctx context.Context) error {
 }
 
 // Editable says whether the house knows how to change an entity of a kind:
-// functions and methods, which have a body to put the counter line in.
+// functions and methods, which have a body to put the counter line in, and
+// variables, which take the counter as a comment on their last line.
 func Editable(kind string) bool {
-	return kind == "fn" || kind == "method"
+	return kind == "fn" || kind == "method" || kind == "var"
 }
 
 func find(m coord.Map, id string) (core.Entity, bool) {

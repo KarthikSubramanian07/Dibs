@@ -190,8 +190,9 @@ func (h *House) join(w http.ResponseWriter, r *http.Request) {
 }
 
 // land writes a change for a visitor and takes it through the gate. The
-// visitor names a function it holds dibs on; the house counts up the
-// _revision line in its body, commits that as the visitor and lands it.
+// visitor names a function or variable it holds dibs on; the house counts
+// up the _revision counter in it (see Bump), commits that as the visitor
+// and lands it.
 // The answer is the answer of POST /v1/lands.
 func (h *House) land(w http.ResponseWriter, r *http.Request) {
 	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -204,11 +205,11 @@ func (h *House) land(w http.ResponseWriter, r *http.Request) {
 		Entity string `json:"entity"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil || req.Entity == "" {
-		fail(w, http.StatusBadRequest, "bad_request", `send {"entity": "<a function you hold dibs on>"}`)
+		fail(w, http.StatusBadRequest, "bad_request", `send {"entity": "<a function or variable you hold dibs on>"}`)
 		return
 	}
 	if entity.IsFile(req.Entity) {
-		fail(w, http.StatusBadRequest, "bad_request", "name a function, not a whole file")
+		fail(w, http.StatusBadRequest, "bad_request", "name a function or a variable, not a whole file")
 		return
 	}
 	who, err := h.c.Who(req.Entity)
@@ -228,7 +229,7 @@ func (h *House) land(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !Editable(e.Kind) {
-		fail(w, http.StatusBadRequest, "bad_request", "the house only writes changes to functions and methods")
+		fail(w, http.StatusBadRequest, "bad_request", "the house only writes changes to functions, methods and variables")
 		return
 	}
 	now := time.Now()
@@ -298,7 +299,7 @@ func (h *House) info(w http.ResponseWriter) {
 		"POST /v1/claims and DELETE /v1/claims to call and release dibs",
 		"GET /v1/map, /v1/who, /v1/events, /v1/stats, /v1/receipts to watch",
 		"POST /v1/edits to report an edit",
-		"POST /v1/house/land {entity} to have the house write a change to a function you hold and land it",
+		"POST /v1/house/land {entity} to have the house write a change to a function or variable you hold and land it",
 	}
 	reply(w, in)
 }

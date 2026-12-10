@@ -4,8 +4,8 @@
 //
 // Visitors never send code. They join, call dibs, release, and ask the
 // house to land a change; the house writes that change itself (a counter
-// line in the function body), commits it and takes it through the real
-// gate. Everything lives in a temporary directory and is gone on restart.
+// in the function body or on the variable's line), commits it and takes it
+// through the real gate. Everything lives in a temporary directory and is gone on restart.
 package house
 
 import (
