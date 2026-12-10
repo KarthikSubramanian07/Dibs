@@ -1,5 +1,6 @@
 {
- "one_line": "Across 109 open-source repositories and 255,653 real merges where both sides changed the same file, git could not merge 125,289 files. Of the 55,783 of those in a language dibs parses, 53,818 (96.5%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 198,764 same-entity overlaps, git merged 144,946 (72.9%) cleanly anyway, work a claim would have held up for nothing.",
+ "engine_line": "On all 136,816 replayed files the recorded merge left conflicted (git merge-tree; 136,793 of them are among the 137,108 real conflicts above), each engine ran on every file, and merged cleanly: git 23 (0.0%), mergiraf 36,518 (26.7%), weave 24,139 (17.6%), dibs 4,376 (3.2%).",
+ "one_line": "Across 110 open-source repositories and 295,415 real merges where both sides changed the same file, git could not merge 137,108 files. Of the 65,272 of those in a language dibs parses, 62,515 (95.8%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 241,383 same-entity overlaps, git merged 178,868 (74.1%) cleanly anyway, work a claim would have held up for nothing.",
  "one_line_basis": "every merge",
  "per_repo": [
   {
@@ -12213,64 +12214,64 @@
    "same_entity_overlaps_git_clean": 1841
   },
   {
-   "all_merges": false,
-   "both_changed_files": 42925,
-   "coverage": "sample of 2,000 of 39,762 merges with a both-changed file (seeded, uniform)",
+   "all_merges": true,
+   "both_changed_files": 958550,
+   "coverage": "every merge with a both-changed file",
    "engines_on_git_clean_sample": {
-    "files": 387,
+    "files": 7498,
     "per_engine": {
      "dibs": {
-      "clean": 386,
-      "clean_differs": 1,
-      "clean_equal": 385,
+      "clean": 7493,
+      "clean_differs": 19,
+      "clean_equal": 7474,
       "clean_no_result": 0,
-      "clean_ws_equal": 385,
-      "conflict": 1,
+      "clean_ws_equal": 7474,
+      "conflict": 5,
       "error": 0,
       "timeout": 0
      },
      "git": {
-      "clean": 387,
-      "clean_differs": 1,
-      "clean_equal": 386,
+      "clean": 7498,
+      "clean_differs": 19,
+      "clean_equal": 7479,
       "clean_no_result": 0,
-      "clean_ws_equal": 386,
+      "clean_ws_equal": 7479,
       "conflict": 0,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 387,
-      "clean_differs": 1,
-      "clean_equal": 386,
+      "clean": 7489,
+      "clean_differs": 32,
+      "clean_equal": 7456,
       "clean_no_result": 0,
-      "clean_ws_equal": 386,
-      "conflict": 0,
+      "clean_ws_equal": 7457,
+      "conflict": 9,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 378,
-      "clean_differs": 9,
-      "clean_equal": 367,
+      "clean": 7253,
+      "clean_differs": 148,
+      "clean_equal": 7085,
       "clean_no_result": 0,
-      "clean_ws_equal": 369,
-      "conflict": 9,
-      "error": 0,
+      "clean_ws_equal": 7105,
+      "conflict": 222,
+      "error": 23,
       "timeout": 0
      }
     }
    },
    "engines_on_real_conflicts": {
-    "files": 581,
+    "files": 11816,
     "per_engine": {
      "dibs": {
-      "clean": 47,
-      "clean_differs": 12,
-      "clean_equal": 34,
+      "clean": 1030,
+      "clean_differs": 302,
+      "clean_equal": 627,
       "clean_no_result": 0,
-      "clean_ws_equal": 35,
-      "conflict": 534,
+      "clean_ws_equal": 728,
+      "conflict": 10786,
       "error": 0,
       "timeout": 0
      },
@@ -12280,54 +12281,54 @@
       "clean_equal": 0,
       "clean_no_result": 0,
       "clean_ws_equal": 0,
-      "conflict": 581,
+      "conflict": 11816,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 181,
-      "clean_differs": 42,
-      "clean_equal": 128,
+      "clean": 3597,
+      "clean_differs": 834,
+      "clean_equal": 2445,
       "clean_no_result": 0,
-      "clean_ws_equal": 139,
-      "conflict": 400,
+      "clean_ws_equal": 2763,
+      "conflict": 8219,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 100,
-      "clean_differs": 21,
-      "clean_equal": 72,
+      "clean": 1953,
+      "clean_differs": 507,
+      "clean_equal": 1276,
       "clean_no_result": 0,
-      "clean_ws_equal": 79,
-      "conflict": 480,
-      "error": 1,
+      "clean_ws_equal": 1446,
+      "conflict": 9852,
+      "error": 11,
       "timeout": 0
      }
     }
    },
-   "files_added_on_both_sides": 3,
-   "files_replayed": 8105,
+   "files_added_on_both_sides": 46,
+   "files_replayed": 161924,
    "files_skipped": {
-    "deleted on one side": 75,
-    "several merge bases": 34745
+    "deleted on one side": 2215,
+    "several merge bases": 794411
    },
-   "git_agrees_with_corpus": 8105,
-   "git_disagrees_with_corpus": 0,
+   "git_agrees_with_corpus": 161921,
+   "git_disagrees_with_corpus": 3,
    "head": "07aa4b02beee4a457f4d96b3a26d1a51faa2538f",
    "merges_in_corpus": 111297,
-   "merges_replayed": 2000,
+   "merges_replayed": 39762,
    "merges_with_both_changed": 39762,
-   "parsed_files": 6506,
-   "real_conflicts": 581,
-   "real_conflicts_different_entities": 33,
-   "real_conflicts_different_entities_dibs_clean": 25,
-   "real_conflicts_parsed": 466,
-   "real_conflicts_same_entity": 433,
+   "parsed_files": 129239,
+   "real_conflicts": 11819,
+   "real_conflicts_different_entities": 792,
+   "real_conflicts_different_entities_dibs_clean": 603,
+   "real_conflicts_parsed": 9489,
+   "real_conflicts_same_entity": 8697,
    "repo": "torvalds/linux",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
-   "same_entity_overlaps": 2178,
-   "same_entity_overlaps_git_clean": 1745
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
+   "same_entity_overlaps": 42619,
+   "same_entity_overlaps_git_clean": 33922
   },
   {
    "all_merges": true,
@@ -13151,62 +13152,71 @@
   }
  ],
  "pooled": {
-  "both_changed_files": 857169,
+  "both_changed_files": 1815719,
+  "engine_row_vs_real_conflicts": {
+   "engine_row_files": 136816,
+   "engine_row_only": 23,
+   "in_both": 136793,
+   "note": "The engine row counts files git merge-tree left conflicted; real_conflicts counts files git merge-file fails on. engine_row_only are files merge-tree conflicted and merge-file merged; real_conflicts_only are files merge-file conflicted and merge-tree merged (those ran through the engines only if they fell in the 5% clean sample).",
+   "real_conflicts": 137108,
+   "real_conflicts_only": 315
+  },
   "engines_on_git_clean_sample": {
-   "files": 26845,
+   "files": 34343,
    "per_engine": {
     "dibs": {
-     "clean": 26777,
-     "clean_differs": 573,
-     "clean_equal": 25838,
+     "clean": 34270,
+     "clean_differs": 592,
+     "clean_equal": 33312,
      "clean_no_result": 0,
-     "clean_ws_equal": 26204,
-     "conflict": 68,
+     "clean_ws_equal": 33678,
+     "conflict": 73,
      "error": 0,
      "timeout": 0
     },
     "git": {
-     "clean": 26834,
-     "clean_differs": 596,
-     "clean_equal": 25872,
+     "clean": 34332,
+     "clean_differs": 615,
+     "clean_equal": 33351,
      "clean_no_result": 0,
-     "clean_ws_equal": 26238,
+     "clean_ws_equal": 33717,
      "conflict": 11,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 26756,
-     "clean_differs": 764,
-     "clean_equal": 25398,
+     "clean": 34245,
+     "clean_differs": 796,
+     "clean_equal": 32854,
      "clean_no_result": 0,
-     "clean_ws_equal": 25992,
-     "conflict": 89,
+     "clean_ws_equal": 33449,
+     "conflict": 98,
      "error": 0,
      "timeout": 0
     },
     "weave": {
-     "clean": 25976,
-     "clean_differs": 731,
-     "clean_equal": 24695,
+     "clean": 33229,
+     "clean_differs": 879,
+     "clean_equal": 31780,
      "clean_no_result": 0,
-     "clean_ws_equal": 25245,
-     "conflict": 846,
-     "error": 23,
+     "clean_ws_equal": 32350,
+     "conflict": 1068,
+     "error": 46,
      "timeout": 0
     }
    }
   },
   "engines_on_real_conflicts": {
-   "files": 125000,
+   "description": "Every replayed file the corpus verdict (git merge-tree on the two parents) marks conflicted, each engine run on every one of them; no cap and no sample within the repositories pooled.",
+   "files": 136816,
    "per_engine": {
     "dibs": {
-     "clean": 3346,
-     "clean_differs": 1161,
-     "clean_equal": 1607,
+     "clean": 4376,
+     "clean_differs": 1463,
+     "clean_equal": 2234,
      "clean_no_result": 1,
-     "clean_ws_equal": 2184,
-     "conflict": 121654,
+     "clean_ws_equal": 2912,
+     "conflict": 132440,
      "error": 0,
      "timeout": 0
     },
@@ -13216,121 +13226,132 @@
      "clean_equal": 23,
      "clean_no_result": 0,
      "clean_ws_equal": 23,
-     "conflict": 124977,
+     "conflict": 136793,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 32921,
-     "clean_differs": 12247,
-     "clean_equal": 16654,
+     "clean": 36518,
+     "clean_differs": 13081,
+     "clean_equal": 19099,
      "clean_no_result": 9,
-     "clean_ws_equal": 20665,
-     "conflict": 92074,
+     "clean_ws_equal": 23428,
+     "conflict": 100293,
      "error": 5,
      "timeout": 0
     },
     "weave": {
-     "clean": 22186,
-     "clean_differs": 6129,
-     "clean_equal": 13452,
+     "clean": 24139,
+     "clean_differs": 6636,
+     "clean_equal": 14728,
      "clean_no_result": 8,
-     "clean_ws_equal": 16049,
-     "conflict": 102444,
-     "error": 366,
+     "clean_ws_equal": 17495,
+     "conflict": 112296,
+     "error": 377,
      "timeout": 4
     }
    }
   },
-  "files_added_on_both_sides": 13544,
-  "files_replayed": 661763,
+  "files_added_on_both_sides": 13590,
+  "files_replayed": 823687,
   "files_skipped": {
    "binary": 2395,
-   "deleted on one side": 79016,
+   "deleted on one side": 81231,
    "larger than 2 MiB": 2253,
-   "several merge bases": 111386,
+   "several merge bases": 905797,
    "symbolic link or submodule": 356
   },
-  "merges_in_corpus": 914059,
-  "merges_replayed": 255653,
-  "merges_with_both_changed": 255653,
-  "parsed_files": 365346,
-  "real_conflicts": 125289,
-  "real_conflicts_different_entities": 1965,
-  "real_conflicts_different_entities_dibs_clean": 1504,
-  "real_conflicts_parsed": 55783,
-  "real_conflicts_same_entity": 53818,
-  "repos": 109,
-  "same_entity_overlaps": 198764,
-  "same_entity_overlaps_git_clean": 144946,
-  "share_of_parsed_conflicts_same_entity": 0.9648,
+  "git_agrees_with_corpus": 823349,
+  "git_disagrees_with_corpus": 338,
+  "merges_in_corpus": 1025356,
+  "merges_replayed": 295415,
+  "merges_with_both_changed": 295415,
+  "parsed_files": 494585,
+  "real_conflicts": 137108,
+  "real_conflicts_different_entities": 2757,
+  "real_conflicts_different_entities_dibs_clean": 2107,
+  "real_conflicts_parsed": 65272,
+  "real_conflicts_same_entity": 62515,
+  "repos": 110,
+  "same_entity_overlaps": 241383,
+  "same_entity_overlaps_git_clean": 178868,
+  "share_of_parsed_conflicts_same_entity": 0.9578,
   "share_of_parsed_conflicts_same_entity_interval": [
-   0.9515,
-   0.9743
+   0.9422,
+   0.9724
   ],
-  "share_of_same_entity_overlaps_git_merged_clean": 0.7292,
+  "share_of_same_entity_overlaps_git_merged_clean": 0.741,
   "share_of_same_entity_overlaps_git_merged_clean_interval": [
-   0.665,
-   0.7831
+   0.6784,
+   0.7854
   ]
  },
  "pooled_including_samples": {
-  "both_changed_files": 932587,
+  "both_changed_files": 1848212,
+  "engine_row_vs_real_conflicts": {
+   "engine_row_files": 143038,
+   "engine_row_only": 23,
+   "in_both": 143015,
+   "note": "The engine row counts files git merge-tree left conflicted; real_conflicts counts files git merge-file fails on. engine_row_only are files merge-tree conflicted and merge-file merged; real_conflicts_only are files merge-file conflicted and merge-tree merged (those ran through the engines only if they fell in the 5% clean sample).",
+   "real_conflicts": 143354,
+   "real_conflicts_only": 339
+  },
   "engines_on_git_clean_sample": {
-   "files": 28055,
+   "files": 35166,
    "per_engine": {
     "dibs": {
-     "clean": 27984,
-     "clean_differs": 587,
-     "clean_equal": 27031,
+     "clean": 35091,
+     "clean_differs": 605,
+     "clean_equal": 34120,
      "clean_no_result": 0,
-     "clean_ws_equal": 27397,
-     "conflict": 71,
+     "clean_ws_equal": 34486,
+     "conflict": 75,
      "error": 0,
      "timeout": 0
     },
     "git": {
-     "clean": 28043,
-     "clean_differs": 610,
-     "clean_equal": 27067,
+     "clean": 35154,
+     "clean_differs": 628,
+     "clean_equal": 34160,
      "clean_no_result": 0,
-     "clean_ws_equal": 27433,
+     "clean_ws_equal": 34526,
      "conflict": 12,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 27963,
-     "clean_differs": 785,
-     "clean_equal": 26578,
+     "clean": 35065,
+     "clean_differs": 816,
+     "clean_equal": 33648,
      "clean_no_result": 0,
-     "clean_ws_equal": 27178,
-     "conflict": 92,
+     "clean_ws_equal": 34249,
+     "conflict": 101,
      "error": 0,
      "timeout": 0
     },
     "weave": {
-     "clean": 27159,
-     "clean_differs": 756,
-     "clean_equal": 25849,
+     "clean": 34034,
+     "clean_differs": 895,
+     "clean_equal": 32567,
      "clean_no_result": 0,
-     "clean_ws_equal": 26403,
-     "conflict": 873,
-     "error": 23,
+     "clean_ws_equal": 33139,
+     "conflict": 1086,
+     "error": 46,
      "timeout": 0
     }
    }
   },
   "engines_on_real_conflicts": {
-   "files": 131803,
+   "description": "Every replayed file the corpus verdict (git merge-tree on the two parents) marks conflicted, each engine run on every one of them; no cap and no sample within the repositories pooled.",
+   "files": 143038,
    "per_engine": {
     "dibs": {
-     "clean": 3585,
-     "clean_differs": 1199,
-     "clean_equal": 1714,
+     "clean": 4568,
+     "clean_differs": 1489,
+     "clean_equal": 2307,
      "clean_no_result": 1,
-     "clean_ws_equal": 2385,
-     "conflict": 128218,
+     "clean_ws_equal": 3078,
+     "conflict": 138470,
      "error": 0,
      "timeout": 0
     },
@@ -13340,79 +13361,81 @@
      "clean_equal": 23,
      "clean_no_result": 0,
      "clean_ws_equal": 23,
-     "conflict": 131780,
+     "conflict": 143015,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 34283,
-     "clean_differs": 12744,
-     "clean_equal": 17393,
+     "clean": 37699,
+     "clean_differs": 13536,
+     "clean_equal": 19710,
      "clean_no_result": 10,
-     "clean_ws_equal": 21529,
-     "conflict": 97515,
+     "clean_ws_equal": 24153,
+     "conflict": 105334,
      "error": 5,
      "timeout": 0
     },
     "weave": {
-     "clean": 23395,
-     "clean_differs": 6381,
-     "clean_equal": 14198,
+     "clean": 25248,
+     "clean_differs": 6867,
+     "clean_equal": 15402,
      "clean_no_result": 9,
-     "clean_ws_equal": 17005,
-     "conflict": 108037,
-     "error": 367,
+     "clean_ws_equal": 18372,
+     "conflict": 117409,
+     "error": 377,
      "timeout": 4
     }
    }
   },
-  "files_added_on_both_sides": 15038,
-  "files_replayed": 693924,
+  "files_added_on_both_sides": 15081,
+  "files_replayed": 847743,
   "files_skipped": {
    "binary": 2397,
-   "deleted on one side": 86511,
+   "deleted on one side": 88651,
    "larger than 2 MiB": 2625,
-   "several merge bases": 146763,
+   "several merge bases": 906429,
    "symbolic link or submodule": 367
   },
+  "git_agrees_with_corpus": 847381,
+  "git_disagrees_with_corpus": 362,
   "merges_in_corpus": 1176290,
-  "merges_replayed": 263653,
+  "merges_replayed": 301415,
   "merges_with_both_changed": 342558,
-  "parsed_files": 384558,
-  "real_conflicts": 132116,
-  "real_conflicts_different_entities": 2090,
-  "real_conflicts_different_entities_dibs_clean": 1598,
-  "real_conflicts_parsed": 59487,
-  "real_conflicts_same_entity": 57397,
+  "parsed_files": 507291,
+  "real_conflicts": 143354,
+  "real_conflicts_different_entities": 2849,
+  "real_conflicts_different_entities_dibs_clean": 2176,
+  "real_conflicts_parsed": 68510,
+  "real_conflicts_same_entity": 65661,
   "repos": 113,
-  "same_entity_overlaps": 209195,
-  "same_entity_overlaps_git_clean": 151798,
-  "share_of_parsed_conflicts_same_entity": 0.9649,
+  "same_entity_overlaps": 249636,
+  "same_entity_overlaps_git_clean": 183975,
+  "share_of_parsed_conflicts_same_entity": 0.9584,
   "share_of_parsed_conflicts_same_entity_interval": [
-   0.9526,
-   0.9741
+   0.9436,
+   0.9724
   ],
-  "share_of_same_entity_overlaps_git_merged_clean": 0.7256,
+  "share_of_same_entity_overlaps_git_merged_clean": 0.737,
   "share_of_same_entity_overlaps_git_merged_clean_interval": [
-   0.6651,
-   0.7788
+   0.6765,
+   0.7819
   ]
  },
- "repos_every_merge": 109,
+ "repos_every_merge": 110,
  "repos_sampled": [
   "ClickHouse/ClickHouse",
   "openshift/origin",
-  "saltstack/salt",
-  "torvalds/linux"
+  "saltstack/salt"
  ],
  "reproduce": [
   "gh workflow run replay-fleet.yml -f repos=file:experiments/replay/fleet/wave4.txt -f stages=engines -f engine_sample=0 -f tools_ref=ebd91532e35ba978038c558948580d1092ca32a2 -f extract_minutes=55 -f engine_minutes=150 -f job_minutes=240",
-  "python3 experiments/replay/fleet/collect.py --run 48521042466 --run 48521051429 --run 48523414352 --run 48517297938 --run 48522633511 --run 48527442832 --run 48529682022"
+  "python3 experiments/replay/fleet/collect.py --run 48521042466 --run 48521051429 --run 48523414352 --run 48517297938 --run 48522633511 --run 48527442832 --run 48529682022 --run 48551514493"
  ],
  "rules": [
   "A merge counts when it has two parents and both sides changed at least one file to different contents (a both-changed file).",
   "A both-changed file is replayed with the merge base, both sides and the committed result, read from the corpus. Files are left out when the merge has several merge bases (git merges against a virtual base the corpus does not store), when one side deleted the file, and when it is a symbolic link or a submodule. Added on both sides (no base) are counted separately.",
   "A real conflict is a replayed file where `git merge-file -p --diff-algorithm=histogram ours base theirs` reports a conflict.",
+  "The engine row runs every engine on every replayed file the corpus verdict marks conflicted, with no cap: the corpus verdict is `git merge-tree --write-tree` on the two parents, the same merge the repository recorded. It is a different git command from the real-conflict count above (`git merge-file` on the three file versions), and the two disagree on a few hundred files: `engine_row_vs_real_conflicts` in `pooled` gives the exact overlap, and git's own row inside the engine row shows the files `git merge-file` merges cleanly.",
   "The same-entity classification needs a parser: only files in a language dibs parses (C, Go, JavaScript, TypeScript, Python, Rust) count, and both sides' changes are mapped to the functions, methods, structs, classes or other named entities they touched. Same entity means the two sides' sets share one.",
   "A file in a parsed language where a side changed code outside any named entity counts that change against a whole-file unit, so it overlaps whatever the other side changed in that file.",
   "Pooled shares are ratios of sums over repositories. The interval resamples repositories with replacement (10,000 replicates, seed 20261210) and takes the 2.5th and 97.5th percentiles, so it reflects how much the share varies between codebases, not only within one."
@@ -13424,7 +13447,8 @@
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832",
-  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022"
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48551514493"
  ],
  "schema": "dibs-replay-fleet-conflicts/v1"
 }

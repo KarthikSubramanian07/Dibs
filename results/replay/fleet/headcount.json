@@ -9561,7 +9561,44 @@
   {
    "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
    "file": {
-    "effective_units": 17098.08233,
+    "effective_units": 28646.309366,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     2,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     4,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1206,
+      "unit": "MAINTAINERS"
+     },
+     {
+      "share_of_changes": 0.0287,
+      "unit": "arch/x86/Kconfig"
+     },
+     {
+      "share_of_changes": 0.0266,
+      "unit": "Documentation/kernel-parameters.txt"
+     }
+    ],
+    "mean_footprint": 74.635073,
+    "pair_overlap": 0.075555,
+    "pair_overlap_interval": [
+     0.067028,
+     0.083815
+    ],
+    "pair_overlap_random_pairs": 0.039005,
+    "pairs": 24856,
+    "units": 111412
+   },
+   "function": {
+    "effective_units": 2336938.904842,
     "headcount_10": 2,
     "headcount_10_range": [
      2,
@@ -9571,82 +9608,45 @@
     "headcount_50_random_pairs": 7,
     "headcount_50_range": [
      5,
-     6
+     5
     ],
     "hottest": [
      {
-      "share_of_changes": 0.0824,
-      "unit": "MAINTAINERS"
-     },
-     {
-      "share_of_changes": 0.0323,
-      "unit": "Documentation/kernel-parameters.txt"
-     },
-     {
-      "share_of_changes": 0.0285,
-      "unit": "kernel/sched.c"
-     }
-    ],
-    "mean_footprint": 45.658721,
-    "pair_overlap": 0.047921,
-    "pair_overlap_interval": [
-     0.03988,
-     0.055808
-    ],
-    "pair_overlap_random_pairs": 0.03066,
-    "pairs": 8347,
-    "units": 52517
-   },
-   "function": {
-    "effective_units": 1068656.273724,
-    "headcount_10": 2,
-    "headcount_10_range": [
-     2,
-     3
-    ],
-    "headcount_50": 6,
-    "headcount_50_random_pairs": 8,
-    "headcount_50_range": [
-     6,
-     7
-    ],
-    "hottest": [
-     {
-      "share_of_changes": 0.0824,
+      "share_of_changes": 0.1206,
       "unit": "MAINTAINERS#file:*"
      },
      {
-      "share_of_changes": 0.0323,
-      "unit": "Documentation/kernel-parameters.txt#file:*"
+      "share_of_changes": 0.0287,
+      "unit": "arch/x86/Kconfig#file:*"
      },
      {
-      "share_of_changes": 0.0243,
-      "unit": "drivers/net/Kconfig#file:*"
+      "share_of_changes": 0.0266,
+      "unit": "Documentation/kernel-parameters.txt#file:*"
      }
     ],
-    "mean_footprint": 504.867873,
-    "pair_overlap": 0.034863,
+    "mean_footprint": 791.68701,
+    "pair_overlap": 0.058175,
     "pair_overlap_interval": [
-     0.028263,
-     0.040958
+     0.050884,
+     0.065181
     ],
-    "pair_overlap_random_pairs": 0.02039,
-    "pairs": 8347,
-    "units": 1890268
+    "pair_overlap_random_pairs": 0.02837,
+    "pairs": 24856,
+    "units": 4981727
    },
    "head": "07aa4b02beee4a457f4d96b3a26d1a51faa2538f",
    "mainline_merges_extracted": 44089,
-   "mainline_topics_in_curves": 8348,
+   "mainline_topics_in_curves": 24857,
    "merges_extracted": 111297,
    "merges_in_history": 111297,
    "repo": "torvalds/linux",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
-   "sample_note": "Sample: the oldest 8,348 mainline merges of 111,297 two-parent merges in the history (extraction complete, cap none). Not the full history.",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832",
+   "sample_note": "Sample: the oldest 24,857 mainline merges of 111,297 two-parent merges in the history (extraction complete, cap none). Not the full history.",
    "span": [
     "2005-04-18T18:45:00Z",
-    "2011-03-28T02:40:56Z"
+    "2019-05-14T20:14:10Z"
    ],
-   "topics_used": 8348,
+   "topics_used": 24857,
    "whole_history": false
   },
   {
@@ -10294,7 +10294,8 @@
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
   "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832",
-  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022"
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48551514493"
  ],
  "schema": "dibs-replay-fleet-headcount/v1"
 }
