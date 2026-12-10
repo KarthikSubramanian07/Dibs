@@ -59,3 +59,8 @@ pub use verify::{
 /// The Ed25519 key types, re-exported so that callers do not need their own
 /// dependency on the signature crate.
 pub use ed25519_dalek::{SigningKey, VerifyingKey};
+
+/// Compiles the Rust example in the README as a doc test, so it cannot rot.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
