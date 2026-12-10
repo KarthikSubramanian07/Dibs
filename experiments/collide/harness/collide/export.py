@@ -77,9 +77,21 @@ def cell_row(summary: dict, meta: dict, traces: dict) -> dict:
         "budget_s": summary["budget_s"],
         "wall_ms": summary["wall_ms"],
         "aborted": summary.get("aborted"),
+        "harness_version": summary.get("harness_version", 1),
         "conflicts": summary["conflicts"],
-        "rejected_landings": summary["rejected_landings"],
-        "rejected_by_reason": summary.get("rejected_by_reason", {}),
+        "rejected_landings": summary.get("rejected_landings", summary.get("failed_attempts")),
+        "rejected_by_reason": summary.get("rejected_by_reason", summary.get("failed_by_reason", {})),
+        "failed_attempts": summary.get("failed_attempts"),
+        "failed_by_reason": summary.get("failed_by_reason"),
+        "landings_per_agent": summary.get("landings_per_agent"),
+        "agents_with_unlanded_work_at_end": summary.get("agents_with_unlanded_work_at_end"),
+        "micro_usd_wasted_tail": summary.get("micro_usd_wasted_tail"),
+        "micro_usd_wasted_redo": summary.get("micro_usd_wasted_redo"),
+        "micro_usd_per_landed_change": summary.get("micro_usd_per_landed_change"),
+        "hook_totals": summary.get("hook_totals"),
+        "stop_hook_blocks": summary.get("stop_hook_blocks"),
+        "trunk_moved_outside_gate": summary.get("trunk_moved_outside_gate"),
+        "agent_wall_ms": [a.get("wall_ms") for a in summary.get("agents_detail", [])],
         "trunk_broken": summary.get("trunk_broken", 0),
         "landed_changes": summary["landed_changes"],
         "agents_with_work_on_trunk": summary.get("agents_with_work_on_trunk"),
@@ -94,6 +106,7 @@ def cell_row(summary: dict, meta: dict, traces: dict) -> dict:
         "micro_usd_spent": spent,
         "micro_usd_wasted": wasted,
         "wasted_share": round(wasted / spent, 4) if spent else None,
+        "wasted_rule": meta.get("wasted_rule"),
         "cost_sources": summary.get("cost_sources"),
         "final_trunk": summary.get("final_trunk"),
         "final_trunk_moved": summary.get("final_note") is None,
@@ -130,6 +143,9 @@ def export(run_dir: Path, dest: Path, simon: Path, transcripts: bool) -> dict:
     if transcripts:
         for adir in sorted((run_dir / "agents").iterdir()):
             stream = adir / "stream.jsonl"
+            series = adir / "cost_series.json"
+            if series.exists():
+                (out / f"{adir.name}.cost_series.json").write_text(series.read_text())
             if stream.exists():
                 with gzip.open(out / f"{adir.name}.stream.jsonl.gz", "wt", compresslevel=9) as f:
                     f.write(scrub(stream.read_text()))
