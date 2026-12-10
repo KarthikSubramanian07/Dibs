@@ -37,6 +37,17 @@ case "$MODE" in
   *) echo "unknown mode: $MODE" >&2; exit 64 ;;
 esac
 
+# The benchmark's scoring commands run the judge as root ("sudo taskset -c 0-7
+# /opt/judge/bin/python"). Its containers run as uid 10000 and leave files in
+# the judge's scratch directories that only root can remove afterwards.
+if [ "$(id -u)" != 0 ]; then
+  mkdir -p "$OUT"
+  sudo --preserve-env=ImageOS,ImageVersion bash "$0" "$@"
+  rc=$?
+  sudo chown -R "$(id -u):$(id -g)" "$OUT"
+  exit $rc
+fi
+
 mkdir -p "$WORK" "$OUT"
 WORK=$(cd "$WORK" && pwd)
 OUT=$(cd "$OUT" && pwd)
