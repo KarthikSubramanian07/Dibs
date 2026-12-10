@@ -519,43 +519,50 @@ fn agents_call_hook_land_sync_and_verify() {
 #[test]
 fn unknown_subcommands_run_dibs_name() {
     let tmp = tempfile::tempdir().unwrap();
-    let script = tmp.path().join("dibs-hello");
-    std::fs::write(&script, "#!/bin/sh\necho \"hello $*\"\nexit 3\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
-    let path = format!(
-        "{}:{}",
-        tmp.path().display(),
-        std::env::var("PATH").unwrap_or_default()
-    );
-    let out = Command::new(DIBS)
-        .args(["hello", "a", "--b"])
-        .env("PATH", &path)
-        .output()
+    let dir = tmp.path().canonicalize().unwrap();
+    // A separate shell writes the script, so this test process never holds
+    // a writable handle to it. On Linux a handle inherited by a child that
+    // another test thread is forking makes the exec fail with "Text file
+    // busy" (ETXTBSY).
+    let made = Command::new("/bin/sh")
+        .arg("-c")
+        .arg(r#"printf '#!/bin/sh\necho "hello $*"\nexit 3\n' > "$1/dibs-hello" && chmod 755 "$1/dibs-hello""#)
+        .arg("sh")
+        .arg(&dir)
+        .status()
         .unwrap();
-    assert_eq!(out.status.code(), Some(3));
-    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "hello a --b");
+    assert!(made.success());
+    // Only the script's directory and the system's, so nothing on the
+    // runner's PATH can answer for dibs-hello or dibs-no-such-thing.
+    let path = format!("{}:/usr/bin:/bin", dir.display());
+    let run = |args: &[&str]| {
+        let out = Command::new(DIBS)
+            .args(args)
+            .env("PATH", &path)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        (out.status.code(), stdout, stderr)
+    };
 
-    let out = Command::new(DIBS)
-        .args(["--json", "hello", "x"])
-        .env("PATH", &path)
-        .output()
-        .unwrap();
+    let (code, stdout, stderr) = run(&["hello", "a", "--b"]);
     assert_eq!(
-        String::from_utf8_lossy(&out.stdout).trim(),
-        "hello --json x"
+        (code, stdout.as_str()),
+        (Some(3), "hello a --b"),
+        "{stderr}"
     );
 
-    let out = Command::new(DIBS)
-        .arg("no-such-thing")
-        .env("PATH", &path)
-        .output()
-        .unwrap();
-    assert_eq!(out.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("not a dibs command"));
+    let (code, stdout, stderr) = run(&["--json", "hello", "x"]);
+    assert_eq!(
+        (code, stdout.as_str()),
+        (Some(3), "hello --json x"),
+        "{stderr}"
+    );
+
+    let (code, _, stderr) = run(&["no-such-thing"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("not a dibs command"), "{stderr}");
 }
 
 #[test]
