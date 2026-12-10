@@ -25,7 +25,7 @@ import { type CSSProperties, type KeyboardEvent, memo, useId, useMemo, useState 
 
 import { AgentTag, agentColor, agentGlyph, onAgentColor } from '../components/AgentTag';
 import { useSize } from '../components/useSize';
-import { nameList, shortName } from '../state/describe';
+import { shortName } from '../state/describe';
 import type { Denial, ViewState } from '../state/reducer';
 import { fileLanes, holderOf } from '../state/selectors';
 import { type BlockRect, type ChartLayout, layoutChart, neighborBlock } from './layout';
@@ -298,7 +298,8 @@ export const SeatingChart = memo(function SeatingChart({ state, now, effectMs, c
         </svg>
       )}
 
-      {denial && denialRect && (
+      {/* A block the reader is inspecting wins: two notes stacked on each other read as neither. */}
+      {denial && denialRect && !(active && !compact) && (
         <DenialNote key={denial.seq} state={state} denial={denial} rect={denialRect} width={layout.width} minLeft={labelWidth} compact={compact} />
       )}
       {!compact && active && activeRect && <SeatNote state={state} id={active} rect={activeRect} width={layout.width} minLeft={labelWidth} />}
@@ -343,7 +344,8 @@ function DenialNote({ state, denial, rect, width, minLeft, compact }: DenialNote
       </p>
       {denial.suggestions.length > 0 && (
         <p className="chart__note-try">
-          Try <span className="mono">{nameList(denial.suggestions, 1)}</span> instead.
+          Try <span className="mono">{shortName(denial.suggestions[0] ?? '')}</span>
+          {denial.suggestions.length > 1 ? ` or ${denial.suggestions.length - 1} more` : ''} instead.
         </p>
       )}
     </div>

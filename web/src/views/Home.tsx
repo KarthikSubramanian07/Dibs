@@ -52,8 +52,9 @@ function lastLine(state: ViewState): string {
 function HomeChart({ run }: { run: LoadedRun }) {
   const still = prefersReducedMotion();
   const wide = useMedia('(min-width: 62rem)');
-  // With motion turned off the chart stands still on a busy moment of the run.
-  const clock = useClock({ durationMs: run.timeline.durationMs, autoplay: !still, loop: true, speed: 6, startAt: still ? run.timeline.durationMs * 0.35 : 0 });
+  // The first frame is the first impression, so the loop opens a fifth of the way in, with
+  // agents already seated. With motion turned off it stands still on a busy moment instead.
+  const clock = useClock({ durationMs: run.timeline.durationMs, autoplay: !still, loop: true, speed: 6, startAt: run.timeline.durationMs * (still ? 0.35 : 0.2) });
   const state = useReplayState(run.timeline, clock.timeMs);
   const { now, effectMs } = effectClock(run.timeline, clock.timeMs, clock.speed);
   const held = Object.keys(state.holders).length;
