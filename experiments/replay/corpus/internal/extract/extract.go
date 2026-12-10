@@ -60,6 +60,15 @@ var ErrInterrupted = errors.New("interrupted before the corpus was complete; run
 // options checks that file against the history and continues after the last
 // complete record.
 func Run(ctx context.Context, opt Options) (*Summary, error) {
+	summary, err := run(ctx, opt)
+	if err != nil && ctx.Err() != nil {
+		// Whatever failed, it failed because the run was told to stop.
+		return nil, ErrInterrupted
+	}
+	return summary, err
+}
+
+func run(ctx context.Context, opt Options) (*Summary, error) {
 	started := time.Now()
 	if opt.Workers < 1 {
 		return nil, fmt.Errorf("workers must be at least 1, got %d", opt.Workers)
@@ -152,9 +161,6 @@ func Run(ctx context.Context, opt Options) (*Summary, error) {
 		runErr = err
 	}
 	if runErr != nil {
-		if ctx.Err() != nil {
-			return nil, ErrInterrupted
-		}
 		return nil, runErr
 	}
 

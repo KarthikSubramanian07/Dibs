@@ -48,7 +48,7 @@ func runOrdered[T any](ctx context.Context, n, window int, tasks []task[T], emit
 	}
 	go func() {
 		defer close(jobs)
-		for index := 0; index < n; index++ {
+		for index := 0; index < n && ctx.Err() == nil; index++ {
 			select {
 			case slots <- struct{}{}:
 			case <-ctx.Done():
