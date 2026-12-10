@@ -350,7 +350,7 @@ export function TryIt({ state }: { state: ViewState }) {
               ) : (
                 '.'
               )}{' '}
-              Nobody waits: here is free work nearby.
+              Here is free work nearby.
             </p>
             {outcome.suggestions.length > 0 && (
               <p className="tryit__suggest">
