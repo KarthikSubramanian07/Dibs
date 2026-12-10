@@ -2,18 +2,45 @@
  * The scaling model: speedup against number of agents, with sliders for the
  * two things that hold a team back. The curve is a formula, so it is always
  * there. Published measurements are data: they are drawn when the file that
- * holds them exists, and their absence is stated when it does not.
+ * holds them exists, and their absence is stated when it does not. When the
+ * model's fits (results/model/fits.json) exist, any of the published curves
+ * can be drawn as points, with the sliders set to that curve's fit.
  */
 
 import { useId, useMemo, useState } from 'react';
 
 import { Empty } from '../components/Empty';
 import { ProvenanceLine, Stamp } from '../components/Provenance';
-import { useResult } from '../data/load';
+import { MEASURED, useMeasured, useMeasuredIndex, useResult } from '../data/load';
 import { type ModelData, RESULT_FILES, type ScalingFit } from '../data/schema';
+import { type FrontierCurve, type FrontierFits, isFits, overOneAgent } from '../model/frontier';
 import { type Usl, bestWholeTeam, curve, peakAgents, speedup } from '../model/usl';
+import { HeldOut } from './HeldOut';
 import { type ChartDot, type ChartSeries, LineChart } from '../viz/LineChart';
 import './model.css';
+import './measured.css';
+
+const FITS_PATH = 'model/fits.json';
+
+function useFits(): FrontierFits | null {
+  const index = useMeasuredIndex();
+  const listed = index.status === 'ok' && index.data.files.some((file) => file.path === FITS_PATH);
+  const loaded = useMeasured<unknown>(listed ? FITS_PATH : null);
+  return loaded.status === 'ok' && isFits(loaded.data) ? loaded.data : null;
+}
+
+function percent(value: number, digits: number): string {
+  return `${(value * 100).toFixed(digits)}%`;
+}
+
+/** A fitted parameter with its verdict when the fit could only bound it. */
+function bound(fit: FrontierCurve['laws']['usl'], key: 'sigma' | 'kappa', digits: number): string {
+  if (!fit) return '';
+  const interval = fit.intervals?.[key];
+  const value = percent(fit[key], digits);
+  if (!interval || interval.verdict === 'identified') return value;
+  return `${value} (${interval.verdict}, ${percent(interval.lo, digits)} to ${percent(interval.hi, digits)})`;
+}
 
 const LIMIT = 64;
 const DOT_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--ink-2)'];
@@ -52,6 +79,10 @@ export function Model() {
   const loaded = useResult<ModelData>('model');
   const [params, setParams] = useState<Usl>({ sigma: 0.08, kappa: 0.004 });
   const data = loaded.status === 'ok' ? loaded.data : null;
+  const fits = useFits();
+  const [picked, setPicked] = useState('');
+  const published = fits?.curves.find((item) => item.curve === picked) ?? null;
+  const tasks = fits ? [...new Set(fits.curves.map((item) => item.task))] : [];
 
   const series = useMemo<ChartSeries[]>(() => {
     const ideal = Array.from({ length: LIMIT }, (_, index) => ({ x: index + 1, y: index + 1 }));
@@ -62,23 +93,31 @@ export function Model() {
   }, [params]);
 
   const dots = useMemo<ChartDot[]>(() => {
-    if (!data) return [];
+    const own = published
+      ? (overOneAgent(published) ?? []).map((point) => ({ x: point.agents, y: point.speedup, label: `${published.task}, ${published.model}`, color: 'var(--series-1)' }))
+      : [];
+    if (!data) return own;
     const names = [...new Set(data.points.map((point) => point.series))];
-    return data.points
+    return own.concat(data.points
       .filter((point) => point.agents <= LIMIT)
       .map((point) => ({
         x: point.agents,
         y: point.speedup,
         label: point.series,
         color: DOT_COLORS[names.indexOf(point.series) % DOT_COLORS.length] ?? 'var(--ink-2)',
-      }));
-  }, [data]);
+      })));
+  }, [data, published]);
 
   const best = bestWholeTeam(params, LIMIT);
   const peak = peakAgents(params);
   const yMax = Math.max(8, Math.ceil(Math.max(best.speedup, ...dots.map((dot) => dot.y)) * 1.25));
   const visible = series.map((item) => (item.reference ? { ...item, points: item.points.filter((point) => point.y <= yMax) } : item));
   const apply = (fit: ScalingFit) => setParams({ sigma: fit.sigma, kappa: fit.kappa });
+  const pick = (id: string) => {
+    setPicked(id);
+    const fit = fits?.curves.find((item) => item.curve === id)?.laws.usl;
+    if (fit) setParams({ sigma: fit.sigma, kappa: fit.kappa });
+  };
 
   return (
     <div className="page page--padded">
@@ -96,7 +135,7 @@ export function Model() {
             label="Contention"
             hint="The share of the work that happens one at a time: waiting for the gate, waiting for a function someone else holds."
             value={params.sigma}
-            max={0.5}
+            max={1}
             step={0.005}
             format={(value) => `${(value * 100).toFixed(1).replace(/\.0$/, '')}%`}
             onChange={(sigma) => setParams((current) => ({ ...current, sigma }))}
@@ -105,7 +144,7 @@ export function Model() {
             label="Coupling"
             hint="What each pair of agents pays to stay consistent: resolving a conflict, redoing work after someone else lands. It grows with the square of the team."
             value={params.kappa}
-            max={0.03}
+            max={0.05}
             step={0.0002}
             format={(value) => `${(value * 100).toFixed(2)}%`}
             onChange={(kappa) => setParams((current) => ({ ...current, kappa }))}
@@ -128,6 +167,33 @@ export function Model() {
               <dd className="num">{times(speedup(32, params))}</dd>
             </div>
           </dl>
+          {fits && (
+            <div className="model__curve">
+              <label className="model__pick">
+                <span>Draw a published curve</span>
+                <select className="select" value={picked} onChange={(event) => pick(event.target.value)}>
+                  <option value="">None</option>
+                  {tasks.map((task) => (
+                    <optgroup key={task} label={task}>
+                      {fits.curves
+                        .filter((item) => item.task === task)
+                        .map((item) => (
+                          <option key={item.curve} value={item.curve}>
+                            {item.task}, {item.model}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              {published?.laws.usl && (
+                <p className="model__fitnote">
+                  Sliders set to this curve's fit. Contention {bound(published.laws.usl, 'sigma', 1)}, coupling {bound(published.laws.usl, 'kappa', 2)}.
+                  The dots are its published speedups divided by its one-agent speedup.
+                </p>
+              )}
+            </div>
+          )}
           {data?.fits && data.fits.length > 0 && (
             <div className="model__fits">
               <p>Set the sliders to a published fit:</p>
@@ -168,6 +234,8 @@ export function Model() {
         </h2>
         {loaded.status === 'loading' ? (
           <div aria-busy="true" style={{ minHeight: '4rem' }} />
+        ) : !data && fits ? (
+          <FrontierSection fits={fits} />
         ) : data ? (
           <>
             <p className="data-caption">
@@ -212,6 +280,41 @@ export function Model() {
           </Empty>
         )}
       </section>
+    </div>
+  );
+}
+
+function FrontierSection({ fits }: { fits: FrontierFits }) {
+  const source = fits.provenance?.data?.source;
+  const tasks = new Set(fits.curves.map((item) => item.task)).size;
+  const models = new Set(fits.curves.map((item) => item.model)).size;
+  const scores = fits.held_out?.summary;
+  return (
+    <div className="model__frontier">
+      <p className="model__note">
+        {fits.curves.length} curves, {tasks} tasks by {models} models, published in{' '}
+        {source?.url ? <a href={source.url}>{source.title ?? 'the source'}</a> : (source?.title ?? 'the source')}
+        {source?.publisher ? ` (${source.publisher}${source.published ? `, ${source.published}` : ''})` : ''}. {source?.quantity} Pick one in
+        the list under the sliders to draw it. These are someone else's measurements; the fits are this project's.
+      </p>
+      {scores && <HeldOut scores={scores} target={fits.held_out?.target ?? 32} train={fits.held_out?.train_sizes ?? [1, 8, 16]} />}
+      <p className="model__note">
+        {fits.provenance?.command && (
+          <>
+            Regenerate with <code>{fits.provenance.command}</code>
+            {fits.provenance.working_directory && (
+              <>
+                {' '}
+                in <code>{fits.provenance.working_directory}</code>
+              </>
+            )}
+            .{' '}
+          </>
+        )}
+        <a href={`${MEASURED}/${FITS_PATH}`}>
+          <code>results/{FITS_PATH}</code>
+        </a>
+      </p>
     </div>
   );
 }

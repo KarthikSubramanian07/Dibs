@@ -3,8 +3,8 @@
  * results/ (copied into the site by scripts/sync-results.ts).
  *
  * The experiments own their file formats and some of them are still being
- * written, so this view knows the shape of one (the benchmark runs) and shows
- * every other file as a fact sheet: its scalar fields, its first table, its
+ * written, so this view knows the shape of a few (the benchmark runs and the
+ * scaling model's files) and shows every other file as a fact sheet: its scalar fields, its first table, its
  * provenance and a link to the raw file. A result that has not been produced
  * says "not run yet". Nothing here is ever a stand-in number.
  */
@@ -15,6 +15,8 @@ import { Stamp } from '../components/Provenance';
 import { MEASURED, useMeasured, useMeasuredIndex } from '../data/load';
 import type { BenchResult, MeasuredFile } from '../data/schema';
 import { formatCount } from '../format';
+import { type FrontierFits, type ModelSummary, isFits, isSummary } from '../model/frontier';
+import { HeldOut } from './HeldOut';
 import './measured.css';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -102,7 +104,8 @@ function Notes({ data }: { data: JsonObject }) {
 function Origin({ data, file }: { data: JsonObject; file: MeasuredFile }) {
   const provenance = isObject(data['provenance']) ? data['provenance'] : data;
   const command = typeof provenance['command'] === 'string' ? provenance['command'] : null;
-  const commit = typeof provenance['commit'] === 'string' ? provenance['commit'] : null;
+  const rawCommit = provenance['commit'] ?? provenance['repo_commit'];
+  const commit = typeof rawCommit === 'string' ? rawCommit : null;
   return (
     <dl className="measured__origin">
       {command && (
@@ -287,6 +290,115 @@ function BenchRun({ data, file }: { data: Json; file: MeasuredFile }) {
   );
 }
 
+function Source({ data }: { data: ModelSummary | FrontierFits }) {
+  const source = data.provenance?.data?.source;
+  if (!source?.title) return null;
+  return (
+    <p className="measured__text">
+      Fitted to the curves published in{' '}
+      {source.url ? <a href={source.url}>{source.title}</a> : source.title}
+      {source.publisher ? ` (${source.publisher}${source.published ? `, ${source.published}` : ''})` : ''}.{' '}
+      {source.quantity}
+    </p>
+  );
+}
+
+function ModelSummaryView({ data, file }: { data: ModelSummary; file: MeasuredFile }) {
+  const cost = data.cost;
+  const shape = data.data;
+  // The model has named this field two ways; either is read.
+  const cheaper = cost?.team_configurations_cheaper_per_unit_gain_than_solo ?? cost?.team_configurations_cheaper_per_x_than_solo;
+  return (
+    <>
+      <Source data={data} />
+      <dl className="measured__facts">
+        {shape?.points !== undefined && (
+          <div>
+            <dt>Published points</dt>
+            <dd className="num">
+              {shape.points} on {shape.curves ?? '?'} curves
+            </dd>
+          </div>
+        )}
+        {shape?.runs_per_point !== undefined && (
+          <div>
+            <dt>Runs per point</dt>
+            <dd className="num">{shape.runs_per_point}</dd>
+          </div>
+        )}
+        {cost?.team_configurations !== undefined && cost.team_configurations_that_beat_solo !== undefined && (
+          <div>
+            <dt>Teams faster than one agent</dt>
+            <dd className="num">
+              {cost.team_configurations_that_beat_solo} of {cost.team_configurations}
+            </dd>
+          </div>
+        )}
+        {cost?.team_configurations !== undefined && cheaper !== undefined && (
+          <div>
+            <dt>Teams cheaper per unit of gain</dt>
+            <dd className={`num${cheaper === 0 ? ' measured__loss' : ''}`}>
+              {cheaper} of {cost.team_configurations}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {data.held_out_N32 && <HeldOut scores={data.held_out_N32} />}
+      <Origin data={data as unknown as JsonObject} file={file} />
+    </>
+  );
+}
+
+function PredictionView({ data, file }: { data: JsonObject; file: MeasuredFile }) {
+  const text = (key: string) => (typeof data[key] === 'string' ? data[key] : null);
+  const assumptions = Array.isArray(data['assumptions']) ? data['assumptions'].filter((item): item is string => typeof item === 'string') : [];
+  return (
+    <>
+      <p className="measured__prediction">{text('label') ?? 'Prediction'}</p>
+      {text('question') && <p className="measured__text">{text('question')}</p>}
+      {text('status') && (
+        <p className="measured__text">
+          <b>Status:</b> {text('status')}
+          {text('expected_input') && (
+            <>
+              {' '}
+              (waits for <code>{text('expected_input')}</code>)
+            </>
+          )}
+          .
+        </p>
+      )}
+      {assumptions.length > 0 && (
+        <details className="measured__details">
+          <summary>Assumptions ({assumptions.length})</summary>
+          <ul>
+            {assumptions.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
+function ModelFile({ data, file }: { data: Json; file: MeasuredFile }) {
+  if (isSummary(data)) return <ModelSummaryView data={data} file={file} />;
+  if (isFits(data)) {
+    return (
+      <>
+        <p className="measured__text">
+          {data.note} Each curve can be drawn against the law on the <a href="/model">model page</a>.
+        </p>
+        <Origin data={data as unknown as JsonObject} file={file} />
+      </>
+    );
+  }
+  if (isObject(data) && typeof data['label'] === 'string' && 'question' in data) return <PredictionView data={data} file={file} />;
+  return <FactSheet data={data} file={file} />;
+}
+
 interface Family {
   id: string;
   kicker: string;
@@ -295,6 +407,10 @@ interface Family {
   match: (path: string) => boolean;
   command: string;
   render: (data: Json, file: MeasuredFile) => ReactNode;
+  /** What one file is, for the count in the corner. */
+  unit: [string, string];
+  /** Files in this order first, by path; the rest newest first after them. */
+  order?: string[];
 }
 
 const FAMILIES: Family[] = [
@@ -306,6 +422,7 @@ const FAMILIES: Family[] = [
     match: (path) => path === 'replay/summary.json',
     command: 'results/replay/summary.json',
     render: (data, file) => <FactSheet data={data} file={file} />,
+    unit: ['run', 'runs'],
   },
   {
     id: 'tla',
@@ -315,15 +432,18 @@ const FAMILIES: Family[] = [
     match: (path) => path === 'tla/summary.json',
     command: 'results/tla/summary.json',
     render: (data, file) => <FactSheet data={data} file={file} />,
+    unit: ['run', 'runs'],
   },
   {
     id: 'model',
     kicker: 'Scaling model',
     title: 'Fits of the scaling law',
-    what: 'The contention and coupling terms fitted to published multi-agent measurements and to the replay.',
+    what: 'Three scaling laws fitted to published multi-agent speedup curves, then asked to predict a point they were not shown.',
     match: (path) => path.startsWith('model/'),
     command: 'results/model/*.json',
-    render: (data, file) => <FactSheet data={data} file={file} />,
+    render: (data, file) => <ModelFile data={data} file={file} />,
+    unit: ['file', 'files'],
+    order: ['model/summary.json', 'model/prediction.json', 'model/fits.json'],
   },
   {
     id: 'bench',
@@ -333,8 +453,14 @@ const FAMILIES: Family[] = [
     match: (path) => path.startsWith('bench/'),
     command: 'results/bench/*.json',
     render: (data, file) => <BenchRun data={data} file={file} />,
+    unit: ['run', 'runs'],
   },
 ];
+
+function ordered(files: MeasuredFile[], order: string[] = []): MeasuredFile[] {
+  const rank = (file: MeasuredFile) => (order.includes(file.path) ? order.indexOf(file.path) : order.length);
+  return [...files].reverse().sort((a, b) => rank(a) - rank(b));
+}
 
 function FamilyCard({ family, files }: { family: Family; files: MeasuredFile[] }) {
   const newest = files.map((file) => file.modified).sort().at(-1);
@@ -343,7 +469,7 @@ function FamilyCard({ family, files }: { family: Family; files: MeasuredFile[] }
       <header className="measured__head">
         <p className="kicker">{family.kicker}</p>
         <p className={`measured__status${files.length === 0 ? '' : ' is-on'}`}>
-          {files.length === 0 ? 'Not run yet' : `${files.length === 1 ? 'Measured' : `${files.length} runs`}${newest ? `, ${newest.slice(0, 10)}` : ''}`}
+          {files.length === 0 ? 'Not run yet' : `${files.length} ${files.length === 1 ? family.unit[0] : family.unit[1]}${newest ? `, ${newest.slice(0, 10)}` : ''}`}
         </p>
       </header>
       <h3 className="measured__title" id={`measured-${family.id}`}>
@@ -356,7 +482,7 @@ function FamilyCard({ family, files }: { family: Family; files: MeasuredFile[] }
         </p>
       ) : (
         <div className="measured__files">
-          {[...files].reverse().map((file) => (
+          {ordered(files, family.order).map((file) => (
             <LoadedFile key={file.path} file={file} render={(data) => family.render(data, file)} />
           ))}
         </div>
