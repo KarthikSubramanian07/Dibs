@@ -258,6 +258,22 @@ export function initialState(map?: MapSnapshot): ViewState {
       expiresAt: Number.isNaN(expires) ? null : expires,
     };
   }
+  // A page that opens in the middle of a run starts with the agents and the
+  // line the coordinator reports, so held blocks get their owner's color.
+  const agents: Record<string, AgentView> = {};
+  const agentOrder: string[] = [];
+  for (const record of map?.agents ?? []) {
+    if (agents[record.name]) continue;
+    agents[record.name] = { ...newAgent(record.name, agentOrder.length, 0), color: record.color ?? agentOrder.length, model: record.model ?? null };
+    agentOrder.push(record.name);
+  }
+  const queues: Record<string, string[]> = {};
+  for (const waiting of map?.queue ?? []) {
+    for (const id of waiting.entities) {
+      const line = (queues[id] ??= []);
+      if (!line.includes(waiting.agent)) line.push(waiting.agent);
+    }
+  }
   return {
     seq: map?.seq ?? -1,
     clock: 0,
@@ -268,9 +284,9 @@ export function initialState(map?: MapSnapshot): ViewState {
     entities,
     edges: map?.edges ?? [],
     holders,
-    queues: {},
-    agents: {},
-    agentOrder: [],
+    queues,
+    agents,
+    agentOrder,
     passQueue: [],
     landings: [],
     merges: [],
@@ -668,7 +684,10 @@ function releaseClaims(state: ViewState, event: DibsEvent, kind: 'released' | 'e
     // entity changed hands must not evict the new holder.
     if (holders[id]?.agent === name) delete holders[id];
   }
-  return { ...state, holders, counts: { ...state.counts, [kind]: state.counts[kind] + 1 } };
+  // The coordinator sends the same event, marked `queued`, when a request
+  // that was waiting in line is given up or times out. Either way the agent
+  // is no longer in line for these entities.
+  return { ...state, holders, queues: dropFromQueues(state.queues, name, ids), counts: { ...state.counts, [kind]: state.counts[kind] + 1 } };
 }
 
 /**

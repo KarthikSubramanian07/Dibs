@@ -139,4 +139,8 @@ export interface MapSnapshot {
   holders?: HolderRecord[];
   /** Coupling edges: `[from, to]` means `from` uses `to`. */
   edges?: Array<[string, string]>;
+  /** Agents present when the snapshot was taken. */
+  agents?: Array<{ name: string; color?: number; model?: string }>;
+  /** Requests waiting in line, in order. */
+  queue?: Array<{ agent: string; entities: string[] }>;
 }

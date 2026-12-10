@@ -179,12 +179,26 @@ export function mapSnapshot(raw: unknown): MapSnapshot {
   }
   const trunkValue = raw['trunk'];
   const trunk = typeof trunkValue === 'string' ? trunkValue : isRecord(trunkValue) ? str(trunkValue, 'commit') : undefined;
+  const agents: NonNullable<MapSnapshot['agents']> = [];
+  for (const item of Array.isArray(raw['agents']) ? raw['agents'] : []) {
+    if (!isRecord(item)) continue;
+    const name = str(item, 'agent', 'name');
+    if (name) agents.push({ name, color: num(item, 'color'), model: str(item, 'model') });
+  }
+  const queue: NonNullable<MapSnapshot['queue']> = [];
+  for (const item of Array.isArray(raw['queue']) ? raw['queue'] : []) {
+    if (!isRecord(item)) continue;
+    const agent = str(item, 'agent');
+    if (agent) queue.push({ agent, entities: strList(item, 'entities') });
+  }
   return {
     trunk,
     seq: num(raw, 'seq'),
     entities,
     holders: holders(raw),
     edges: edges(raw['edges']),
+    agents,
+    queue,
   };
 }
 

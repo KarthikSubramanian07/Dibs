@@ -31,6 +31,25 @@ describe('initialState', () => {
     expect(state.seq).toBe(41);
     expect(state.holders[A]).toMatchObject({ agent: 'agent-1', intent: 'tidy', expiresAt: T0 + 120_000 });
   });
+
+  it('takes the agents and the line from a live map', () => {
+    const state = initialState({
+      ...smallMap(),
+      seq: 41,
+      agents: [
+        { name: 'agent-1', color: 3, model: 'model-a' },
+        { name: 'agent-2' },
+      ],
+      queue: [
+        { agent: 'agent-2', entities: [A, B] },
+        { agent: 'agent-1', entities: [B] },
+      ],
+    });
+    expect(state.agentOrder).toEqual(['agent-1', 'agent-2']);
+    expect(state.agents['agent-1']).toMatchObject({ color: 3, model: 'model-a', present: true });
+    expect(state.agents['agent-2']).toMatchObject({ color: 1, model: null });
+    expect(state.queues).toEqual({ [A]: ['agent-2'], [B]: ['agent-2', 'agent-1'] });
+  });
 });
 
 describe('ordering and tolerance', () => {
@@ -198,6 +217,18 @@ describe('claims', () => {
     expect(state.counts.expired).toBe(1);
   });
 
+  it('takes an agent out of the line when its waiting request is given up', () => {
+    const ev = eventFactory();
+    const state = reduceAll(initialState(smallMap()), [
+      ev('claim.granted', 'agent-1', [A], { intent: 'x' }),
+      ev('claim.queued', 'agent-2', [A], { intent: 'y' }),
+      ev('claim.queued', 'agent-3', [A], { intent: 'z' }),
+      ev('claim.expired', 'agent-2', [A], { queued: true }),
+    ]);
+    expect(state.holders[A]?.agent).toBe('agent-1');
+    expect(state.queues[A]).toEqual(['agent-3']);
+  });
+
   it('lets a whole-file claim cover every entity in the file', () => {
     const ev = eventFactory();
     const state = reduce(initialState(smallMap()), ev('claim.granted', 'agent-1', ['a.c#file:*'], { intent: 'rewrite' }));
@@ -233,6 +264,17 @@ describe('edits', () => {
     expect(state.agents['agent-1']).toMatchObject({ edits: 2, linesAdded: 13, linesRemoved: 3 });
     expect(state.counts.edits).toBe(2);
     expect(state.counts.editsBlocked).toBe(1);
+  });
+
+  it('lists each editor of an entity once, in order of first edit', () => {
+    const ev = eventFactory();
+    const state = reduceAll(initialState(smallMap()), [
+      ev('edit', 'agent-2', [A], { path: 'a.c', entity: A, added: 1, removed: 0 }),
+      ev('edit', 'agent-1', [A], { path: 'a.c', entity: A, added: 2, removed: 1 }),
+      ev('edit', 'agent-2', [A], { path: 'a.c', entity: A, added: 4, removed: 0 }),
+    ]);
+    expect(state.activity[A]?.editors).toEqual(['agent-2', 'agent-1']);
+    expect(state.activity[A]?.lastAgent).toBe('agent-2');
   });
 });
 
