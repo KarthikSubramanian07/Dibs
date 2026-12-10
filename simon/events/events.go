@@ -43,6 +43,10 @@ const (
 // rebuild the entity index after a landing and keeps serving the old one.
 const IndexError = "index.error"
 
+// TrunkMoved says the trunk moved without the gate: a push, or a plain
+// merge made by an experiment harness. Data: trunk_before and trunk.
+const TrunkMoved = "trunk.moved"
+
 // timestampStyle is the `ts` format: UTC with milliseconds.
 const timestampStyle = "2006-01-02T15:04:05.000Z"
 

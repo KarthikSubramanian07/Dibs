@@ -119,6 +119,10 @@ type Coordinator struct {
 	statsMu sync.Mutex
 	fold    *stats.Fold
 
+	// followMu makes one caller at a time rebuild the index for a trunk
+	// that moved outside the gate.
+	followMu sync.Mutex
+
 	mu     sync.RWMutex
 	agents map[string]*Agent
 	tokens map[[sha256.Size]byte]string
@@ -166,7 +170,11 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 		return nil, err
 	}
 	c.gate = gate
-	gate.AfterAdvance = c.reindex
+	gate.AfterAdvance = func(ctx context.Context, trunk string) {
+		c.followMu.Lock()
+		defer c.followMu.Unlock()
+		c.reindex(ctx, trunk)
+	}
 
 	trunk, err := gate.Trunk(ctx)
 	if err != nil {
@@ -316,6 +324,37 @@ func (c *Coordinator) reindex(ctx context.Context, trunk string) {
 		return
 	}
 	c.table.SetGraph(coupling.New(idx))
+}
+
+// Follow brings the coordinator up to the trunk branch as it is now. The
+// gate moves the trunk and tells the coordinator, but the branch can also
+// move without it: a person pushes, or an experiment merges with plain
+// Git. A claim granted against an old trunk would tell its holder that a
+// stale copy of the entity is current (PROTOCOL section 4), so every
+// claim, map and health answer calls Follow first. Reading the branch is
+// one git call; the index is rebuilt only when the branch moved.
+func (c *Coordinator) Follow(ctx context.Context) {
+	tip, err := c.gate.Trunk(ctx)
+	if err != nil {
+		return
+	}
+	c.mu.RLock()
+	current := c.trunk
+	c.mu.RUnlock()
+	if tip == current || tip == c.gate.Advancing() {
+		// Up to date, or the gate's own landing, which reindexes itself.
+		return
+	}
+	c.followMu.Lock()
+	defer c.followMu.Unlock()
+	c.mu.RLock()
+	current = c.trunk
+	c.mu.RUnlock()
+	if tip == current {
+		return
+	}
+	c.reindex(ctx, tip)
+	c.events.Append(events.TrunkMoved, "", nil, map[string]any{"trunk_before": current, "trunk": tip})
 }
 
 var agentName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
@@ -494,9 +533,41 @@ type Map struct {
 	Agents   []Agent          `json:"agents"`
 }
 
+// MapQuery narrows the seating chart. The zero value is the whole chart.
+type MapQuery struct {
+	// Path keeps entities whose path starts with it.
+	Path string
+	// Name keeps entities with this name, or whose qualified name ends
+	// in "."+Name, the way the command line resolves short forms.
+	Name string
+	// Held keeps only entities somebody holds, directly or through their
+	// file.
+	Held bool
+}
+
+func (q MapQuery) keeps(e core.Entity) bool {
+	if !strings.HasPrefix(e.Path, q.Path) {
+		return false
+	}
+	if q.Name != "" && e.Name != q.Name && !strings.HasSuffix(e.Name, "."+q.Name) {
+		return false
+	}
+	return true
+}
+
 // Map returns the seating chart. With a prefix, only entities whose path
 // starts with it are listed, with the edges and holders that touch them.
 func (c *Coordinator) Map(prefix string) Map {
+	return c.MapOf(MapQuery{Path: prefix})
+}
+
+// MapOf returns the part of the seating chart the query asks for: the
+// entities it keeps, the edges between two kept entities (all edges that
+// touch a kept entity when only Path is set), and the holders under Path.
+// On a large repository the whole chart is tens of megabytes; a client
+// that wants one name or the held entities asks for just those.
+func (c *Coordinator) MapOf(q MapQuery) Map {
+	prefix := q.Path
 	// The event number is read first, so that it is never ahead of the
 	// claims that follow.
 	seq := c.events.Seq()
@@ -516,8 +587,9 @@ func (c *Coordinator) Map(prefix string) Map {
 			m.Holders = append(m.Holders, cl)
 		}
 	}
+	kept := map[string]bool{}
 	for _, e := range c.index.Entities {
-		if !strings.HasPrefix(e.Path, prefix) {
+		if !q.keeps(e) {
 			continue
 		}
 		me := MapEntity{Entity: e}
@@ -530,10 +602,20 @@ func (c *Coordinator) Map(prefix string) Map {
 		}
 		if held {
 			me.Holder = holderOf(e.ID, cl)
+		} else if q.Held {
+			continue
 		}
+		kept[e.ID] = true
 		m.Entities = append(m.Entities, me)
 	}
+	narrow := q.Name != "" || q.Held
 	for _, edge := range c.index.Edges {
+		if narrow {
+			if kept[edge.From] && kept[edge.To] {
+				m.Edges = append(m.Edges, edge)
+			}
+			continue
+		}
 		if strings.HasPrefix(entity.Path(edge.From), prefix) || strings.HasPrefix(entity.Path(edge.To), prefix) {
 			m.Edges = append(m.Edges, edge)
 		}
@@ -651,6 +733,7 @@ func (c *Coordinator) Claim(ctx context.Context, agent string, entities []string
 		})
 		return out, nil
 	}
+	c.Follow(ctx)
 	res := c.table.Request(agent, entities, intent, wait)
 	if res.Outcome == claims.Queued && patience > 0 {
 		// A long poll must end well before the lease does, or the

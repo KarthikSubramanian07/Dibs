@@ -737,3 +737,92 @@ func TestNoBudgetMeansNoBudgetEvents(t *testing.T) {
 		t.Fatal("renewal refused")
 	}
 }
+
+// Run 1 of the collide experiment: the trunk moved by a plain merge, simon
+// did not notice, and a claim was granted against the old trunk. A claim
+// must describe the trunk as it is.
+func TestClaimsFollowATrunkMovedOutsideTheGate(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	join(t, r, "ann")
+	before := mustClaim(t, r, "ann", alpha)
+	if _, err := r.Coord.Release("ann", []string{alpha}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Someone else changes alpha and moves the trunk with plain Git.
+	wt := r.Repo.Worktree("pusher")
+	wt.Edit("lib.toy", "return 1", "return 7")
+	pushed := wt.Commit("Change alpha outside the gate")
+	old := r.Repo.Trunk()
+	r.Repo.Git("update-ref", "refs/heads/main", pushed, old)
+
+	after := mustClaim(t, r, "ann", alpha)
+	if after.Trunk != pushed || after.IndexRev != pushed {
+		t.Fatalf("grant after the push names trunk %s (index %s), want %s", after.Trunk, after.IndexRev, pushed)
+	}
+	if *after.Entities[0].BodyHash == *before.Entities[0].BodyHash {
+		t.Fatal("the grant still carries alpha's old body hash")
+	}
+	var moved []events.Event
+	for _, ev := range r.Events(t, 0) {
+		if ev.Type == events.TrunkMoved {
+			moved = append(moved, ev)
+		}
+	}
+	if len(moved) != 1 || data(moved[0])["trunk_before"] != old || data(moved[0])["trunk"] != pushed {
+		t.Fatalf("trunk.moved events: %+v", moved)
+	}
+	if h := r.Coord.Health(); h.Trunk != pushed {
+		t.Fatalf("health trunk %s, want %s", h.Trunk, pushed)
+	}
+
+	// A landing through the gate is not a move outside it.
+	ann := r.Repo.Worktree("ann")
+	ann.Edit("lib.toy", "return 7", "return 8")
+	if _, err := r.Coord.Land(ctx, "ann", ann.Commit("Change alpha through the gate"), false); err != nil {
+		t.Fatal(err)
+	}
+	r.Coord.Follow(ctx)
+	n := 0
+	for _, ev := range r.Events(t, 0) {
+		if ev.Type == events.TrunkMoved {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d trunk.moved events after a gate landing, want 1", n)
+	}
+}
+
+func TestMapOfNameAndHeld(t *testing.T) {
+	r := testrig.New(t, map[string]string{
+		"lib.toy":      testrepo.Lib,
+		"sub/util.toy": "func helper() {\n  return alpha()\n}\n\nfunc alpha2() {\n  return 2\n}\n",
+	}, nil)
+	join(t, r, "ann")
+	mustClaim(t, r, "ann", beta)
+
+	named := r.Coord.MapOf(coord.MapQuery{Name: "alpha"})
+	if len(named.Entities) != 1 || named.Entities[0].ID != alpha {
+		t.Fatalf("entities named alpha: %+v", named.Entities)
+	}
+	if len(named.Edges) != 0 {
+		t.Fatalf("edges of a one-entity answer: %v", named.Edges)
+	}
+
+	held := r.Coord.MapOf(coord.MapQuery{Held: true})
+	if len(held.Entities) != 1 || held.Entities[0].ID != beta || held.Entities[0].Holder == nil {
+		t.Fatalf("held entities: %+v", held.Entities)
+	}
+	if len(held.Holders) != 1 || held.Trunk != r.Repo.Trunk() {
+		t.Fatalf("held map header: %+v", held)
+	}
+
+	both := r.Coord.MapOf(coord.MapQuery{Path: "sub/", Name: "helper"})
+	if len(both.Entities) != 1 || both.Entities[0].ID != "sub/util.toy#fn:helper" {
+		t.Fatalf("helper under sub/: %+v", both.Entities)
+	}
+	if all := r.Coord.MapOf(coord.MapQuery{}); len(all.Entities) != len(r.Coord.Map("").Entities) {
+		t.Fatal("the zero query is not the whole map")
+	}
+}

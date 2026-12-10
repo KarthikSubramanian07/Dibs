@@ -707,3 +707,21 @@ func TestDenialReasonAndBudgetRoute(t *testing.T) {
 		t.Fatalf("budget: %s", b.Raw)
 	}
 }
+
+func TestMapQueries(t *testing.T) {
+	s := serve(t, api.Options{})
+	ann := s.join("ann")
+	s.want(s.claim(ann, false, alpha), 200)
+
+	a := s.want(s.call("GET", "/v1/map?name=beta", "", nil), 200)
+	if es := a.Body["entities"].([]any); len(es) != 1 || es[0].(map[string]any)["id"] != beta {
+		t.Fatalf("map?name=beta: %s", a.Raw)
+	}
+	a = s.want(s.call("GET", "/v1/map?held=1", "", nil), 200)
+	if es := a.Body["entities"].([]any); len(es) != 1 || es[0].(map[string]any)["id"] != alpha {
+		t.Fatalf("map?held=1: %s", a.Raw)
+	}
+	if a := s.want(s.call("GET", "/v1/map?held=maybe", "", nil), 400); a.Code() != "bad_request" {
+		t.Fatalf("map?held=maybe: %s", a.Raw)
+	}
+}

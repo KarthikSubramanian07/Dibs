@@ -307,7 +307,18 @@ func (s *Server) leave(w http.ResponseWriter, r *http.Request, agent string) {
 }
 
 func (s *Server) seatingChart(w http.ResponseWriter, r *http.Request, _ string) {
-	reply(w, http.StatusOK, s.c.Map(r.URL.Query().Get("path")))
+	q := r.URL.Query()
+	held := false
+	switch q.Get("held") {
+	case "", "0", "false":
+	case "1", "true":
+		held = true
+	default:
+		s.fail(w, r, http.StatusBadRequest, "bad_request", "held is 1 or 0", nil)
+		return
+	}
+	s.c.Follow(r.Context())
+	reply(w, http.StatusOK, s.c.MapOf(coord.MapQuery{Path: q.Get("path"), Name: q.Get("name"), Held: held}))
 }
 
 func (s *Server) who(w http.ResponseWriter, r *http.Request, _ string) {
@@ -491,7 +502,8 @@ func (s *Server) pubkey(w http.ResponseWriter, _ *http.Request, _ string) {
 	reply(w, http.StatusOK, s.c.PublicKey())
 }
 
-func (s *Server) healthz(w http.ResponseWriter, _ *http.Request, _ string) {
+func (s *Server) healthz(w http.ResponseWriter, r *http.Request, _ string) {
+	s.c.Follow(r.Context())
 	reply(w, http.StatusOK, Healthz{
 		Health: s.c.Health(), Version: s.opts.Version, Commit: s.opts.Commit, Mode: s.opts.Mode,
 		Started:  s.started.UTC().Format("2006-01-02T15:04:05.000Z"),

@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -163,6 +164,20 @@ type Gate struct {
 
 	turn turnstile
 	runs atomic.Uint64
+
+	// advancing is the commit the gate is about to move the trunk to, set
+	// just before it does. A coordinator that notices the trunk moved can
+	// tell its own landing (AfterAdvance follows) from a move by someone
+	// else.
+	advancingMu sync.Mutex
+	advancing   string
+}
+
+// Advancing is the commit the gate last moved, or is moving, the trunk to.
+func (g *Gate) Advancing() string {
+	g.advancingMu.Lock()
+	defer g.advancingMu.Unlock()
+	return g.advancing
 }
 
 // New sets up the gate: it checks the repository and the trunk branch,
@@ -426,6 +441,9 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	// update-ref with the old value is a compare and swap: it fails if
 	// anything else moved the branch in the meantime.
 	ref := "refs/heads/" + g.cfg.Trunk
+	g.advancingMu.Lock()
+	g.advancing = merged
+	g.advancingMu.Unlock()
 	if _, err := g.git.Run(ctx, "update-ref", "-m", "simon: land "+req.Agent, ref, merged, trunk); err != nil {
 		var gitErr *gitx.Error
 		if errors.As(err, &gitErr) {
