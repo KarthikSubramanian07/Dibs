@@ -22,9 +22,12 @@ You do not need to know TLA+ to read this page. You need it only to read
 ./run.sh --list       # what exists and what each must show
 ```
 
-Needs Java 11 or newer and `curl`. The script downloads the TLA+ tools
-(release v1.8.0, checksum pinned) into `.tools/` on first use. Nothing it
-downloads or writes is committed.
+Needs Java 11 or newer and `curl`. The recorded run used Java 25. The script
+downloads the TLA+ tools (release v1.8.0, checksum pinned) into `.tools/` on
+first use. Nothing it downloads or writes is committed.
+
+It uses 4 worker threads and a 1200 MB Java heap. Set `TLC_WORKERS` and
+`TLC_HEAP_MB` to change that.
 
 The script exits 0 only if every correct model passes and every broken model
 fails in exactly the way it is meant to. A broken model that passes is a
@@ -141,6 +144,13 @@ is the case where assuming the timer fires is beyond dispute.
 
 All configurations use the same `Dibs.tla`. They differ in the constants.
 
+"Up to N landings" is a bound on the run: once the trunk has advanced N
+times, agents start no new work. Claims still drain and agents can still
+crash. The safety runs treat agents as interchangeable and entities as
+interchangeable (symmetry reduction), so two states that differ only by
+renaming count as one. The liveness runs do not, because that shortcut is
+not sound for liveness.
+
 **Correct models.** TLC must report no error.
 
 | Configuration | What it is |
@@ -148,7 +158,7 @@ All configurations use the same `Dibs.tla`. They differ in the constants.
 | `Dibs` | The protocol as written, edit hook enforced. 3 agents, 3 entities, up to 2 landings. |
 | `NoHook` | The same with no edit hook: any agent may edit any entity without holding it. This is a missing hook, or an agent that writes files some other way. The pass alone has to protect the trunk. |
 | `Dibs_4x3`, `Dibs_3x4` | Larger worlds, up to 1 landing. |
-| `Live` | The liveness property under the two fairness assumptions. 3 agents, 2 entities, up to 1 landing. |
+| `Live` | The liveness property under the two fairness assumptions. 3 agents, 3 entities, up to 1 landing. |
 
 **Witness.** A correct model checked against a statement that is false on
 purpose, so that TLC prints a healthy run.
@@ -196,7 +206,11 @@ have one.
 4. **The edit hook is a courtesy, not a safeguard.** With the hook, an agent
    can still end up with an edit to an entity it does not hold: it claims,
    edits, and the lease runs out. So the pass must handle unheld edits
-   whether or not the hook is installed, and the model shows it does.
+   whether or not the hook is installed, and the model shows it does. In
+   the recorded runs `Dibs` and `NoHook` reach the same number of distinct
+   states, which is consistent with this argument. What the hook buys is
+   earlier feedback: the agent is stopped before it spends effort on an edit
+   the pass would reject.
 
 ## What the model does not cover
 
