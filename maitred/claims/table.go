@@ -333,6 +333,22 @@ func (t *Table) Uncovered(agent string, entities []string) []Blocker {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.sweep(t.now())
+	return t.uncovered(agent, entities)
+}
+
+// Decide is Uncovered for callers that record the answer. record runs with
+// the table locked, like the observer, and must not call back into the
+// table. An event appended from it is in the log before any later change to
+// the claims, so the log never shows an edit that was allowed after the
+// claim it relied on had ended.
+func (t *Table) Decide(agent string, entities []string, record func(missing []Blocker)) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.sweep(t.now())
+	record(t.uncovered(agent, entities))
+}
+
+func (t *Table) uncovered(agent string, entities []string) []Blocker {
 	var out []Blocker
 	for _, id := range unique(entities) {
 		c := t.covering(id)

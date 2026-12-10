@@ -451,6 +451,42 @@ func TestFreezeHoldsClaimsThroughALanding(t *testing.T) {
 	tab.Thaw("ann")
 }
 
+func TestDecideRecordsTheVerdictBeforeTheNextChange(t *testing.T) {
+	tab, clk, rec := newTable()
+	mustGrant(t, tab, "ann", fA, fileB)
+	rec.take()
+
+	verdict := func(agent string, ids ...string) (missing []Blocker) {
+		tab.Decide(agent, ids, func(m []Blocker) {
+			missing = m
+			// What the callback records sits between the transitions
+			// before it and the ones after it.
+			rec.observe(Transition{Agent: "verdict for " + agent})
+		})
+		return missing
+	}
+	if m := verdict("ann", fA, pB); len(m) != 0 {
+		t.Fatalf("ann is not covered for what it holds: %+v", m)
+	}
+	if m := verdict("bob", fA, gA); len(m) != 2 || m[0].Agent != "ann" || m[1].Agent != "" {
+		t.Fatalf("bob on ann's entity and on a free one: %+v", m)
+	}
+	if m := verdict("bob", pB); len(m) != 1 || m[0].Agent != "ann" || m[0].Via != fileB {
+		t.Fatalf("bob on an entity in a file ann holds: %+v", m)
+	}
+
+	// A lease that has run out is swept before the verdict, so the expiry
+	// is recorded first and the verdict agrees with it.
+	clk.Advance(lease)
+	if m := verdict("ann", fA); len(m) != 1 || m[0].Agent != "" {
+		t.Fatalf("ann after its lease ran out: %+v", m)
+	}
+	got := rec.take()
+	if n := len(got); n < 2 || got[n-2].Kind != ExpiredKind || got[n-1].Agent != "verdict for ann" {
+		t.Fatalf("the expiry was not recorded before the verdict: %+v", got)
+	}
+}
+
 func testGraph() *coupling.Graph {
 	ent := func(path, name string, at int) core.Entity {
 		return core.Entity{ID: path + "#fn:" + name, Path: path, Kind: "fn", Name: name, StartByte: at}

@@ -624,18 +624,23 @@ func (c *Coordinator) Edit(agent, path, id string, added, removed int) (Edited, 
 		return Edited{}, badRequest("line counts cannot be negative")
 	}
 	data := map[string]any{"path": path, "entity": id, "added": added, "removed": removed}
-	missing := c.table.Uncovered(agent, []string{id})
-	if len(missing) == 0 {
-		c.events.Append(events.Edit, agent, []string{id}, data)
-		return Edited{Allowed: true, Entity: id}, nil
-	}
 	out := Edited{Entity: id}
-	data["holder"] = nil
-	if b := missing[0]; b.Agent != "" {
-		out.Holder = &Holder{Agent: b.Agent, Intent: b.Intent, Expires: b.Expires, Via: b.Via}
-		data["holder"] = b.Agent
-	}
-	c.events.Append(events.EditBlocked, agent, []string{id}, data)
+	// The verdict and its event are one step for the claim table. Without
+	// that, a lease could run out between the two and the log would show
+	// an edit that was allowed on an entity nobody holds.
+	c.table.Decide(agent, []string{id}, func(missing []claims.Blocker) {
+		if len(missing) == 0 {
+			out.Allowed = true
+			c.events.Append(events.Edit, agent, []string{id}, data)
+			return
+		}
+		data["holder"] = nil
+		if b := missing[0]; b.Agent != "" {
+			out.Holder = &Holder{Agent: b.Agent, Intent: b.Intent, Expires: b.Expires, Via: b.Via}
+			data["holder"] = b.Agent
+		}
+		c.events.Append(events.EditBlocked, agent, []string{id}, data)
+	})
 	return out, nil
 }
 
