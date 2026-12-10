@@ -368,7 +368,9 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
           <AgentTag name={me} color={colorOf(me)} /> {me}
         </p>
         <p className="guide__text">
-          {recorded ? `Following ${me}, a scripted bot in the recording.` : `Joined Simon as an agent, through the same API a coding agent uses.`}
+          {recorded
+            ? `Following ${me}, a scripted bot in the recording. Every claim it makes shows on the map as it happens.`
+            : `Joined Simon as an agent, through the same API a coding agent uses, so every claim you make shows on the map.`}
         </p>
       </div>
     );
@@ -380,7 +382,7 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
         <p className="guide__big">Refused.</p>
         <p className="guide__text">
           <code>{nameOf(refusal.entity)}</code> is held by <b>{refusal.holder}</b>
-          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. No one waits, and the function keeps one editor at a time.
+          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. The overlap shows before anyone writes code, and no one waits.
         </p>
       </div>
     );
@@ -410,7 +412,7 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
         </ol>
         <p className="guide__text">
           A one-line change to <code>{nameOf(landed.entity)}</code> went through the gate{landed.gateMs !== null ? ` in ${seconds(landed.gateMs)}` : ''}, and the parse
-          check passed{landed.checkMs !== null ? ` in ${seconds(landed.checkMs)}` : ''}.
+          check passed{landed.checkMs !== null ? ` in ${seconds(landed.checkMs)}` : ''}. The trunk only moves after a passing check.
         </p>
       </div>
     );
@@ -431,7 +433,7 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
         <Ticket receipt={receipt} color={colorOf(receipt.agent)} check={check} className="guide__ticket" compact />
         <p className="guide__text">
           {check.status === 'verified'
-            ? 'Signed by Simon, checked in this browser.'
+            ? 'Signed by Simon, checked in this browser. Any later edit would break the signature.'
             : check.status === 'failed'
               ? 'This receipt does not verify.'
               : 'Signed by Simon. The verifier is not loaded here, so it is shown as received.'}
@@ -484,8 +486,7 @@ function Guide({ sequence, ...rest }: GuideProps) {
 function SandboxNote() {
   return (
     <p className="present__sandbox">
-      The house sandbox: a small demo repository in Python, worked on by scripted bots. The gate's check here is a parse check: every file must
-      still parse.
+      <b>The house sandbox.</b> A small Python repository, scripted bots, and a gate whose check is that every file still parses.
     </p>
   );
 }
