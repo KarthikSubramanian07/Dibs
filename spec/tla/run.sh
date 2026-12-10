@@ -40,6 +40,7 @@ RUNS=(
   "NoHook|ok"
   "Dibs_4x3|ok"
   "Dibs_3x4|ok"
+  "Witness_Handover|invariant:NeverHandedOver"
   "Broken_DoubleGrant|invariant:Exclusive"
   "Broken_SkipClaims|invariant:Claimed"
   "Broken_SkipFreshness|invariant:NoLostUpdate"

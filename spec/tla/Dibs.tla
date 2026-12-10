@@ -13,7 +13,9 @@
 (* enough to ask the questions the protocol makes promises about: who held *)
 (* what, who overwrote which version, and did the check pass first.        *)
 (*                                                                         *)
-(* README.md in this directory explains the model in plain words.          *)
+(* README.md in this directory explains the model in plain words.  The     *)
+(* files in models/ are the configurations TLC checks, run.sh runs them    *)
+(* all, and RESULTS.md records what TLC reported.                          *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets, TLC
 
@@ -135,6 +137,8 @@ Claim(a, S) ==
 
 (***************************************************************************)
 (* Agent a gives one entity back.  Releasing several is several steps.     *)
+(* An agent whose landing is inside the pass is waiting for the answer, so *)
+(* it does not release anything until the pass is done.                    *)
 (***************************************************************************)
 Release(a, e) ==
     /\ Free(a)
@@ -433,6 +437,18 @@ EditsOnBase ==
 (* A worktree is never ahead of the trunk.                                 *)
 BaseBehind ==
     \A a \in Agents : \A e \in Entities : base[a][e] <= trunk[e]
+
+(***************************************************************************)
+(* Not a property of the protocol, and false on purpose.  It says no       *)
+(* entity is ever landed by two different agents.  Asking TLC to check it  *)
+(* makes TLC print a behavior in which one agent lands an entity and       *)
+(* another agent then claims it, syncs, edits it and lands it too.  That   *)
+(* shows the invariants above do not hold merely because the model cannot  *)
+(* get work onto the trunk.                                                *)
+(***************************************************************************)
+NeverHandedOver ==
+    \A r1, r2 \in ledger :
+        r1.agent # r2.agent => DOMAIN r1.seen \cap DOMAIN r2.seen = {}
 
 -----------------------------------------------------------------------------
 (* Liveness                                                                *)
