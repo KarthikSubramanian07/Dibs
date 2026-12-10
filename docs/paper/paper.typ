@@ -8,6 +8,15 @@
 #let T = D.tables
 #let n(k) = if k in N { N.at(k) } else { panic("missing number: " + k) }
 #let pending(k) = n(k) == "in progress"
+// The prose below states some orderings in words. Stop the build if the data no longer says so.
+#let expect(k, v) = if n(k) != v { panic("text assumes " + k + " = " + v + ", data says " + n(k)) }
+#expect("model.best_bic", "Amdahl, per curve")
+#expect("model.best_aic", "Collision model, joint")
+#expect("model.ho.best", "Carry S(16) forward")
+#expect("conflicts.eng.order", "mergiraf, weave, dibs")
+#expect("ts.verdict", "fails")
+#expect("collide.status", "done")
+#expect("collide.no_speedup", "yes")
 
 #let ink = rgb("#111111")
 #let accent = rgb("#d9480f")
@@ -98,6 +107,8 @@
     text(size: 9pt, fill: grey)[University of California, Berkeley]
     v(0.1em)
     text(size: 8.5pt, font: ("Menlo", "DejaVu Sans Mono"), fill: grey)[github.com/KarthikSubramanian07/Dibs]
+    v(0.1em)
+    text(size: 8.5pt, style: "italic", fill: grey)[Dibs: The collaboration protocol for machines]
   })
   v(1.1em)
   align(left, block(width: 100%, inset: (x: 0.55in), {
@@ -105,7 +116,7 @@
     set text(size: 9pt)
     text(font: "Inter", weight: "bold", size: 8pt, fill: accent)[ABSTRACT]
     h(0.6em)
-    [A public benchmark gave teams of #n("pub.size.min") to #n("pub.size.max") coding agents the same optimization tasks. On NumPy, #n("pub.opus.name") went from #n("pub.numpy.opus.1.speedup")x with one agent to #n("pub.numpy.opus.32.speedup")x with 32. On Git it went from #n("pub.git.opus.1.speedup")x to #n("pub.git.opus.32.speedup")x while the bill rose from #n("pub.git.opus.1.cost") to #n("pub.git.opus.32.cost"). I first ask whether a repository's history explains the gap. From each history I measure the chance that two changes merged next to each other touch the same file or function, and turn it into a lower bound on how many agents can work before some two collide (a _headcount_). The answer is no: NumPy and Git have nearly the same pair overlap (#n("fleet.numpy.q_file") and #n("fleet.git.q_file") by file) and the same headcount by file, #n("fleet.git.n50_file"). History measures how a codebase absorbs independent work; it does not see how a benchmark task concentrates its workloads, and a test of that second hypothesis, with its predicted order committed first, is #if n("ts.status") == "done" [reported here] else [in progress]. Across #n("fleet.repos_in_table") repositories the headcount at even odds is #n("fleet.n50_file.min") to #n("fleet.n50_file.max") by file, and the hottest unit at function grain is a whole file the parser cannot split in #if n("fleet.hot_fn_wholefile") == n("fleet.repos_in_table") [every one of them] else [#n("fleet.hot_fn_wholefile") of them]. I fit speedup models to the #n("pub.points") published points; on held-out 32-agent points none beats carrying the 16-agent value forward. For the part history cannot fix, I describe a protocol (leased claims on functions, a gate that checks before the trunk moves, signed receipts), model-check its core in TLA+, and replay #n("rep.files.replayed") Git file merges through four engines: on the #n("rep.git_conflict.files") files Git could not merge, Mergiraf merges #n("rep.git_conflict.mergiraf.clean.pct") cleanly, weave #n("rep.git_conflict.weave.clean.pct") and my entity merge #n("rep.git_conflict.dibs.clean.pct"). A first run of a pre-registered live experiment, one seed per cell, is #if pending("collide.status") [in progress] else [reported against its predictions].]
+    [A public benchmark gave teams of #n("pub.size.min") to #n("pub.size.max") coding agents the same optimization tasks. On NumPy, #n("pub.opus.name") went from #n("pub.numpy.opus.1.speedup")x with one agent to #n("pub.numpy.opus.32.speedup")x with 32. On Git it went from #n("pub.git.opus.1.speedup")x to #n("pub.git.opus.32.speedup")x while the bill rose from #n("pub.git.opus.1.cost") to #n("pub.git.opus.32.cost"). I ask what a repository's history, a task's own code and a coordination protocol can each say about such a gap. From each history I measure the chance that two changes merged next to each other touch the same file or function and turn it into a lower bound on how many agents can work before some two collide (a _headcount_). Across #n("fleet.repos_in_table") repositories it is #n("fleet.n50_file.min") to #n("fleet.n50_file.max") by file at even odds, but NumPy and Git look alike (pair overlap #n("fleet.numpy.q_file") and #n("fleet.git.q_file")), so history does not explain the gap. A pre-registered test of the task's own code surface fails too: the measured order of the four tasks reversed the predicted one. Replaying every merge of #n("conflicts.repos") repositories, I find that in #n("conflicts.same") of #n("conflicts.real_conflicts_parsed") real conflicts in parsed languages (95% interval over repositories #n("conflicts.same.lo") to #n("conflicts.same.hi")) both sides changed the same function or named entity, the case a claim on that entity would have shown before either side wrote code. The cost: Git merged #n("conflicts.cost") of all same-entity overlaps cleanly anyway. On those conflicts Mergiraf merges #n("conflicts.eng.mergiraf.clean.pct") of files cleanly, weave #n("conflicts.eng.weave.clean.pct") and my entity merge #n("conflicts.eng.dibs.clean.pct"). I describe Dibs (leased claims on functions, a gate that checks a change before the trunk moves, signed receipts) and model-check its core in TLA+. In a pre-registered experiment with #n("collide.model") agents on a copy of the Git task (#n("collide.cells") cells), 8 agents without Dibs wasted #n("collide.n8.none.wasted") of their spend against #n("collide.n8.both.wasted") with claims and the gate. At 4 agents the order flipped between seeds, no cell got faster, and of #n("collide.v.total") written predictions #n("collide.v.held") held, #n("collide.v.failed") failed and #n("collide.v.inconclusive") were inconclusive. Every cell ran a build that predates fixes for defects the runs exposed.]
   }))
 })
 
@@ -122,16 +133,17 @@ Two tasks frame this paper (@fig-published). On NumPy (#n("pub.numpy.workloads")
   caption: [Published median speedup against team size @replitchart. #n("pub.opus.name") in color, the other models in grey. NumPy keeps gaining; Git does not.],
 ) <fig-published>
 
-The authors' explanation is about the task, not the repository. A natural alternative is about the repository: perhaps some codebases are simply more tangled than others, and the tangle is visible in their history. This paper tests that alternative and finds it does not explain the gap. It then asks what is left for a coordination protocol to do, and what that protocol can and cannot be shown to do.
+The authors' explanation is about the task, not the repository. A natural alternative is about the repository: perhaps some codebases are simply more tangled than others, and the tangle is visible in their history. This paper tests that alternative and finds it does not explain the gap; a pre-registered test of the task's own code surface, closer to the authors' explanation, also fails. It then asks what real conflicts look like across #n("conflicts.repos") repositories, what is left for a coordination protocol to do, and what such a protocol can and cannot be shown to do with live agents.
 
 *Contributions.*
-+ A _headcount_ for a codebase: a closed form from one measured quantity, the chance that two concurrent changes touch the same unit, with an argument that it is a lower bound for independent work (§3). I report it for every repository a replay fleet returned.
-+ A negative result: whole-history overlap is nearly the same for NumPy and Git, so it cannot explain why teams scale on one and not the other (§3.5). A separate test of the task-surface hypothesis, with its prediction committed first, is #if n("ts.status") == "done" [reported] else [in progress].
-+ Speedup models with a collision term, fitted to the published points and tested on held-out 32-agent points, including the result that a naive baseline does as well (§2).
-+ A coordination protocol with claims on syntactic entities, a verifying gate and signed receipts, with the core model-checked (§4), and a replay of real merges through four merge engines, with outcome columns defined so that a clean merge is not mistaken for a correct one (§5).
-+ The design and first run of a live experiment whose predictions were committed to the public repository before any model-driven run (§6).
++ A _headcount_ for a codebase: a closed form from one measured quantity, the chance that two concurrent changes touch the same unit, with an argument that it is a lower bound for independent work (§3), reported for #n("fleet.repos_in_table") repositories.
++ Two negative results. Whole-history overlap is nearly the same for NumPy and Git (§3.5). A pre-registered measure of each task's own code surface ranks the four tasks in the reverse of the predicted order (§3.6).
++ Speedup models with a collision term, fitted to the published points and tested on held-out 32-agent points, where carrying the last value forward does as well (§2).
++ The anatomy of #n("conflicts.real_conflicts") real merge conflicts from every merge of #n("conflicts.repos") repositories: how often both sides changed one entity, how often such overlaps merge cleanly anyway, and how four merge engines fare on them (§5).
++ A coordination protocol with claims on syntactic entities, a verifying gate and signed receipts, with its core model-checked (§4).
++ A live experiment of #n("collide.cells") cells whose predictions were committed before any cell ran, reported against every prediction, including the one that failed, and with the defects the runs exposed (§6).
 
-I do not show that the protocol raises Replit's Git curve. My own model predicts it mostly will not (§2.4, §7).
+I do not show that the protocol raises Replit's Git curve. My own model predicts it mostly will not (§2.4), and no live cell got faster (§6).
 
 = Collision model and speedup models
 
@@ -149,14 +161,14 @@ Its $kappa$ term grows with the number of pairs, as @eq-pairs does. Suppose each
 
 == Fits to the published points
 
-I fit three models to all #n("pub.points") points in log space: Amdahl per curve, USL per curve, and a joint collision model in which $kappa_(t,m) = beta_m gamma_t$ for task $t$ and model $m$, with $gamma_"git" = 1$ (@tab-fit). The joint collision model has the best AIC; Amdahl has the best BIC. Neither margin settles much.
+I fit three models to all #n("pub.points") points in log space: Amdahl per curve, USL per curve, and a joint collision model in which $kappa_(t,m) = beta_m gamma_t$ for task $t$ and model $m$, with $gamma_"git" = 1$ (@tab-fit). The joint collision model has the best AIC (#n("model.comp.collision.aic") against #n("model.comp.amdahl.aic") for Amdahl); per-curve Amdahl has a slightly better BIC (#n("model.comp.amdahl.bic") against #n("model.comp.collision.bic")). Neither margin settles much.
 
 #figure(
   rtable(
     columns: (1fr, auto, auto, auto, auto),
     align: (left, right, right, right, right),
     header: ([Model], [Params], [RSS], [AIC], [BIC]),
-    ..T.comparison.map(r => (r.law, r.params, r.rss, r.aic, r.bic)).flatten(),
+    ..T.comparison.map(r => (r.model, r.params, r.rss, r.aic, r.bic)).flatten(),
   ),
   caption: [Fits to the #n("pub.points") published points (residuals of log speedup).],
 ) <tab-fit>
@@ -214,26 +226,14 @@ I treat each first-parent merge on a repository's mainline as one _topic_: a uni
 #if pending("fleet.status") [
   The replay fleet that extends this measurement to other repositories is in progress; no results from it are reported here.
 ] else [
-  A GitHub Actions workflow (#raw(n("fleet.workflow"))) ran the same measurement on #n("fleet.repos_listed") public repositories. It replayed #n("fleet.repos_replayed"). It dropped #n("fleet.repos_dropped") that have fewer than #n("fleet.min_merges") two-parent merges in their history: such projects have too few merge commits for this method to read. A likely reason, which I did not check per project, is that they land work by squash or rebase. For #n("fleet.repos_counted_only") more, the run counted the merges but has not yet replayed them, and #n("fleet.repos_failed") failed; `results/replay/fleet/summary.json` lists every repository with its status. @tab-fleet gives the result for every repository that was replayed.#if n("fleet.partial") != "0" [ Of these, #n("fleet.partial") #if n("fleet.partial") == "1" [covers] else [cover] only part of the history, as the table marks: #T.capacity.filter(r => not r.whole).map(r => [#r.repo: "#r.note"]).join("; ")]
+  A GitHub Actions workflow (#raw(n("fleet.workflow"))) ran the same measurement on #n("fleet.repos_listed") public repositories. It replayed #n("fleet.repos_replayed"), with #n("fleet.merges_extracted") merges read out of their histories. It dropped #n("fleet.repos_dropped") that have fewer than #n("fleet.min_merges") two-parent merges: such projects have too few merge commits for this method to read. A likely reason, which I did not check per project, is that they land work by squash or rebase.#if n("fleet.repos_counted_only") != "0" [ For #n("fleet.repos_counted_only") more, the run counted the merges but has not yet replayed them.] #if n("fleet.repos_failed") == "1" [One more could not be counted.] else [A further #n("fleet.repos_failed") could not be counted.] @fig-headcount gives the headcount of every replayed repository; the table behind it, with intervals and the hottest unit of each repository, is `results/replay/fleet/README.md`, written by the same workflow.#if n("fleet.partial") != "0" [ #T.capacity.filter(r => not r.whole).map(r => r.repo).join(" and ") cover only the oldest part of their history.]
 
-  Three things stand out. The headcount at 50% is small everywhere: #n("fleet.n50_file.min") to #n("fleet.n50_file.max") by file, #n("fleet.n50_fn.min") to #n("fleet.n50_fn.max") by function. Function grain helps most where code files are the hot spots: in redis, $q$ falls from #n("fleet.redis.q_file") to #n("fleet.redis.q_fn"). And in #n("fleet.hot_fn_wholefile") of #n("fleet.repos_in_table") repositories the hottest unit at function grain is a whole file the parser could not split: a build file, a dependency list, a changelog. In CPython, #n("fleet.cpython.hot") is touched by #n("fleet.cpython.hot_share") of topics; in pandas, #n("fleet.pandas.hot") by #n("fleet.pandas.hot_share"). In SQLite's Git mirror every topic touches #n("fleet.sqlite.manifest"), which look like bookkeeping files of the mirror and not code (I did not confirm how they are produced), so its headcount of #n("fleet.sqlite.n50_file") measures bookkeeping, not code. Claims on functions cannot help with such files. Generating them at landing time instead of editing them by hand would; that is a design direction, not something I tested.
-]
-
-#if not pending("fleet.status") [
   #figure(
-    placement: top,
-    scope: "parent",
-    rtable(
-      columns: (auto, auto, auto, auto, auto, auto, auto, 1fr),
-      align: (left, right, right, right, center, right, center, left),
-      header: ([Repository], [Topics], [Merges extracted], [$q$ file], [$H_(50%)$ file], [$q$ function], [$H_(50%)$ fn], [Hottest file (share of topics)]),
-      ..T.capacity.map(r => (
-        if r.whole { r.repo } else [#r.repo#super[p]], r.topics, r.merges, r.q_file, r.n50_file, r.q_fn, r.n50_fn,
-        [#raw(r.hot) (#r.hot_share)],
-      )).flatten(),
-    ),
-    caption: [Headcount for every repository the fleet replayed (workflow run #link(n("fleet.run"))[#n("fleet.run").split("/").last()]). Topics are mainline merges used for $q$; merges extracted are two-parent merges read out of the full history. #super[p] marks a row that covers part of the history only. Sorted by file-level $q$.],
-  ) <tab-fleet>
+    image("build/fig_fleet_headcount.svg", width: 100%),
+    caption: [Headcount at 50% for the #n("fleet.repos_in_table") repositories the fleet replayed, from adjacent mainline merges.],
+  ) <fig-headcount>
+
+  Three things stand out. The headcount at 50% is small everywhere: #n("fleet.n50_file.min") to #n("fleet.n50_file.max") by file (median #n("fleet.n50_file.median")), #n("fleet.n50_fn.min") to #n("fleet.n50_fn.max") by function (median #n("fleet.n50_fn.median")). Function grain raises it in #n("fleet.fn_gain") repositories, most where code files are the hot spots: in redis, $q$ falls from #n("fleet.redis.q_file") to #n("fleet.redis.q_fn"). And in #n("fleet.hot_fn_wholefile") of #n("fleet.repos_in_table") repositories the hottest unit at function grain is a whole file the parser could not split: a build file, a dependency list, a changelog. In CPython, #n("fleet.cpython.hot") is touched by #n("fleet.cpython.hot_share") of topics; in pandas, #n("fleet.pandas.hot") by #n("fleet.pandas.hot_share"). In SQLite's Git mirror every topic touches #n("fleet.sqlite.manifest"), which look like bookkeeping files of the mirror and not code (I did not confirm how they are produced), so its headcount of #n("fleet.sqlite.n50_file") measures bookkeeping, not code. Claims on functions cannot help with such files. Generating them at landing time instead of editing them by hand would; that is a design direction, not something I tested.
 ]
 
 == What history cannot tell
@@ -254,9 +254,28 @@ If history explained the published gap, NumPy should look roomier than Git. It d
   caption: [Whole-history overlap does not separate the task that scales from the one that does not. Gains are from the published points.],
 ) <tab-numpygit>
 
-== The task's own surface
+== The task's own surface: a failed pre-registered test
 
-The alternative hypothesis is that what matters is the overlap of a task's workloads on the code a team may edit. A separate analysis computes that overlap for all four of the benchmark's tasks, with the predicted order of the tasks committed to the public repository before any overlap was computed (`results/tasksurface/prereg.json`). #if n("ts.status") == "done" [Its verdict is: #n("ts.verdict"). The full result is in `results/tasksurface/summary.json`.] else [*Status: in progress.* No result from it is reported here.]
+The alternative is that what matters is how a task's timed workloads overlap on the code a team may edit. A separate analysis measured that for all four of the benchmark's tasks. Each workload's footprint is the set of editable functions reachable by name from the functions its timed driver calls; the effective number of independent workloads is $W slash (1 + (W - 1) overline(J))$, with $overline(J)$ the mean pairwise Jaccard overlap of the footprints. The predicted order of the tasks by that number (#n("ts.predicted")) and the rule that decides the verdict were committed as #n("ts.pred.commit") (#n("ts.pred.recorded")), before any overlap was computed (`results/tasksurface/prereg.json`).
+
+The test *#n("ts.verdict")*. The measured order is #n("ts.observed"): the two ends are swapped, with a Spearman correlation of #n("ts.rho.neff") against the speedups. By this measure NumPy's #n("ts.numpy.workloads") workloads are about one independent job and Git's #n("ts.git.workloads") about #n("ts.git.neff") (@tab-tasksurface). Two corrections made after the run (parser errors in NumPy's vendored C++ headers, #n("ts.dropped.numpy") units dropped; a depth search made deterministic) sit beside the registered numbers; with them the verdict is still that the test #n("ts.verdict.corrected").
+
+#figure(
+  rtable(
+    columns: (1fr, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right),
+    header: ([Task], [Editable fns], [$W$], [Eff. $W$], [$H_(50%)$], [Opus, 32]),
+    ..T.tasksurface.map(r => (r.task,
+      if r.functions == r.functions_c { r.functions } else [#r.functions (#r.functions_c)],
+      r.workloads,
+      if r.neff == r.neff_c { r.neff } else [#r.neff (#r.neff_c)],
+      if r.h50 == r.h50_c { r.h50 } else [#r.h50 (#r.h50_c)],
+      r.speedup)).flatten(),
+  ),
+  caption: [Task surfaces, registered run, with corrected values in parentheses where they differ. $W$: timed workloads; Eff. $W$: effective independent workloads; $H_(50%)$: headcount on the surface with 3-function edits. Last column: published speedup at 32 agents.],
+) <tab-tasksurface>
+
+One observation, which is not a finding: the headcount on each task's surface ranks the four tasks in the order of their published speedups (Spearman #n("ts.rho.headcount")), and so does the plain count of editable functions (#n("ts.rho.size")). With four tasks this cannot tell workload independence from code size; a larger surface simply leaves more room to spread edits out. The static measure is also coarse on large code. A runtime check found #n("ts.sqlglot.runtime") effective workloads on SQLGlot where static reach gives #n("ts.sqlglot.static"), so the static numbers overstate sharing there; on Git every function that ran had been predicted. NumPy and SQLite have no runtime check. Under a random order of four tasks an exact match has probability #n("ts.chance.exact"), so no ordering of four points is strong evidence either way.
 
 = Protocol
 
@@ -280,13 +299,22 @@ The model found a real design flaw. If a lease may expire while its holder's lan
 
 *Not checked.* The model is small: at most #n("tla.max_agents") agents, #n("tla.max_entities") entities and #n("tla.max_landings") landings. It treats the merge, the footprint computation and the check as correct black boxes, uses no clocks, has no file-level claims or queues, and has no coordinator crashes, dishonest agents or receipts. It shows nothing about starvation, and nothing about sizes beyond those listed.
 
-= Merge replay
+= What real conflicts look like
 
-Claims prevent overlap; a merge engine resolves overlap after the fact. To see how much resolution alone can do, I replayed Git's own history through four engines: `git merge-tree` (Git #n("rep.git.gitversion")), Mergiraf @mergiraf, weave @weave, and the entity merge in Dibs.
+Claims prevent overlap; a merge engine resolves it after the fact. Which one a real conflict calls for depends on where the two sides met. To see that, the fleet replayed, file by file, every merge of #n("conflicts.repos") repositories that has a file both sides changed: the merge base, both sides and the file the maintainer committed. It replayed a further #n("conflicts.repos_sampled") (#n("conflicts.repos_sampled.names")) on a sample only; they are left out of the pooled numbers.
 
-*Corpus.* Git at commit #raw(n("rep.git.head")) has #n("rep.git.records") two-parent merges, #n("rep.git.conflicted_merges") of which Git reports as conflicted today. #n("rep.git.both_changed") merges change at least one file on both sides, #n("rep.files.total") such files in all. I replayed #n("rep.files.replayed") of them and skipped #n("rep.files.skip.multibase") in merges with several merge bases (a recursive merge would need a synthetic base), #n("rep.files.skip.deleted") deleted on one side and #n("rep.files.skip.link") symbolic links or submodules. On every replayed file `git merge-tree` reproduces the verdict recorded in the corpus (#n("rep.files.agree") agree, #n("rep.files.disagree") disagree).
+*Corpus.* In all, #n("conflicts.merges_replayed") merges change at least one file on both sides, #n("conflicts.both_changed_files") such files. Of those, #n("conflicts.files_replayed") were replayed. Left out were #n("conflicts.skip.several_merge_bases") files in merges with several merge bases (Git merges against a virtual base the corpus does not store), #n("conflicts.skip.deleted_on_one_side") deleted on one side, #n("conflicts.skip.binary") binary, #n("conflicts.skip.larger_than_2_MiB") larger than 2 MiB and #n("conflicts.skip.symbolic_link_or_submodule") symbolic links or submodules. A _real conflict_ is a replayed file on which `git merge-file` with the histogram diff reports a conflict: #n("conflicts.real_conflicts") files. Of these, #n("conflicts.real_conflicts_parsed") (#n("conflicts.parsed_share")) are in a language Dibs parses (C, Go, JavaScript, TypeScript, Python, Rust), and for those each side's change is mapped to the functions, methods, classes and other named entities it touched.
 
-*Outcomes.* For each file and engine: _clean_ means the engine wrote a file without conflict; _matches_ means clean and byte-equal, once all whitespace is removed, to the file the maintainer committed; _differs_ means clean but not equal, which is either a wrong merge or a different valid one, and the replay cannot tell which; _conflict_ means the engine reported a conflict; _error_ means it crashed or timed out. Git and Dibs ran on every file. Mergiraf and weave ran on every file Git reported as conflicted and on a seeded #n("rep.clean_rate") sample of the files Git merged cleanly.
+*Where the sides met.* In #n("conflicts.real_conflicts_same_entity") of the #n("conflicts.real_conflicts_parsed") parsed conflicts, #n("conflicts.same"), both sides changed at least one same entity. The 95% interval, #n("conflicts.same.lo") to #n("conflicts.same.hi"), resamples repositories (#n("conflicts.boot") replicates), so it reflects how much the share varies between codebases. Among the #n("conflicts.big.repos") repositories with at least #n("conflicts.min_parsed") parsed conflicts the share runs from #n("conflicts.big.min") (#n("conflicts.big.lowest")) to #n("conflicts.big.max"), and it is at or above 90% in #n("conflicts.big.ge90") of them (@fig-share). The two largest contributors, #n("conflicts.top"), hold #n("conflicts.top.share") of the parsed conflicts; without them the pooled share is #n("conflicts.no_top.same"), and with the #n("conflicts.repos_sampled") sampled repositories added it is #n("conflicts.all.same"). A claim on the entity would have shown each of these overlaps before either side wrote code.
+
+The cost side is as large. Of #n("conflicts.same_entity_overlaps") same-entity overlaps in parsed files, conflicted or not, Git merged #n("conflicts.same_entity_overlaps_git_clean") (#n("conflicts.cost")\; interval #n("conflicts.cost.lo") to #n("conflicts.cost.hi")) cleanly anyway. A claim would have held those up for nothing, or turned them into waiting. Per repository this share runs from #n("conflicts.cost.min") to #n("conflicts.cost.max"). Both shares lean on one rule: a change outside any named entity, such as an import or a top-level statement, counts against the whole file, so it overlaps whatever the other side changed in that file. That rule raises both shares, and the replay does not report by how much.
+
+#figure(
+  image("build/fig_fleet_share.svg", width: 100%),
+  caption: [Per repository (grey, area by count; repositories with at least #n("conflicts.min_parsed") cases) and pooled over #n("conflicts.repos") repositories (color, with the 95% interval from resampling repositories). Top: real conflicts in parsed files where both sides changed one entity. Bottom: same-entity overlaps Git merged without a conflict.],
+) <fig-share>
+
+*Four engines.* Each engine ran on #n("conflicts.eng.files") of the files Git could not merge: `git merge-tree`, Mergiraf @mergiraf, weave @weave, and the entity merge in Dibs (@tab-engines, @fig-engines). For each file and engine, _clean_ means no conflict; _matches_ means clean and equal, once all whitespace is removed, to the file the maintainer committed; _differs_ means clean but not equal, which is either a wrong merge or a different valid one, and the replay cannot tell which. Mergiraf is clean on #n("conflicts.eng.mergiraf.clean.pct") (#n("conflicts.eng.mergiraf.match.pct") matching), weave on #n("conflicts.eng.weave.clean.pct") (#n("conflicts.eng.weave.match.pct")), and Dibs on #n("conflicts.eng.dibs.clean.pct") (#n("conflicts.eng.dibs.match.pct")), the fewest. That is the anatomy seen from the other side: an entity-level merge cannot resolve two changes to one entity, by construction. On the #n("conflicts.real_conflicts_different_entities") parsed conflicts where the sides changed different entities, the case it is built for, Dibs merged #n("conflicts.real_conflicts_different_entities_dibs_clean") (#n("conflicts.diff_dibs.pct")). Mergiraf works on syntax-tree nodes below the entity, which is why it resolves more; #n("conflicts.eng.mergiraf.differ.share") of its clean files differ from the commit, against #n("conflicts.eng.weave.differ.share") for weave and #n("conflicts.eng.dibs.differ.share") for Dibs. On a seeded sample of #n("conflicts.cleansample.files") files Git merged cleanly, the engines report conflicts on #n("conflicts.cleansample.mergiraf.conflict") (Mergiraf), #n("conflicts.cleansample.weave.conflict") (weave) and #n("conflicts.cleansample.dibs.conflict") (Dibs).
 
 #figure(
   rtable(
@@ -294,62 +322,53 @@ Claims prevent overlap; a merge engine resolves overlap after the fact. To see h
     align: (left, right, right, right, right, right),
     header: ([Engine], [Clean], [Matches], [Differs], [Conflict], [Error]),
     ..("git", "mergiraf", "weave", "dibs").map(e => {
-      let r = T.engines.find(x => x.scope == "git_conflict" and x.engine == e)
       let name = (git: "git", mergiraf: "Mergiraf", weave: "weave", dibs: "Dibs").at(e)
-      (name, n("rep.git_conflict." + e + ".clean"), n("rep.git_conflict." + e + ".match"),
-       n("rep.git_conflict." + e + ".differ"), n("rep.git_conflict." + e + ".conflict"),
-       n("rep.git_conflict." + e + ".error"))
+      (name, n("conflicts.eng." + e + ".clean"), n("conflicts.eng." + e + ".match"),
+       n("conflicts.eng." + e + ".differ"), n("conflicts.eng." + e + ".conflict"),
+       n("conflicts.eng." + e + ".error"))
     }).flatten(),
   ),
-  caption: [The #n("rep.git_conflict.files") files of Git's history that Git could not merge.],
+  caption: [Four engines on #n("conflicts.eng.files") files Git could not merge, every merge of #n("conflicts.repos") repositories. Error includes timeouts.],
 ) <tab-engines>
 
 #figure(
   image("build/fig_engines.svg", width: 100%),
-  caption: [@tab-engines as shares. Errors (weave only) are the small black segment.],
+  caption: [@tab-engines as shares. Errors (weave, mostly) are too few to see.],
 ) <fig-engines>
 
-*Results.* @tab-engines and @fig-engines give the files Git could not merge. Mergiraf resolves the most, #n("rep.git_conflict.mergiraf.clean.pct") (#n("rep.git_conflict.mergiraf.match") matching), then weave #n("rep.git_conflict.weave.clean.pct") (#n("rep.git_conflict.weave.match")), then Dibs #n("rep.git_conflict.dibs.clean.pct") (#n("rep.git_conflict.dibs.match")). On the #n("rep.git_clean_sample.files") sampled files Git merged cleanly, Git, Mergiraf and Dibs are clean on all and match on #n("rep.git_clean_sample.dibs.match")\; weave reports #n("rep.git_clean_sample.weave.conflict") conflicts there. Over all #n("rep.files.replayed") files, Dibs reports a conflict on #n("rep.dibs.loss") that Git merged cleanly. For whole merges, of #n("rep.m.conflicted") Git-conflicted merges Dibs resolves every file in #n("rep.m.dibs") (#n("rep.m.dibs.ws") matching); on the #n("rep.m.sub") where every engine ran on every file, Mergiraf resolves #n("rep.m.mergiraf") (#n("rep.m.mergiraf.ws")) and weave #n("rep.m.weave") (#n("rep.m.weave.ws")). Median time per file is #n("rep.ms.git") ms for Git, #n("rep.ms.mergiraf") for Mergiraf, #n("rep.ms.weave") for weave and #n("rep.ms.dibs") for Dibs (p99 #n("rep.ms.dibs.p99") ms).
+*Git in detail.* A separate replay of Git's own history at commit #raw(n("rep.git.head")) adds merge-level outcomes and timings. Of its #n("rep.git.records") two-parent merges, #n("rep.files.replayed") both-changed files were replayed (`git merge-tree` reproduces the corpus verdict on #n("rep.files.agree") and disagrees on #n("rep.files.disagree")). On the #n("rep.git_conflict.files") files Git could not merge the order is the same: Mergiraf #n("rep.git_conflict.mergiraf.clean.pct"), weave #n("rep.git_conflict.weave.clean.pct"), Dibs #n("rep.git_conflict.dibs.clean.pct"). Of #n("rep.m.conflicted") Git-conflicted merges, Dibs resolves every file in #n("rep.m.dibs")\; on the #n("rep.m.sub") where every engine ran on every file, Mergiraf resolves #n("rep.m.mergiraf") and weave #n("rep.m.weave"). Over all replayed files Dibs reports a conflict on #n("rep.dibs.loss") that Git merged cleanly. Median time per file is #n("rep.ms.git") ms for Git, #n("rep.ms.mergiraf") for Mergiraf, #n("rep.ms.weave") for weave and #n("rep.ms.dibs") for Dibs (p99 #n("rep.ms.dibs.p99") ms).
 
-*Why entity merge resolves so little.* Of the #n("rep.ov.conflict") Git-conflicted files that have a grammar, #n("rep.ov.with") (#n("rep.ov.with.pct")) have both sides change at least one same entity. An entity-level merge cannot resolve those by construction; on the #n("rep.ov.without") without such overlap, Dibs merged #n("rep.ov.without.dibs"). Mergiraf works on syntax-tree nodes below the entity, which is why it resolves more. The fact I take from this is the overlap rate itself: when two changes collide in Git's history, they almost always collide inside the same function. That is the case claims are built to prevent and the case a merge at entity grain cannot fix.
+= A pre-registered live experiment
 
-#if not pending("fleet.status") [
-  *Across the fleet.* The fleet replayed #n("fleet.engine_merges") sampled merges across #n("fleet.repos_replayed") repositories, holding #n("fleet.conflicted_files") files Git reported as conflicted. There Mergiraf is clean on #n("fleet.eng.mergiraf.clean.pct"), weave on #n("fleet.eng.weave.clean.pct") and Dibs on #n("fleet.eng.dibs.clean.pct"). #if n("fleet.order_same") == "yes" [The order is the same as on Git.] else [The order differs from Git's.] Two repositories, #n("fleet.conflict_top"), supply #n("fleet.conflict_top.share") of these files, so the pooled shares mostly describe them.
-]
+*Design.* A lab repository holds Git's `xdiff` with #n("prereg.history.file.units") editable files and a task that paraphrases the benchmark's Git workload. Teams of #n("prereg.sizes") #n("collide.model") agents (headless Claude Code #n("collide.claude_version") @claudecodeheadless, #n("collide.budget_min") minutes each) work on it at once. Four arms: _none_ (no claims, no gate; the harness merges each agent's branch in finishing order), _claims_ (claims and the edit hook; harness merges), _gate_ (agents land through the gate; no claims) and _both_. There are #n("collide.cells") cells: every arm at 4 agents with #n("collide.seeds4") seeds and at 8 agents with #n("collide.seeds8"). The harness records conflicts, rejected landings by reason, a trunk broken by a merge that fails the check, wasted spend (the whole spend of agents with nothing on the trunk at the end), blocked time (from a denied claim or blocked edit to that agent's next grant), and the final trunk's speedup against an A/A noise floor.
 
-= A pre-registered live experiment: first run
+*Predictions.* Before any run that used a model, I wrote the model's predictions to `results/model/prereg.json` and committed it alone as #n("prereg.commit") (#n("prereg.commit_time")), pushed to the public repository at #n("prereg.push_time"). The model's input was the lab's own hot spots: with agents weighting files and functions as Git's history does, two agents share a file with probability #n("prereg.history.file.q") and a function with probability #n("prereg.history.function.q") (over #n("prereg.history.function.units") function units). @tab-prereg quotes each prediction's direction and the outcome that would count against it, with the verdict that fixed rules, also written before any cell ran, give for it. The pre-registration says that "a single cell cannot refute a size; the directions are the test".
 
-This section reports the design and the first run of a pre-registered experiment, with one seed per cell. One seed is one sample: a single cell cannot confirm or refute a number, and the pre-registration says so ("A single cell cannot refute a size; the directions are the test").
+#figure(
+  placement: top,
+  scope: "parent",
+  rtable(
+    columns: (auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right, right, right, right, right, right, right),
+    header: ([Arm], [$N$], [Seed], [Landed], [Conflicts], [Stale], [Denied / blocked], [Blocked], [Wasted], [Spend], [Wall], [Speedup (95%)]),
+    ..T.collide_cells.map(r => (r.arm, r.agents, r.seed, r.landed, r.conflicts, r.stale, r.denials, r.blocked,
+      r.wasted, r.spent, r.wall, r.speedup)).flatten(),
+  ),
+  caption: [All #n("collide.cells") live cells. Landed: agents with a change on the trunk at the end. Stale: gate rejections because the trunk had changed under the agent. Denied / blocked: claim denials and edits the hook blocked. Blocked: time summed over agents. Wasted: share of spend by agents with nothing on the trunk. Spend: list-price cost Claude Code reports. Speedup: final trunk against the baseline; no cell cleared its A/A noise floor (#n("collide.noise.min") to #n("collide.noise.max")).],
+) <tab-cells>
 
-*Design.* A lab repository holds Git's `xdiff` with #n("prereg.history.file.units") editable files. Teams of #n("prereg.sizes") Claude Code agents get a task that paraphrases the Git workload of the benchmark. Four arms: _none_ (plain Git; agents coordinate however they like), _claims_ (claims and the edit hook, no gate), _gate_ (the gate, no claims) and _both_. One seed per cell. The harness records conflicts, rejected landings by reason, a trunk broken by a merge that later fails the check, wasted spend (the whole spend of agents with nothing on the trunk at the end) and blocked time (from a denied claim to that agent's next grant).
+*Results* (@tab-cells, @fig-collide). At 8 agents the arms separate. Without claims or the gate, #n("collide.n8.none.conflicts") of 8 merges stopped on a conflict and #n("collide.n8.none.lost") agents ended with nothing on the trunk: #n("collide.n8.none.wasted") of the spend was wasted. With claims alone the waste was #n("collide.n8.claims.wasted") (#n("collide.n8.claims.landed") of 8 landed, no conflicts), with the gate alone #n("collide.n8.gate.wasted") (#n("collide.n8.gate.landed") of 8; #n("collide.n8.gate.stale") stale rejections, after which agents synced and tried again), and with both #n("collide.n8.both.wasted") (#n("collide.n8.both.landed") of 8). At 4 agents the arms do not rank. Seed 1 gives none #n("collide.n4s1.none.wasted") and both #n("collide.n4s1.both.wasted")\; seed 2 gives none #n("collide.n4s2.none.wasted") and both #n("collide.n4s2.both.wasted"). One agent's choice moves a 4-agent cell by about a quarter of its spend, so these numbers say little until there are more seeds.
 
-*Predictions.* Before any run that used a model, I wrote the model's predictions to `results/model/prereg.json` and committed it alone as #n("prereg.commit") (#n("prereg.commit_time")), pushed to the public repository at #n("prereg.push_time"). The model's input was the lab's own hot spots: with agents weighting files and functions as Git's history does, two agents share a file with probability #n("prereg.history.file.q") and a function with probability #n("prereg.history.function.q") (over #n("prereg.history.function.units") function units). @tab-prereg gives each prediction's direction and the outcome that would count against it, verbatim. The last row is the one most likely to disappoint: the model predicts no speedup from coordination on this task.
+#figure(
+  image("build/fig_collide.svg", width: 100%),
+  caption: [Wasted share of spend in every live cell. At 8 agents (one seed) the four arms separate; at 4 agents the two seeds disagree.],
+) <fig-collide>
 
-#if pending("collide.status") [
-  *Status: in progress.* No cell of the experiment is reported in this version of the paper. When the runs finish, `results/collide/summary.json` and `results/collide/vs_prereg.json` will hold every cell and a verdict per prediction (held, failed or inconclusive), and this section is rebuilt from them.
-] else [
-  *Results.* Status: #n("collide.status"). @tab-cells gives every cell as recorded, simulated cells excluded; @tab-verdicts gives each prediction's verdict as computed by `experiments/collide/harness/collide/vs_prereg.py`.
+The costs are as plain. No cell's final trunk was faster than its noise floor, and 8 agents were not faster than 4 in any arm. Claims cost time: blocked time summed over agents reached #n("collide.n8.claims.blocked") s with claims and #n("collide.n8.both.blocked") s with both at 8 agents, and the claims cell ran longer than the none cell of the same size and seed in #n("collide.slower.claims.none") of #n("collide.slower.claims.none.of") pairs. The gate cost more wall time still (longer than none in #n("collide.slower.gate.none") of #n("collide.slower.gate.none.of"))\; adding claims to the gate made the cell shorter in #str(int(n("collide.slower.both.gate.of")) - int(n("collide.slower.both.gate"))) of #n("collide.slower.both.gate.of") pairs. No trunk broke in any cell (#n("collide.broken_total") in all), so these cells do not show the gate preventing a broken trunk; they show it turning overlaps into stale rejections instead of conflicts.
 
-  #figure(
-    rtable(
-      columns: (auto, auto, auto, auto, auto, auto, auto, auto),
-      align: (left, right, right, right, right, right, right, right),
-      header: ([Arm], [$N$], [Conflicts], [Rejected], [Broken], [Wasted], [Blocked], [Spent]),
-      ..T.collide_cells.map(r => (r.arm + if r.aborted != "" [ (aborted)] else [], r.agents, r.conflicts, r.rejected, r.broken, r.wasted, r.blocked, r.spent)).flatten(),
-    ),
-    caption: [Live cells, one seed each.],
-  ) <tab-cells>
+*Verdicts.* Of the #n("collide.v.total") predictions, #n("collide.v.held") held (#T.collide_verdicts.filter(v => v.verdict == "held").map(v => v.metric).join(" and ")), #n("collide.v.failed") failed (#T.collide_verdicts.filter(v => v.verdict == "failed").map(v => v.metric).join(", ")) and #n("collide.v.inconclusive") were inconclusive (#T.collide_verdicts.filter(v => v.verdict == "inconclusive").map(v => v.metric).join(", ")). The failure is the weakest kind: the model called a broken trunk in _none_ at 8 agents likely, not certain, and one cell without one fires the fixed rule. Each inconclusive verdict has one direction check that held and one that failed; for conflicts, the gate also had none at 8 agents, because there an overlap becomes a stale rejection.
 
-  #figure(
-    rtable(
-      columns: (1fr, auto),
-      align: (left, left),
-      header: ([Prediction], [Verdict]),
-      ..T.collide_verdicts.map(r => (r.metric, r.verdict)).flatten(),
-    ),
-    caption: [Verdicts against the pre-registered rules.],
-  ) <tab-verdicts>
-]
+*What the runs exposed.* Every cell ran one `dibs` binary, built at #n("collide.build.time") from commit #n("collide.build.commit"), before commit #n("collide.fix.commit") (#n("collide.fix.time")), which ties a grant to the current trunk. Reading the transcripts found defects in that build. Every `dibs call` and `dibs map` from an agent failed with "response too big", so agents got claims only through the edit hook (fixed in #n("collide.toobig.commit")). A claim granted after the previous holder had merged did not bring the new holder's worktree up to date, so it edited old text and its plain merge conflicted. And an agent the hook told to undo an edit in a function someone else held reverted it and stopped, instead of waiting or moving on. The last two are how the arms with claims lost work in these cells. Another confound: the lab repository routed every merge through the Dibs entity merge driver, so the _none_ arm was not plain Git. A replay of the _none_ and _claims_ merges with Git's line merge gives #n("collide.lm.line") conflicts where the cells measured #n("collide.lm.measured"), #if n("collide.lm.same") == "yes" [the same in every cell] else [*not* the same in every cell]. A second run with #n("collide.run2.fixes") product fixes, a new harness and #n("collide.run2.seeds") planned seeds per cell is pre-registered (`results/collide/prereg_run2.json`, #n("collide.run2.recorded")) and is not reported here. It tests a changed product, so it is not a replication of this one.
 
 #figure(
   placement: top,
@@ -357,44 +376,47 @@ This section reports the design and the first run of a pre-registered experiment
   {
     set par(justify: false)
     rtable(
-      columns: (auto, 1fr, 1fr),
-      align: (left, left, left),
-      header: ([Metric], [Predicted direction], [Counts against the model]),
-      ..T.prereg.map(r => (r.metric, r.direction, r.against)).flatten(),
+      columns: (auto, 1fr, 1fr, auto),
+      align: (left, left, left, left),
+      header: ([Metric], [Predicted direction], [Counts against the model], [Verdict]),
+      ..T.prereg.map(r => {
+        let v = T.collide_verdicts.find(x => x.metric == r.metric)
+        (r.metric, r.direction, r.against, if v == none [pending] else [*#v.verdict*])
+      }).flatten(),
     )
   },
-  caption: [The #n("prereg.count") pre-registered predictions, quoted from `results/model/prereg.json` (commit #n("prereg.commit")). "none", "claims", "gate" and "both" are the arms; $N$ is team size.],
+  caption: [The #n("prereg.count") pre-registered predictions, quoted from `results/model/prereg.json` (commit #n("prereg.commit")), and the verdict from `results/collide/vs_prereg.json`. "none", "claims", "gate" and "both" are the arms; $N$ is team size.],
 ) <tab-prereg>
 
 = Threats and limits
 
-*Derived against measured.* The measured quantities are: the published points (copied and checked against their source), the pair overlap rates and collision windows from history, the merge outcomes, and the model-checking results. The headcounts, the speedup fits and the function-level predictions are derived from those by formulas stated above. A headcount is a model quantity, not a team size anyone observed.
+*Derived against measured.* The measured quantities are: the published points (copied and checked against their source), the pair overlap rates and collision windows from history, the replayed merges and their outcomes, the task-surface footprints, the live cells, and the model-checking results. The headcounts, the speedup fits and the function-level predictions are derived from those by formulas stated above. A headcount is a model quantity, not a team size anyone observed.
 
 *History is a proxy for agents.* Adjacent topics on a mainline were written by different people over days, on whatever they chose. Agents given one task converge: in the lab, the model's two-agent file overlap is #n("prereg.history.file.q"), against #n("cap.git.file.q") in Git's history, and it rises to #n("prereg.hot_path.file.q") if agents all chase the profile's hot path. Headcounts from history are therefore optimistic for a team on one task, even though they are lower bounds for independent work.
 
-*Footprint size differs between the two models.* The headcounts use the footprints history actually has: a mean Git topic touches #n("cap.git.file.footprint") files and #n("cap.git.function.footprint") entities. The pre-registered prediction assumes each agent lands one change of #n("prereg.footprint.files") files and #n("prereg.footprint.functions") functions. Both choices are stated where they are used, but numbers from one model should not be carried into the other: $q$ grows roughly with the square of footprint size.
+*Footprint size differs between the two models.* The headcounts use the footprints history actually has: a mean Git topic touches #n("cap.git.file.footprint") files and #n("cap.git.function.footprint") entities. The pre-registered prediction assumes each agent lands one change of #n("prereg.footprint.files") files and #n("prereg.footprint.functions") functions. Numbers from one model should not be carried into the other: $q$ grows roughly with the square of footprint size.
 
-*Samples and caps.* The engine replay on Git is complete for the files it covers, but Mergiraf and weave saw only a #n("rep.clean_rate") sample of Git-clean files. The fleet replayed a seeded sample of at most #n("fleet.engine_sample_max") merges per repository through the engines (#n("fleet.engine_merges") in all). Dropping the #n("rep.sens.dropped") Git topics with the largest footprints moves the pair rates to #n("rep.sens.file.q") and #n("rep.sens.function.q")\; the headline uses all topics.
+*Coverage of the replays.* The conflict anatomy covers every merge of #n("conflicts.repos") repositories; #n("conflicts.repos_sampled") larger ones were replayed on a sample and are left out of the pooled shares. #n("conflicts.skip.several_merge_bases") both-changed files sit in merges with several merge bases and were not replayed; the engines may behave differently on them. Mergiraf and weave saw only a seeded sample of the files Git merged cleanly. Two headcount rows cover only the oldest part of a history. Dropping the #n("rep.sens.dropped") Git topics with the largest footprints moves Git's pair rates to #n("rep.sens.file.q") and #n("rep.sens.function.q")\; the headline uses all topics.
 
-*Excluded merges.* #n("rep.files.skip.multibase") both-changed files sit in merges with several merge bases and were not replayed. That is more than the number replayed. The engines may behave differently on them.
+*Parser fallbacks.* In Git, #n("rep.whole_file") of #n("rep.file_changes") file changes fell back to a whole-file unit because the file had no grammar or did not parse. The function-grain $q$ is an upper bound on what a perfect parser would give, and the fleet shows the hottest units are exactly these files. The same fallback, applied to a change outside any entity, raises the same-entity share of real conflicts and its cost side (§5) by an amount the replay does not report.
 
-*Parser fallbacks.* In Git, #n("rep.whole_file") of #n("rep.file_changes") file changes fell back to a whole-file unit because the file had no grammar or did not parse. The function-grain $q$ is an upper bound on what a perfect parser would give, and the fleet shows the hottest units are exactly these files.
+*The live experiment is small and ran an old build.* Two seeds at 4 agents and one at 8, one model family, one task of #n("prereg.history.file.units") files. The two seeds at 4 agents disagree by about a quarter of a cell's spend in the same arm. Every cell ran a build that predates the fixes in §6, and the _none_ arm merged with the entity merge driver, not Git's line merge, though a replay shows the same conflicts either way. #if n("collide.killed") == "0" [No agent was stopped at the budget: every agent ended on its own, after a small number of changes, so each cell measures about one round of work.] else [#n("collide.killed") agents were stopped at the budget.] Spend is the list-price cost Claude Code reports, not an invoice. The bench ran on a laptop with other jobs; it marked the machine busy during #n("collide.busy") of #n("collide.cells") benches.
 
-*Small N and one source of truth.* The published data is one median per point; the article reports neither run counts nor variance, so the fits weight every point equally. $kappa$ is identified on #n("model.id.kappa.identified") of #n("pub.curves") curves. The held-out test has #n("pub.curves") points. The live experiment is a first run: one seed per cell, two team sizes, one model family and one task.
+*Small N and one source of truth.* The published data is one median per point; the article reports neither run counts nor variance, so the fits weight every point equally. $kappa$ is identified on #n("model.id.kappa.identified") of #n("pub.curves") curves. The held-out test has #n("pub.curves") points. The task-surface test has four tasks.
 
 *No claimable benchmark score.* The benchmark's official judge reports a score as claimable only on its reference machine, and it refuses to start on a host with fewer than #n("bench.cpus_needed") logical CPUs; the free CI runner available to me has #n("bench.cpus_runner"). Runs of the unmodified judge inside a larger virtual machine on that runner give correctness verdicts that carry over, and timings that do not. I report no benchmark score or timing in this paper (`experiments/bench/README.md`).
 
-*Lock contention.* The strongest objection to claims is that they turn collisions into waiting. Cursor reported of its locks: "Twenty agents would slow down to the effective throughput of two or three, with most time spent waiting" @cursor2026scaling. It also reported that requiring full correctness before every commit "caused major serialization" @cursor2026selfdriving. Their locks were on a shared coordination file and on whole tasks; mine are on functions, with leases, queues and suggestions of free work. That difference is an argument, not evidence. Blocked time is one of the #n("prereg.count") pre-registered measurements precisely so that the objection gets a number.
+*Lock contention.* The strongest objection to claims is that they turn collisions into waiting. Cursor reported of its locks: "Twenty agents would slow down to the effective throughput of two or three, with most time spent waiting" @cursor2026scaling. It also reported that requiring full correctness before every commit "caused major serialization" @cursor2026selfdriving. Their locks were on a shared coordination file and on whole tasks; mine are on functions, with leases, queues and suggestions of free work. The live cells give the objection a number, not an answer: #n("collide.n8.claims.blocked") s of blocked time with claims at 8 agents, and longer cells than without claims.
 
-*The Git curve is not expected to move.* My own cautious prediction for Opus on Git at 32 agents is #n("pred.git.opus.function_cautious.32")x against a published #n("pub.git.opus.32.speedup")x. The benchmark's Git task concentrates #n("pub.git.workloads") workloads on #n("ext.git.files") shared files; the fits put its flatness in contention, which ownership does not remove. If Dibs helps there, I expect it to show in wasted spend and in a trunk that stays green, not in speedup.
+*The Git curve is not expected to move.* My own cautious prediction for Opus on Git at 32 agents is #n("pred.git.opus.function_cautious.32")x against a published #n("pub.git.opus.32.speedup")x. The benchmark's Git task concentrates #n("pub.git.workloads") workloads on #n("ext.git.files") shared files; the fits put its flatness in contention, which ownership does not remove. If Dibs helps there, I expect it to show in wasted spend and in a trunk that stays green, not in speedup, and the live cells showed no speedup.
 
-*Merge correctness.* "Matches" compares text with the maintainer's commit. A merge that differs may be correct, and one that matches may still fail to build; the replay runs no tests. Git's verdict is what today's `git merge-tree` says, not what happened on the day of the merge.
+*Merge correctness.* "Matches" compares text with the maintainer's commit. A merge that differs may be correct, and one that matches may still fail to build; the replays run no tests. Git's verdict is what today's Git says, not what happened on the day of the merge.
 
-*Author as evaluator.* I built the system I evaluate. The mitigations are that every result file, the harness and the analysis are public, every number in this paper is generated from them, and the live predictions were committed before the runs.
+*Author as evaluator.* I built the system I evaluate, and wrote the harness and analyses. The mitigations are that every result file, the harness and the analysis are public, every number in this paper is generated from them, and the predictions for the live cells and the task-surface test were committed before they ran.
 
 = Related work
 
-*Scaling models for agent teams.* Mieczkowski et al. apply Amdahl's Law and the USL to language-model teams of up to #n("ext.mieczkowski.max") agents and observe agents that "silently overwrite each other's work" when they edit one file @mieczkowski2026. Kim et al. fit a predictive model across agent architectures and benchmarks @kim2025scaling. Yang et al. partition a dependency graph so that agents get cohesive pieces, with the largest gains on the most dependency-dense projects @cocoder2026. My contribution next to these is narrow: a coupling term whose input is measured from a repository's history before any agent runs, and evidence of where that input stops being informative.
+*Scaling models for agent teams.* Mieczkowski et al. apply Amdahl's model and the USL to language-model teams of up to #n("ext.mieczkowski.max") agents and observe agents that "silently overwrite each other's work" when they edit one file @mieczkowski2026. Kim et al. fit a predictive model across agent architectures and benchmarks @kim2025scaling. Yang et al. partition a dependency graph so that agents get cohesive pieces, with the largest gains on the most dependency-dense projects @cocoder2026. My contribution next to these is narrow: a coupling term whose input is measured from a repository's history before any agent runs, and evidence of where that input stops being informative.
 
 *Coordinating coding agents.* CooperBench finds two cooperating agents succeed well below a solo baseline and calls merge conflicts "a spatial coordination problem" @cooperbench2026. Geng and Neubig isolate agents in branches and integrate with tests, and note that integration stays sequential @caid2026. Liu et al. detect conflicting edits at write time @storm2026. Industry reports describe the same pressures: task lock files and agents overwriting each other @anthropic2026compiler, guidance that teammates own different files @claudecodeteams, a new source-control system for many concurrent changes @anthropic2026scion, and Cursor's experience with locks cited above.
 
@@ -408,7 +430,7 @@ This section reports the design and the first run of a pre-registered experiment
 
 = Conclusion
 
-A repository's history says how often two independent changes touch the same thing, and that number gives a lower bound on how many agents can work at once before a collision is likely: between #n("fleet.n50_file.min") and #n("fleet.n50_file.max") agents by file, at even odds, for the #n("fleet.repos_in_table") repositories measured. Moving ownership from files to functions helps where code is the hot spot and does nothing where a shared bookkeeping file is. The same history does not explain why agent teams scale on NumPy and not on Git; the two look alike. Whatever separates them lives in the task, and the test of that is #if n("ts.status") == "done" [reported in §3.6] else [still running]. For the collisions a task does produce, merge engines resolve a minority, because conflicting changes almost always meet inside one function. That makes prevention worth testing, and the test was pre-registered before its first run.
+A repository's history says how often two independent changes touch the same thing, and that gives a lower bound on how many agents can work at once before a collision is likely: #n("fleet.n50_file.min") to #n("fleet.n50_file.max") agents by file, at even odds, for #n("fleet.repos_in_table") repositories. That number does not explain why agent teams scale on NumPy and not on Git; the two look alike, and a pre-registered measure of each task's own code surface failed too. When changes do collide, they almost always meet inside one entity: #n("conflicts.same") of real conflicts in parsed languages across #n("conflicts.repos") repositories, which is why an entity merge resolves the fewest of them and why claims are worth testing. The same replay prices that idea: most same-entity overlaps merge cleanly anyway. In #n("collide.cells") live cells with an early build, claims and the gate together wasted nothing at 8 agents where plain merging lost #n("collide.n8.none.wasted") of the spend, but they made no team faster, cost blocked time, and did not separate from plain merging at 4 agents. The fixed build is pre-registered for the next run.
 
 #show bibliography: set text(size: 8.2pt)
 #show bibliography: set par(justify: false)
@@ -423,13 +445,13 @@ A repository's history says how often two independent changes touch the same thi
 
 = Reproducibility
 
-Every number in this paper is read at build time from a file in the repository; `docs/paper/SOURCES.md` lists, for each, the file, the field and the file's SHA-256 at build time. This version was built from commit #raw(n("build.commit")) on #n("build.date").
+Every number in this paper is read at build time from a file in the repository; `docs/paper/SOURCES.md` lists, for each, the file, the field and the file's SHA-256 at build time. This version was built from commit #raw(n("build.commit")) on #n("build.date"). The fleet's conflict file, `results/replay/fleet/conflicts.json`, was still being extended; its numbers were read at commit #raw(n("conflicts.commit")) (#n("conflicts.commit_time")).
 
 *The paper.* From the repository root:
 ```
 docs/paper/build.sh
 ```
-It runs `make_inputs.py` with the Python environment in `model/`, compiles `paper.typ` with Typst, and renders the pages to PNG for inspection. Rerun it when the fleet or the live experiment writes new results.
+It runs `make_inputs.py` with the Python environment in `model/`, compiles `paper.typ` with Typst, and renders the pages to PNG for inspection. Rerun it when the fleet or the live experiment writes new results; the prose stops the build if an ordering it states in words no longer holds.
 
 *Fits, prediction and pre-registration.*
 ```
@@ -450,7 +472,9 @@ target/release/dibs-replay run \
 ```
 followed by the collision stage (`--no-engines`) and `dibs-replay combine`.
 
-*Fleet.* The GitHub Actions workflow #raw(n("fleet.workflow"))\; `experiments/replay/fleet/README.md` gives its inputs. The run used here is #link(n("fleet.run")).
+*Fleet.* The GitHub Actions workflow #raw(n("fleet.workflow"))\; `experiments/replay/fleet/README.md` gives its inputs, and `results/replay/fleet/conflicts.json` lists the runs and the commands that collected them.
+
+*Task surface.* `experiments/tasksurface/reproduce.sh` downloads the pinned sources, reruns the registered code and the corrected code, and writes `results/tasksurface/summary.json`.
 
 *Model checking.*
 ```
@@ -459,7 +483,7 @@ TLC_WORKERS=3 TLC_HEAP_MB=2048 ./run.sh
 python3 summarize.py
 ```
 
-*Live experiment.* `experiments/collide/harness/README.md` gives the build (`cargo build -j 4 --release -p dibs-cli`, then the Go coordinator), a dry run with scripted agents, and the real cells; `collide/export.py` writes `results/collide/summary.json` and `collide/vs_prereg.py` scores it against the pre-registration.
+*Live experiment.* The harness README (`experiments/collide/harness/README.md`) gives the build (`cargo build -j 4 --release -p dibs-cli`, then the Go coordinator), a dry run with scripted agents, and the real cells; `collide/export.py` writes `results/collide/summary.json`, `collide/vs_prereg.py` scores it against the pre-registration, and `collide/linemerge.py` replays the plain merges with Git's line merge. `results/collide/README.md` gives the exact command of every cell.
 
 = Model-checking runs <app-tla>
 
