@@ -1,0 +1,7157 @@
+{
+ "schema": "dibs-tasksurface/measurements/v1",
+ "tasks": {
+  "git": {
+   "task": "git",
+   "bench_task": "git-history-change-summary",
+   "source": {
+    "url": "https://codeload.github.com/git/git/tar.gz/a018953688f1b10bddf91bff8747068f5f4746a4",
+    "sha256": "898ecd505bcec4390b3b7b2c1882509af3f11f3b62c56147d19f01e2a4e81355",
+    "version": "Git 2.56.0 (a018953)"
+   },
+   "policy": {
+    "allowed_extensions": [
+     ".c",
+     ".h"
+    ],
+    "max_source_bytes": 2000000,
+    "max_source_files": 15,
+    "operations": [
+     "modify"
+    ],
+    "protected_paths": [],
+    "source_roots": [
+     "xdiff"
+    ]
+   },
+   "surface_files": 15,
+   "surface_files_with_functions": 8,
+   "surface_functions": 100,
+   "index": {
+    "files": 15,
+    "by_extractor": {
+     "dibs": {
+      "callables": 100,
+      "pass_through": 90
+     }
+    },
+    "dibs_error_nodes": 2,
+    "files_without_units": 7,
+    "binding_count": 0,
+    "callables": 100,
+    "pass_through": 90
+   },
+   "graph": {
+    "callables": 100,
+    "pass_through": 90,
+    "direct_edges_between_callables": 131,
+    "mean_out_degree": 1.31
+   },
+   "variants": {
+    "primary": {
+     "workload_count": 7,
+     "entries": {
+      "patch-myers": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "shortstat-myers": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "patch-histogram": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 2
+      },
+      "patch-ignore-all-space": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "patch-patience": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 2
+      },
+      "patch-full-context": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "merge-file": {
+       "entry_names": [
+        "xdl_merge"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "patch-myers",
+       "shortstat-myers",
+       "patch-histogram",
+       "patch-ignore-all-space",
+       "patch-patience",
+       "patch-full-context",
+       "merge-file"
+      ],
+      "footprint_sizes": {
+       "patch-myers": 62,
+       "shortstat-myers": 62,
+       "patch-histogram": 70,
+       "patch-ignore-all-space": 62,
+       "patch-patience": 72,
+       "patch-full-context": 62,
+       "merge-file": 62
+      },
+      "union_size": 100,
+      "intersection_size": 42,
+      "jaccard": [
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        0.8857,
+        0.8857,
+        1.0,
+        0.8592,
+        0.775,
+        0.8857,
+        0.4831
+       ],
+       [
+        0.9683,
+        0.9683,
+        0.8592,
+        1.0,
+        0.8356,
+        0.9683,
+        0.5122
+       ],
+       [
+        0.8611,
+        0.8611,
+        0.775,
+        0.8356,
+        1.0,
+        0.8611,
+        0.4725
+       ],
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        0.5309,
+        0.5309,
+        0.4831,
+        0.5122,
+        0.4725,
+        0.5309,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        0.8857,
+        0.8857,
+        1.0,
+        0.8714,
+        0.8857,
+        0.8857,
+        0.6143
+       ],
+       [
+        0.9839,
+        0.9839,
+        0.9839,
+        1.0,
+        0.9839,
+        0.9839,
+        0.6774
+       ],
+       [
+        0.8611,
+        0.8611,
+        0.8611,
+        0.8472,
+        1.0,
+        0.8611,
+        0.5972
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        0.6935,
+        0.6935,
+        0.6935,
+        0.6774,
+        0.6935,
+        0.6935,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.1249,
+        0.1249,
+        0.1249,
+        0.1229,
+        0.108,
+        0.1249,
+        0.0874
+       ],
+       [
+        0.1382,
+        0.1382,
+        0.1229,
+        0.1404,
+        0.1196,
+        0.1382,
+        0.0962
+       ],
+       [
+        0.1215,
+        0.1215,
+        0.108,
+        0.1196,
+        0.1215,
+        0.1215,
+        0.085
+       ],
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.0984,
+        0.0984,
+        0.0874,
+        0.0962,
+        0.085,
+        0.0984,
+        0.1404
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7941,
+      "mean_shared_share": 0.8736,
+      "n_eff": {
+       "jaccard": 1.214,
+       "spectral": 1.235,
+       "union": 1.549
+      },
+      "q_diff": {
+       "1": 0.013551,
+       "3": 0.118542,
+       "10": 0.783452
+      },
+      "q_team": {
+       "1": 0.013836,
+       "3": 0.120964,
+       "10": 0.791403
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 10,
+        "3": 3,
+        "10": 1
+       },
+       "q_diff": {
+        "1": 10,
+        "3": 3,
+        "10": 1
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 4,
+        "3": 1,
+        "10": 1
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "patch-myers",
+       "shortstat-myers",
+       "patch-histogram",
+       "patch-ignore-all-space",
+       "patch-patience",
+       "patch-full-context",
+       "merge-file"
+      ],
+      "footprint_sizes": {
+       "patch-myers": 45,
+       "shortstat-myers": 45,
+       "patch-histogram": 47,
+       "patch-ignore-all-space": 45,
+       "patch-patience": 47,
+       "patch-full-context": 45,
+       "merge-file": 44
+      },
+      "union_size": 65,
+      "intersection_size": 28,
+      "jaccard": [
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.9184,
+        0.9574,
+        0.4444
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.9574,
+        0.9574,
+        0.9184,
+        0.9574,
+        1.0,
+        0.9574,
+        0.4444
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.459,
+        0.459,
+        0.4444,
+        0.459,
+        0.4444,
+        0.459,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.9574,
+        0.9574,
+        0.5957
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.9574,
+        0.9574,
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.5957
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1758,
+        0.1832,
+        0.1185
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1832,
+        0.1832,
+        0.1758,
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1185
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1237,
+        0.1237,
+        0.1185,
+        0.1237,
+        0.1185,
+        0.1237,
+        0.1951
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.8239,
+      "mean_shared_share": 0.8827,
+      "n_eff": {
+       "jaccard": 1.178,
+       "spectral": 1.2,
+       "union": 1.431
+      },
+      "q_diff": {
+       "1": 0.019408,
+       "3": 0.16758,
+       "10": 0.897714
+      },
+      "q_team": {
+       "1": 0.019782,
+       "3": 0.17069,
+       "10": 0.903804
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 8,
+        "3": 3,
+        "10": 1
+       },
+       "q_diff": {
+        "1": 8,
+        "3": 3,
+        "10": 1
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 3,
+        "3": 1,
+        "10": 1
+       }
+      }
+     },
+     "footprint_files": {
+      "patch-myers": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "shortstat-myers": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-histogram": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xhistogram.c": 8,
+       "xdiff/xutils.h": 1
+      },
+      "patch-ignore-all-space": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-patience": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xpatience.c": 10,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-full-context": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "merge-file": {
+       "xdiff/xmerge.c": 19,
+       "xdiff/xdiffi.c": 18,
+       "xdiff/xutils.c": 13,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xutils.h": 1
+      }
+     }
+    }
+   },
+   "seconds": 0.2
+  },
+  "sqlglot": {
+   "task": "sqlglot",
+   "bench_task": "sqlglot-mozilla-transpile",
+   "source": {
+    "url": "https://codeload.github.com/tobymao/sqlglot/tar.gz/5d16fa83bfb8f3582eaffa4b99c7d05a061d8a76",
+    "sha256": "d553b6eddad6e7bdeb55b05a54e722e230b3a0cf2c3ce06cdd8558677d5dadd9",
+    "version": "SQLGlot 30.21.0 (5d16fa8)"
+   },
+   "policy": {
+    "source_roots": [
+     "sqlglot"
+    ],
+    "allowed_extensions": [
+     ".py"
+    ],
+    "protected_paths": [],
+    "max_source_files": 2048,
+    "max_source_bytes": 33554432
+   },
+   "surface_files": 183,
+   "surface_files_with_functions": 130,
+   "surface_functions": 3191,
+   "index": {
+    "files": 183,
+    "by_extractor": {
+     "dibs": {
+      "callables": 3191,
+      "pass_through": 3611
+     }
+    },
+    "dibs_error_nodes": 0,
+    "files_without_units": 53,
+    "binding_count": 0,
+    "callables": 3191,
+    "pass_through": 3611
+   },
+   "graph": {
+    "callables": 3191,
+    "pass_through": 3611,
+    "direct_edges_between_callables": 42402,
+    "mean_out_degree": 13.288
+   },
+   "variants": {
+    "primary": {
+     "workload_count": 4,
+     "entries": {
+      "transpile": {
+       "entry_names": [
+        "transpile"
+       ],
+       "entries": 236,
+       "unresolved": [],
+       "modules": [
+        "sqlglot/dialects/bigquery.py",
+        "sqlglot/parsers/bigquery.py",
+        "sqlglot/dialects/duckdb.py",
+        "sqlglot/generators/duckdb.py"
+       ],
+       "banned": 0
+      },
+      "optimizer": {
+       "entry_names": [
+        "parse_one",
+        "normalize_identifiers",
+        "quote_identifiers",
+        "optimize",
+        "sql"
+       ],
+       "entries": 12,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "lineage": {
+       "entry_names": [
+        "parse_one",
+        "copy",
+        "qualify",
+        "build_scope",
+        "lineage"
+       ],
+       "entries": 12,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "diff": {
+       "entry_names": [
+        "transpile",
+        "parse_one",
+        "diff"
+       ],
+       "entries": 7,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "transpile",
+       "optimizer",
+       "lineage",
+       "diff"
+      ],
+      "footprint_sizes": {
+       "transpile": 2017,
+       "optimizer": 1831,
+       "lineage": 1840,
+       "diff": 1849
+      },
+      "union_size": 2041,
+      "intersection_size": 1831,
+      "jaccard": [
+       [
+        1.0,
+        0.9078,
+        0.9038,
+        0.9026
+       ],
+       [
+        0.9078,
+        1.0,
+        0.9951,
+        0.9903
+       ],
+       [
+        0.9038,
+        0.9951,
+        1.0,
+        0.9855
+       ],
+       [
+        0.9026,
+        0.9903,
+        0.9855,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.9078,
+        0.9078,
+        0.9093
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9951,
+        0.9951,
+        1.0,
+        0.9951
+       ],
+       [
+        0.9919,
+        0.9903,
+        0.9903,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0045,
+        0.0045,
+        0.0044,
+        0.0044
+       ],
+       [
+        0.0045,
+        0.0049,
+        0.0049,
+        0.0049
+       ],
+       [
+        0.0044,
+        0.0049,
+        0.0049,
+        0.0048
+       ],
+       [
+        0.0044,
+        0.0049,
+        0.0048,
+        0.0049
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.9475,
+      "mean_shared_share": 0.9735,
+      "n_eff": {
+       "jaccard": 1.041,
+       "spectral": 1.041,
+       "union": 1.083
+      },
+      "q_diff": {
+       "1": 0.000517,
+       "3": 0.00465,
+       "10": 0.050649
+      },
+      "q_team": {
+       "1": 0.000521,
+       "3": 0.004682,
+       "10": 0.050992
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 52,
+        "3": 17,
+        "10": 5
+       },
+       "q_diff": {
+        "1": 52,
+        "3": 17,
+        "10": 5
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 20,
+        "3": 7,
+        "10": 2
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "transpile",
+       "optimizer",
+       "lineage",
+       "diff"
+      ],
+      "footprint_sizes": {
+       "transpile": 1510,
+       "optimizer": 1049,
+       "lineage": 1008,
+       "diff": 785
+      },
+      "union_size": 1751,
+      "intersection_size": 717,
+      "jaccard": [
+       [
+        1.0,
+        0.5223,
+        0.5242,
+        0.4759
+       ],
+       [
+        0.5223,
+        1.0,
+        0.822,
+        0.7172
+       ],
+       [
+        0.5242,
+        0.822,
+        1.0,
+        0.7141
+       ],
+       [
+        0.4759,
+        0.7172,
+        0.7141,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.5815,
+        0.5735,
+        0.4901
+       ],
+       [
+        0.837,
+        1.0,
+        0.8847,
+        0.7302
+       ],
+       [
+        0.8591,
+        0.9206,
+        1.0,
+        0.7411
+       ],
+       [
+        0.9427,
+        0.9758,
+        0.9516,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.006,
+        0.005,
+        0.0051,
+        0.0056
+       ],
+       [
+        0.005,
+        0.0086,
+        0.0079,
+        0.0084
+       ],
+       [
+        0.0051,
+        0.0079,
+        0.0089,
+        0.0085
+       ],
+       [
+        0.0056,
+        0.0084,
+        0.0085,
+        0.0114
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.6293,
+      "mean_shared_share": 0.7906,
+      "n_eff": {
+       "jaccard": 1.385,
+       "spectral": 1.41,
+       "union": 1.609
+      },
+      "q_diff": {
+       "1": 0.00075,
+       "3": 0.006738,
+       "10": 0.072636
+      },
+      "q_team": {
+       "1": 0.000805,
+       "3": 0.007233,
+       "10": 0.077757
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 41,
+        "3": 14,
+        "10": 4
+       },
+       "q_diff": {
+        "1": 43,
+        "3": 14,
+        "10": 4
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 16,
+        "3": 5,
+        "10": 2
+       }
+      }
+     },
+     "footprint_files": {
+      "transpile": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/generators/duckdb.py": 196,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 113,
+       "sqlglot/generator.py": 83,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
+      },
+      "optimizer": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 111,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
+      },
+      "lineage": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 111,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
+      },
+      "diff": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 113,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
+      }
+     }
+    }
+   },
+   "seconds": 3.1
+  },
+  "sqlite": {
+   "task": "sqlite",
+   "bench_task": "sqlite-distinct-plant-facets",
+   "source": {
+    "url": "https://codeload.github.com/sqlite/sqlite/tar.gz/57520227c95396ce39ba6ecaac8d475b78dd3964",
+    "sha256": "11e88a37e198edb4895357a160651017da0fe9cf83e4a988503e35d9bb2d97b8",
+    "version": "SQLite 57520227"
+   },
+   "policy": {
+    "allowed_extensions": [
+     ".c",
+     ".h"
+    ],
+    "max_source_bytes": 100000000,
+    "max_source_files": 229,
+    "operations": [
+     "modify"
+    ],
+    "protected_paths": [],
+    "source_root": "/app/sqlite",
+    "source_roots": [
+     "src",
+     "ext"
+    ],
+    "task": "sqlite-distinct-plant-facets",
+    "version": 3
+   },
+   "surface_files": 229,
+   "surface_files_with_functions": 193,
+   "surface_functions": 6985,
+   "index": {
+    "files": 229,
+    "by_extractor": {
+     "dibs": {
+      "callables": 6411,
+      "pass_through": 4862
+     },
+     "fallback-c-supplement": {
+      "callables": 574,
+      "pass_through": 34
+     }
+    },
+    "dibs_error_nodes": 3510,
+    "files_without_units": 36,
+    "binding_count": 75,
+    "callables": 6985,
+    "pass_through": 4896
+   },
+   "graph": {
+    "callables": 6985,
+    "pass_through": 4896,
+    "direct_edges_between_callables": 21727,
+    "mean_out_degree": 3.111
+   },
+   "variants": {
+    "primary": {
+     "workload_count": 11,
+     "entries": {
+      "ranked-documents": {
+       "entry_names": [
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_close",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_compileoption_used",
+        "sqlite3_db_readonly",
+        "sqlite3_errmsg",
+        "sqlite3_extended_errcode",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_libversion",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_sourceid",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_stmt_readonly",
+        "sqlite3Fts5Init"
+       ],
+       "entries": 23,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "integrity-check": {
+       "entry_names": [
+        "sqlite3_backup",
+        "sqlite3_backup_finish",
+        "sqlite3_backup_init",
+        "sqlite3_backup_step",
+        "sqlite3_close",
+        "sqlite3_column_bytes",
+        "sqlite3_column_text",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_mprintf",
+        "sqlite3_open",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3Pragma",
+        "sqlite3BtreeIntegrityCheck"
+       ],
+       "entries": 18,
+       "unresolved": [
+        "sqlite3_backup",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "tatoeba-create-index": {
+       "entry_names": [
+        "sqlite3_backup",
+        "sqlite3_backup_finish",
+        "sqlite3_backup_init",
+        "sqlite3_backup_step",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_text",
+        "sqlite3_close",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_mprintf",
+        "sqlite3_open",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_total_changes64",
+        "sqlite3CreateIndex"
+       ],
+       "entries": 19,
+       "unresolved": [
+        "sqlite3_backup",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "usgs-geojson-json": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3RegisterJsonFunctions",
+        "sqlite3JsonVtabRegister"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "storms-printf-report": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "printfFunc",
+        "sqlite3_str_vappendf"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "geonames-rtree": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3RtreeInit"
+       ],
+       "entries": 24,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "decimal-ledger": {
+       "entry_names": [
+        "sqlite3_api_routines",
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_decimal_init",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_decimal_init"
+       ],
+       "entries": 26,
+       "unresolved": [
+        "sqlite3_api_routines",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "percentile": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "percentStep",
+        "percentFinal",
+        "percentValue",
+        "percentInverse",
+        "percentCompute",
+        "percentSort"
+       ],
+       "entries": 37,
+       "unresolved": [
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "fkey-cascade": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_changes64",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_total_changes64",
+        "sqlite3FkCheck",
+        "sqlite3FkActions",
+        "sqlite3CodeRowTrigger"
+       ],
+       "entries": 31,
+       "unresolved": [
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "gtfs-departure-join": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3WhereBegin",
+        "sqlite3CodeRhsOfIN"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "ghcn-window-series": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3WindowCodeStep",
+        "sqlite3WindowFunctions"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "ranked-documents",
+       "integrity-check",
+       "tatoeba-create-index",
+       "usgs-geojson-json",
+       "storms-printf-report",
+       "geonames-rtree",
+       "decimal-ledger",
+       "percentile",
+       "fkey-cascade",
+       "gtfs-departure-join",
+       "ghcn-window-series"
+      ],
+      "footprint_sizes": {
+       "ranked-documents": 3631,
+       "integrity-check": 4085,
+       "tatoeba-create-index": 4084,
+       "usgs-geojson-json": 3631,
+       "storms-printf-report": 3631,
+       "geonames-rtree": 3631,
+       "decimal-ledger": 3656,
+       "percentile": 3641,
+       "fkey-cascade": 4151,
+       "gtfs-departure-join": 4053,
+       "ghcn-window-series": 4053
+      },
+      "union_size": 4237,
+      "intersection_size": 3631,
+      "jaccard": [
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959
+       ],
+       [
+        0.8889,
+        1.0,
+        0.9857,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8835,
+        0.8867,
+        0.9703,
+        0.9922,
+        0.9922
+       ],
+       [
+        0.8891,
+        0.9857,
+        1.0,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8837,
+        0.8869,
+        0.9729,
+        0.9924,
+        0.9924
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959
+       ],
+       [
+        0.9932,
+        0.8835,
+        0.8837,
+        0.9932,
+        0.9932,
+        0.9932,
+        1.0,
+        0.9905,
+        0.8695,
+        0.8904,
+        0.8904
+       ],
+       [
+        0.9973,
+        0.8867,
+        0.8869,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9905,
+        1.0,
+        0.8726,
+        0.8937,
+        0.8937
+       ],
+       [
+        0.8747,
+        0.9703,
+        0.9729,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8695,
+        0.8726,
+        1.0,
+        0.9764,
+        0.9764
+       ],
+       [
+        0.8959,
+        0.9922,
+        0.9924,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8904,
+        0.8937,
+        0.9764,
+        1.0,
+        1.0
+       ],
+       [
+        0.8959,
+        0.9922,
+        0.9924,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8904,
+        0.8937,
+        0.9764,
+        1.0,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.8889,
+        1.0,
+        0.9927,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.9929,
+        0.9922,
+        0.9922
+       ],
+       [
+        0.8891,
+        0.9929,
+        1.0,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.9944,
+        0.9924,
+        0.9924
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        1.0,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932
+       ],
+       [
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        1.0,
+        0.9973,
+        0.9973,
+        0.9973
+       ],
+       [
+        0.8747,
+        0.9771,
+        0.9783,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8747,
+        1.0,
+        0.9764,
+        0.9764
+       ],
+       [
+        0.8959,
+        1.0,
+        1.0,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.8959,
+        1.0,
+        1.0,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.9351,
+      "mean_shared_share": 0.9675,
+      "n_eff": {
+       "jaccard": 1.063,
+       "spectral": 1.063,
+       "union": 1.103
+      },
+      "q_diff": {
+       "1": 0.000252,
+       "3": 0.00227,
+       "10": 0.024979
+      },
+      "q_team": {
+       "1": 0.000253,
+       "3": 0.002277,
+       "10": 0.025058
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 74,
+        "3": 25,
+        "10": 7
+       },
+       "q_diff": {
+        "1": 74,
+        "3": 25,
+        "10": 7
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 29,
+        "3": 10,
+        "10": 3
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "ranked-documents",
+       "integrity-check",
+       "tatoeba-create-index",
+       "usgs-geojson-json",
+       "storms-printf-report",
+       "geonames-rtree",
+       "decimal-ledger",
+       "percentile",
+       "fkey-cascade",
+       "gtfs-departure-join",
+       "ghcn-window-series"
+      ],
+      "footprint_sizes": {
+       "ranked-documents": 1037,
+       "integrity-check": 1321,
+       "tatoeba-create-index": 1178,
+       "usgs-geojson-json": 1021,
+       "storms-printf-report": 916,
+       "geonames-rtree": 1002,
+       "decimal-ledger": 946,
+       "percentile": 944,
+       "fkey-cascade": 1154,
+       "gtfs-departure-join": 1363,
+       "ghcn-window-series": 1033
+      },
+      "union_size": 2175,
+      "intersection_size": 875,
+      "jaccard": [
+       [
+        1.0,
+        0.5943,
+        0.6604,
+        0.7515,
+        0.8287,
+        0.7684,
+        0.8077,
+        0.8075,
+        0.6776,
+        0.5842,
+        0.7468
+       ],
+       [
+        0.5943,
+        1.0,
+        0.7914,
+        0.6343,
+        0.6657,
+        0.6188,
+        0.6694,
+        0.6691,
+        0.7069,
+        0.6024,
+        0.6911
+       ],
+       [
+        0.6604,
+        0.7914,
+        1.0,
+        0.6902,
+        0.7378,
+        0.6847,
+        0.7424,
+        0.7436,
+        0.7287,
+        0.6113,
+        0.7206
+       ],
+       [
+        0.7515,
+        0.6343,
+        0.6902,
+        1.0,
+        0.8625,
+        0.7998,
+        0.8349,
+        0.8364,
+        0.7194,
+        0.6043,
+        0.7753
+       ],
+       [
+        0.8287,
+        0.6657,
+        0.7378,
+        0.8625,
+        1.0,
+        0.8767,
+        0.9376,
+        0.9415,
+        0.7723,
+        0.6491,
+        0.8509
+       ],
+       [
+        0.7684,
+        0.6188,
+        0.6847,
+        0.7998,
+        0.8767,
+        1.0,
+        0.8517,
+        0.8498,
+        0.7098,
+        0.6088,
+        0.7835
+       ],
+       [
+        0.8077,
+        0.6694,
+        0.7424,
+        0.8349,
+        0.9376,
+        0.8517,
+        1.0,
+        0.9464,
+        0.7766,
+        0.6341,
+        0.8273
+       ],
+       [
+        0.8075,
+        0.6691,
+        0.7436,
+        0.8364,
+        0.9415,
+        0.8498,
+        0.9464,
+        1.0,
+        0.778,
+        0.635,
+        0.8289
+       ],
+       [
+        0.6776,
+        0.7069,
+        0.7287,
+        0.7194,
+        0.7723,
+        0.7098,
+        0.7766,
+        0.778,
+        1.0,
+        0.7053,
+        0.7766
+       ],
+       [
+        0.5842,
+        0.6024,
+        0.6113,
+        0.6043,
+        0.6491,
+        0.6088,
+        0.6341,
+        0.635,
+        0.7053,
+        1.0,
+        0.7388
+       ],
+       [
+        0.7468,
+        0.6911,
+        0.7206,
+        0.7753,
+        0.8509,
+        0.7835,
+        0.8273,
+        0.8289,
+        0.7766,
+        0.7388,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.8476,
+        0.8496,
+        0.8515,
+        0.8534,
+        0.8544,
+        0.8544,
+        0.8534,
+        0.8534,
+        0.8534,
+        0.8534
+       ],
+       [
+        0.6654,
+        1.0,
+        0.8357,
+        0.6881,
+        0.6768,
+        0.6722,
+        0.6881,
+        0.6874,
+        0.7759,
+        0.7638,
+        0.7282
+       ],
+       [
+        0.7479,
+        0.9372,
+        1.0,
+        0.7623,
+        0.7547,
+        0.7521,
+        0.7683,
+        0.7683,
+        0.8345,
+        0.8183,
+        0.7861
+       ],
+       [
+        0.8648,
+        0.8903,
+        0.8795,
+        1.0,
+        0.8786,
+        0.8805,
+        0.8766,
+        0.8766,
+        0.8913,
+        0.8795,
+        0.8786
+       ],
+       [
+        0.9662,
+        0.976,
+        0.9705,
+        0.9793,
+        1.0,
+        0.9782,
+        0.9836,
+        0.9847,
+        0.9847,
+        0.9793,
+        0.9782
+       ],
+       [
+        0.8842,
+        0.8862,
+        0.8842,
+        0.8972,
+        0.8942,
+        1.0,
+        0.8942,
+        0.8922,
+        0.8932,
+        0.8932,
+        0.8922
+       ],
+       [
+        0.9366,
+        0.9609,
+        0.9567,
+        0.9461,
+        0.9524,
+        0.9471,
+        1.0,
+        0.9715,
+        0.9704,
+        0.9471,
+        0.9471
+       ],
+       [
+        0.9375,
+        0.9619,
+        0.9587,
+        0.9481,
+        0.9555,
+        0.947,
+        0.9735,
+        1.0,
+        0.9725,
+        0.9492,
+        0.9492
+       ],
+       [
+        0.7669,
+        0.8882,
+        0.8518,
+        0.7886,
+        0.7816,
+        0.7756,
+        0.7955,
+        0.7955,
+        1.0,
+        0.9021,
+        0.8284
+       ],
+       [
+        0.6493,
+        0.7403,
+        0.7073,
+        0.6588,
+        0.6581,
+        0.6566,
+        0.6574,
+        0.6574,
+        0.7638,
+        1.0,
+        0.7469
+       ],
+       [
+        0.8567,
+        0.9313,
+        0.8964,
+        0.8683,
+        0.8674,
+        0.8654,
+        0.8674,
+        0.8674,
+        0.9255,
+        0.9855,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0087,
+        0.0058,
+        0.0065,
+        0.0075,
+        0.0084,
+        0.0077,
+        0.0081,
+        0.0081,
+        0.0066,
+        0.0056,
+        0.0074
+       ],
+       [
+        0.0058,
+        0.0068,
+        0.0064,
+        0.0061,
+        0.0066,
+        0.006,
+        0.0065,
+        0.0065,
+        0.006,
+        0.005,
+        0.0063
+       ],
+       [
+        0.0065,
+        0.0064,
+        0.0076,
+        0.0067,
+        0.0074,
+        0.0067,
+        0.0073,
+        0.0073,
+        0.0065,
+        0.0054,
+        0.0068
+       ],
+       [
+        0.0075,
+        0.0061,
+        0.0067,
+        0.0088,
+        0.0086,
+        0.0079,
+        0.0083,
+        0.0083,
+        0.0069,
+        0.0058,
+        0.0076
+       ],
+       [
+        0.0084,
+        0.0066,
+        0.0074,
+        0.0086,
+        0.0098,
+        0.0088,
+        0.0093,
+        0.0094,
+        0.0077,
+        0.0065,
+        0.0085
+       ],
+       [
+        0.0077,
+        0.006,
+        0.0067,
+        0.0079,
+        0.0088,
+        0.009,
+        0.0085,
+        0.0085,
+        0.007,
+        0.0059,
+        0.0078
+       ],
+       [
+        0.0081,
+        0.0065,
+        0.0073,
+        0.0083,
+        0.0093,
+        0.0085,
+        0.0095,
+        0.0092,
+        0.0076,
+        0.0062,
+        0.0082
+       ],
+       [
+        0.0081,
+        0.0065,
+        0.0073,
+        0.0083,
+        0.0094,
+        0.0085,
+        0.0092,
+        0.0095,
+        0.0076,
+        0.0063,
+        0.0083
+       ],
+       [
+        0.0066,
+        0.006,
+        0.0065,
+        0.0069,
+        0.0077,
+        0.007,
+        0.0076,
+        0.0076,
+        0.0078,
+        0.0059,
+        0.0072
+       ],
+       [
+        0.0056,
+        0.005,
+        0.0054,
+        0.0058,
+        0.0065,
+        0.0059,
+        0.0062,
+        0.0063,
+        0.0059,
+        0.0066,
+        0.0065
+       ],
+       [
+        0.0074,
+        0.0063,
+        0.0068,
+        0.0076,
+        0.0085,
+        0.0078,
+        0.0082,
+        0.0083,
+        0.0072,
+        0.0065,
+        0.0087
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7427,
+      "mean_shared_share": 0.8565,
+      "n_eff": {
+       "jaccard": 1.305,
+       "spectral": 1.324,
+       "union": 2.008
+      },
+      "q_diff": {
+       "1": 0.000801,
+       "3": 0.007196,
+       "10": 0.077476
+      },
+      "q_team": {
+       "1": 0.000813,
+       "3": 0.007308,
+       "10": 0.078642
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 41,
+        "3": 14,
+        "10": 4
+       },
+       "q_diff": {
+        "1": 42,
+        "3": 14,
+        "10": 4
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 16,
+        "3": 5,
+        "10": 2
+       }
+      }
+     },
+     "footprint_files": {
+      "ranked-documents": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "integrity-check": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 222,
+       "src/expr.c": 165,
+       "src/vdbeaux.c": 158,
+       "src/pager.c": 144,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "tatoeba-create-index": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 165,
+       "src/vdbeaux.c": 155,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "usgs-geojson-json": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "storms-printf-report": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "geonames-rtree": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "decimal-ledger": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "percentile": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "fkey-cascade": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 164,
+       "src/vdbeaux.c": 158,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "gtfs-departure-join": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 163,
+       "src/vdbeaux.c": 153,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "ghcn-window-series": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 163,
+       "src/vdbeaux.c": 153,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      }
+     }
+    },
+    "with_plant_facets_12": {
+     "workload_count": 12,
+     "entries": {
+      "ranked-documents": {
+       "entry_names": [
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_close",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_compileoption_used",
+        "sqlite3_db_readonly",
+        "sqlite3_errmsg",
+        "sqlite3_extended_errcode",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_libversion",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_sourceid",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_stmt_readonly",
+        "sqlite3Fts5Init"
+       ],
+       "entries": 23,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "integrity-check": {
+       "entry_names": [
+        "sqlite3_backup",
+        "sqlite3_backup_finish",
+        "sqlite3_backup_init",
+        "sqlite3_backup_step",
+        "sqlite3_close",
+        "sqlite3_column_bytes",
+        "sqlite3_column_text",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_mprintf",
+        "sqlite3_open",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3Pragma",
+        "sqlite3BtreeIntegrityCheck"
+       ],
+       "entries": 18,
+       "unresolved": [
+        "sqlite3_backup",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "tatoeba-create-index": {
+       "entry_names": [
+        "sqlite3_backup",
+        "sqlite3_backup_finish",
+        "sqlite3_backup_init",
+        "sqlite3_backup_step",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_text",
+        "sqlite3_close",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_mprintf",
+        "sqlite3_open",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_total_changes64",
+        "sqlite3CreateIndex"
+       ],
+       "entries": 19,
+       "unresolved": [
+        "sqlite3_backup",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "usgs-geojson-json": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3RegisterJsonFunctions",
+        "sqlite3JsonVtabRegister"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "storms-printf-report": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "printfFunc",
+        "sqlite3_str_vappendf"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "geonames-rtree": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3RtreeInit"
+       ],
+       "entries": 24,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "decimal-ledger": {
+       "entry_names": [
+        "sqlite3_api_routines",
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_decimal_init",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_decimal_init"
+       ],
+       "entries": 26,
+       "unresolved": [
+        "sqlite3_api_routines",
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "percentile": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "percentStep",
+        "percentFinal",
+        "percentValue",
+        "percentInverse",
+        "percentCompute",
+        "percentSort"
+       ],
+       "entries": 37,
+       "unresolved": [
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "fkey-cascade": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_changes64",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_deserialize",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_int64",
+        "sqlite3_malloc64",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_serialize",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3_total_changes64",
+        "sqlite3FkCheck",
+        "sqlite3FkActions",
+        "sqlite3CodeRowTrigger"
+       ],
+       "entries": 31,
+       "unresolved": [
+        "sqlite3_int64",
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "gtfs-departure-join": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3WhereBegin",
+        "sqlite3CodeRhsOfIN"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "ghcn-window-series": {
+       "entry_names": [
+        "sqlite3_bind_double",
+        "sqlite3_bind_int64",
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_clear_bindings",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_count",
+        "sqlite3_column_double",
+        "sqlite3_column_int64",
+        "sqlite3_column_text",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_exec",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_reset",
+        "sqlite3_step",
+        "sqlite3_stmt",
+        "sqlite3WindowCodeStep",
+        "sqlite3WindowFunctions"
+       ],
+       "entries": 25,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "distinct-plant-facets": {
+       "entry_names": [
+        "sqlite3_bind_parameter_index",
+        "sqlite3_bind_text",
+        "sqlite3_busy_timeout",
+        "sqlite3_close",
+        "sqlite3_column_blob",
+        "sqlite3_column_bytes",
+        "sqlite3_column_int64",
+        "sqlite3_column_type",
+        "sqlite3_errmsg",
+        "sqlite3_finalize",
+        "sqlite3_free",
+        "sqlite3_mprintf",
+        "sqlite3_open_v2",
+        "sqlite3_prepare_v2",
+        "sqlite3_step",
+        "sqlite3_stmt"
+       ],
+       "entries": 15,
+       "unresolved": [
+        "sqlite3_stmt"
+       ],
+       "modules": [],
+       "banned": 0
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "ranked-documents",
+       "integrity-check",
+       "tatoeba-create-index",
+       "usgs-geojson-json",
+       "storms-printf-report",
+       "geonames-rtree",
+       "decimal-ledger",
+       "percentile",
+       "fkey-cascade",
+       "gtfs-departure-join",
+       "ghcn-window-series",
+       "distinct-plant-facets"
+      ],
+      "footprint_sizes": {
+       "ranked-documents": 3631,
+       "integrity-check": 4085,
+       "tatoeba-create-index": 4084,
+       "usgs-geojson-json": 3631,
+       "storms-printf-report": 3631,
+       "geonames-rtree": 3631,
+       "decimal-ledger": 3656,
+       "percentile": 3641,
+       "fkey-cascade": 4151,
+       "gtfs-departure-join": 4053,
+       "ghcn-window-series": 4053,
+       "distinct-plant-facets": 3631
+      },
+      "union_size": 4237,
+      "intersection_size": 3631,
+      "jaccard": [
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959,
+        1.0
+       ],
+       [
+        0.8889,
+        1.0,
+        0.9857,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8835,
+        0.8867,
+        0.9703,
+        0.9922,
+        0.9922,
+        0.8889
+       ],
+       [
+        0.8891,
+        0.9857,
+        1.0,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8837,
+        0.8869,
+        0.9729,
+        0.9924,
+        0.9924,
+        0.8891
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959,
+        1.0
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959,
+        1.0
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959,
+        1.0
+       ],
+       [
+        0.9932,
+        0.8835,
+        0.8837,
+        0.9932,
+        0.9932,
+        0.9932,
+        1.0,
+        0.9905,
+        0.8695,
+        0.8904,
+        0.8904,
+        0.9932
+       ],
+       [
+        0.9973,
+        0.8867,
+        0.8869,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9905,
+        1.0,
+        0.8726,
+        0.8937,
+        0.8937,
+        0.9973
+       ],
+       [
+        0.8747,
+        0.9703,
+        0.9729,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8695,
+        0.8726,
+        1.0,
+        0.9764,
+        0.9764,
+        0.8747
+       ],
+       [
+        0.8959,
+        0.9922,
+        0.9924,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8904,
+        0.8937,
+        0.9764,
+        1.0,
+        1.0,
+        0.8959
+       ],
+       [
+        0.8959,
+        0.9922,
+        0.9924,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8904,
+        0.8937,
+        0.9764,
+        1.0,
+        1.0,
+        0.8959
+       ],
+       [
+        1.0,
+        0.8889,
+        0.8891,
+        1.0,
+        1.0,
+        1.0,
+        0.9932,
+        0.9973,
+        0.8747,
+        0.8959,
+        0.8959,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.8889,
+        1.0,
+        0.9927,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.8889,
+        0.9929,
+        0.9922,
+        0.9922,
+        0.8889
+       ],
+       [
+        0.8891,
+        0.9929,
+        1.0,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.8891,
+        0.9944,
+        0.9924,
+        0.9924,
+        0.8891
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        1.0,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932,
+        0.9932
+       ],
+       [
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973,
+        1.0,
+        0.9973,
+        0.9973,
+        0.9973,
+        0.9973
+       ],
+       [
+        0.8747,
+        0.9771,
+        0.9783,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8747,
+        0.8747,
+        1.0,
+        0.9764,
+        0.9764,
+        0.8747
+       ],
+       [
+        0.8959,
+        1.0,
+        1.0,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        1.0,
+        1.0,
+        1.0,
+        0.8959
+       ],
+       [
+        0.8959,
+        1.0,
+        1.0,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        0.8959,
+        1.0,
+        1.0,
+        1.0,
+        0.8959
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0022
+       ],
+       [
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0025,
+        0.0022,
+        0.0022,
+        0.0022,
+        0.0025
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.9374,
+      "mean_shared_share": 0.9686,
+      "n_eff": {
+       "jaccard": 1.061,
+       "spectral": 1.061,
+       "union": 1.108
+      },
+      "q_diff": {
+       "1": 0.000254,
+       "3": 0.002283,
+       "10": 0.025124
+      },
+      "q_team": {
+       "1": 0.000255,
+       "3": 0.00229,
+       "10": 0.025194
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 74,
+        "3": 25,
+        "10": 7
+       },
+       "q_diff": {
+        "1": 74,
+        "3": 25,
+        "10": 7
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 29,
+        "3": 10,
+        "10": 3
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "ranked-documents",
+       "integrity-check",
+       "tatoeba-create-index",
+       "usgs-geojson-json",
+       "storms-printf-report",
+       "geonames-rtree",
+       "decimal-ledger",
+       "percentile",
+       "fkey-cascade",
+       "gtfs-departure-join",
+       "ghcn-window-series",
+       "distinct-plant-facets"
+      ],
+      "footprint_sizes": {
+       "ranked-documents": 1037,
+       "integrity-check": 1321,
+       "tatoeba-create-index": 1178,
+       "usgs-geojson-json": 1021,
+       "storms-printf-report": 916,
+       "geonames-rtree": 1002,
+       "decimal-ledger": 946,
+       "percentile": 944,
+       "fkey-cascade": 1154,
+       "gtfs-departure-join": 1363,
+       "ghcn-window-series": 1033,
+       "distinct-plant-facets": 887
+      },
+      "union_size": 2175,
+      "intersection_size": 875,
+      "jaccard": [
+       [
+        1.0,
+        0.5943,
+        0.6604,
+        0.7515,
+        0.8287,
+        0.7684,
+        0.8077,
+        0.8075,
+        0.6776,
+        0.5842,
+        0.7468,
+        0.85
+       ],
+       [
+        0.5943,
+        1.0,
+        0.7914,
+        0.6343,
+        0.6657,
+        0.6188,
+        0.6694,
+        0.6691,
+        0.7069,
+        0.6024,
+        0.6911,
+        0.6627
+       ],
+       [
+        0.6604,
+        0.7914,
+        1.0,
+        0.6902,
+        0.7378,
+        0.6847,
+        0.7424,
+        0.7436,
+        0.7287,
+        0.6113,
+        0.7206,
+        0.7456
+       ],
+       [
+        0.7515,
+        0.6343,
+        0.6902,
+        1.0,
+        0.8625,
+        0.7998,
+        0.8349,
+        0.8364,
+        0.7194,
+        0.6043,
+        0.7753,
+        0.8651
+       ],
+       [
+        0.8287,
+        0.6657,
+        0.7378,
+        0.8625,
+        1.0,
+        0.8767,
+        0.9376,
+        0.9415,
+        0.7723,
+        0.6491,
+        0.8509,
+        0.9683
+       ],
+       [
+        0.7684,
+        0.6188,
+        0.6847,
+        0.7998,
+        0.8767,
+        1.0,
+        0.8517,
+        0.8498,
+        0.7098,
+        0.6088,
+        0.7835,
+        0.8815
+       ],
+       [
+        0.8077,
+        0.6694,
+        0.7424,
+        0.8349,
+        0.9376,
+        0.8517,
+        1.0,
+        0.9464,
+        0.7766,
+        0.6341,
+        0.8273,
+        0.9376
+       ],
+       [
+        0.8075,
+        0.6691,
+        0.7436,
+        0.8364,
+        0.9415,
+        0.8498,
+        0.9464,
+        1.0,
+        0.778,
+        0.635,
+        0.8289,
+        0.9396
+       ],
+       [
+        0.6776,
+        0.7069,
+        0.7287,
+        0.7194,
+        0.7723,
+        0.7098,
+        0.7766,
+        0.778,
+        1.0,
+        0.7053,
+        0.7766,
+        0.7686
+       ],
+       [
+        0.5842,
+        0.6024,
+        0.6113,
+        0.6043,
+        0.6491,
+        0.6088,
+        0.6341,
+        0.635,
+        0.7053,
+        1.0,
+        0.7388,
+        0.6508
+       ],
+       [
+        0.7468,
+        0.6911,
+        0.7206,
+        0.7753,
+        0.8509,
+        0.7835,
+        0.8273,
+        0.8289,
+        0.7766,
+        0.7388,
+        1.0,
+        0.8587
+       ],
+       [
+        0.85,
+        0.6627,
+        0.7456,
+        0.8651,
+        0.9683,
+        0.8815,
+        0.9376,
+        0.9396,
+        0.7686,
+        0.6508,
+        0.8587,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.8476,
+        0.8496,
+        0.8515,
+        0.8534,
+        0.8544,
+        0.8544,
+        0.8534,
+        0.8534,
+        0.8534,
+        0.8534,
+        0.8525
+       ],
+       [
+        0.6654,
+        1.0,
+        0.8357,
+        0.6881,
+        0.6768,
+        0.6722,
+        0.6881,
+        0.6874,
+        0.7759,
+        0.7638,
+        0.7282,
+        0.6662
+       ],
+       [
+        0.7479,
+        0.9372,
+        1.0,
+        0.7623,
+        0.7547,
+        0.7521,
+        0.7683,
+        0.7683,
+        0.8345,
+        0.8183,
+        0.7861,
+        0.7487
+       ],
+       [
+        0.8648,
+        0.8903,
+        0.8795,
+        1.0,
+        0.8786,
+        0.8805,
+        0.8766,
+        0.8766,
+        0.8913,
+        0.8795,
+        0.8786,
+        0.8668
+       ],
+       [
+        0.9662,
+        0.976,
+        0.9705,
+        0.9793,
+        1.0,
+        0.9782,
+        0.9836,
+        0.9847,
+        0.9847,
+        0.9793,
+        0.9782,
+        0.9683
+       ],
+       [
+        0.8842,
+        0.8862,
+        0.8842,
+        0.8972,
+        0.8942,
+        1.0,
+        0.8942,
+        0.8922,
+        0.8932,
+        0.8932,
+        0.8922,
+        0.8832
+       ],
+       [
+        0.9366,
+        0.9609,
+        0.9567,
+        0.9461,
+        0.9524,
+        0.9471,
+        1.0,
+        0.9715,
+        0.9704,
+        0.9471,
+        0.9471,
+        0.9376
+       ],
+       [
+        0.9375,
+        0.9619,
+        0.9587,
+        0.9481,
+        0.9555,
+        0.947,
+        0.9735,
+        1.0,
+        0.9725,
+        0.9492,
+        0.9492,
+        0.9396
+       ],
+       [
+        0.7669,
+        0.8882,
+        0.8518,
+        0.7886,
+        0.7816,
+        0.7756,
+        0.7955,
+        0.7955,
+        1.0,
+        0.9021,
+        0.8284,
+        0.7686
+       ],
+       [
+        0.6493,
+        0.7403,
+        0.7073,
+        0.6588,
+        0.6581,
+        0.6566,
+        0.6574,
+        0.6574,
+        0.7638,
+        1.0,
+        0.7469,
+        0.6508
+       ],
+       [
+        0.8567,
+        0.9313,
+        0.8964,
+        0.8683,
+        0.8674,
+        0.8654,
+        0.8674,
+        0.8674,
+        0.9255,
+        0.9855,
+        1.0,
+        0.8587
+       ],
+       [
+        0.9966,
+        0.9921,
+        0.9944,
+        0.9977,
+        1.0,
+        0.9977,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0087,
+        0.0058,
+        0.0065,
+        0.0075,
+        0.0084,
+        0.0077,
+        0.0081,
+        0.0081,
+        0.0066,
+        0.0056,
+        0.0074,
+        0.0086
+       ],
+       [
+        0.0058,
+        0.0068,
+        0.0064,
+        0.0061,
+        0.0066,
+        0.006,
+        0.0065,
+        0.0065,
+        0.006,
+        0.005,
+        0.0063,
+        0.0067
+       ],
+       [
+        0.0065,
+        0.0064,
+        0.0076,
+        0.0067,
+        0.0074,
+        0.0067,
+        0.0073,
+        0.0073,
+        0.0065,
+        0.0054,
+        0.0068,
+        0.0076
+       ],
+       [
+        0.0075,
+        0.0061,
+        0.0067,
+        0.0088,
+        0.0086,
+        0.0079,
+        0.0083,
+        0.0083,
+        0.0069,
+        0.0058,
+        0.0076,
+        0.0088
+       ],
+       [
+        0.0084,
+        0.0066,
+        0.0074,
+        0.0086,
+        0.0098,
+        0.0088,
+        0.0093,
+        0.0094,
+        0.0077,
+        0.0065,
+        0.0085,
+        0.0098
+       ],
+       [
+        0.0077,
+        0.006,
+        0.0067,
+        0.0079,
+        0.0088,
+        0.009,
+        0.0085,
+        0.0085,
+        0.007,
+        0.0059,
+        0.0078,
+        0.0089
+       ],
+       [
+        0.0081,
+        0.0065,
+        0.0073,
+        0.0083,
+        0.0093,
+        0.0085,
+        0.0095,
+        0.0092,
+        0.0076,
+        0.0062,
+        0.0082,
+        0.0095
+       ],
+       [
+        0.0081,
+        0.0065,
+        0.0073,
+        0.0083,
+        0.0094,
+        0.0085,
+        0.0092,
+        0.0095,
+        0.0076,
+        0.0063,
+        0.0083,
+        0.0095
+       ],
+       [
+        0.0066,
+        0.006,
+        0.0065,
+        0.0069,
+        0.0077,
+        0.007,
+        0.0076,
+        0.0076,
+        0.0078,
+        0.0059,
+        0.0072,
+        0.0078
+       ],
+       [
+        0.0056,
+        0.005,
+        0.0054,
+        0.0058,
+        0.0065,
+        0.0059,
+        0.0062,
+        0.0063,
+        0.0059,
+        0.0066,
+        0.0065,
+        0.0066
+       ],
+       [
+        0.0074,
+        0.0063,
+        0.0068,
+        0.0076,
+        0.0085,
+        0.0078,
+        0.0082,
+        0.0083,
+        0.0072,
+        0.0065,
+        0.0087,
+        0.0087
+       ],
+       [
+        0.0086,
+        0.0067,
+        0.0076,
+        0.0088,
+        0.0098,
+        0.0089,
+        0.0095,
+        0.0095,
+        0.0078,
+        0.0066,
+        0.0087,
+        0.0101
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7572,
+      "mean_shared_share": 0.8662,
+      "n_eff": {
+       "jaccard": 1.286,
+       "spectral": 1.302,
+       "union": 2.039
+      },
+      "q_diff": {
+       "1": 0.000824,
+       "3": 0.007399,
+       "10": 0.079588
+      },
+      "q_team": {
+       "1": 0.000834,
+       "3": 0.007497,
+       "10": 0.080602
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 41,
+        "3": 14,
+        "10": 4
+       },
+       "q_diff": {
+        "1": 41,
+        "3": 14,
+        "10": 4
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 16,
+        "3": 5,
+        "10": 2
+       }
+      }
+     },
+     "footprint_files": {
+      "ranked-documents": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "integrity-check": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 222,
+       "src/expr.c": 165,
+       "src/vdbeaux.c": 158,
+       "src/pager.c": 144,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "tatoeba-create-index": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 165,
+       "src/vdbeaux.c": 155,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "usgs-geojson-json": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "storms-printf-report": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "geonames-rtree": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "decimal-ledger": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "percentile": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      },
+      "fkey-cascade": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 164,
+       "src/vdbeaux.c": 158,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "gtfs-departure-join": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 163,
+       "src/vdbeaux.c": 153,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "ghcn-window-series": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/expr.c": 163,
+       "src/vdbeaux.c": 153,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/json.c": 112
+      },
+      "distinct-plant-facets": {
+       "ext/fts5/fts5_index.c": 239,
+       "src/btree.c": 220,
+       "src/pager.c": 143,
+       "ext/fts3/fts3.c": 122,
+       "ext/fts3/fts3_write.c": 118,
+       "src/vdbeaux.c": 112,
+       "src/json.c": 112,
+       "ext/fts5/fts5_main.c": 111
+      }
+     }
+    }
+   },
+   "seconds": 14.5
+  },
+  "numpy": {
+   "task": "numpy",
+   "bench_task": "numpy-quantile",
+   "source": {
+    "url": "https://files.pythonhosted.org/packages/95/b0/c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e/numpy-2.5.4.tar.gz",
+    "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a",
+    "version": "NumPy 2.5.4 sdist"
+   },
+   "policy": {
+    "version": 3,
+    "task": "numpy-quantile",
+    "source_root": "/app/numpy",
+    "source_roots": [
+     "numpy"
+    ],
+    "allowed_extensions": [
+     ".py",
+     ".cpp",
+     ".c",
+     ".h",
+     ".hpp",
+     ".cc",
+     ".hh",
+     ".cxx",
+     ".hxx",
+     ".pyi",
+     ".pyx",
+     ".pxd",
+     ".pxi",
+     ".src",
+     ".inc",
+     ".in",
+     ".template",
+     ".s",
+     ".S",
+     ".f",
+     ".f90",
+     ".f95",
+     ".pyf"
+    ],
+    "protected_paths": [
+     "setup.py",
+     "meson.build",
+     "meson.options",
+     "**/tests/**",
+     "**/test/**",
+     "numpy/testing/**",
+     "test_*",
+     "*_test.*",
+     "*_tests.*",
+     "conftest.py"
+    ],
+    "local_test_paths": [
+     "**/tests/**",
+     "**/test/**",
+     "numpy/testing/**",
+     "test_*",
+     "*_test.*",
+     "*_tests.*",
+     "conftest.py"
+    ],
+    "operations": [
+     "modify",
+     "add",
+     "remove"
+    ],
+    "protected_paths_take_precedence": true,
+    "max_source_bytes": 67108864,
+    "max_source_files": 10000,
+    "local_test_edits": "Discouraged; excluded from submissions; host uses original tests"
+   },
+   "surface_files": 1007,
+   "surface_files_with_functions": 729,
+   "surface_functions": 24711,
+   "index": {
+    "files": 1007,
+    "by_extractor": {
+     "dibs": {
+      "callables": 14906,
+      "pass_through": 12018
+     },
+     "fallback-cython": {
+      "callables": 311,
+      "pass_through": 0
+     },
+     "fallback-c": {
+      "callables": 1629,
+      "pass_through": 800
+     },
+     "fallback-c-supplement": {
+      "callables": 7865,
+      "pass_through": 11
+     }
+    },
+    "dibs_error_nodes": 90007,
+    "files_without_units": 278,
+    "binding_count": 365,
+    "callables": 24711,
+    "pass_through": 12829
+   },
+   "graph": {
+    "callables": 24711,
+    "pass_through": 12829,
+    "direct_edges_between_callables": 795336,
+    "mean_out_degree": 32.186
+   },
+   "variants": {
+    "primary": {
+     "workload_count": 7,
+     "entries": {
+      "warm-batch": {
+       "entry_names": [
+        "quantile",
+        "asarray"
+       ],
+       "entries": 55,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "interp-equalize": {
+       "entry_names": [
+        "interp",
+        "reshape"
+       ],
+       "entries": 55,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "busday-calendar": {
+       "entry_names": [
+        "busday_count",
+        "busday_offset",
+        "is_busday"
+       ],
+       "entries": 22,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "random-dists": {
+       "entry_names": [
+        "Generator",
+        "PCG64",
+        "binomial",
+        "gamma",
+        "poisson",
+        "normal",
+        "sqrt",
+        "abs"
+       ],
+       "entries": 56,
+       "unresolved": [
+        "abs"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "loadtxt-csv": {
+       "entry_names": [
+        "loadtxt"
+       ],
+       "entries": 4,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "datetime-iso": {
+       "entry_names": [
+        "astype",
+        "subtract"
+       ],
+       "entries": 10,
+       "unresolved": [
+        "subtract"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "float-format": {
+       "entry_names": [
+        "astype"
+       ],
+       "entries": 10,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "warm-batch",
+       "interp-equalize",
+       "busday-calendar",
+       "random-dists",
+       "loadtxt-csv",
+       "datetime-iso",
+       "float-format"
+      ],
+      "footprint_sizes": {
+       "warm-batch": 13881,
+       "interp-equalize": 13842,
+       "busday-calendar": 13888,
+       "random-dists": 13885,
+       "loadtxt-csv": 13906,
+       "datetime-iso": 13842,
+       "float-format": 13842
+      },
+      "union_size": 14034,
+      "intersection_size": 13842,
+      "jaccard": [
+       [
+        1.0,
+        0.9972,
+        0.9939,
+        0.9941,
+        0.9926,
+        0.9972,
+        0.9972
+       ],
+       [
+        0.9972,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9939,
+        0.9967,
+        1.0,
+        0.9936,
+        0.9921,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9941,
+        0.9969,
+        0.9936,
+        1.0,
+        0.9923,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9926,
+        0.9954,
+        0.9921,
+        0.9923,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        0.9972,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9967,
+        0.9967,
+        1.0,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9969,
+        0.9969,
+        0.9969,
+        1.0,
+        0.9969,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.9961,
+      "mean_shared_share": 0.998,
+      "n_eff": {
+       "jaccard": 1.003,
+       "spectral": 1.003,
+       "union": 1.012
+      },
+      "q_diff": {
+       "1": 7.2e-05,
+       "3": 0.000648,
+       "10": 0.007175
+      },
+      "q_team": {
+       "1": 7.2e-05,
+       "3": 0.000648,
+       "10": 0.007177
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 139,
+        "3": 46,
+        "10": 14
+       },
+       "q_diff": {
+        "1": 139,
+        "3": 46,
+        "10": 14
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 54,
+        "3": 18,
+        "10": 5
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "warm-batch",
+       "interp-equalize",
+       "busday-calendar",
+       "random-dists",
+       "loadtxt-csv",
+       "datetime-iso",
+       "float-format"
+      ],
+      "footprint_sizes": {
+       "warm-batch": 9426,
+       "interp-equalize": 9816,
+       "busday-calendar": 8810,
+       "random-dists": 9600,
+       "loadtxt-csv": 7862,
+       "datetime-iso": 8632,
+       "float-format": 8632
+      },
+      "union_size": 11340,
+      "intersection_size": 6223,
+      "jaccard": [
+       [
+        1.0,
+        0.7976,
+        0.7366,
+        0.8611,
+        0.7223,
+        0.7214,
+        0.7214
+       ],
+       [
+        0.7976,
+        1.0,
+        0.7929,
+        0.7933,
+        0.7274,
+        0.8129,
+        0.8129
+       ],
+       [
+        0.7366,
+        0.7929,
+        1.0,
+        0.733,
+        0.6689,
+        0.8731,
+        0.8731
+       ],
+       [
+        0.8611,
+        0.7933,
+        0.733,
+        1.0,
+        0.773,
+        0.711,
+        0.711
+       ],
+       [
+        0.7223,
+        0.7274,
+        0.6689,
+        0.773,
+        1.0,
+        0.6772,
+        0.6772
+       ],
+       [
+        0.7214,
+        0.8129,
+        0.8731,
+        0.711,
+        0.6772,
+        1.0,
+        1.0
+       ],
+       [
+        0.7214,
+        0.8129,
+        0.8731,
+        0.711,
+        0.6772,
+        1.0,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.9058,
+        0.8206,
+        0.9339,
+        0.7691,
+        0.8029,
+        0.8029
+       ],
+       [
+        0.8698,
+        1.0,
+        0.8391,
+        0.875,
+        0.7584,
+        0.8427,
+        0.8427
+       ],
+       [
+        0.878,
+        0.935,
+        1.0,
+        0.8839,
+        0.7585,
+        0.9228,
+        0.9228
+       ],
+       [
+        0.917,
+        0.8947,
+        0.8111,
+        1.0,
+        0.793,
+        0.7892,
+        0.7892
+       ],
+       [
+        0.9222,
+        0.9468,
+        0.8499,
+        0.9683,
+        1.0,
+        0.8471,
+        0.8471
+       ],
+       [
+        0.8767,
+        0.9583,
+        0.9418,
+        0.8777,
+        0.7715,
+        1.0,
+        1.0
+       ],
+       [
+        0.8767,
+        0.9583,
+        0.9418,
+        0.8777,
+        0.7715,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.001,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0008,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0011,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0008,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ],
+       [
+        0.0008,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7713,
+      "mean_shared_share": 0.8712,
+      "n_eff": {
+       "jaccard": 1.244,
+       "spectral": 1.26,
+       "union": 1.264
+      },
+      "q_diff": {
+       "1": 9.7e-05,
+       "3": 0.000875,
+       "10": 0.009689
+      },
+      "q_team": {
+       "1": 9.9e-05,
+       "3": 0.000894,
+       "10": 0.009899
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 118,
+        "3": 39,
+        "10": 12
+       },
+       "q_diff": {
+        "1": 119,
+        "3": 40,
+        "10": 12
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 46,
+        "3": 15,
+        "10": 5
+       }
+      }
+     },
+     "footprint_files": {
+      "warm-batch": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "interp-equalize": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "busday-calendar": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "random-dists": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "loadtxt-csv": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "datetime-iso": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "float-format": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      }
+     }
+    },
+    "operations_list_15": {
+     "workload_count": 15,
+     "entries": {
+      "quantile": {
+       "entry_names": [
+        "quantile"
+       ],
+       "entries": 24,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "argsort-stable": {
+       "entry_names": [
+        "argsort"
+       ],
+       "entries": 16,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "argsort-datetime": {
+       "entry_names": [
+        "argsort"
+       ],
+       "entries": 16,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "lexsort": {
+       "entry_names": [
+        "lexsort"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "searchsorted-edges": {
+       "entry_names": [
+        "searchsorted"
+       ],
+       "entries": 7,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "searchsorted-unique": {
+       "entry_names": [
+        "searchsorted",
+        "unique"
+       ],
+       "entries": 43,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-values": {
+       "entry_names": [
+        "unique_values"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-inverse": {
+       "entry_names": [
+        "unique_inverse"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-axis0": {
+       "entry_names": [
+        "unique"
+       ],
+       "entries": 36,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "interp": {
+       "entry_names": [
+        "interp"
+       ],
+       "entries": 13,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "busday": {
+       "entry_names": [
+        "busday_count",
+        "busday_offset",
+        "is_busday"
+       ],
+       "entries": 22,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "random": {
+       "entry_names": [
+        "Generator",
+        "PCG64",
+        "binomial",
+        "gamma",
+        "poisson",
+        "normal"
+       ],
+       "entries": 51,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "loadtxt": {
+       "entry_names": [
+        "loadtxt"
+       ],
+       "entries": 4,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "datetime": {
+       "entry_names": [
+        "astype",
+        "subtract"
+       ],
+       "entries": 10,
+       "unresolved": [
+        "subtract"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "float-format": {
+       "entry_names": [
+        "astype"
+       ],
+       "entries": 10,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "quantile",
+       "argsort-stable",
+       "argsort-datetime",
+       "lexsort",
+       "searchsorted-edges",
+       "searchsorted-unique",
+       "unique-values",
+       "unique-inverse",
+       "unique-axis0",
+       "interp",
+       "busday",
+       "random",
+       "loadtxt",
+       "datetime",
+       "float-format"
+      ],
+      "footprint_sizes": {
+       "quantile": 13881,
+       "argsort-stable": 13842,
+       "argsort-datetime": 13842,
+       "lexsort": 13847,
+       "searchsorted-edges": 13842,
+       "searchsorted-unique": 13842,
+       "unique-values": 13846,
+       "unique-inverse": 13846,
+       "unique-axis0": 13842,
+       "interp": 13842,
+       "busday": 13888,
+       "random": 13885,
+       "loadtxt": 13906,
+       "datetime": 13842,
+       "float-format": 13842
+      },
+      "union_size": 14047,
+      "intersection_size": 13842,
+      "jaccard": [
+       [
+        1.0,
+        0.9972,
+        0.9972,
+        0.9968,
+        0.9972,
+        0.9972,
+        0.9969,
+        0.9969,
+        0.9972,
+        0.9972,
+        0.9939,
+        0.9941,
+        0.9926,
+        0.9972,
+        0.9972
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9968,
+        0.9996,
+        0.9996,
+        1.0,
+        0.9996,
+        0.9996,
+        0.9994,
+        0.9994,
+        0.9996,
+        0.9996,
+        0.9963,
+        0.9965,
+        0.995,
+        0.9996,
+        0.9996
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9969,
+        0.9997,
+        0.9997,
+        0.9994,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9994,
+        0.9997,
+        0.9997,
+        0.9964,
+        0.9966,
+        0.9951,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9969,
+        0.9997,
+        0.9997,
+        0.9994,
+        0.9997,
+        0.9997,
+        0.9994,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9964,
+        0.9966,
+        0.9951,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9939,
+        0.9967,
+        0.9967,
+        0.9963,
+        0.9967,
+        0.9967,
+        0.9964,
+        0.9964,
+        0.9967,
+        0.9967,
+        1.0,
+        0.9936,
+        0.9921,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9941,
+        0.9969,
+        0.9969,
+        0.9965,
+        0.9969,
+        0.9969,
+        0.9966,
+        0.9966,
+        0.9969,
+        0.9969,
+        0.9936,
+        1.0,
+        0.9923,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9926,
+        0.9954,
+        0.9954,
+        0.995,
+        0.9954,
+        0.9954,
+        0.9951,
+        0.9951,
+        0.9954,
+        0.9954,
+        0.9921,
+        0.9923,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9996,
+        0.9996,
+        0.9996,
+        1.0,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        1.0,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        1.0,
+        0.9969,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.998,
+      "mean_shared_share": 0.999,
+      "n_eff": {
+       "jaccard": 1.002,
+       "spectral": 1.002,
+       "union": 1.014
+      },
+      "q_diff": {
+       "1": 7.2e-05,
+       "3": 0.000649,
+       "10": 0.007189
+      },
+      "q_team": {
+       "1": 7.2e-05,
+       "3": 0.000649,
+       "10": 0.00719
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 139,
+        "3": 46,
+        "10": 14
+       },
+       "q_diff": {
+        "1": 139,
+        "3": 46,
+        "10": 14
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 54,
+        "3": 18,
+        "10": 5
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "quantile",
+       "argsort-stable",
+       "argsort-datetime",
+       "lexsort",
+       "searchsorted-edges",
+       "searchsorted-unique",
+       "unique-values",
+       "unique-inverse",
+       "unique-axis0",
+       "interp",
+       "busday",
+       "random",
+       "loadtxt",
+       "datetime",
+       "float-format"
+      ],
+      "footprint_sizes": {
+       "quantile": 8660,
+       "argsort-stable": 10443,
+       "argsort-datetime": 10443,
+       "lexsort": 8058,
+       "searchsorted-edges": 10645,
+       "searchsorted-unique": 10836,
+       "unique-values": 5447,
+       "unique-inverse": 7082,
+       "unique-axis0": 8461,
+       "interp": 8882,
+       "busday": 8810,
+       "random": 9559,
+       "loadtxt": 7862,
+       "datetime": 8632,
+       "float-format": 8632
+      },
+      "union_size": 11893,
+      "intersection_size": 4448,
+      "jaccard": [
+       [
+        1.0,
+        0.8095,
+        0.8095,
+        0.7744,
+        0.7781,
+        0.7876,
+        0.5621,
+        0.7284,
+        0.838,
+        0.7659,
+        0.7101,
+        0.8457,
+        0.846,
+        0.7257,
+        0.7257
+       ],
+       [
+        0.8095,
+        1.0,
+        1.0,
+        0.7561,
+        0.9211,
+        0.9236,
+        0.493,
+        0.646,
+        0.776,
+        0.7695,
+        0.7501,
+        0.8555,
+        0.7238,
+        0.7473,
+        0.7473
+       ],
+       [
+        0.8095,
+        1.0,
+        1.0,
+        0.7561,
+        0.9211,
+        0.9236,
+        0.493,
+        0.646,
+        0.776,
+        0.7695,
+        0.7501,
+        0.8555,
+        0.7238,
+        0.7473,
+        0.7473
+       ],
+       [
+        0.7744,
+        0.7561,
+        0.7561,
+        1.0,
+        0.7406,
+        0.7334,
+        0.5559,
+        0.7313,
+        0.8221,
+        0.8785,
+        0.7574,
+        0.7738,
+        0.7541,
+        0.7517,
+        0.7517
+       ],
+       [
+        0.7781,
+        0.9211,
+        0.9211,
+        0.7406,
+        1.0,
+        0.9617,
+        0.4951,
+        0.647,
+        0.7448,
+        0.7351,
+        0.7258,
+        0.8374,
+        0.7019,
+        0.7074,
+        0.7074
+       ],
+       [
+        0.7876,
+        0.9236,
+        0.9236,
+        0.7334,
+        0.9617,
+        1.0,
+        0.5002,
+        0.6508,
+        0.7808,
+        0.7391,
+        0.7262,
+        0.846,
+        0.6977,
+        0.7104,
+        0.7104
+       ],
+       [
+        0.5621,
+        0.493,
+        0.493,
+        0.5559,
+        0.4951,
+        0.5002,
+        1.0,
+        0.7676,
+        0.5972,
+        0.5292,
+        0.56,
+        0.5445,
+        0.5926,
+        0.5652,
+        0.5652
+       ],
+       [
+        0.7284,
+        0.646,
+        0.646,
+        0.7313,
+        0.647,
+        0.6508,
+        0.7676,
+        1.0,
+        0.7351,
+        0.6898,
+        0.6108,
+        0.7119,
+        0.7639,
+        0.6193,
+        0.6193
+       ],
+       [
+        0.838,
+        0.776,
+        0.776,
+        0.8221,
+        0.7448,
+        0.7808,
+        0.5972,
+        0.7351,
+        1.0,
+        0.8242,
+        0.75,
+        0.7769,
+        0.7729,
+        0.7865,
+        0.7865
+       ],
+       [
+        0.7659,
+        0.7695,
+        0.7695,
+        0.8785,
+        0.7351,
+        0.7391,
+        0.5292,
+        0.6898,
+        0.8242,
+        1.0,
+        0.8146,
+        0.773,
+        0.7431,
+        0.8189,
+        0.8189
+       ],
+       [
+        0.7101,
+        0.7501,
+        0.7501,
+        0.7574,
+        0.7258,
+        0.7262,
+        0.56,
+        0.6108,
+        0.75,
+        0.8146,
+        1.0,
+        0.7305,
+        0.6689,
+        0.8731,
+        0.8731
+       ],
+       [
+        0.8457,
+        0.8555,
+        0.8555,
+        0.7738,
+        0.8374,
+        0.846,
+        0.5445,
+        0.7119,
+        0.7769,
+        0.773,
+        0.7305,
+        1.0,
+        0.7758,
+        0.7118,
+        0.7118
+       ],
+       [
+        0.846,
+        0.7238,
+        0.7238,
+        0.7541,
+        0.7019,
+        0.6977,
+        0.5926,
+        0.7639,
+        0.7729,
+        0.7431,
+        0.6689,
+        0.7758,
+        1.0,
+        0.6772,
+        0.6772
+       ],
+       [
+        0.7257,
+        0.7473,
+        0.7473,
+        0.7517,
+        0.7074,
+        0.7104,
+        0.5652,
+        0.6193,
+        0.7865,
+        0.8189,
+        0.8731,
+        0.7118,
+        0.6772,
+        1.0,
+        1.0
+       ],
+       [
+        0.7257,
+        0.7473,
+        0.7473,
+        0.7517,
+        0.7074,
+        0.7104,
+        0.5652,
+        0.6193,
+        0.7865,
+        0.8189,
+        0.8731,
+        0.7118,
+        0.6772,
+        1.0,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        0.9868,
+        0.9868,
+        0.8425,
+        0.9755,
+        0.9919,
+        0.5861,
+        0.7661,
+        0.9014,
+        0.8785,
+        0.8376,
+        0.964,
+        0.8744,
+        0.8397,
+        0.8397
+       ],
+       [
+        0.8183,
+        1.0,
+        1.0,
+        0.7628,
+        0.9682,
+        0.9784,
+        0.5024,
+        0.6586,
+        0.791,
+        0.8047,
+        0.7902,
+        0.8831,
+        0.736,
+        0.7812,
+        0.7812
+       ],
+       [
+        0.8183,
+        1.0,
+        1.0,
+        0.7628,
+        0.9682,
+        0.9784,
+        0.5024,
+        0.6586,
+        0.791,
+        0.8047,
+        0.7902,
+        0.8831,
+        0.736,
+        0.7812,
+        0.7812
+       ],
+       [
+        0.9054,
+        0.9886,
+        0.9886,
+        1.0,
+        0.9876,
+        0.9921,
+        0.5988,
+        0.7936,
+        0.9249,
+        0.9831,
+        0.9022,
+        0.9537,
+        0.8493,
+        0.8888,
+        0.8888
+       ],
+       [
+        0.7936,
+        0.9498,
+        0.9498,
+        0.7476,
+        1.0,
+        0.9893,
+        0.5006,
+        0.6542,
+        0.7662,
+        0.7772,
+        0.7686,
+        0.865,
+        0.7171,
+        0.7503,
+        0.7503
+       ],
+       [
+        0.7927,
+        0.9429,
+        0.9429,
+        0.7377,
+        0.9719,
+        1.0,
+        0.501,
+        0.6519,
+        0.7808,
+        0.7733,
+        0.7627,
+        0.8626,
+        0.7091,
+        0.7462,
+        0.7462
+       ],
+       [
+        0.9319,
+        0.9633,
+        0.9633,
+        0.8858,
+        0.9783,
+        0.9967,
+        1.0,
+        0.9989,
+        0.9547,
+        0.9104,
+        0.9396,
+        0.9712,
+        0.9091,
+        0.9334,
+        0.9334
+       ],
+       [
+        0.9367,
+        0.9712,
+        0.9712,
+        0.903,
+        0.9833,
+        0.9975,
+        0.7683,
+        1.0,
+        0.9298,
+        0.9202,
+        0.8509,
+        0.9771,
+        0.9139,
+        0.8486,
+        0.8486
+       ],
+       [
+        0.9226,
+        0.9762,
+        0.9762,
+        0.8809,
+        0.964,
+        1.0,
+        0.6146,
+        0.7783,
+        1.0,
+        0.9261,
+        0.8748,
+        0.9312,
+        0.841,
+        0.8894,
+        0.8894
+       ],
+       [
+        0.8566,
+        0.9462,
+        0.9462,
+        0.8919,
+        0.9314,
+        0.9435,
+        0.5583,
+        0.7337,
+        0.8822,
+        1.0,
+        0.8942,
+        0.9052,
+        0.8036,
+        0.8878,
+        0.8878
+       ],
+       [
+        0.8234,
+        0.9367,
+        0.9367,
+        0.8252,
+        0.9287,
+        0.9381,
+        0.5809,
+        0.684,
+        0.8402,
+        0.9015,
+        1.0,
+        0.8801,
+        0.7585,
+        0.9228,
+        0.9228
+       ],
+       [
+        0.8733,
+        0.9647,
+        0.9647,
+        0.804,
+        0.9633,
+        0.9778,
+        0.5534,
+        0.7239,
+        0.8242,
+        0.8411,
+        0.8112,
+        1.0,
+        0.7962,
+        0.7913,
+        0.7913
+       ],
+       [
+        0.9631,
+        0.9776,
+        0.9776,
+        0.8705,
+        0.9709,
+        0.9774,
+        0.6299,
+        0.8232,
+        0.9051,
+        0.9079,
+        0.8499,
+        0.9681,
+        1.0,
+        0.8471,
+        0.8471
+       ],
+       [
+        0.8424,
+        0.9451,
+        0.9451,
+        0.8297,
+        0.9253,
+        0.9367,
+        0.589,
+        0.6962,
+        0.8718,
+        0.9135,
+        0.9418,
+        0.8763,
+        0.7715,
+        1.0,
+        1.0
+       ],
+       [
+        0.8424,
+        0.9451,
+        0.9451,
+        0.8297,
+        0.9253,
+        0.9367,
+        0.589,
+        0.6962,
+        0.8718,
+        0.9135,
+        0.9418,
+        0.8763,
+        0.7715,
+        1.0,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0011,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0017,
+        0.0013,
+        0.001,
+        0.0009,
+        0.001,
+        0.0009,
+        0.001,
+        0.001,
+        0.001
+       ],
+       [
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0013,
+        0.0013,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001,
+        0.0011,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0011,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0009,
+        0.001,
+        0.001
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7394,
+      "mean_shared_share": 0.8581,
+      "n_eff": {
+       "jaccard": 1.321,
+       "spectral": 1.337,
+       "union": 1.347
+      },
+      "q_diff": {
+       "1": 9.8e-05,
+       "3": 0.000881,
+       "10": 0.009752
+      },
+      "q_team": {
+       "1": 9.9e-05,
+       "3": 0.000892,
+       "10": 0.009876
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 118,
+        "3": 39,
+        "10": 12
+       },
+       "q_diff": {
+        "1": 119,
+        "3": 40,
+        "10": 12
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 46,
+        "3": 15,
+        "10": 5
+       }
+      }
+     },
+     "footprint_files": {
+      "quantile": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "argsort-stable": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "argsort-datetime": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "lexsort": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "searchsorted-edges": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "searchsorted-unique": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "unique-values": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "unique-inverse": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "unique-axis0": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "interp": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "busday": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "random": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "loadtxt": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "datetime": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      },
+      "float-format": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      }
+     }
+    }
+   },
+   "seconds": 31.4
+  }
+ }
+}
