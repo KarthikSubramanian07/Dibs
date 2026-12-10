@@ -117,9 +117,22 @@ interface MechanismProps {
   me?: string | null;
   /** The word beside that agent's name. */
   meLabel?: string;
+  /**
+   * A block held still: drawn as `holder`'s, with `by`'s refusal on it,
+   * whatever the live map does meanwhile. Presentation mode pins the
+   * function a refusal named for as long as that refusal is on screen, and
+   * says so in its own text when the live map has moved on.
+   */
+  pin?: Pin | null;
 }
 
-export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = true, me = null, meLabel = 'you' }: MechanismProps) {
+export interface Pin {
+  entity: string;
+  holder: string;
+  by: string;
+}
+
+export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = true, me = null, meLabel = 'you', pin = null }: MechanismProps) {
   const files = rows(state);
   const refused = new Map<string, string>();
   for (const denial of state.denials) {
@@ -153,9 +166,18 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
             </p>
             <ul className="mech__row">
               {file.entities.map((entity) => {
-                const claim = state.holders[entity.id];
-                const wanted = refused.get(entity.id);
-                const classes = ['mech__fn', claim ? 'is-held' : '', wanted ? 'is-refused' : '', atGate.has(entity.id) ? 'is-gate' : '', landed.has(entity.id) ? 'is-landed' : '', me && claim?.agent === me ? 'is-mine' : '']
+                const pinned = pin?.entity === entity.id ? pin : null;
+                const claim = pinned ? { agent: pinned.holder } : state.holders[entity.id];
+                const wanted = pinned ? pinned.by : refused.get(entity.id);
+                const classes = [
+                  'mech__fn',
+                  claim ? 'is-held' : '',
+                  wanted ? 'is-refused' : '',
+                  !pinned && atGate.has(entity.id) ? 'is-gate' : '',
+                  !pinned && landed.has(entity.id) ? 'is-landed' : '',
+                  me && claim?.agent === me ? 'is-mine' : '',
+                  pinned ? 'is-pinned' : '',
+                ]
                   .filter(Boolean)
                   .join(' ');
                 return (

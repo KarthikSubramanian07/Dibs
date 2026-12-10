@@ -69,6 +69,38 @@ test('a presenter joins, is refused by the holder, calls dibs, lands through the
   await page.context().close();
 });
 
+test('the refused function stays held on the map, by the agent the card names, for as long as the refusal is on screen', async ({ browser }) => {
+  const page = await presenter(browser);
+  await page.goto('/map?present=1');
+  await expect(page.locator('.mech__agents')).toContainText('house-');
+  await next(page, 0);
+  const refused = await next(page, 1);
+  const [, entity, holder] = /(\S+) is held by (\S+?)[,.]/.exec(refused) ?? [];
+  expect(entity && holder).toBeTruthy();
+  // Longer than a house bot ever holds a function before it lands, so the live claim has ended by the last look.
+  const pinned = page.locator('.mech__fn.is-pinned');
+  for (let look = 0; look < 30; look += 1) {
+    await expect(pinned).toHaveCount(1);
+    await expect(pinned.locator('.mech__name')).toHaveText(entity as string);
+    await expect(pinned.locator('.mech__holder')).toHaveText(holder as string);
+    await expect(pinned.locator('.mech__refusal')).toBeVisible();
+    await expect(page.locator('.guide__result')).toContainText(`${entity} is held by ${holder}`);
+    await page.waitForTimeout(500);
+  }
+  // The next step lets the block go back to the live map.
+  await next(page, 2);
+  await expect(pinned).toHaveCount(0);
+  await page.context().close();
+});
+
+test('the whole sequence finishes at phone width', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const result = await runSequence(page);
+  expect(result.landed).toContain('Landed.');
+  await context.close();
+});
+
 test('two presenters at once both finish, under their own names', async ({ browser }) => {
   const [one, two] = await Promise.all([presenter(browser), presenter(browser)]);
   if (!one || !two) throw new Error('no pages');

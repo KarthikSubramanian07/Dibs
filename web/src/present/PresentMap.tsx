@@ -24,10 +24,11 @@ import { useClock } from '../playback/useClock';
 import { type Live, useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import type { Receipt } from '../protocol/types';
-import type { ViewState } from '../state/reducer';
+import { type ViewState, initialState } from '../state/reducer';
+import { mapSnapshot } from '../protocol/decode';
 import { useVerifier } from '../verify/useVerifier';
 import type { VerifierState } from '../verify/verifier';
-import { Mechanism } from '../views/landing/Mechanism';
+import { Mechanism, type Pin } from '../views/landing/Mechanism';
 import {
   type Env,
   type Grant,
@@ -166,6 +167,10 @@ function useLiveSequence(state: ViewState | null): Sequence {
     const env: Env = {
       call,
       state: () => stateRef.current,
+      snapshot: async () => {
+        const reply = await call('GET', '/v1/map', undefined, undefined, 4000);
+        return reply.status === 200 ? initialState(mapSnapshot(reply.data)) : null;
+      },
       now: () => Date.now(),
       note: (text) => update({ note: text }),
       wait: (ms) =>
@@ -312,6 +317,8 @@ interface ResultProps {
   pubkey: string | null;
   verifier: VerifierState;
   recorded: boolean;
+  /** The live map, to say when it has moved on from what a pinned block shows. */
+  live: ViewState | null;
 }
 
 function verdictOf(receipt: Receipt, pubkey: string | null, verifier: VerifierState): TicketCheck {
@@ -320,7 +327,7 @@ function verdictOf(receipt: Receipt, pubkey: string | null, verifier: VerifierSt
 }
 
 /** What the newest step did, in large type. */
-function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) {
+function Result({ sequence, colorOf, pubkey, verifier, recorded, live }: ResultProps) {
   const { steps, results } = sequence;
   const active = steps.findIndex((step) => step.status === 'running' || step.status === 'failed');
   const last = steps.reduce((found, step, index) => (step.status === 'done' ? index : found), -1);
@@ -377,13 +384,19 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
   }
   if (k === 1 && results.refusal) {
     const { refusal } = results;
+    const moved = live !== null && live.holders[refusal.entity]?.agent !== refusal.holder;
     return (
       <div className="guide__card guide__card--refused">
         <p className="guide__big">Refused.</p>
         <p className="guide__text">
           <code>{nameOf(refusal.entity)}</code> is held by <b>{refusal.holder}</b>
-          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. The overlap shows before anyone writes code, and no one waits.
+          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. The overlap shows before anyone writes code.
         </p>
+        {moved && (
+          <p className="guide__aside">
+            The map holds <code>{nameOf(refusal.entity)}</code> as it was at the refusal. {refusal.holder} has let go of it since.
+          </p>
+        )}
       </div>
     );
   }
@@ -491,6 +504,20 @@ function SandboxNote() {
   );
 }
 
+/**
+ * While the refusal is the newest thing on screen, the function it named is
+ * pinned on the map as held by the agent it named, so the map and the card
+ * agree for as long as the presenter talks about them.
+ */
+function usePin(sequence: Sequence): Pin | null {
+  const { refusal, seat } = sequence.results;
+  const showing = refusal !== undefined && sequence.steps[2]?.status === 'todo';
+  const entity = showing ? refusal.entity : null;
+  const holder = showing ? refusal.holder : null;
+  const by = seat?.agent ?? sequence.me ?? '';
+  return useMemo(() => (entity && holder ? { entity, holder, by } : null), [entity, holder, by]);
+}
+
 /** Agent colours by name, with the agent the sequence acts as in the accent. */
 function colorFrom(state: ViewState, me: string | null) {
   return (agent: string) => (agent === me ? YOU : (state.agents[agent]?.color ?? 0));
@@ -498,6 +525,7 @@ function colorFrom(state: ViewState, me: string | null) {
 
 function LivePresent({ live }: { live: Live & { state: ViewState } }) {
   const sequence = useLiveSequence(live.state);
+  const pin = usePin(sequence);
   const verifier = useVerifier();
   useAdvance(sequence.next);
   // Redraw a few times a second, so a refusal fades and a landing flashes on time between events.
@@ -512,9 +540,9 @@ function LivePresent({ live }: { live: Live & { state: ViewState } }) {
       <h1 className="sr-only">The map, live, in presentation mode</h1>
       <div className="present__map">
         <SandboxNote />
-        <Mechanism state={live.state} now={now} effectMs={EFFECT_REAL_MS * 1.5} side={false} me={sequence.me} />
+        <Mechanism state={live.state} now={now} effectMs={EFFECT_REAL_MS * 1.5} side={false} me={sequence.me} pin={pin} />
       </div>
-      <Guide sequence={sequence} colorOf={colorFrom(live.state, sequence.me)} pubkey={live.pubkey} verifier={verifier} recorded={false} />
+      <Guide sequence={sequence} colorOf={colorFrom(live.state, sequence.me)} pubkey={live.pubkey} verifier={verifier} recorded={false} live={live.state} />
     </div>
   );
 }
@@ -526,6 +554,7 @@ function RecordedPresent({ run }: { run: LoadedRun }) {
   const { now, effectMs } = effectClock(timeline, clock.timeMs, 1);
   const script = useMemo(() => recordedScript(timeline), [timeline]);
   const sequence = useRecordedSequence(script, clock.seek);
+  const pin = usePin(sequence);
   const verifier = useVerifier();
   useAdvance(sequence.next);
   return (
@@ -537,9 +566,9 @@ function RecordedPresent({ run }: { run: LoadedRun }) {
       </p>
       <div className="present__map">
         <SandboxNote />
-        <Mechanism state={state} now={now} effectMs={effectMs} side={false} me={sequence.me} meLabel="following" />
+        <Mechanism state={state} now={now} effectMs={effectMs} side={false} me={sequence.me} meLabel="following" pin={pin} />
       </div>
-      <Guide sequence={sequence} colorOf={colorFrom(timeline.final, sequence.me)} pubkey={meta.pubkey ?? null} verifier={verifier} recorded />
+      <Guide sequence={sequence} colorOf={colorFrom(timeline.final, sequence.me)} pubkey={meta.pubkey ?? null} verifier={verifier} recorded live={state} />
     </div>
   );
 }
@@ -548,7 +577,8 @@ export function PresentMap() {
   const coordinator = useCoordinatorPresent();
   const live = useLive(coordinator === true);
   const [gaveUp, setGaveUp] = useState(false);
-  const waiting = coordinator === true && (!live.state || live.status === 'lost');
+  // A stream that never opens leaves the map as it was when the page loaded, so it counts as down too.
+  const waiting = coordinator === true && (!live.state || live.status === 'lost' || live.status === 'connecting');
   useEffect(() => {
     if (!waiting || gaveUp) return;
     const timer = window.setTimeout(() => setGaveUp(true), LIVE_PATIENCE_MS);

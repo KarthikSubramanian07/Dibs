@@ -180,6 +180,11 @@
   pointer-events: none;
 }
 
+/* Pinned by presentation mode: the tag stays for as long as the refusal is on screen. */
+.mech__fn.is-pinned .mech__refusal {
+  animation: none;
+}
+
 @keyframes mech-refusal {
   0% {
     opacity: 0;
