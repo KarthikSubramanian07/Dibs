@@ -20,7 +20,7 @@
 
 pub mod verifier;
 
-use serde_json::Value;
+use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(typescript_custom_section)]
@@ -79,9 +79,9 @@ export interface LedgerReport {
 /// The report goes through JSON text and `JSON.parse`. Every integer in a
 /// report is at most 2^53 - 1 (the receipt format refuses larger ones), so
 /// the numbers arrive exact.
-fn to_js(report: Result<Value, serde_json::Error>) -> Result<JsValue, JsError> {
-    let json = report.map_err(|error| JsError::new(&error.to_string()))?;
-    js_sys::JSON::parse(&json.to_string())
+fn to_js(report: &impl Serialize) -> Result<JsValue, JsError> {
+    let json = serde_json::to_string(report).map_err(|error| JsError::new(&error.to_string()))?;
+    js_sys::JSON::parse(&json)
         .map_err(|_| JsError::new("the verifier produced a report that is not JSON"))
 }
 
@@ -94,7 +94,7 @@ fn to_js(report: Result<Value, serde_json::Error>) -> Result<JsValue, JsError> {
 pub fn verify_receipt(receipt_json: &str, public_key_b64: &str) -> Result<JsValue, JsError> {
     let verdict =
         verifier::verify_receipt(receipt_json, public_key_b64).map_err(|e| JsError::new(&e))?;
-    to_js(serde_json::to_value(verdict))
+    to_js(&verdict)
 }
 
 /// Verify a ledger: every receipt on its own, and the chain between them.
@@ -105,7 +105,7 @@ pub fn verify_receipt(receipt_json: &str, public_key_b64: &str) -> Result<JsValu
 #[wasm_bindgen(unchecked_return_type = "LedgerReport")]
 pub fn verify_ledger(ledger: &str, public_key_b64: &str) -> Result<JsValue, JsError> {
     let report = verifier::verify_ledger(ledger, public_key_b64).map_err(|e| JsError::new(&e))?;
-    to_js(serde_json::to_value(report))
+    to_js(&report)
 }
 
 /// The canonical form of a receipt without `hash` and `sig`: the exact text
