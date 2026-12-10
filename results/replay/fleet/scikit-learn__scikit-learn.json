@@ -57,6 +57,7 @@
   "commits": 34265,
   "corpus_mb": 21,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 53,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/src.git --out /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/corpus --name scikit-learn --rev 1d147ff04c2c377f38452573b2c4d2d4fbabe325 --workers 4",
@@ -1220,12 +1221,12 @@
      "error": 0,
      "time": {
       "calls": 1478,
-      "max_ms": 945.944,
-      "mean_ms": 14.653,
-      "median_ms": 3.76,
-      "p90_ms": 20.644,
-      "p99_ms": 252.001,
-      "total_s": 21.657
+      "max_ms": 929.054,
+      "mean_ms": 15.614,
+      "median_ms": 4.542,
+      "p90_ms": 22.666,
+      "p99_ms": 270.927,
+      "total_s": 23.077
      },
      "timeout": 0,
      "vs_git": {
@@ -1249,12 +1250,12 @@
      "error": 0,
      "time": {
       "calls": 1478,
-      "max_ms": 58.691,
-      "mean_ms": 2.022,
-      "median_ms": 1.456,
-      "p90_ms": 2.882,
-      "p99_ms": 10.321,
-      "total_s": 2.989
+      "max_ms": 41.51,
+      "mean_ms": 2.862,
+      "median_ms": 2.333,
+      "p90_ms": 4.138,
+      "p99_ms": 12.246,
+      "total_s": 4.23
      },
      "timeout": 0,
      "vs_git": {
@@ -1278,12 +1279,12 @@
      "error": 0,
      "time": {
       "calls": 461,
-      "max_ms": 3119.756,
-      "mean_ms": 178.833,
-      "median_ms": 70.848,
-      "p90_ms": 369.378,
-      "p99_ms": 1836.814,
-      "total_s": 82.442
+      "max_ms": 3228.12,
+      "mean_ms": 231.295,
+      "median_ms": 108.212,
+      "p90_ms": 533.03,
+      "p99_ms": 1862.633,
+      "total_s": 106.627
      },
      "timeout": 0,
      "vs_git": {
@@ -1307,12 +1308,12 @@
      "error": 0,
      "time": {
       "calls": 461,
-      "max_ms": 4107.877,
-      "mean_ms": 106.118,
-      "median_ms": 23.995,
-      "p90_ms": 132.687,
-      "p99_ms": 1390.769,
-      "total_s": 48.92
+      "max_ms": 4610.149,
+      "mean_ms": 124.99,
+      "median_ms": 28.53,
+      "p90_ms": 161.005,
+      "p99_ms": 1601.467,
+      "total_s": 57.621
      },
      "timeout": 0,
      "vs_git": {
@@ -1535,15 +1536,73 @@
    "wall_seconds": 52.796,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/src.git --name scikit-learn --out /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/result/engines.json --checkpoint /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/scikit-learn__scikit-learn/corpus/merges.jsonl",
+    "records": 2968,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/src.git --out /home/runner/work/_temp/fleet/scikit-learn__scikit-learn/corpus --name scikit-learn --rev 1d147ff04c2c377f38452573b2c4d2d4fbabe325 --workers 4",
+     "corpus_bytes": 21166151,
+     "corpus_sha256": "0b40717f979b908a007c02395279c967aa02da5ba0eb0da725cf4dd9bf6c5d1d",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 2704,
+      "git_conflicted": 264,
+      "lossy_paths": 0,
+      "mainline": 1325,
+      "merge_tree_failed": 0,
+      "merges_total": 2968,
+      "multi_base": 39,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 2968,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 2704,
+       "git_conflicted": 264,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 821
+     },
+     "extracted_at": "2026-12-10T11:13:58Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "1d147ff04c2c377f38452573b2c4d2d4fbabe325",
+     "repo": "scikit-learn"
+    }
+   },
+   "date": "2026-12-10T11:14:02Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "1d147ff04c2c377f38452573b2c4d2d4fbabe325",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 65.056,
+   "workers": 4
+  },
   "repo": "scikit-learn",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2968,
-   "records_with_both": 821,
-   "sampled": 821,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

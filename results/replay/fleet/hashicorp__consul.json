@@ -57,6 +57,7 @@
   "commits": 22077,
   "corpus_mb": 70,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 27,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/hashicorp__consul/src.git --out /home/runner/work/_temp/fleet/hashicorp__consul/corpus --name consul --rev f0d9b47d7afd4352f4a891ced1c6625fabac3f18 --workers 4",
@@ -1191,12 +1192,12 @@
      "error": 0,
      "time": {
       "calls": 1279,
-      "max_ms": 186.68,
-      "mean_ms": 18.432,
-      "median_ms": 6.447,
-      "p90_ms": 57.465,
-      "p99_ms": 128.053,
-      "total_s": 23.574
+      "max_ms": 322.502,
+      "mean_ms": 28.641,
+      "median_ms": 9.893,
+      "p90_ms": 90.754,
+      "p99_ms": 197.841,
+      "total_s": 36.632
      },
      "timeout": 0,
      "vs_git": {
@@ -1220,12 +1221,12 @@
      "error": 0,
      "time": {
       "calls": 1279,
-      "max_ms": 15.457,
-      "mean_ms": 2.085,
-      "median_ms": 1.761,
-      "p90_ms": 3.4,
-      "p99_ms": 5.434,
-      "total_s": 2.667
+      "max_ms": 22.906,
+      "mean_ms": 3.447,
+      "median_ms": 2.902,
+      "p90_ms": 5.729,
+      "p99_ms": 9.689,
+      "total_s": 4.409
      },
      "timeout": 0,
      "vs_git": {
@@ -1249,12 +1250,12 @@
      "error": 0,
      "time": {
       "calls": 216,
-      "max_ms": 10865.407,
-      "mean_ms": 139.612,
-      "median_ms": 13.683,
-      "p90_ms": 257.171,
-      "p99_ms": 1153.003,
-      "total_s": 30.156
+      "max_ms": 11597.179,
+      "mean_ms": 214.995,
+      "median_ms": 21.689,
+      "p90_ms": 540.46,
+      "p99_ms": 2229.447,
+      "total_s": 46.439
      },
      "timeout": 0,
      "vs_git": {
@@ -1278,12 +1279,12 @@
      "error": 0,
      "time": {
       "calls": 216,
-      "max_ms": 670.807,
-      "mean_ms": 54.459,
-      "median_ms": 17.398,
-      "p90_ms": 134.557,
-      "p99_ms": 465.42,
-      "total_s": 11.763
+      "max_ms": 1119.744,
+      "mean_ms": 86.544,
+      "median_ms": 24.441,
+      "p90_ms": 216.656,
+      "p99_ms": 716.958,
+      "total_s": 18.693
      },
      "timeout": 0,
      "vs_git": {
@@ -1506,15 +1507,73 @@
    "wall_seconds": 26.556,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/hashicorp__consul/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/hashicorp__consul/src.git --name consul --out /home/runner/work/_temp/fleet/hashicorp__consul/result/engines.json --checkpoint /home/runner/work/_temp/fleet/hashicorp__consul/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/hashicorp__consul/corpus/merges.jsonl",
+    "records": 2828,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/hashicorp__consul/src.git --out /home/runner/work/_temp/fleet/hashicorp__consul/corpus --name consul --rev f0d9b47d7afd4352f4a891ced1c6625fabac3f18 --workers 4",
+     "corpus_bytes": 72728579,
+     "corpus_sha256": "b3a094802c363f45ff2e75e7dd883e49f71f1ad19c7597b1d25679f1e5e40ba0",
+     "counts": {
+      "clean_hand_edited": 1,
+      "git_clean": 2737,
+      "git_conflicted": 91,
+      "lossy_paths": 0,
+      "mainline": 2585,
+      "merge_tree_failed": 0,
+      "merges_total": 2828,
+      "multi_base": 3,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 2828,
+      "with_attributes": {
+       "clean_hand_edited": 1,
+       "differ": 0,
+       "git_clean": 2737,
+       "git_conflicted": 91,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 524
+     },
+     "extracted_at": "2026-12-10T11:14:13Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "f0d9b47d7afd4352f4a891ced1c6625fabac3f18",
+     "repo": "consul"
+    }
+   },
+   "date": "2026-12-10T11:14:14Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "f0d9b47d7afd4352f4a891ced1c6625fabac3f18",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 39.327,
+   "workers": 4
+  },
   "repo": "consul",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2828,
-   "records_with_both": 524,
-   "sampled": 524,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

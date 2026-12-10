@@ -57,6 +57,7 @@
   "commits": 21843,
   "corpus_mb": 19,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 8,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/facebook__react/src.git --out /home/runner/work/_temp/fleet/facebook__react/corpus --name react --rev ec57b8ff4b6e9ae7f2de1f71968648c99b252130 --workers 4",
@@ -985,12 +986,12 @@
      "error": 0,
      "time": {
       "calls": 575,
-      "max_ms": 126.472,
-      "mean_ms": 11.232,
-      "median_ms": 5.115,
-      "p90_ms": 26.604,
-      "p99_ms": 89.41,
-      "total_s": 6.458
+      "max_ms": 87.649,
+      "mean_ms": 7.554,
+      "median_ms": 3.399,
+      "p90_ms": 17.12,
+      "p99_ms": 62.636,
+      "total_s": 4.344
      },
      "timeout": 0,
      "vs_git": {
@@ -1014,12 +1015,12 @@
      "error": 0,
      "time": {
       "calls": 575,
-      "max_ms": 11.253,
-      "mean_ms": 2.601,
-      "median_ms": 2.37,
-      "p90_ms": 3.553,
-      "p99_ms": 5.665,
-      "total_s": 1.496
+      "max_ms": 7.119,
+      "mean_ms": 1.681,
+      "median_ms": 1.477,
+      "p90_ms": 2.349,
+      "p99_ms": 4.345,
+      "total_s": 0.966
      },
      "timeout": 0,
      "vs_git": {
@@ -1043,12 +1044,12 @@
      "error": 0,
      "time": {
       "calls": 76,
-      "max_ms": 720.703,
-      "mean_ms": 126.78,
-      "median_ms": 73.046,
-      "p90_ms": 332.24,
-      "p99_ms": 471.605,
-      "total_s": 9.635
+      "max_ms": 403.008,
+      "mean_ms": 76.516,
+      "median_ms": 46.028,
+      "p90_ms": 205.224,
+      "p99_ms": 273.541,
+      "total_s": 5.815
      },
      "timeout": 0,
      "vs_git": {
@@ -1072,12 +1073,12 @@
      "error": 0,
      "time": {
       "calls": 76,
-      "max_ms": 519.834,
-      "mean_ms": 75.191,
-      "median_ms": 37.451,
-      "p90_ms": 157.669,
-      "p99_ms": 473.642,
-      "total_s": 5.714
+      "max_ms": 336.201,
+      "mean_ms": 48.925,
+      "median_ms": 21.473,
+      "p90_ms": 103.242,
+      "p99_ms": 300.606,
+      "total_s": 3.718
      },
      "timeout": 0,
      "vs_git": {
@@ -1300,15 +1301,73 @@
    "wall_seconds": 8.219,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/facebook__react/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/facebook__react/src.git --name react --out /home/runner/work/_temp/fleet/facebook__react/result/engines.json --checkpoint /home/runner/work/_temp/fleet/facebook__react/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/facebook__react/corpus/merges.jsonl",
+    "records": 2605,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/facebook__react/src.git --out /home/runner/work/_temp/fleet/facebook__react/corpus --name react --rev ec57b8ff4b6e9ae7f2de1f71968648c99b252130 --workers 4",
+     "corpus_bytes": 19914164,
+     "corpus_sha256": "6af57a71fcfbcc50824a5392a01f80f6ffe7e00d4fd09f5695fe2708a0f63856",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 2572,
+      "git_conflicted": 33,
+      "lossy_paths": 0,
+      "mainline": 2403,
+      "merge_tree_failed": 0,
+      "merges_total": 2605,
+      "multi_base": 0,
+      "no_base": 3,
+      "octopus_skipped": 0,
+      "records": 2605,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 2572,
+       "git_conflicted": 33,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 365
+     },
+     "extracted_at": "2026-12-10T11:14:14Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "ec57b8ff4b6e9ae7f2de1f71968648c99b252130",
+     "repo": "react"
+    }
+   },
+   "date": "2026-12-10T11:14:20Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "ec57b8ff4b6e9ae7f2de1f71968648c99b252130",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 5.302,
+   "workers": 4
+  },
   "repo": "react",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2605,
-   "records_with_both": 365,
-   "sampled": 365,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

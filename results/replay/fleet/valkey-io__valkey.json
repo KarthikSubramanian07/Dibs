@@ -57,6 +57,7 @@
   "commits": 14522,
   "corpus_mb": 8,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 49,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/valkey-io__valkey/src.git --out /home/runner/work/_temp/fleet/valkey-io__valkey/corpus --name valkey --rev e0f56bca209b86899bb434ba7bdc18821fd050eb --workers 4",
@@ -759,7 +760,7 @@
      "clean": {
       "dibs": 691,
       "git": 698,
-      "mergiraf": 49,
+      "mergiraf": 48,
       "weave": 40
      },
      "clean_ws_equal": {
@@ -861,12 +862,12 @@
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 15,
-       "clean_differs": 3,
+       "clean": 14,
+       "clean_differs": 2,
        "clean_equal": 10,
        "clean_no_result": 0,
        "clean_ws_equal": 12,
-       "conflict": 77,
+       "conflict": 78,
        "error": 0,
        "timeout": 0
       },
@@ -1047,7 +1048,7 @@
     "merges": 527,
     "resolved_git_conflicted": {
      "dibs": 6,
-     "mergiraf": 6,
+     "mergiraf": 5,
      "weave": 1
     },
     "resolved_git_conflicted_ws_equal": {
@@ -1068,12 +1069,12 @@
      "error": 0,
      "time": {
       "calls": 853,
-      "max_ms": 417.068,
-      "mean_ms": 53.691,
-      "median_ms": 43.942,
-      "p90_ms": 101.748,
-      "p99_ms": 263.554,
-      "total_s": 45.798
+      "max_ms": 447.077,
+      "mean_ms": 78.577,
+      "median_ms": 63.064,
+      "p90_ms": 152.641,
+      "p99_ms": 357.605,
+      "total_s": 67.026
      },
      "timeout": 0,
      "vs_git": {
@@ -1097,12 +1098,12 @@
      "error": 0,
      "time": {
       "calls": 853,
-      "max_ms": 20.553,
-      "mean_ms": 3.235,
-      "median_ms": 2.791,
-      "p90_ms": 4.913,
-      "p99_ms": 8.027,
-      "total_s": 2.759
+      "max_ms": 21.322,
+      "mean_ms": 4.672,
+      "median_ms": 4.045,
+      "p90_ms": 7.687,
+      "p99_ms": 11.167,
+      "total_s": 3.985
      },
      "timeout": 0,
      "vs_git": {
@@ -1117,27 +1118,27 @@
     },
     "mergiraf": {
      "calls": 133,
-     "clean": 56,
-     "clean_differs": 3,
+     "clean": 55,
+     "clean_differs": 2,
      "clean_equal": 51,
-     "clean_with_result": 56,
+     "clean_with_result": 55,
      "clean_ws_equal": 53,
-     "conflict": 77,
+     "conflict": 78,
      "error": 0,
      "time": {
       "calls": 133,
-      "max_ms": 7427.656,
-      "mean_ms": 553.593,
-      "median_ms": 62.674,
-      "p90_ms": 1422.847,
-      "p99_ms": 5731.603,
-      "total_s": 73.628
+      "max_ms": 10820.214,
+      "mean_ms": 958.04,
+      "median_ms": 112.502,
+      "p90_ms": 2651.217,
+      "p99_ms": 10186.611,
+      "total_s": 127.419
      },
      "timeout": 0,
      "vs_git": {
       "git_clean_this_conflict": 0,
-      "git_conflict_this_clean": 15,
-      "git_conflict_this_clean_differs": 3,
+      "git_conflict_this_clean": 14,
+      "git_conflict_this_clean_differs": 2,
       "git_conflict_this_clean_equal": 10,
       "git_conflict_this_clean_ws_equal": 12,
       "git_equal_this_clean_not_equal": 0,
@@ -1155,12 +1156,12 @@
      "error": 0,
      "time": {
       "calls": 133,
-      "max_ms": 1111.27,
-      "mean_ms": 188.098,
-      "median_ms": 144.005,
-      "p90_ms": 451.425,
-      "p99_ms": 883.128,
-      "total_s": 25.017
+      "max_ms": 1736.908,
+      "mean_ms": 296.588,
+      "median_ms": 202.119,
+      "p90_ms": 703.624,
+      "p99_ms": 1714.408,
+      "total_s": 39.446
      },
      "timeout": 0,
      "vs_git": {
@@ -1383,15 +1384,73 @@
    "wall_seconds": 49.193,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/valkey-io__valkey/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/valkey-io__valkey/src.git --name valkey --out /home/runner/work/_temp/fleet/valkey-io__valkey/result/engines.json --checkpoint /home/runner/work/_temp/fleet/valkey-io__valkey/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/valkey-io__valkey/corpus/merges.jsonl",
+    "records": 1435,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/valkey-io__valkey/src.git --out /home/runner/work/_temp/fleet/valkey-io__valkey/corpus --name valkey --rev e0f56bca209b86899bb434ba7bdc18821fd050eb --workers 4",
+     "corpus_bytes": 8324079,
+     "corpus_sha256": "ab6214a6409854bec81ddfed4c2a6379867ca274c9886166d067956079278244",
+     "counts": {
+      "clean_hand_edited": 1,
+      "git_clean": 1376,
+      "git_conflicted": 59,
+      "lossy_paths": 0,
+      "mainline": 1049,
+      "merge_tree_failed": 0,
+      "merges_total": 1435,
+      "multi_base": 2,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 1435,
+      "with_attributes": {
+       "clean_hand_edited": 1,
+       "differ": 0,
+       "git_clean": 1376,
+       "git_conflicted": 59,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 527
+     },
+     "extracted_at": "2026-12-10T11:16:04Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+     "repo": "valkey"
+    }
+   },
+   "date": "2026-12-10T11:16:09Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 77.558,
+   "workers": 4
+  },
   "repo": "valkey",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1435,
-   "records_with_both": 527,
-   "sampled": 527,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

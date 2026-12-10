@@ -57,6 +57,7 @@
   "commits": 28675,
   "corpus_mb": 44,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 162,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/numba__numba/src.git --out /home/runner/work/_temp/fleet/numba__numba/corpus --name numba --rev 65b2329cce6c96fbeb3c762a1640a42051f6fb76 --workers 4",
@@ -1532,12 +1533,12 @@
      "error": 0,
      "time": {
       "calls": 4609,
-      "max_ms": 246.695,
-      "mean_ms": 25.627,
-      "median_ms": 15.011,
-      "p90_ms": 61.255,
-      "p99_ms": 161.821,
-      "total_s": 118.115
+      "max_ms": 192.01,
+      "mean_ms": 24.999,
+      "median_ms": 15.039,
+      "p90_ms": 60.506,
+      "p99_ms": 149.568,
+      "total_s": 115.219
      },
      "timeout": 0,
      "vs_git": {
@@ -1561,12 +1562,12 @@
      "error": 0,
      "time": {
       "calls": 4609,
-      "max_ms": 9.439,
-      "mean_ms": 2.283,
-      "median_ms": 2.027,
-      "p90_ms": 3.539,
-      "p99_ms": 5.54,
-      "total_s": 10.523
+      "max_ms": 9.187,
+      "mean_ms": 2.014,
+      "median_ms": 1.733,
+      "p90_ms": 3.241,
+      "p99_ms": 5.025,
+      "total_s": 9.283
      },
      "timeout": 0,
      "vs_git": {
@@ -1590,12 +1591,12 @@
      "error": 0,
      "time": {
       "calls": 1078,
-      "max_ms": 4132.362,
-      "mean_ms": 248.382,
-      "median_ms": 126.813,
-      "p90_ms": 605.831,
-      "p99_ms": 2085.424,
-      "total_s": 267.756
+      "max_ms": 3593.422,
+      "mean_ms": 234.036,
+      "median_ms": 124.135,
+      "p90_ms": 567.98,
+      "p99_ms": 1899.05,
+      "total_s": 252.291
      },
      "timeout": 0,
      "vs_git": {
@@ -1619,12 +1620,12 @@
      "error": 0,
      "time": {
       "calls": 1078,
-      "max_ms": 1337.641,
-      "mean_ms": 114.421,
-      "median_ms": 58.363,
-      "p90_ms": 290.0,
-      "p99_ms": 738.651,
-      "total_s": 123.346
+      "max_ms": 1395.679,
+      "mean_ms": 110.826,
+      "median_ms": 56.892,
+      "p90_ms": 279.437,
+      "p99_ms": 695.736,
+      "total_s": 119.47
      },
      "timeout": 0,
      "vs_git": {
@@ -1847,15 +1848,73 @@
    "wall_seconds": 162.073,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/numba__numba/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/numba__numba/src.git --name numba --out /home/runner/work/_temp/fleet/numba__numba/result/engines.json --checkpoint /home/runner/work/_temp/fleet/numba__numba/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/numba__numba/corpus/merges.jsonl",
+    "records": 5601,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/numba__numba/src.git --out /home/runner/work/_temp/fleet/numba__numba/corpus --name numba --rev 65b2329cce6c96fbeb3c762a1640a42051f6fb76 --workers 4",
+     "corpus_bytes": 46092598,
+     "corpus_sha256": "c57a6e97daa42466fe3080004f2658c13d2b08a04731c7e4f1f1370159342972",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 4989,
+      "git_conflicted": 612,
+      "lossy_paths": 0,
+      "mainline": 3958,
+      "merge_tree_failed": 0,
+      "merges_total": 5604,
+      "multi_base": 46,
+      "no_base": 3,
+      "octopus_skipped": 3,
+      "records": 5601,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 4989,
+       "git_conflicted": 612,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1905
+     },
+     "extracted_at": "2026-12-10T11:09:09Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "65b2329cce6c96fbeb3c762a1640a42051f6fb76",
+     "repo": "numba"
+    }
+   },
+   "date": "2026-12-10T11:09:09Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "65b2329cce6c96fbeb3c762a1640a42051f6fb76",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 155.388,
+   "workers": 4
+  },
   "repo": "numba",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 5601,
-   "records_with_both": 1905,
-   "sampled": 1905,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

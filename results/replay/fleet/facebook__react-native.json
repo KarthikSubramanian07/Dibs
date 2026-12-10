@@ -57,6 +57,7 @@
   "commits": 42938,
   "corpus_mb": 7,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 4,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/facebook__react-native/src.git --out /home/runner/work/_temp/fleet/facebook__react-native/corpus --name react-native --rev 94234a4e9439ea6ebc0e16159bb229573e9c168c --workers 4",
@@ -951,12 +952,12 @@
      "error": 0,
      "time": {
       "calls": 133,
-      "max_ms": 63.306,
-      "mean_ms": 3.217,
-      "median_ms": 0.391,
-      "p90_ms": 6.294,
-      "p99_ms": 62.37,
-      "total_s": 0.428
+      "max_ms": 51.28,
+      "mean_ms": 2.681,
+      "median_ms": 0.346,
+      "p90_ms": 5.714,
+      "p99_ms": 49.843,
+      "total_s": 0.357
      },
      "timeout": 0,
      "vs_git": {
@@ -980,12 +981,12 @@
      "error": 0,
      "time": {
       "calls": 133,
-      "max_ms": 6.324,
-      "mean_ms": 1.922,
-      "median_ms": 1.638,
-      "p90_ms": 3.129,
-      "p99_ms": 6.16,
-      "total_s": 0.256
+      "max_ms": 3.863,
+      "mean_ms": 1.327,
+      "median_ms": 1.171,
+      "p90_ms": 2.012,
+      "p99_ms": 3.61,
+      "total_s": 0.177
      },
      "timeout": 0,
      "vs_git": {
@@ -1009,12 +1010,12 @@
      "error": 0,
      "time": {
       "calls": 59,
-      "max_ms": 708.682,
-      "mean_ms": 82.214,
-      "median_ms": 29.405,
-      "p90_ms": 172.499,
-      "p99_ms": 574.279,
-      "total_s": 4.851
+      "max_ms": 491.28,
+      "mean_ms": 66.874,
+      "median_ms": 23.645,
+      "p90_ms": 140.736,
+      "p99_ms": 417.219,
+      "total_s": 3.946
      },
      "timeout": 0,
      "vs_git": {
@@ -1038,12 +1039,12 @@
      "error": 0,
      "time": {
       "calls": 59,
-      "max_ms": 63.134,
-      "mean_ms": 10.052,
-      "median_ms": 6.033,
-      "p90_ms": 18.015,
-      "p99_ms": 42.136,
-      "total_s": 0.593
+      "max_ms": 48.134,
+      "mean_ms": 8.344,
+      "median_ms": 5.045,
+      "p90_ms": 17.782,
+      "p99_ms": 37.264,
+      "total_s": 0.492
      },
      "timeout": 0,
      "vs_git": {
@@ -1266,15 +1267,73 @@
    "wall_seconds": 4.475,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/facebook__react-native/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/facebook__react-native/src.git --name react-native --out /home/runner/work/_temp/fleet/facebook__react-native/result/engines.json --checkpoint /home/runner/work/_temp/fleet/facebook__react-native/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/facebook__react-native/corpus/merges.jsonl",
+    "records": 625,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/facebook__react-native/src.git --out /home/runner/work/_temp/fleet/facebook__react-native/corpus --name react-native --rev 94234a4e9439ea6ebc0e16159bb229573e9c168c --workers 4",
+     "corpus_bytes": 7070896,
+     "corpus_sha256": "0e51844f259e5be0e85988101bb958c3eeeb15ed3a3f86ed34e7e76666bdad7c",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 615,
+      "git_conflicted": 10,
+      "lossy_paths": 0,
+      "mainline": 562,
+      "merge_tree_failed": 0,
+      "merges_total": 625,
+      "multi_base": 0,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 625,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 615,
+       "git_conflicted": 10,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 72
+     },
+     "extracted_at": "2026-12-10T11:18:48Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "94234a4e9439ea6ebc0e16159bb229573e9c168c",
+     "repo": "react-native"
+    }
+   },
+   "date": "2026-12-10T11:18:56Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "94234a4e9439ea6ebc0e16159bb229573e9c168c",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 3.657,
+   "workers": 4
+  },
   "repo": "react-native",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 625,
-   "records_with_both": 72,
-   "sampled": 72,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

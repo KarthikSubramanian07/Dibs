@@ -57,6 +57,7 @@
   "commits": 9908,
   "corpus_mb": 2,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 9,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/dask__dask/src.git --out /home/runner/work/_temp/fleet/dask__dask/corpus --name dask --rev f27a45c2856e7e19c746f12ef20376382af8e660 --workers 4",
@@ -959,12 +960,12 @@
      "error": 0,
      "time": {
       "calls": 281,
-      "max_ms": 87.58,
-      "mean_ms": 27.431,
-      "median_ms": 24.543,
-      "p90_ms": 54.846,
-      "p99_ms": 81.254,
-      "total_s": 7.708
+      "max_ms": 154.816,
+      "mean_ms": 46.357,
+      "median_ms": 39.983,
+      "p90_ms": 94.579,
+      "p99_ms": 141.039,
+      "total_s": 13.026
      },
      "timeout": 0,
      "vs_git": {
@@ -988,12 +989,12 @@
      "error": 0,
      "time": {
       "calls": 281,
-      "max_ms": 8.626,
-      "mean_ms": 3.102,
-      "median_ms": 3.003,
-      "p90_ms": 4.091,
-      "p99_ms": 7.509,
-      "total_s": 0.872
+      "max_ms": 10.459,
+      "mean_ms": 3.282,
+      "median_ms": 3.037,
+      "p90_ms": 4.665,
+      "p99_ms": 7.964,
+      "total_s": 0.922
      },
      "timeout": 0,
      "vs_git": {
@@ -1017,12 +1018,12 @@
      "error": 0,
      "time": {
       "calls": 48,
-      "max_ms": 1087.304,
-      "mean_ms": 302.894,
-      "median_ms": 268.071,
-      "p90_ms": 641.284,
-      "p99_ms": 1087.304,
-      "total_s": 14.539
+      "max_ms": 1377.547,
+      "mean_ms": 386.063,
+      "median_ms": 362.485,
+      "p90_ms": 808.254,
+      "p99_ms": 1377.547,
+      "total_s": 18.531
      },
      "timeout": 0,
      "vs_git": {
@@ -1046,12 +1047,12 @@
      "error": 0,
      "time": {
       "calls": 48,
-      "max_ms": 320.309,
-      "mean_ms": 98.721,
-      "median_ms": 78.889,
-      "p90_ms": 276.884,
-      "p99_ms": 320.309,
-      "total_s": 4.739
+      "max_ms": 533.626,
+      "mean_ms": 160.621,
+      "median_ms": 141.96,
+      "p90_ms": 396.862,
+      "p99_ms": 533.626,
+      "total_s": 7.71
      },
      "timeout": 0,
      "vs_git": {
@@ -1274,15 +1275,73 @@
    "wall_seconds": 9.158,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/dask__dask/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/dask__dask/src.git --name dask --out /home/runner/work/_temp/fleet/dask__dask/result/engines.json --checkpoint /home/runner/work/_temp/fleet/dask__dask/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/dask__dask/corpus/merges.jsonl",
+    "records": 767,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/dask__dask/src.git --out /home/runner/work/_temp/fleet/dask__dask/corpus --name dask --rev f27a45c2856e7e19c746f12ef20376382af8e660 --workers 4",
+     "corpus_bytes": 1696337,
+     "corpus_sha256": "96129b0d2bc3eebceff18ef19a73bdf9287825facf20d7fb20b007e5a9324e90",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 745,
+      "git_conflicted": 22,
+      "lossy_paths": 0,
+      "mainline": 694,
+      "merge_tree_failed": 0,
+      "merges_total": 767,
+      "multi_base": 0,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 767,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 745,
+       "git_conflicted": 22,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 168
+     },
+     "extracted_at": "2026-12-10T11:18:03Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "f27a45c2856e7e19c746f12ef20376382af8e660",
+     "repo": "dask"
+    }
+   },
+   "date": "2026-12-10T11:18:12Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "f27a45c2856e7e19c746f12ef20376382af8e660",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 13.601,
+   "workers": 4
+  },
   "repo": "dask",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 767,
-   "records_with_both": 168,
-   "sampled": 168,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

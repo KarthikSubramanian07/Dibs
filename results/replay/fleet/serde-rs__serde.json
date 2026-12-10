@@ -57,6 +57,7 @@
   "commits": 4390,
   "corpus_mb": 2,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 20,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/serde-rs__serde/src.git --out /home/runner/work/_temp/fleet/serde-rs__serde/corpus --name serde --rev 0233d417233589e5429d6235cacdb93d738d543a --workers 4",
@@ -948,12 +949,12 @@
      "error": 0,
      "time": {
       "calls": 294,
-      "max_ms": 101.021,
-      "mean_ms": 23.286,
-      "median_ms": 18.279,
-      "p90_ms": 55.412,
-      "p99_ms": 92.512,
-      "total_s": 6.846
+      "max_ms": 143.679,
+      "mean_ms": 21.573,
+      "median_ms": 15.303,
+      "p90_ms": 55.504,
+      "p99_ms": 85.666,
+      "total_s": 6.343
      },
      "timeout": 0,
      "vs_git": {
@@ -977,12 +978,12 @@
      "error": 0,
      "time": {
       "calls": 294,
-      "max_ms": 8.664,
-      "mean_ms": 3.028,
-      "median_ms": 2.76,
-      "p90_ms": 4.09,
-      "p99_ms": 7.487,
-      "total_s": 0.89
+      "max_ms": 8.956,
+      "mean_ms": 2.256,
+      "median_ms": 1.881,
+      "p90_ms": 3.496,
+      "p99_ms": 7.126,
+      "total_s": 0.663
      },
      "timeout": 0,
      "vs_git": {
@@ -1006,12 +1007,12 @@
      "error": 0,
      "time": {
       "calls": 88,
-      "max_ms": 2429.189,
-      "mean_ms": 564.748,
-      "median_ms": 438.509,
-      "p90_ms": 1439.371,
-      "p99_ms": 1817.293,
-      "total_s": 49.698
+      "max_ms": 1916.817,
+      "mean_ms": 386.936,
+      "median_ms": 270.95,
+      "p90_ms": 976.139,
+      "p99_ms": 1488.036,
+      "total_s": 34.05
      },
      "timeout": 0,
      "vs_git": {
@@ -1035,12 +1036,12 @@
      "error": 0,
      "time": {
       "calls": 88,
-      "max_ms": 624.032,
-      "mean_ms": 98.945,
-      "median_ms": 51.097,
-      "p90_ms": 229.419,
-      "p99_ms": 591.62,
-      "total_s": 8.707
+      "max_ms": 633.599,
+      "mean_ms": 81.797,
+      "median_ms": 38.97,
+      "p90_ms": 170.44,
+      "p99_ms": 586.929,
+      "total_s": 7.198
      },
      "timeout": 0,
      "vs_git": {
@@ -1263,15 +1264,73 @@
    "wall_seconds": 20.014,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/serde-rs__serde/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/serde-rs__serde/src.git --name serde --out /home/runner/work/_temp/fleet/serde-rs__serde/result/engines.json --checkpoint /home/runner/work/_temp/fleet/serde-rs__serde/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/serde-rs__serde/corpus/merges.jsonl",
+    "records": 827,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/serde-rs__serde/src.git --out /home/runner/work/_temp/fleet/serde-rs__serde/corpus --name serde --rev 0233d417233589e5429d6235cacdb93d738d543a --workers 4",
+     "corpus_bytes": 1671038,
+     "corpus_sha256": "2170bb69e4bd53cb231151625aaea93546deacbf6f217de6f6d26359645d675b",
+     "counts": {
+      "clean_hand_edited": 10,
+      "git_clean": 790,
+      "git_conflicted": 37,
+      "lossy_paths": 0,
+      "mainline": 755,
+      "merge_tree_failed": 0,
+      "merges_total": 827,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 827,
+      "with_attributes": {
+       "clean_hand_edited": 10,
+       "differ": 0,
+       "git_clean": 790,
+       "git_conflicted": 37,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 145
+     },
+     "extracted_at": "2026-12-10T11:17:45Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "0233d417233589e5429d6235cacdb93d738d543a",
+     "repo": "serde"
+    }
+   },
+   "date": "2026-12-10T11:17:54Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "0233d417233589e5429d6235cacdb93d738d543a",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 14.469,
+   "workers": 4
+  },
   "repo": "serde",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 827,
-   "records_with_both": 145,
-   "sampled": 145,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 8659,
   "corpus_mb": 4,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 62,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/Leaflet__Leaflet/src.git --out /home/runner/work/_temp/fleet/Leaflet__Leaflet/corpus --name Leaflet --rev d2ca577a1fa011f80f552416a9a1cd4ae514f3a7 --workers 4",
@@ -872,12 +873,12 @@
      "error": 0,
      "time": {
       "calls": 413,
-      "max_ms": 312.903,
-      "mean_ms": 24.699,
-      "median_ms": 4.196,
-      "p90_ms": 106.507,
-      "p99_ms": 206.855,
-      "total_s": 10.201
+      "max_ms": 274.555,
+      "mean_ms": 15.868,
+      "median_ms": 2.633,
+      "p90_ms": 69.368,
+      "p99_ms": 129.229,
+      "total_s": 6.553
      },
      "timeout": 0,
      "vs_git": {
@@ -901,12 +902,12 @@
      "error": 0,
      "time": {
       "calls": 413,
-      "max_ms": 24.518,
-      "mean_ms": 3.738,
-      "median_ms": 2.866,
-      "p90_ms": 6.307,
-      "p99_ms": 13.988,
-      "total_s": 1.544
+      "max_ms": 9.448,
+      "mean_ms": 2.378,
+      "median_ms": 1.815,
+      "p90_ms": 4.175,
+      "p99_ms": 8.075,
+      "total_s": 0.982
      },
      "timeout": 0,
      "vs_git": {
@@ -930,12 +931,12 @@
      "error": 0,
      "time": {
       "calls": 109,
-      "max_ms": 10675.139,
-      "mean_ms": 1465.849,
-      "median_ms": 276.346,
-      "p90_ms": 4101.036,
-      "p99_ms": 10669.966,
-      "total_s": 159.778
+      "max_ms": 10438.363,
+      "mean_ms": 1012.051,
+      "median_ms": 168.119,
+      "p90_ms": 2440.391,
+      "p99_ms": 10390.31,
+      "total_s": 110.314
      },
      "timeout": 0,
      "vs_git": {
@@ -959,12 +960,12 @@
      "error": 0,
      "time": {
       "calls": 109,
-      "max_ms": 2555.041,
-      "mean_ms": 409.729,
-      "median_ms": 40.423,
-      "p90_ms": 1542.365,
-      "p99_ms": 1869.75,
-      "total_s": 44.66
+      "max_ms": 1805.966,
+      "mean_ms": 264.635,
+      "median_ms": 28.947,
+      "p90_ms": 974.615,
+      "p99_ms": 1285.877,
+      "total_s": 28.845
      },
      "timeout": 0,
      "vs_git": {
@@ -1187,15 +1188,73 @@
    "wall_seconds": 61.913,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/Leaflet__Leaflet/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/Leaflet__Leaflet/src.git --name Leaflet --out /home/runner/work/_temp/fleet/Leaflet__Leaflet/result/engines.json --checkpoint /home/runner/work/_temp/fleet/Leaflet__Leaflet/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/Leaflet__Leaflet/corpus/merges.jsonl",
+    "records": 1502,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/Leaflet__Leaflet/src.git --out /home/runner/work/_temp/fleet/Leaflet__Leaflet/corpus --name Leaflet --rev d2ca577a1fa011f80f552416a9a1cd4ae514f3a7 --workers 4",
+     "corpus_bytes": 3981363,
+     "corpus_sha256": "827e78a68e762747f81b3232ac2824cdaaac14c41a8ab4ec72f48162a168418e",
+     "counts": {
+      "clean_hand_edited": 15,
+      "git_clean": 1426,
+      "git_conflicted": 76,
+      "lossy_paths": 0,
+      "mainline": 778,
+      "merge_tree_failed": 0,
+      "merges_total": 1502,
+      "multi_base": 16,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 1502,
+      "with_attributes": {
+       "clean_hand_edited": 15,
+       "differ": 0,
+       "git_clean": 1426,
+       "git_conflicted": 76,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 286
+     },
+     "extracted_at": "2026-12-10T11:15:40Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "d2ca577a1fa011f80f552416a9a1cd4ae514f3a7",
+     "repo": "Leaflet"
+    }
+   },
+   "date": "2026-12-10T11:15:49Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "d2ca577a1fa011f80f552416a9a1cd4ae514f3a7",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 43.329,
+   "workers": 4
+  },
   "repo": "Leaflet",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1502,
-   "records_with_both": 286,
-   "sampled": 286,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

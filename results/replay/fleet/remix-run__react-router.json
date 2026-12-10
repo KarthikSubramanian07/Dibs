@@ -57,6 +57,7 @@
   "commits": 11469,
   "corpus_mb": 9,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 39,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/remix-run__react-router/src.git --out /home/runner/work/_temp/fleet/remix-run__react-router/corpus --name react-router --rev 954972db6b9c329b705e49d0f178470383a45cdf --workers 4",
@@ -1057,12 +1058,12 @@
      "error": 0,
      "time": {
       "calls": 922,
-      "max_ms": 245.639,
-      "mean_ms": 5.614,
-      "median_ms": 0.242,
-      "p90_ms": 14.633,
-      "p99_ms": 83.729,
-      "total_s": 5.176
+      "max_ms": 383.198,
+      "mean_ms": 8.551,
+      "median_ms": 0.339,
+      "p90_ms": 22.058,
+      "p99_ms": 136.536,
+      "total_s": 7.884
      },
      "timeout": 0,
      "vs_git": {
@@ -1086,12 +1087,12 @@
      "error": 0,
      "time": {
       "calls": 922,
-      "max_ms": 18.344,
-      "mean_ms": 2.807,
-      "median_ms": 2.24,
-      "p90_ms": 4.716,
-      "p99_ms": 9.228,
-      "total_s": 2.588
+      "max_ms": 17.803,
+      "mean_ms": 2.684,
+      "median_ms": 2.04,
+      "p90_ms": 4.682,
+      "p99_ms": 9.66,
+      "total_s": 2.474
      },
      "timeout": 0,
      "vs_git": {
@@ -1115,12 +1116,12 @@
      "error": 0,
      "time": {
       "calls": 356,
-      "max_ms": 10835.729,
-      "mean_ms": 269.151,
-      "median_ms": 55.985,
-      "p90_ms": 458.295,
-      "p99_ms": 2593.171,
-      "total_s": 95.818
+      "max_ms": 10943.55,
+      "mean_ms": 317.008,
+      "median_ms": 73.224,
+      "p90_ms": 524.65,
+      "p99_ms": 4094.519,
+      "total_s": 112.855
      },
      "timeout": 0,
      "vs_git": {
@@ -1144,12 +1145,12 @@
      "error": 0,
      "time": {
       "calls": 356,
-      "max_ms": 1961.027,
-      "mean_ms": 51.618,
-      "median_ms": 9.067,
-      "p90_ms": 93.942,
-      "p99_ms": 587.112,
-      "total_s": 18.376
+      "max_ms": 3672.211,
+      "mean_ms": 77.03,
+      "median_ms": 10.155,
+      "p90_ms": 130.11,
+      "p99_ms": 856.96,
+      "total_s": 27.423
      },
      "timeout": 0,
      "vs_git": {
@@ -1372,15 +1373,73 @@
    "wall_seconds": 38.849,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/remix-run__react-router/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/remix-run__react-router/src.git --name react-router --out /home/runner/work/_temp/fleet/remix-run__react-router/result/engines.json --checkpoint /home/runner/work/_temp/fleet/remix-run__react-router/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/remix-run__react-router/corpus/merges.jsonl",
+    "records": 1111,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/remix-run__react-router/src.git --out /home/runner/work/_temp/fleet/remix-run__react-router/corpus --name react-router --rev 954972db6b9c329b705e49d0f178470383a45cdf --workers 4",
+     "corpus_bytes": 8780787,
+     "corpus_sha256": "ad8bd2b56372523558763a249d587b9d845b40e2639aa57dbaf39944e66ff2af",
+     "counts": {
+      "clean_hand_edited": 4,
+      "git_clean": 988,
+      "git_conflicted": 123,
+      "lossy_paths": 0,
+      "mainline": 648,
+      "merge_tree_failed": 0,
+      "merges_total": 1111,
+      "multi_base": 0,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 1111,
+      "with_attributes": {
+       "clean_hand_edited": 4,
+       "differ": 0,
+       "git_clean": 988,
+       "git_conflicted": 123,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 326
+     },
+     "extracted_at": "2026-12-10T11:16:56Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "954972db6b9c329b705e49d0f178470383a45cdf",
+     "repo": "react-router"
+    }
+   },
+   "date": "2026-12-10T11:17:03Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "954972db6b9c329b705e49d0f178470383a45cdf",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 46.251,
+   "workers": 4
+  },
   "repo": "react-router",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1111,
-   "records_with_both": 326,
-   "sampled": 326,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

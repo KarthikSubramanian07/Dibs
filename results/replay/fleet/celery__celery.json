@@ -57,6 +57,7 @@
   "commits": 13592,
   "corpus_mb": 10,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 30,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
@@ -1067,12 +1068,12 @@
      "error": 0,
      "time": {
       "calls": 1606,
-      "max_ms": 34.857,
-      "mean_ms": 5.215,
-      "median_ms": 3.84,
-      "p90_ms": 11.736,
-      "p99_ms": 23.069,
-      "total_s": 8.375
+      "max_ms": 34.794,
+      "mean_ms": 5.293,
+      "median_ms": 3.927,
+      "p90_ms": 11.977,
+      "p99_ms": 22.998,
+      "total_s": 8.5
      },
      "timeout": 0,
      "vs_git": {
@@ -1096,12 +1097,12 @@
      "error": 0,
      "time": {
       "calls": 1606,
-      "max_ms": 4.773,
-      "mean_ms": 1.425,
-      "median_ms": 1.28,
-      "p90_ms": 1.932,
-      "p99_ms": 3.587,
-      "total_s": 2.289
+      "max_ms": 7.874,
+      "mean_ms": 1.498,
+      "median_ms": 1.337,
+      "p90_ms": 2.006,
+      "p99_ms": 3.8,
+      "total_s": 2.407
      },
      "timeout": 0,
      "vs_git": {
@@ -1125,12 +1126,12 @@
      "error": 0,
      "time": {
       "calls": 764,
-      "max_ms": 493.929,
-      "mean_ms": 93.905,
-      "median_ms": 84.575,
-      "p90_ms": 212.394,
-      "p99_ms": 408.743,
-      "total_s": 71.744
+      "max_ms": 511.772,
+      "mean_ms": 95.89,
+      "median_ms": 85.585,
+      "p90_ms": 215.825,
+      "p99_ms": 418.638,
+      "total_s": 73.26
      },
      "timeout": 0,
      "vs_git": {
@@ -1154,12 +1155,12 @@
      "error": 0,
      "time": {
       "calls": 764,
-      "max_ms": 235.846,
-      "mean_ms": 33.701,
-      "median_ms": 22.184,
-      "p90_ms": 80.707,
-      "p99_ms": 152.917,
-      "total_s": 25.747
+      "max_ms": 238.522,
+      "mean_ms": 34.642,
+      "median_ms": 22.9,
+      "p90_ms": 82.028,
+      "p99_ms": 160.853,
+      "total_s": 26.466
      },
      "timeout": 0,
      "vs_git": {
@@ -1382,15 +1383,73 @@
    "wall_seconds": 29.808,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/celery__celery/src.git --name celery --out /home/runner/work/_temp/fleet/celery__celery/result/engines.json --checkpoint /home/runner/work/_temp/fleet/celery__celery/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl",
+    "records": 972,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+     "corpus_bytes": 9570228,
+     "corpus_sha256": "7dddb23ad20aabbd68dad0789b6b84a03cb1443fb222738ea6a156f25fa3a798",
+     "counts": {
+      "clean_hand_edited": 3,
+      "git_clean": 813,
+      "git_conflicted": 159,
+      "lossy_paths": 0,
+      "mainline": 448,
+      "merge_tree_failed": 0,
+      "merges_total": 972,
+      "multi_base": 3,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 972,
+      "with_attributes": {
+       "clean_hand_edited": 3,
+       "differ": 0,
+       "git_clean": 813,
+       "git_conflicted": 159,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 320
+     },
+     "extracted_at": "2026-12-10T11:17:25Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+     "repo": "celery"
+    }
+   },
+   "date": "2026-12-10T11:17:33Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 30.481,
+   "workers": 4
+  },
   "repo": "celery",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 972,
-   "records_with_both": 320,
-   "sampled": 320,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

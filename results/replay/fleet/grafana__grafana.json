@@ -57,6 +57,7 @@
   "commits": 77475,
   "corpus_mb": 81,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 23,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/grafana__grafana/src.git --out /home/runner/work/_temp/fleet/grafana__grafana/corpus --name grafana --rev f551f85eb440822b6480a4314e9e4eaed97ecb6e --workers 4",
@@ -1247,12 +1248,12 @@
      "error": 0,
      "time": {
       "calls": 2539,
-      "max_ms": 678.457,
-      "mean_ms": 3.801,
-      "median_ms": 1.844,
-      "p90_ms": 9.896,
-      "p99_ms": 19.041,
-      "total_s": 9.651
+      "max_ms": 694.171,
+      "mean_ms": 3.805,
+      "median_ms": 1.795,
+      "p90_ms": 9.86,
+      "p99_ms": 18.344,
+      "total_s": 9.662
      },
      "timeout": 0,
      "vs_git": {
@@ -1276,12 +1277,12 @@
      "error": 0,
      "time": {
       "calls": 2539,
-      "max_ms": 15.229,
-      "mean_ms": 1.488,
-      "median_ms": 1.218,
-      "p90_ms": 1.961,
-      "p99_ms": 6.679,
-      "total_s": 3.779
+      "max_ms": 16.069,
+      "mean_ms": 1.539,
+      "median_ms": 1.26,
+      "p90_ms": 2.042,
+      "p99_ms": 6.87,
+      "total_s": 3.908
      },
      "timeout": 0,
      "vs_git": {
@@ -1305,12 +1306,12 @@
      "error": 0,
      "time": {
       "calls": 865,
-      "max_ms": 1075.975,
-      "mean_ms": 57.169,
-      "median_ms": 26.73,
-      "p90_ms": 131.242,
-      "p99_ms": 482.293,
-      "total_s": 49.452
+      "max_ms": 1109.862,
+      "mean_ms": 58.017,
+      "median_ms": 27.074,
+      "p90_ms": 137.696,
+      "p99_ms": 505.199,
+      "total_s": 50.185
      },
      "timeout": 0,
      "vs_git": {
@@ -1334,12 +1335,12 @@
      "error": 0,
      "time": {
       "calls": 865,
-      "max_ms": 232.66,
-      "mean_ms": 21.183,
-      "median_ms": 10.632,
-      "p90_ms": 49.015,
-      "p99_ms": 138.797,
-      "total_s": 18.323
+      "max_ms": 238.708,
+      "mean_ms": 21.439,
+      "median_ms": 10.656,
+      "p90_ms": 50.647,
+      "p99_ms": 140.335,
+      "total_s": 18.545
      },
      "timeout": 0,
      "vs_git": {
@@ -1562,15 +1563,73 @@
    "wall_seconds": 23.302,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/grafana__grafana/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/grafana__grafana/src.git --name grafana --out /home/runner/work/_temp/fleet/grafana__grafana/result/engines.json --checkpoint /home/runner/work/_temp/fleet/grafana__grafana/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/grafana__grafana/corpus/merges.jsonl",
+    "records": 4360,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/grafana__grafana/src.git --out /home/runner/work/_temp/fleet/grafana__grafana/corpus --name grafana --rev f551f85eb440822b6480a4314e9e4eaed97ecb6e --workers 4",
+     "corpus_bytes": 84382979,
+     "corpus_sha256": "1c516d9fe35c3634c07f8a291faece5cdb9570a93f802fc5dca796ef15c38256",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 3905,
+      "git_conflicted": 455,
+      "lossy_paths": 0,
+      "mainline": 2246,
+      "merge_tree_failed": 0,
+      "merges_total": 4360,
+      "multi_base": 34,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 4360,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 3905,
+       "git_conflicted": 455,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1130
+     },
+     "extracted_at": "2026-12-10T11:13:15Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "f551f85eb440822b6480a4314e9e4eaed97ecb6e",
+     "repo": "grafana"
+    }
+   },
+   "date": "2026-12-10T11:13:24Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "f551f85eb440822b6480a4314e9e4eaed97ecb6e",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 23.641,
+   "workers": 4
+  },
   "repo": "grafana",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 4360,
-   "records_with_both": 1130,
-   "sampled": 1130,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

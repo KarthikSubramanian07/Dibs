@@ -57,6 +57,7 @@
   "commits": 173593,
   "corpus_mb": 905,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 281,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/microsoft__vscode/src.git --out /home/runner/work/_temp/fleet/microsoft__vscode/corpus --name vscode --rev 8da650e50551a9ed2ebf3299d156b42efc4bb290 --workers 4",
@@ -1158,35 +1159,47 @@
    "by_language": {
     "javascript": {
      "clean": {
-      "dibs": 65,
-      "git": 65,
-      "mergiraf": 5,
-      "weave": 5
+      "dibs": 139,
+      "git": 138,
+      "mergiraf": 14,
+      "weave": 12
      },
      "clean_ws_equal": {
-      "dibs": 65,
-      "git": 65,
-      "mergiraf": 5,
-      "weave": 4
+      "dibs": 138,
+      "git": 137,
+      "mergiraf": 12,
+      "weave": 11
      },
-     "files": 73
+     "files": 164
     },
     "none": {
      "clean": {
-      "dibs": 554,
-      "git": 554,
-      "mergiraf": 60,
-      "weave": 39
+      "dibs": 1563,
+      "git": 1562,
+      "mergiraf": 387,
+      "weave": 335
      },
      "clean_ws_equal": {
-      "dibs": 549,
-      "git": 549,
-      "mergiraf": 44,
-      "weave": 32
+      "dibs": 1520,
+      "git": 1520,
+      "mergiraf": 213,
+      "weave": 280
      },
-     "files": 698
+     "files": 2299
     },
     "rust": {
+     "clean": {
+      "dibs": 12,
+      "git": 11,
+      "mergiraf": 1
+     },
+     "clean_ws_equal": {
+      "dibs": 11,
+      "git": 11
+     },
+     "files": 12
+    },
+    "tsx": {
      "clean": {
       "dibs": 3,
       "git": 3
@@ -1197,89 +1210,78 @@
      },
      "files": 3
     },
-    "tsx": {
-     "clean": {
-      "dibs": 1,
-      "git": 1
-     },
-     "clean_ws_equal": {
-      "dibs": 1,
-      "git": 1
-     },
-     "files": 1
-    },
     "typescript": {
      "clean": {
-      "dibs": 3610,
-      "git": 3588,
-      "mergiraf": 612,
-      "weave": 495
+      "dibs": 10081,
+      "git": 9989,
+      "mergiraf": 1752,
+      "weave": 1404
      },
      "clean_ws_equal": {
-      "dibs": 3564,
-      "git": 3552,
-      "mergiraf": 427,
-      "weave": 347
+      "dibs": 9939,
+      "git": 9878,
+      "mergiraf": 1262,
+      "weave": 975
      },
-     "files": 4388
+     "files": 12497
     }
    },
    "common": {
     "git_clean_sample": {
-     "files": 210,
+     "files": 573,
      "per_engine": {
       "dibs": {
-       "clean": 210,
-       "clean_differs": 2,
-       "clean_equal": 208,
+       "clean": 573,
+       "clean_differs": 8,
+       "clean_equal": 565,
        "clean_no_result": 0,
-       "clean_ws_equal": 208,
+       "clean_ws_equal": 565,
        "conflict": 0,
        "error": 0,
        "timeout": 0
       },
       "git": {
-       "clean": 210,
-       "clean_differs": 2,
-       "clean_equal": 208,
+       "clean": 573,
+       "clean_differs": 8,
+       "clean_equal": 565,
        "clean_no_result": 0,
-       "clean_ws_equal": 208,
+       "clean_ws_equal": 565,
        "conflict": 0,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 209,
-       "clean_differs": 3,
-       "clean_equal": 196,
+       "clean": 571,
+       "clean_differs": 9,
+       "clean_equal": 549,
        "clean_no_result": 0,
-       "clean_ws_equal": 206,
-       "conflict": 1,
+       "clean_ws_equal": 562,
+       "conflict": 2,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 207,
-       "clean_differs": 3,
-       "clean_equal": 197,
+       "clean": 561,
+       "clean_differs": 11,
+       "clean_equal": 530,
        "clean_no_result": 0,
-       "clean_ws_equal": 204,
-       "conflict": 3,
+       "clean_ws_equal": 550,
+       "conflict": 12,
        "error": 0,
        "timeout": 0
       }
      }
     },
     "git_conflict": {
-     "files": 951,
+     "files": 3269,
      "per_engine": {
       "dibs": {
-       "clean": 24,
-       "clean_differs": 8,
-       "clean_equal": 14,
+       "clean": 100,
+       "clean_differs": 28,
+       "clean_equal": 64,
        "clean_no_result": 0,
-       "clean_ws_equal": 16,
-       "conflict": 927,
+       "clean_ws_equal": 72,
+       "conflict": 3169,
        "error": 0,
        "timeout": 0
       },
@@ -1289,29 +1291,29 @@
        "clean_equal": 0,
        "clean_no_result": 0,
        "clean_ws_equal": 0,
-       "conflict": 951,
+       "conflict": 3269,
        "error": 0,
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 468,
-       "clean_differs": 198,
-       "clean_equal": 240,
+       "clean": 1583,
+       "clean_differs": 658,
+       "clean_equal": 820,
        "clean_no_result": 0,
-       "clean_ws_equal": 270,
-       "conflict": 483,
+       "clean_ws_equal": 925,
+       "conflict": 1686,
        "error": 0,
        "timeout": 0
       },
       "weave": {
-       "clean": 332,
-       "clean_differs": 153,
-       "clean_equal": 154,
+       "clean": 1190,
+       "clean_differs": 474,
+       "clean_equal": 646,
        "clean_no_result": 0,
-       "clean_ws_equal": 179,
-       "conflict": 619,
+       "clean_ws_equal": 716,
+       "conflict": 2078,
        "error": 0,
-       "timeout": 0
+       "timeout": 1
       }
      }
     }
@@ -1323,21 +1325,33 @@
     "dibs"
    ],
    "entity_overlap": {
-    "git_clean_with_overlap": 1970,
-    "git_conflict": 808,
-    "git_conflict_with_overlap": 792,
-    "git_conflict_without_overlap": 16,
-    "git_conflict_without_overlap_dibs_clean": 13,
-    "grammar_files": 4465,
-    "overlap": 2762
+    "git_clean_with_overlap": 5480,
+    "git_conflict": 2535,
+    "git_conflict_with_overlap": 2471,
+    "git_conflict_without_overlap": 64,
+    "git_conflict_without_overlap_dibs_clean": 54,
+    "grammar_files": 12676,
+    "overlap": 7951
    },
    "examples": {
     "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "dacfff35817a6515ee2c6f8cf8704cd491a97d75",
+      "path": "src/vs/editor/browser/controller/keyboardHandler.ts"
+     },
+     {
+      "merge": "f3df151bf104cda20742a65ad12692f488ee5cca",
+      "path": "src/vs/platform/environment/node/environmentService.ts"
+     },
      {
       "merge": "5d91fc886aaa5b0b6bd9007dfde106be0cfff9e1",
       "path": "src/vs/base/common/scrollable.ts"
      },
      {
+      "merge": "45b0d50e1bfe7a7e904ee9ac7e8adac0d59b5710",
+      "path": "src/vs/platform/clipboard/electron-browser/clipboardService.ts"
+     },
+     {
       "merge": "c7584722e1e7bba65e15cc74fc94a160ae8ffef2",
       "path": "src/vs/platform/windows/electron-main/windowsService.ts"
      },
@@ -1352,24 +1366,104 @@
      {
       "merge": "c1e4b7499d107cde83ded9825aa167dab50ba2ad",
       "path": "src/vs/workbench/test/workbenchTestServices.ts"
+     },
+     {
+      "merge": "04ebcec7e118a4c2fc18e5a1f11e0f3ec57747c7",
+      "path": "src/vs/workbench/contrib/debug/common/abstractDebugAdapter.ts"
+     },
+     {
+      "merge": "f3780d98fb00627fcaa966863726906d7fcf309b",
+      "path": "src/vs/workbench/api/common/extHost.protocol.ts"
+     },
+     {
+      "merge": "7c50981d8c6f5b6af0cae24a152132a9c23ac3df",
+      "path": "src/vs/editor/contrib/folding/folding.ts"
+     },
+     {
+      "merge": "91aa548b0529368d93c2312776bfb7effeb3351e",
+      "path": "extensions/git/src/repository.ts"
      },
      {
       "merge": "216bff5771527f67800b58cee745ed8217c07c9b",
       "path": "src/vs/workbench/contrib/notebook/test/testNotebookEditor.ts"
      },
      {
+      "merge": "e1e76e273dc4b9335a7d7c40c16e0165a7732cbf",
+      "path": "src/vs/workbench/contrib/terminal/browser/terminalInstance.ts"
+     },
+     {
+      "merge": "f6fd166615638b84e6114b64dd52bbd11e4cd258",
+      "path": "src/vs/platform/list/browser/listService.ts"
+     },
+     {
+      "merge": "49596b3d6bb776147e747eae9e12c189d67e6546",
+      "path": "src/vs/editor/common/services/languagesRegistry.ts"
+     },
+     {
+      "merge": "665eb030a656230e82c052ccc7fc6b3e8c540ef5",
+      "path": "cli/src/constants.rs"
+     },
+     {
+      "merge": "beb23739aa5fbb011124a39df83171fe4cbf51be",
+      "path": "src/vs/editor/contrib/hover/browser/contentHover.ts"
+     },
+     {
       "merge": "4c7738e0ae3998f76c07a1170e2744dcee9b9465",
       "path": "src/vs/workbench/contrib/inlineChat/common/inlineChat.ts"
      },
      {
+      "merge": "ff42f3a3301cbb135a8a1fbed356426ca2a27c33",
+      "path": "src/vs/editor/browser/widget/diffEditorWidget2/diffEditorViewModel.ts"
+     },
+     {
+      "merge": "c1d0d9aeef33a197b6c7db5bda4ab0cd9876c96a",
+      "path": "src/vs/base/browser/cssValue.ts"
+     },
+     {
+      "merge": "674fabe8bf207c23e2f24beb5d3c13b495aa8dfd",
+      "path": "src/vs/workbench/contrib/chat/browser/chatWidget.ts"
+     },
+     {
+      "merge": "518fac458553d0b999f36913c8db4bf70883981c",
+      "path": "src/vs/workbench/contrib/terminalContrib/chat/browser/terminalChatService.ts"
+     },
+     {
+      "merge": "073348b8b11144233373212fa4a3fb1181934dd3",
+      "path": "src/vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts"
+     },
+     {
+      "merge": "073348b8b11144233373212fa4a3fb1181934dd3",
+      "path": "src/vs/workbench/contrib/chat/test/common/mockChatSessionsService.ts"
+     },
+     {
       "merge": "0708dd99b53345ac22deb8efc905a7263e9a2d87",
       "path": "src/vs/workbench/api/common/extHostChatSessions.ts"
+     },
+     {
+      "merge": "1dadacc629f57f40a8aa6578ec8f23b930c70746",
+      "path": "src/vs/platform/agentHost/node/agentSideEffects.ts"
+     },
+     {
+      "merge": "3447a18ad56a8c97fe00cd39a474fccce09981a4",
+      "path": "src/vs/sessions/browser/media/workbench.css"
      }
     ],
     "dibs_conflict_git_clean": [
      {
+      "merge": "b1f313424d6d0753466637d254f7dbf44c2d763b",
+      "path": "src/vs/platform/keybinding/test/common/mockKeybindingService.ts"
+     },
+     {
       "merge": "5a21f02a08b67718afd28f3ad1b1ff1b1c03dd22",
       "path": "src/vs/base/browser/ui/list/listView.ts"
+     },
+     {
+      "merge": "43d5d68fdd4e9e4f748a546ba66845d4cceaeb1f",
+      "path": "src/vs/workbench/contrib/scm/browser/menus.ts"
+     },
+     {
+      "merge": "2538cc4333a896a124b05c4b89595ca9f15ab6a0",
+      "path": "src/vs/workbench/contrib/inlineChat/browser/inlineChatWidget.ts"
      },
      {
       "merge": "4144b0afb978fdbb9fc2e4f229c58d7dd4ea5071",
@@ -1378,8 +1472,24 @@
     ],
     "dibs_differs_git_matches": [
      {
+      "merge": "206f9a84d2a29a681e8829edc424dc0fa4023923",
+      "path": "src/vs/workbench/parts/git/common/gitModel.ts"
+     },
+     {
       "merge": "6d7644e5da05c18841d0401b40abce3cd527e607",
       "path": "src/vs/editor/common/model/linesTextBuffer/linesTextBuffer.ts"
+     },
+     {
+      "merge": "8f4d34e0ffed1a88c4f95a8e896fecf68c7103d3",
+      "path": "src/vs/base/common/buffer.ts"
+     },
+     {
+      "merge": "ff42f3a3301cbb135a8a1fbed356426ca2a27c33",
+      "path": "src/vs/editor/browser/widget/diffEditorWidget2/diffEditorWidget2.ts"
+     },
+     {
+      "merge": "813021ef00af92253d3d352a929a0d3653d2822e",
+      "path": "src/vs/workbench/contrib/chat/browser/chatWidget.ts"
      },
      {
       "merge": "3bd568948c550841cb6685de6909c96899bee9df",
@@ -1387,6 +1497,14 @@
      }
     ],
     "dibs_resolved_git_conflict": [
+     {
+      "merge": "206f9a84d2a29a681e8829edc424dc0fa4023923",
+      "path": "src/vs/base/common/worker/workerProtocol.ts"
+     },
+     {
+      "merge": "206f9a84d2a29a681e8829edc424dc0fa4023923",
+      "path": "src/vs/platform/thread/common/abstractThreadService.ts"
+     },
      {
       "merge": "56de217db701799bafaad68e248c4aed7a0e37b5",
       "path": "src/vs/workbench/parts/files/browser/textFileServices.ts"
@@ -1400,149 +1518,244 @@
       "path": "src/vs/workbench/electron-browser/workbench.ts"
      },
      {
+      "merge": "832b83ab8e7fb56bc9f50624236256bb8b21abdf",
+      "path": "src/vs/platform/environment/node/environmentService.ts"
+     },
+     {
+      "merge": "2d0003bba2965fb7d3e480d2baff5505d36ff052",
+      "path": "src/vs/platform/environment/node/environmentService.ts"
+     },
+     {
+      "merge": "a71353bbfc7dc9f1e8bc4f26beb4d392918b0b8b",
+      "path": "src/vs/platform/windows/electron-main/windowsService.ts"
+     },
+     {
+      "merge": "f7de4e03c98645d693e1fa49011682aa6d1565da",
+      "path": "src/vs/workbench/parts/terminal/electron-browser/terminalPanel.ts"
+     },
+     {
+      "merge": "0bbdf3648a53fd43ce542bd5c15ac67359f71512",
+      "path": "src/vs/editor/browser/standalone/simpleServices.ts"
+     },
+     {
+      "merge": "0bbdf3648a53fd43ce542bd5c15ac67359f71512",
+      "path": "src/vs/workbench/test/workbenchTestServices.ts"
+     },
+     {
+      "merge": "f23a32b7a7aad038d08f1827312d0c8945bbcb91",
+      "path": "extensions/git/src/git.ts"
+     },
+     {
+      "merge": "ad8cf43bd5599f80710bfc9478577b105c9c6e97",
+      "path": "src/vs/platform/commands/test/commandService.test.ts"
+     },
+     {
+      "merge": "403d5d410aafa21eae720e86de8d4fa051545a6e",
+      "path": "src/vs/editor/common/modes.ts"
+     },
+     {
+      "merge": "9ef087d510012544212fe73c2c3664b785a7d387",
+      "path": "src/main.js"
+     },
+     {
+      "merge": "57024ad8f0aab93d5e52367c79f953fecd6b561b",
+      "path": "src/vs/workbench/parts/terminal/electron-browser/terminalConfigHelper.ts"
+     },
+     {
       "merge": "08aa435eb3c32e6b8cf763d16c43dc8d4bf4647d",
       "path": "src/vs/workbench/electron-browser/workbench.ts"
+     },
+     {
+      "merge": "0b3457a462914e62cab6ccecaad6ff8eccf13e8e",
+      "path": "src/vs/base/browser/ui/grid/grid.ts"
+     },
+     {
+      "merge": "a0b33ed92d61e7c4a2ddd9416b4f25453c1eccd8",
+      "path": "src/vs/workbench/test/workbenchTestServices.ts"
+     },
+     {
+      "merge": "8667ae7e0487db80da6f31f9cd9596966e2571ab",
+      "path": "src/vs/workbench/test/workbenchTestServices.ts"
+     },
+     {
+      "merge": "20d4bb7cf6cae20a23ae87d49f8e73f7a247c40d",
+      "path": "extensions/emmet/src/abbreviationActions.ts"
+     },
+     {
+      "merge": "20d4bb7cf6cae20a23ae87d49f8e73f7a247c40d",
+      "path": "src/vs/workbench/common/theme.ts"
+     },
+     {
+      "merge": "20d4bb7cf6cae20a23ae87d49f8e73f7a247c40d",
+      "path": "src/vs/workbench/parts/tasks/electron-browser/task.contribution.ts"
+     },
+     {
+      "merge": "20d4bb7cf6cae20a23ae87d49f8e73f7a247c40d",
+      "path": "test/smoke/src/areas/search/search.ts"
+     },
+     {
+      "merge": "f8c92e458ce96974dffa5de8bf0e24d27a700a34",
+      "path": "src/vs/workbench/browser/parts/menubar/menubar.contribution.ts"
+     },
+     {
+      "merge": "f82fcb8a0bb132d142afd57d33fddb3436302983",
+      "path": "extensions/git/src/repository.ts"
+     },
+     {
+      "merge": "925269a46707953840eb5c740675cc09bf38500d",
+      "path": "src/vs/workbench/parts/terminal/common/terminalService.ts"
+     },
+     {
+      "merge": "2afc8720d76ee0425f29ad59cf5791c64ed5cc73",
+      "path": "src/vs/workbench/browser/parts/activitybar/activitybarActions.ts"
+     },
+     {
+      "merge": "37fbae08a4391ec3078c35772ddd33dc3d4fa62f",
+      "path": "extensions/git/src/api/api1.ts"
+     },
+     {
+      "merge": "f96256b95e6120c829d2a88fce2ca6ac80a14f0c",
+      "path": "src/vs/editor/common/model/tokensStore.ts"
+     },
+     {
+      "merge": "45765c51e85ceea6b2138118a22cbc5b31b68741",
+      "path": "src/vs/editor/contrib/suggest/suggestWidget.ts"
+     },
+     {
+      "merge": "81adc15a121cafb1af06dd9c016cc6489b9ef69f",
+      "path": "src/vs/workbench/api/node/extHostTerminalService.ts"
      },
      {
       "merge": "d2ee9a16a5dc41cc2dca56bc7499902d67ea2b55",
       "path": "src/vs/workbench/contrib/terminal/browser/terminalInstance.ts"
      },
      {
+      "merge": "8b9cba7cef7410281c01723442de13af3cbc1290",
+      "path": "src/vs/editor/common/view/minimapCharRenderer.ts"
+     },
+     {
+      "merge": "4d429435762a3280e5bd6a7206ae6db4767e2674",
+      "path": "src/vs/editor/common/config/commonEditorConfig.ts"
+     },
+     {
+      "merge": "d818559db056fda8b8d7b9d1fd10ce03271d7273",
+      "path": "src/vs/base/browser/dom.ts"
+     },
+     {
+      "merge": "b61b242503046166576ee4c377f80a852e08f43a",
+      "path": "extensions/git/src/git.ts"
+     },
+     {
+      "merge": "dcc4ed568bbf2ac755d95d5a1b51faeb86aca080",
+      "path": "src/vs/editor/browser/widget/codeEditorWidget.ts"
+     },
+     {
       "merge": "cdfd6eca84525ca43ff1fb41f647ca2bd00959e0",
       "path": "src/vs/workbench/api/common/extHost.protocol.ts"
      },
      {
-      "merge": "216bff5771527f67800b58cee745ed8217c07c9b",
-      "path": "src/vs/workbench/contrib/notebook/browser/view/notebookCellList.ts"
-     },
-     {
-      "merge": "7ce379e3f2bd184ace37d365d012ce00e6b74ca3",
-      "path": "src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts"
-     },
-     {
-      "merge": "ef440e563d93b76436589864412cd2ac58d492a4",
-      "path": "test/automation/src/terminal.ts"
-     },
-     {
-      "merge": "bb09b0ade961d45589c9b5218bddc8ecefa9b3d1",
-      "path": "src/vs/workbench/contrib/chat/browser/chatSessions.contribution.ts"
-     },
-     {
-      "merge": "5af22a49416b9df4f7b62564a36afb6c0eeaa0da",
-      "path": "src/vs/workbench/services/agentHost/browser/editorRemoteAgentHostServiceClient.ts"
-     },
-     {
-      "merge": "ee2a6783719a6742fc166bec479472d62f981075",
-      "path": "src/vs/platform/agentHost/node/agentHostStateManager.ts"
-     },
-     {
-      "merge": "ee2a6783719a6742fc166bec479472d62f981075",
-      "path": "src/vs/platform/agentHost/node/agentService.ts"
-     },
-     {
-      "merge": "4fc70499d7f89133c639840d5a6e36ca303574c3",
-      "path": "src/vs/sessions/contrib/providers/agentHost/browser/baseAgentHostSessionsProvider.ts"
-     },
-     {
-      "merge": "4fc70499d7f89133c639840d5a6e36ca303574c3",
-      "path": "src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts"
-     },
-     {
-      "merge": "0a3d318f0880642e38287a3e8768b216870fe8a5",
-      "path": "src/vs/sessions/contrib/sessions/test/browser/sessionsList.fixture.ts"
+      "merge": "edaee26d18c858bb3ef317d63c278aa45c0b1a55",
+      "path": "src/vs/workbench/contrib/notebook/browser/constants.ts"
      }
     ],
-    "errors": []
+    "errors": [
+     {
+      "merge": "72c7ba84e0d938598378dc6405d438e446f107ff",
+      "note": "weave timeout",
+      "path": "extensions/copilot/package-lock.json"
+     }
+    ]
    },
-   "files_add_add": 4,
-   "files_replayed": 5163,
+   "files_add_add": 181,
+   "files_replayed": 14975,
    "files_skipped": {
-    "binary": 1,
-    "deleted on one side": 97,
-    "larger than 2 MiB": 2,
-    "several merge bases": 20
+    "binary": 4,
+    "deleted on one side": 261,
+    "larger than 2 MiB": 11,
+    "several merge bases": 89
    },
-   "files_total": 5283,
-   "git_agrees_with_corpus": 5162,
-   "git_disagrees_with_corpus": 1,
+   "files_total": 15340,
+   "git_agrees_with_corpus": 14972,
+   "git_disagrees_with_corpus": 3,
    "merges": {
-    "complete": 1943,
-    "complete_git_clean": 1424,
-    "complete_git_conflicted": 519,
+    "complete": 5426,
+    "complete_git_clean": 3933,
+    "complete_git_conflicted": 1493,
     "conflicted_where_git_clean": {
-     "dibs": 2
+     "dibs": 3,
+     "weave": 1
     },
     "considered": {
-     "dibs": 1943,
-     "git": 1943,
-     "mergiraf": 212,
-     "weave": 212
+     "dibs": 5426,
+     "git": 5426,
+     "mergiraf": 616,
+     "weave": 616
     },
     "considered_git_conflicted": {
-     "dibs": 519,
-     "git": 519,
-     "mergiraf": 162,
-     "weave": 162
+     "dibs": 1493,
+     "git": 1493,
+     "mergiraf": 497,
+     "weave": 497
     },
-    "merges": 2000,
+    "merges": 5614,
     "resolved_git_conflicted": {
-     "dibs": 5,
-     "mergiraf": 63,
-     "weave": 40
+     "dibs": 37,
+     "mergiraf": 200,
+     "weave": 124
     },
     "resolved_git_conflicted_ws_equal": {
-     "dibs": 5,
-     "mergiraf": 37,
-     "weave": 23
+     "dibs": 29,
+     "mergiraf": 124,
+     "weave": 72
     }
    },
    "per_engine": {
     "dibs": {
-     "calls": 5163,
-     "clean": 4233,
-     "clean_differs": 51,
-     "clean_equal": 4179,
-     "clean_with_result": 4233,
-     "clean_ws_equal": 4182,
-     "conflict": 930,
+     "calls": 14975,
+     "clean": 11798,
+     "clean_differs": 187,
+     "clean_equal": 11598,
+     "clean_with_result": 11798,
+     "clean_ws_equal": 11611,
+     "conflict": 3177,
      "error": 0,
      "time": {
-      "calls": 5163,
-      "max_ms": 1307.195,
-      "mean_ms": 34.314,
-      "median_ms": 14.172,
-      "p90_ms": 62.62,
-      "p99_ms": 429.735,
-      "total_s": 177.164
+      "calls": 14975,
+      "max_ms": 1355.014,
+      "mean_ms": 34.11,
+      "median_ms": 14.586,
+      "p90_ms": 67.39,
+      "p99_ms": 393.734,
+      "total_s": 510.793
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 2,
-      "git_conflict_this_clean": 24,
-      "git_conflict_this_clean_differs": 8,
-      "git_conflict_this_clean_equal": 14,
-      "git_conflict_this_clean_ws_equal": 16,
-      "git_equal_this_clean_not_equal": 2,
-      "git_ws_equal_this_clean_ws_differs": 2
+      "git_clean_this_conflict": 5,
+      "git_conflict_this_clean": 100,
+      "git_conflict_this_clean_differs": 28,
+      "git_conflict_this_clean_equal": 64,
+      "git_conflict_this_clean_ws_equal": 72,
+      "git_equal_this_clean_not_equal": 7,
+      "git_ws_equal_this_clean_ws_differs": 6
      }
     },
     "git": {
-     "calls": 5163,
-     "clean": 4211,
-     "clean_differs": 41,
-     "clean_equal": 4169,
-     "clean_with_result": 4211,
-     "clean_ws_equal": 4170,
-     "conflict": 952,
+     "calls": 14975,
+     "clean": 11703,
+     "clean_differs": 154,
+     "clean_equal": 11546,
+     "clean_with_result": 11703,
+     "clean_ws_equal": 11549,
+     "conflict": 3272,
      "error": 0,
      "time": {
-      "calls": 5163,
-      "max_ms": 30.625,
-      "mean_ms": 2.706,
-      "median_ms": 2.149,
-      "p90_ms": 4.327,
-      "p99_ms": 10.879,
-      "total_s": 13.972
+      "calls": 14975,
+      "max_ms": 44.281,
+      "mean_ms": 3.125,
+      "median_ms": 2.49,
+      "p90_ms": 4.957,
+      "p99_ms": 12.48,
+      "total_s": 46.803
      },
      "timeout": 0,
      "vs_git": {
@@ -1556,61 +1769,61 @@
      }
     },
     "mergiraf": {
-     "calls": 1161,
-     "clean": 677,
-     "clean_differs": 201,
-     "clean_equal": 436,
-     "clean_with_result": 677,
-     "clean_ws_equal": 476,
-     "conflict": 484,
+     "calls": 3842,
+     "clean": 2154,
+     "clean_differs": 667,
+     "clean_equal": 1369,
+     "clean_with_result": 2154,
+     "clean_ws_equal": 1487,
+     "conflict": 1688,
      "error": 0,
      "time": {
-      "calls": 1161,
-      "max_ms": 11697.407,
-      "mean_ms": 430.489,
-      "median_ms": 107.533,
-      "p90_ms": 745.079,
-      "p99_ms": 8407.698,
-      "total_s": 499.797
+      "calls": 3842,
+      "max_ms": 12594.512,
+      "mean_ms": 425.782,
+      "median_ms": 114.673,
+      "p90_ms": 766.755,
+      "p99_ms": 9313.924,
+      "total_s": 1635.853
      },
      "timeout": 0,
      "vs_git": {
-      "git_clean_this_conflict": 1,
-      "git_conflict_this_clean": 468,
-      "git_conflict_this_clean_differs": 198,
-      "git_conflict_this_clean_equal": 240,
-      "git_conflict_this_clean_ws_equal": 270,
-      "git_equal_this_clean_not_equal": 11,
+      "git_clean_this_conflict": 2,
+      "git_conflict_this_clean": 1583,
+      "git_conflict_this_clean_differs": 658,
+      "git_conflict_this_clean_equal": 820,
+      "git_conflict_this_clean_ws_equal": 925,
+      "git_equal_this_clean_not_equal": 14,
       "git_ws_equal_this_clean_ws_differs": 1
      }
     },
     "weave": {
-     "calls": 1161,
-     "clean": 539,
-     "clean_differs": 156,
-     "clean_equal": 351,
-     "clean_with_result": 539,
-     "clean_ws_equal": 383,
-     "conflict": 622,
+     "calls": 3842,
+     "clean": 1751,
+     "clean_differs": 485,
+     "clean_equal": 1176,
+     "clean_with_result": 1751,
+     "clean_ws_equal": 1266,
+     "conflict": 2090,
      "error": 0,
      "time": {
-      "calls": 1161,
-      "max_ms": 11041.019,
-      "mean_ms": 200.724,
-      "median_ms": 73.913,
-      "p90_ms": 362.236,
-      "p99_ms": 1975.542,
-      "total_s": 233.041
+      "calls": 3842,
+      "max_ms": 30001.019,
+      "mean_ms": 207.335,
+      "median_ms": 70.792,
+      "p90_ms": 357.196,
+      "p99_ms": 2452.568,
+      "total_s": 796.582
      },
-     "timeout": 0,
+     "timeout": 1,
      "vs_git": {
-      "git_clean_this_conflict": 3,
-      "git_conflict_this_clean": 332,
-      "git_conflict_this_clean_differs": 153,
-      "git_conflict_this_clean_equal": 154,
-      "git_conflict_this_clean_ws_equal": 179,
-      "git_equal_this_clean_not_equal": 8,
-      "git_ws_equal_this_clean_ws_differs": 1
+      "git_clean_this_conflict": 12,
+      "git_conflict_this_clean": 1190,
+      "git_conflict_this_clean_differs": 474,
+      "git_conflict_this_clean_equal": 646,
+      "git_conflict_this_clean_ws_equal": 716,
+      "git_equal_this_clean_not_equal": 23,
+      "git_ws_equal_this_clean_ws_differs": 3
      }
     }
    }
@@ -1631,8 +1844,8 @@
   "progress": {
    "complete": true,
    "merges_from_checkpoint": 0,
-   "merges_replayed": 2000,
-   "merges_wanted": 2000,
+   "merges_replayed": 5614,
+   "merges_wanted": 5614,
    "stopped_early": false
   },
   "provenance": {
@@ -1823,15 +2036,73 @@
    "wall_seconds": 280.896,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/microsoft__vscode/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/microsoft__vscode/src.git --name vscode --out /home/runner/work/_temp/fleet/microsoft__vscode/result/engines.json --checkpoint /home/runner/work/_temp/fleet/microsoft__vscode/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/microsoft__vscode/corpus/merges.jsonl",
+    "records": 18490,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/microsoft__vscode/src.git --out /home/runner/work/_temp/fleet/microsoft__vscode/corpus --name vscode --rev 8da650e50551a9ed2ebf3299d156b42efc4bb290 --workers 4",
+     "corpus_bytes": 948842881,
+     "corpus_sha256": "cc3530d621f22a9f0b694fb04801b3e5487f3cb36c9cdb50b64f7ae30ab6006a",
+     "counts": {
+      "clean_hand_edited": 18,
+      "git_clean": 16862,
+      "git_conflicted": 1628,
+      "lossy_paths": 0,
+      "mainline": 10259,
+      "merge_tree_failed": 0,
+      "merges_total": 18491,
+      "multi_base": 28,
+      "no_base": 1,
+      "octopus_skipped": 1,
+      "records": 18490,
+      "with_attributes": {
+       "clean_hand_edited": 18,
+       "differ": 0,
+       "git_clean": 16862,
+       "git_conflicted": 1628,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 5614
+     },
+     "extracted_at": "2026-12-10T10:57:26Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "8da650e50551a9ed2ebf3299d156b42efc4bb290",
+     "repo": "vscode"
+    }
+   },
+   "date": "2026-12-10T10:57:32Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "8da650e50551a9ed2ebf3299d156b42efc4bb290",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 892.589,
+   "workers": 4
+  },
   "repo": "vscode",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 18490,
-   "records_with_both": 5614,
-   "sampled": 2000,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 29380,
   "corpus_mb": 12,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 24,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/n8n-io__n8n/src.git --out /home/runner/work/_temp/fleet/n8n-io__n8n/corpus --name n8n --rev 8061918bf7743221c4fb5a307e4d3bef05e934b6 --workers 4",
@@ -971,12 +972,12 @@
      "error": 0,
      "time": {
       "calls": 777,
-      "max_ms": 437.169,
-      "mean_ms": 7.996,
-      "median_ms": 0.602,
-      "p90_ms": 19.629,
-      "p99_ms": 104.078,
-      "total_s": 6.213
+      "max_ms": 232.838,
+      "mean_ms": 7.523,
+      "median_ms": 0.625,
+      "p90_ms": 20.564,
+      "p99_ms": 92.975,
+      "total_s": 5.846
      },
      "timeout": 0,
      "vs_git": {
@@ -1000,12 +1001,12 @@
      "error": 0,
      "time": {
       "calls": 777,
-      "max_ms": 32.288,
-      "mean_ms": 2.738,
-      "median_ms": 2.043,
-      "p90_ms": 4.122,
-      "p99_ms": 14.648,
-      "total_s": 2.128
+      "max_ms": 24.194,
+      "mean_ms": 2.638,
+      "median_ms": 2.037,
+      "p90_ms": 4.015,
+      "p99_ms": 14.27,
+      "total_s": 2.05
      },
      "timeout": 0,
      "vs_git": {
@@ -1029,12 +1030,12 @@
      "error": 0,
      "time": {
       "calls": 218,
-      "max_ms": 10966.301,
-      "mean_ms": 225.318,
-      "median_ms": 45.868,
-      "p90_ms": 338.188,
-      "p99_ms": 2707.742,
-      "total_s": 49.119
+      "max_ms": 10948.761,
+      "mean_ms": 219.412,
+      "median_ms": 41.568,
+      "p90_ms": 389.355,
+      "p99_ms": 2014.88,
+      "total_s": 47.832
      },
      "timeout": 0,
      "vs_git": {
@@ -1058,12 +1059,12 @@
      "error": 0,
      "time": {
       "calls": 218,
-      "max_ms": 552.896,
-      "mean_ms": 63.153,
-      "median_ms": 22.855,
-      "p90_ms": 220.779,
-      "p99_ms": 414.988,
-      "total_s": 13.767
+      "max_ms": 533.444,
+      "mean_ms": 61.853,
+      "median_ms": 23.282,
+      "p90_ms": 218.267,
+      "p99_ms": 488.535,
+      "total_s": 13.484
      },
      "timeout": 0,
      "vs_git": {
@@ -1286,15 +1287,73 @@
    "wall_seconds": 23.703,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/n8n-io__n8n/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/n8n-io__n8n/src.git --name n8n --out /home/runner/work/_temp/fleet/n8n-io__n8n/result/engines.json --checkpoint /home/runner/work/_temp/fleet/n8n-io__n8n/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/n8n-io__n8n/corpus/merges.jsonl",
+    "records": 853,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/n8n-io__n8n/src.git --out /home/runner/work/_temp/fleet/n8n-io__n8n/corpus --name n8n --rev 8061918bf7743221c4fb5a307e4d3bef05e934b6 --workers 4",
+     "corpus_bytes": 11978259,
+     "corpus_sha256": "55bf8b7e16352c6c49ce9d32f25ace54d901151bac4f8b4ecf1f8796d7c38f2d",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 757,
+      "git_conflicted": 96,
+      "lossy_paths": 0,
+      "mainline": 406,
+      "merge_tree_failed": 0,
+      "merges_total": 853,
+      "multi_base": 12,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 853,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 757,
+       "git_conflicted": 96,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 278
+     },
+     "extracted_at": "2026-12-10T11:17:50Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "8061918bf7743221c4fb5a307e4d3bef05e934b6",
+     "repo": "n8n"
+    }
+   },
+   "date": "2026-12-10T11:17:57Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "8061918bf7743221c4fb5a307e4d3bef05e934b6",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 22.941,
+   "workers": 4
+  },
   "repo": "n8n",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 853,
-   "records_with_both": 278,
-   "sampled": 278,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

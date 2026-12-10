@@ -57,6 +57,7 @@
   "commits": 21420,
   "corpus_mb": 35,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 51,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/bokeh__bokeh/src.git --out /home/runner/work/_temp/fleet/bokeh__bokeh/corpus --name bokeh --rev adfca219800309c4c88a45b4e52f4f3857153aaf --workers 4",
@@ -1345,12 +1346,12 @@
      "error": 0,
      "time": {
       "calls": 1949,
-      "max_ms": 1200.969,
-      "mean_ms": 10.97,
-      "median_ms": 1.555,
-      "p90_ms": 20.614,
-      "p99_ms": 60.77,
-      "total_s": 21.38
+      "max_ms": 1112.551,
+      "mean_ms": 10.8,
+      "median_ms": 1.492,
+      "p90_ms": 20.147,
+      "p99_ms": 55.373,
+      "total_s": 21.049
      },
      "timeout": 0,
      "vs_git": {
@@ -1374,12 +1375,12 @@
      "error": 0,
      "time": {
       "calls": 1949,
-      "max_ms": 31.602,
-      "mean_ms": 2.624,
-      "median_ms": 2.281,
-      "p90_ms": 3.356,
-      "p99_ms": 6.615,
-      "total_s": 5.115
+      "max_ms": 41.106,
+      "mean_ms": 2.369,
+      "median_ms": 2.022,
+      "p90_ms": 3.242,
+      "p99_ms": 5.664,
+      "total_s": 4.618
      },
      "timeout": 0,
      "vs_git": {
@@ -1403,12 +1404,12 @@
      "error": 0,
      "time": {
       "calls": 693,
-      "max_ms": 2412.057,
-      "mean_ms": 146.94,
-      "median_ms": 87.4,
-      "p90_ms": 340.688,
-      "p99_ms": 917.906,
-      "total_s": 101.829
+      "max_ms": 2257.267,
+      "mean_ms": 134.945,
+      "median_ms": 80.688,
+      "p90_ms": 299.851,
+      "p99_ms": 945.194,
+      "total_s": 93.517
      },
      "timeout": 0,
      "vs_git": {
@@ -1432,12 +1433,12 @@
      "error": 0,
      "time": {
       "calls": 693,
-      "max_ms": 7007.262,
-      "mean_ms": 69.266,
-      "median_ms": 15.19,
-      "p90_ms": 94.354,
-      "p99_ms": 239.457,
-      "total_s": 48.002
+      "max_ms": 6336.417,
+      "mean_ms": 64.972,
+      "median_ms": 14.64,
+      "p90_ms": 91.599,
+      "p99_ms": 277.763,
+      "total_s": 45.026
      },
      "timeout": 0,
      "vs_git": {
@@ -1660,15 +1661,73 @@
    "wall_seconds": 50.817,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/bokeh__bokeh/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/bokeh__bokeh/src.git --name bokeh --out /home/runner/work/_temp/fleet/bokeh__bokeh/result/engines.json --checkpoint /home/runner/work/_temp/fleet/bokeh__bokeh/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/bokeh__bokeh/corpus/merges.jsonl",
+    "records": 3322,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/bokeh__bokeh/src.git --out /home/runner/work/_temp/fleet/bokeh__bokeh/corpus --name bokeh --rev adfca219800309c4c88a45b4e52f4f3857153aaf --workers 4",
+     "corpus_bytes": 36086389,
+     "corpus_sha256": "2409076fb18bf82dd7f95d992dfe496be528d69d969780905bbd49ea20e283a5",
+     "counts": {
+      "clean_hand_edited": 21,
+      "git_clean": 2958,
+      "git_conflicted": 364,
+      "lossy_paths": 0,
+      "mainline": 2109,
+      "merge_tree_failed": 0,
+      "merges_total": 3322,
+      "multi_base": 30,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 3322,
+      "with_attributes": {
+       "clean_hand_edited": 21,
+       "differ": 0,
+       "git_clean": 2958,
+       "git_conflicted": 364,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 864
+     },
+     "extracted_at": "2026-12-10T11:13:12Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "adfca219800309c4c88a45b4e52f4f3857153aaf",
+     "repo": "bokeh"
+    }
+   },
+   "date": "2026-12-10T11:13:15Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "adfca219800309c4c88a45b4e52f4f3857153aaf",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 47.515,
+   "workers": 4
+  },
   "repo": "bokeh",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 3322,
-   "records_with_both": 864,
-   "sampled": 864,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

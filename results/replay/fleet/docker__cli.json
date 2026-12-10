@@ -57,6 +57,7 @@
   "commits": 13395,
   "corpus_mb": 43,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 3,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/docker__cli/src.git --out /home/runner/work/_temp/fleet/docker__cli/corpus --name cli --rev 5e7b585d539ef4051491c48628f5f02a659209b5 --workers 4",
@@ -1253,12 +1254,12 @@
      "error": 0,
      "time": {
       "calls": 964,
-      "max_ms": 41.593,
-      "mean_ms": 3.241,
-      "median_ms": 0.943,
-      "p90_ms": 10.082,
-      "p99_ms": 25.167,
-      "total_s": 3.124
+      "max_ms": 55.108,
+      "mean_ms": 4.485,
+      "median_ms": 1.356,
+      "p90_ms": 13.575,
+      "p99_ms": 34.379,
+      "total_s": 4.323
      },
      "timeout": 0,
      "vs_git": {
@@ -1282,12 +1283,12 @@
      "error": 0,
      "time": {
       "calls": 964,
-      "max_ms": 7.295,
-      "mean_ms": 1.766,
-      "median_ms": 1.546,
-      "p90_ms": 2.799,
-      "p99_ms": 4.012,
-      "total_s": 1.703
+      "max_ms": 7.655,
+      "mean_ms": 2.591,
+      "median_ms": 2.302,
+      "p90_ms": 3.939,
+      "p99_ms": 5.323,
+      "total_s": 2.497
      },
      "timeout": 0,
      "vs_git": {
@@ -1311,12 +1312,12 @@
      "error": 0,
      "time": {
       "calls": 38,
-      "max_ms": 50.842,
-      "mean_ms": 13.038,
-      "median_ms": 7.364,
-      "p90_ms": 33.099,
-      "p99_ms": 50.842,
-      "total_s": 0.495
+      "max_ms": 68.377,
+      "mean_ms": 18.252,
+      "median_ms": 10.193,
+      "p90_ms": 44.633,
+      "p99_ms": 68.377,
+      "total_s": 0.694
      },
      "timeout": 0,
      "vs_git": {
@@ -1340,12 +1341,12 @@
      "error": 0,
      "time": {
       "calls": 38,
-      "max_ms": 152.398,
-      "mean_ms": 19.497,
-      "median_ms": 10.492,
-      "p90_ms": 41.596,
-      "p99_ms": 152.398,
-      "total_s": 0.741
+      "max_ms": 212.526,
+      "mean_ms": 27.515,
+      "median_ms": 14.05,
+      "p90_ms": 56.518,
+      "p99_ms": 212.526,
+      "total_s": 1.046
      },
      "timeout": 0,
      "vs_git": {
@@ -1568,15 +1569,73 @@
    "wall_seconds": 2.555,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/docker__cli/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/docker__cli/src.git --name cli --out /home/runner/work/_temp/fleet/docker__cli/result/engines.json --checkpoint /home/runner/work/_temp/fleet/docker__cli/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/docker__cli/corpus/merges.jsonl",
+    "records": 4038,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/docker__cli/src.git --out /home/runner/work/_temp/fleet/docker__cli/corpus --name cli --rev 5e7b585d539ef4051491c48628f5f02a659209b5 --workers 4",
+     "corpus_bytes": 44954554,
+     "corpus_sha256": "9224d2661e5c96f3c85c074a0d320c41026b23e323c7aa72a1f667a354f0aa39",
+     "counts": {
+      "clean_hand_edited": 4,
+      "git_clean": 4038,
+      "git_conflicted": 0,
+      "lossy_paths": 0,
+      "mainline": 3648,
+      "merge_tree_failed": 0,
+      "merges_total": 4038,
+      "multi_base": 0,
+      "no_base": 5,
+      "octopus_skipped": 0,
+      "records": 4038,
+      "with_attributes": {
+       "clean_hand_edited": 4,
+       "differ": 0,
+       "git_clean": 4038,
+       "git_conflicted": 0,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 621
+     },
+     "extracted_at": "2026-12-10T11:12:33Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "5e7b585d539ef4051491c48628f5f02a659209b5",
+     "repo": "cli"
+    }
+   },
+   "date": "2026-12-10T11:12:34Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "5e7b585d539ef4051491c48628f5f02a659209b5",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 3.661,
+   "workers": 4
+  },
   "repo": "cli",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 4038,
-   "records_with_both": 621,
-   "sampled": 621,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

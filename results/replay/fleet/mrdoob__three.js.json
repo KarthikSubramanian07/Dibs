@@ -57,6 +57,7 @@
   "commits": 48856,
   "corpus_mb": 134,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 666,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/mrdoob__three.js/src.git --out /home/runner/work/_temp/fleet/mrdoob__three.js/corpus --name three.js --rev 92d35b8b5c1687d16815130f6ddbad523b8b78b9 --workers 4",
@@ -1297,12 +1298,12 @@
      "error": 0,
      "time": {
       "calls": 3176,
-      "max_ms": 834.792,
-      "mean_ms": 41.627,
-      "median_ms": 7.03,
-      "p90_ms": 90.958,
-      "p99_ms": 519.199,
-      "total_s": 132.209
+      "max_ms": 850.983,
+      "mean_ms": 40.453,
+      "median_ms": 7.14,
+      "p90_ms": 90.308,
+      "p99_ms": 505.152,
+      "total_s": 128.477
      },
      "timeout": 0,
      "vs_git": {
@@ -1326,12 +1327,12 @@
      "error": 0,
      "time": {
       "calls": 3176,
-      "max_ms": 23.362,
-      "mean_ms": 2.436,
-      "median_ms": 1.947,
-      "p90_ms": 3.912,
-      "p99_ms": 11.59,
-      "total_s": 7.738
+      "max_ms": 33.731,
+      "mean_ms": 2.317,
+      "median_ms": 1.77,
+      "p90_ms": 3.795,
+      "p99_ms": 11.324,
+      "total_s": 7.358
      },
      "timeout": 0,
      "vs_git": {
@@ -1355,12 +1356,12 @@
      "error": 0,
      "time": {
       "calls": 911,
-      "max_ms": 11609.169,
-      "mean_ms": 2169.137,
-      "median_ms": 191.25,
-      "p90_ms": 10517.087,
-      "p99_ms": 11357.73,
-      "total_s": 1976.084
+      "max_ms": 12284.631,
+      "mean_ms": 2143.83,
+      "median_ms": 190.476,
+      "p90_ms": 10524.377,
+      "p99_ms": 11514.952,
+      "total_s": 1953.029
      },
      "timeout": 0,
      "vs_git": {
@@ -1384,12 +1385,12 @@
      "error": 1,
      "time": {
       "calls": 911,
-      "max_ms": 14497.612,
-      "mean_ms": 429.991,
-      "median_ms": 62.883,
-      "p90_ms": 1277.72,
-      "p99_ms": 3894.172,
-      "total_s": 391.722
+      "max_ms": 14118.853,
+      "mean_ms": 420.764,
+      "median_ms": 62.749,
+      "p90_ms": 1154.393,
+      "p99_ms": 3832.062,
+      "total_s": 383.316
      },
      "timeout": 0,
      "vs_git": {
@@ -1612,15 +1613,73 @@
    "wall_seconds": 665.851,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/mrdoob__three.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/mrdoob__three.js/src.git --name three.js --out /home/runner/work/_temp/fleet/mrdoob__three.js/result/engines.json --checkpoint /home/runner/work/_temp/fleet/mrdoob__three.js/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/mrdoob__three.js/corpus/merges.jsonl",
+    "records": 9182,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/mrdoob__three.js/src.git --out /home/runner/work/_temp/fleet/mrdoob__three.js/corpus --name three.js --rev 92d35b8b5c1687d16815130f6ddbad523b8b78b9 --workers 4",
+     "corpus_bytes": 139610157,
+     "corpus_sha256": "560e70d9886aacd06a037fc9a0cf2ee09128d18bc2df1b24610bc98e1c8692fd",
+     "counts": {
+      "clean_hand_edited": 9,
+      "git_clean": 8727,
+      "git_conflicted": 455,
+      "lossy_paths": 0,
+      "mainline": 7723,
+      "merge_tree_failed": 0,
+      "merges_total": 9182,
+      "multi_base": 50,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 9182,
+      "with_attributes": {
+       "clean_hand_edited": 9,
+       "differ": 0,
+       "git_clean": 8727,
+       "git_conflicted": 455,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1653
+     },
+     "extracted_at": "2026-12-10T11:02:29Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "92d35b8b5c1687d16815130f6ddbad523b8b78b9",
+     "repo": "three.js"
+    }
+   },
+   "date": "2026-12-10T11:02:38Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "92d35b8b5c1687d16815130f6ddbad523b8b78b9",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 656.582,
+   "workers": 4
+  },
   "repo": "three.js",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 9182,
-   "records_with_both": 1653,
-   "sampled": 1653,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 40085,
   "corpus_mb": 10,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 94,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/pandas-dev__pandas/src.git --out /home/runner/work/_temp/fleet/pandas-dev__pandas/corpus --name pandas --rev d1724c6569d882790fee4e1f692f2d18107b756b --workers 4",
@@ -901,7 +902,7 @@
       "mergiraf": {
        "clean": 93,
        "clean_differs": 1,
-       "clean_equal": 75,
+       "clean_equal": 76,
        "clean_no_result": 0,
        "clean_ws_equal": 92,
        "conflict": 1,
@@ -1123,12 +1124,12 @@
      "error": 0,
      "time": {
       "calls": 1866,
-      "max_ms": 619.934,
-      "mean_ms": 49.509,
-      "median_ms": 8.955,
-      "p90_ms": 116.902,
-      "p99_ms": 555.487,
-      "total_s": 92.384
+      "max_ms": 1002.16,
+      "mean_ms": 74.623,
+      "median_ms": 13.54,
+      "p90_ms": 179.226,
+      "p99_ms": 769.946,
+      "total_s": 139.247
      },
      "timeout": 0,
      "vs_git": {
@@ -1152,12 +1153,12 @@
      "error": 0,
      "time": {
       "calls": 1866,
-      "max_ms": 17.019,
-      "mean_ms": 2.89,
-      "median_ms": 2.546,
-      "p90_ms": 4.526,
-      "p99_ms": 9.186,
-      "total_s": 5.393
+      "max_ms": 31.497,
+      "mean_ms": 4.519,
+      "median_ms": 3.87,
+      "p90_ms": 7.16,
+      "p99_ms": 13.544,
+      "total_s": 8.433
      },
      "timeout": 0,
      "vs_git": {
@@ -1174,19 +1175,19 @@
      "calls": 271,
      "clean": 141,
      "clean_differs": 22,
-     "clean_equal": 99,
+     "clean_equal": 100,
      "clean_with_result": 141,
      "clean_ws_equal": 119,
      "conflict": 130,
      "error": 0,
      "time": {
       "calls": 271,
-      "max_ms": 7683.994,
-      "mean_ms": 416.466,
-      "median_ms": 16.333,
-      "p90_ms": 845.575,
-      "p99_ms": 6889.447,
-      "total_s": 112.862
+      "max_ms": 10685.772,
+      "mean_ms": 680.004,
+      "median_ms": 31.741,
+      "p90_ms": 1446.949,
+      "p99_ms": 10239.306,
+      "total_s": 184.281
      },
      "timeout": 0,
      "vs_git": {
@@ -1195,7 +1196,7 @@
       "git_conflict_this_clean_differs": 21,
       "git_conflict_this_clean_equal": 24,
       "git_conflict_this_clean_ws_equal": 27,
-      "git_equal_this_clean_not_equal": 18,
+      "git_equal_this_clean_not_equal": 17,
       "git_ws_equal_this_clean_ws_differs": 1
      }
     },
@@ -1210,12 +1211,12 @@
      "error": 0,
      "time": {
       "calls": 271,
-      "max_ms": 2260.405,
-      "mean_ms": 188.951,
-      "median_ms": 32.574,
-      "p90_ms": 464.865,
-      "p99_ms": 2136.84,
-      "total_s": 51.206
+      "max_ms": 3399.306,
+      "mean_ms": 297.006,
+      "median_ms": 51.044,
+      "p90_ms": 712.704,
+      "p99_ms": 3320.687,
+      "total_s": 80.489
      },
      "timeout": 0,
      "vs_git": {
@@ -1438,15 +1439,73 @@
    "wall_seconds": 94.067,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/pandas-dev__pandas/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/pandas-dev__pandas/src.git --name pandas --out /home/runner/work/_temp/fleet/pandas-dev__pandas/result/engines.json --checkpoint /home/runner/work/_temp/fleet/pandas-dev__pandas/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/pandas-dev__pandas/corpus/merges.jsonl",
+    "records": 3172,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/pandas-dev__pandas/src.git --out /home/runner/work/_temp/fleet/pandas-dev__pandas/corpus --name pandas --rev d1724c6569d882790fee4e1f692f2d18107b756b --workers 4",
+     "corpus_bytes": 10387494,
+     "corpus_sha256": "4ebc9f624deedc069f6c837482639f425cb9bf7186e439ad7b4e1a1d7a527c48",
+     "counts": {
+      "clean_hand_edited": 28,
+      "git_clean": 3054,
+      "git_conflicted": 118,
+      "lossy_paths": 0,
+      "mainline": 3089,
+      "merge_tree_failed": 0,
+      "merges_total": 3172,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 3172,
+      "with_attributes": {
+       "clean_hand_edited": 28,
+       "differ": 0,
+       "git_clean": 3054,
+       "git_conflicted": 118,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1006
+     },
+     "extracted_at": "2026-12-10T11:14:04Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "d1724c6569d882790fee4e1f692f2d18107b756b",
+     "repo": "pandas"
+    }
+   },
+   "date": "2026-12-10T11:14:04Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "d1724c6569d882790fee4e1f692f2d18107b756b",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 145.822,
+   "workers": 4
+  },
   "repo": "pandas",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 3172,
-   "records_with_both": 1006,
-   "sampled": 1006,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

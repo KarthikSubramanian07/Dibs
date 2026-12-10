@@ -57,6 +57,7 @@
   "commits": 27488,
   "corpus_mb": 33,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 21,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/src.git --out /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/corpus --name jupyterlab --rev 14d52cdd3fc99b4662f268e86615e6f2b93480e9 --workers 4",
@@ -1244,12 +1245,12 @@
      "error": 0,
      "time": {
       "calls": 1869,
-      "max_ms": 62.187,
-      "mean_ms": 6.053,
-      "median_ms": 2.841,
-      "p90_ms": 16.499,
-      "p99_ms": 36.98,
-      "total_s": 11.312
+      "max_ms": 59.671,
+      "mean_ms": 6.646,
+      "median_ms": 2.977,
+      "p90_ms": 18.465,
+      "p99_ms": 43.624,
+      "total_s": 12.421
      },
      "timeout": 0,
      "vs_git": {
@@ -1273,12 +1274,12 @@
      "error": 0,
      "time": {
       "calls": 1869,
-      "max_ms": 12.802,
-      "mean_ms": 1.864,
-      "median_ms": 1.476,
-      "p90_ms": 2.683,
-      "p99_ms": 9.317,
-      "total_s": 3.484
+      "max_ms": 19.039,
+      "mean_ms": 2.341,
+      "median_ms": 1.888,
+      "p90_ms": 3.336,
+      "p99_ms": 10.548,
+      "total_s": 4.374
      },
      "timeout": 0,
      "vs_git": {
@@ -1302,12 +1303,12 @@
      "error": 0,
      "time": {
       "calls": 463,
-      "max_ms": 1324.722,
-      "mean_ms": 68.653,
-      "median_ms": 30.807,
-      "p90_ms": 154.118,
-      "p99_ms": 518.232,
-      "total_s": 31.786
+      "max_ms": 1853.185,
+      "mean_ms": 93.816,
+      "median_ms": 46.155,
+      "p90_ms": 217.527,
+      "p99_ms": 674.525,
+      "total_s": 43.437
      },
      "timeout": 0,
      "vs_git": {
@@ -1331,12 +1332,12 @@
      "error": 0,
      "time": {
       "calls": 463,
-      "max_ms": 482.799,
-      "mean_ms": 45.256,
-      "median_ms": 21.663,
-      "p90_ms": 122.686,
-      "p99_ms": 270.166,
-      "total_s": 20.954
+      "max_ms": 571.975,
+      "mean_ms": 52.651,
+      "median_ms": 25.837,
+      "p90_ms": 143.225,
+      "p99_ms": 320.379,
+      "total_s": 24.377
      },
      "timeout": 0,
      "vs_git": {
@@ -1559,15 +1560,73 @@
    "wall_seconds": 20.737,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/src.git --name jupyterlab --out /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/result/engines.json --checkpoint /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/jupyterlab__jupyterlab/corpus/merges.jsonl",
+    "records": 4701,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/src.git --out /home/runner/work/_temp/fleet/jupyterlab__jupyterlab/corpus --name jupyterlab --rev 14d52cdd3fc99b4662f268e86615e6f2b93480e9 --workers 4",
+     "corpus_bytes": 34239125,
+     "corpus_sha256": "3e891932ab5059eeff111d4b607cda2732a906bbec20944863f02e9232ca0bb7",
+     "counts": {
+      "clean_hand_edited": 6,
+      "git_clean": 4534,
+      "git_conflicted": 167,
+      "lossy_paths": 0,
+      "mainline": 3555,
+      "merge_tree_failed": 0,
+      "merges_total": 4701,
+      "multi_base": 12,
+      "no_base": 6,
+      "octopus_skipped": 0,
+      "records": 4701,
+      "with_attributes": {
+       "clean_hand_edited": 6,
+       "differ": 0,
+       "git_clean": 4534,
+       "git_conflicted": 167,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 793
+     },
+     "extracted_at": "2026-12-10T11:11:15Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "14d52cdd3fc99b4662f268e86615e6f2b93480e9",
+     "repo": "jupyterlab"
+    }
+   },
+   "date": "2026-12-10T11:11:16Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "14d52cdd3fc99b4662f268e86615e6f2b93480e9",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 26.05,
+   "workers": 4
+  },
   "repo": "jupyterlab",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 4701,
-   "records_with_both": 793,
-   "sampled": 793,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

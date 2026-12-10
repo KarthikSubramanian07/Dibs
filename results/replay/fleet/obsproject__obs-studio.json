@@ -57,6 +57,7 @@
   "commits": 15885,
   "corpus_mb": 15,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 14,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/obsproject__obs-studio/src.git --out /home/runner/work/_temp/fleet/obsproject__obs-studio/corpus --name obs-studio --rev d8b54a58ff6e6e078b65bf164b7469b3c0965690 --workers 4",
@@ -1004,12 +1005,12 @@
      "error": 0,
      "time": {
       "calls": 496,
-      "max_ms": 102.45,
-      "mean_ms": 10.17,
-      "median_ms": 1.73,
-      "p90_ms": 31.644,
-      "p99_ms": 91.533,
-      "total_s": 5.044
+      "max_ms": 175.254,
+      "mean_ms": 15.345,
+      "median_ms": 2.497,
+      "p90_ms": 50.445,
+      "p99_ms": 139.257,
+      "total_s": 7.611
      },
      "timeout": 0,
      "vs_git": {
@@ -1033,12 +1034,12 @@
      "error": 0,
      "time": {
       "calls": 496,
-      "max_ms": 5.941,
-      "mean_ms": 2.358,
-      "median_ms": 1.98,
-      "p90_ms": 4.018,
-      "p99_ms": 5.201,
-      "total_s": 1.169
+      "max_ms": 13.268,
+      "mean_ms": 3.358,
+      "median_ms": 2.841,
+      "p90_ms": 5.717,
+      "p99_ms": 7.901,
+      "total_s": 1.666
      },
      "timeout": 0,
      "vs_git": {
@@ -1062,12 +1063,12 @@
      "error": 0,
      "time": {
       "calls": 35,
-      "max_ms": 2595.707,
-      "mean_ms": 246.914,
-      "median_ms": 32.04,
-      "p90_ms": 148.201,
-      "p99_ms": 2595.707,
-      "total_s": 8.642
+      "max_ms": 3657.479,
+      "mean_ms": 353.63,
+      "median_ms": 48.842,
+      "p90_ms": 236.886,
+      "p99_ms": 3657.479,
+      "total_s": 12.377
      },
      "timeout": 0,
      "vs_git": {
@@ -1091,12 +1092,12 @@
      "error": 0,
      "time": {
       "calls": 35,
-      "max_ms": 937.043,
-      "mean_ms": 215.73,
-      "median_ms": 78.745,
-      "p90_ms": 724.378,
-      "p99_ms": 937.043,
-      "total_s": 7.551
+      "max_ms": 1348.209,
+      "mean_ms": 325.027,
+      "median_ms": 127.735,
+      "p90_ms": 1135.569,
+      "p99_ms": 1348.209,
+      "total_s": 11.376
      },
      "timeout": 0,
      "vs_git": {
@@ -1319,15 +1320,73 @@
    "wall_seconds": 13.362,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/obsproject__obs-studio/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/obsproject__obs-studio/src.git --name obs-studio --out /home/runner/work/_temp/fleet/obsproject__obs-studio/result/engines.json --checkpoint /home/runner/work/_temp/fleet/obsproject__obs-studio/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/obsproject__obs-studio/corpus/merges.jsonl",
+    "records": 1727,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/obsproject__obs-studio/src.git --out /home/runner/work/_temp/fleet/obsproject__obs-studio/corpus --name obs-studio --rev d8b54a58ff6e6e078b65bf164b7469b3c0965690 --workers 4",
+     "corpus_bytes": 15008816,
+     "corpus_sha256": "739b00e89eb605717655f4954c784549de80b97bf649f1d16171b0945f01408c",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 1722,
+      "git_conflicted": 5,
+      "lossy_paths": 0,
+      "mainline": 1720,
+      "merge_tree_failed": 0,
+      "merges_total": 1727,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 1727,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 1722,
+       "git_conflicted": 5,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 281
+     },
+     "extracted_at": "2026-12-10T11:15:13Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "d8b54a58ff6e6e078b65bf164b7469b3c0965690",
+     "repo": "obs-studio"
+    }
+   },
+   "date": "2026-12-10T11:15:19Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "d8b54a58ff6e6e078b65bf164b7469b3c0965690",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 19.25,
+   "workers": 4
+  },
   "repo": "obs-studio",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1727,
-   "records_with_both": 281,
-   "sampled": 281,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

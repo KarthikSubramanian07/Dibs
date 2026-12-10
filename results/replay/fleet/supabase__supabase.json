@@ -57,6 +57,7 @@
   "commits": 40643,
   "corpus_mb": 144,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 244,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/supabase__supabase/src.git --out /home/runner/work/_temp/fleet/supabase__supabase/corpus --name supabase --rev a68c6829ee0dee602022eb5d85274c4ba5062e4a --workers 4",
@@ -946,7 +947,7 @@
      "clean": {
       "dibs": 719,
       "git": 725,
-      "mergiraf": 93,
+      "mergiraf": 94,
       "weave": 77
      },
      "clean_ws_equal": {
@@ -1063,12 +1064,12 @@
        "timeout": 0
       },
       "mergiraf": {
-       "clean": 346,
-       "clean_differs": 201,
+       "clean": 347,
+       "clean_differs": 202,
        "clean_equal": 108,
        "clean_no_result": 0,
        "clean_ws_equal": 145,
-       "conflict": 623,
+       "conflict": 622,
        "error": 0,
        "timeout": 0
       },
@@ -1212,12 +1213,12 @@
      "error": 0,
      "time": {
       "calls": 2689,
-      "max_ms": 245.521,
-      "mean_ms": 7.913,
-      "median_ms": 3.17,
-      "p90_ms": 20.344,
-      "p99_ms": 62.331,
-      "total_s": 21.277
+      "max_ms": 106.228,
+      "mean_ms": 5.19,
+      "median_ms": 1.898,
+      "p90_ms": 12.79,
+      "p99_ms": 50.557,
+      "total_s": 13.955
      },
      "timeout": 0,
      "vs_git": {
@@ -1241,12 +1242,12 @@
      "error": 0,
      "time": {
       "calls": 2689,
-      "max_ms": 82.911,
-      "mean_ms": 3.983,
-      "median_ms": 2.469,
-      "p90_ms": 5.961,
-      "p99_ms": 33.267,
-      "total_s": 10.709
+      "max_ms": 61.274,
+      "mean_ms": 3.845,
+      "median_ms": 2.366,
+      "p90_ms": 6.273,
+      "p99_ms": 29.803,
+      "total_s": 10.339
      },
      "timeout": 0,
      "vs_git": {
@@ -1261,27 +1262,27 @@
     },
     "mergiraf": {
      "calls": 1044,
-     "clean": 421,
-     "clean_differs": 202,
+     "clean": 422,
+     "clean_differs": 203,
      "clean_equal": 180,
-     "clean_with_result": 421,
+     "clean_with_result": 422,
      "clean_ws_equal": 219,
-     "conflict": 623,
+     "conflict": 622,
      "error": 0,
      "time": {
       "calls": 1044,
-      "max_ms": 12011.04,
-      "mean_ms": 628.618,
-      "median_ms": 70.84,
-      "p90_ms": 526.708,
-      "p99_ms": 11447.895,
-      "total_s": 656.277
+      "max_ms": 11618.034,
+      "mean_ms": 579.589,
+      "median_ms": 55.415,
+      "p90_ms": 469.723,
+      "p99_ms": 11147.199,
+      "total_s": 605.091
      },
      "timeout": 0,
      "vs_git": {
       "git_clean_this_conflict": 0,
-      "git_conflict_this_clean": 346,
-      "git_conflict_this_clean_differs": 201,
+      "git_conflict_this_clean": 347,
+      "git_conflict_this_clean_differs": 202,
       "git_conflict_this_clean_equal": 108,
       "git_conflict_this_clean_ws_equal": 145,
       "git_equal_this_clean_not_equal": 2,
@@ -1299,12 +1300,12 @@
      "error": 0,
      "time": {
       "calls": 1044,
-      "max_ms": 24846.351,
-      "mean_ms": 217.888,
-      "median_ms": 33.676,
-      "p90_ms": 188.913,
-      "p99_ms": 6206.421,
-      "total_s": 227.475
+      "max_ms": 15156.327,
+      "mean_ms": 136.898,
+      "median_ms": 23.696,
+      "p90_ms": 142.27,
+      "p99_ms": 3808.251,
+      "total_s": 142.922
      },
      "timeout": 0,
      "vs_git": {
@@ -1527,15 +1528,73 @@
    "wall_seconds": 244.168,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/supabase__supabase/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/supabase__supabase/src.git --name supabase --out /home/runner/work/_temp/fleet/supabase__supabase/result/engines.json --checkpoint /home/runner/work/_temp/fleet/supabase__supabase/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/supabase__supabase/corpus/merges.jsonl",
+    "records": 6966,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/supabase__supabase/src.git --out /home/runner/work/_temp/fleet/supabase__supabase/corpus --name supabase --rev a68c6829ee0dee602022eb5d85274c4ba5062e4a --workers 4",
+     "corpus_bytes": 150320366,
+     "corpus_sha256": "a1c75f1c47136261f67120eeae66c5322aa2a1cfebdf7a5ad8ea00de6671e920",
+     "counts": {
+      "clean_hand_edited": 7,
+      "git_clean": 6364,
+      "git_conflicted": 602,
+      "lossy_paths": 0,
+      "mainline": 4439,
+      "merge_tree_failed": 0,
+      "merges_total": 6966,
+      "multi_base": 44,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 6966,
+      "with_attributes": {
+       "clean_hand_edited": 7,
+       "differ": 0,
+       "git_clean": 6364,
+       "git_conflicted": 602,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1373
+     },
+     "extracted_at": "2026-12-10T11:08:09Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "a68c6829ee0dee602022eb5d85274c4ba5062e4a",
+     "repo": "supabase"
+    }
+   },
+   "date": "2026-12-10T11:08:11Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "a68c6829ee0dee602022eb5d85274c4ba5062e4a",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 202.045,
+   "workers": 4
+  },
   "repo": "supabase",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 6966,
-   "records_with_both": 1373,
-   "sampled": 1373,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

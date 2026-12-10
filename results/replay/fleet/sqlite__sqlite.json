@@ -57,6 +57,7 @@
   "commits": 33644,
   "corpus_mb": 15,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 164,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/sqlite__sqlite/src.git --out /home/runner/work/_temp/fleet/sqlite__sqlite/corpus --name sqlite --rev 01d2ef3cb63efd8212382f23b810bee0e80eab7c --workers 4",
@@ -1084,12 +1085,12 @@
      "error": 0,
      "time": {
       "calls": 6871,
-      "max_ms": 305.616,
-      "mean_ms": 21.814,
-      "median_ms": 1.676,
-      "p90_ms": 81.286,
-      "p99_ms": 169.185,
-      "total_s": 149.881
+      "max_ms": 424.176,
+      "mean_ms": 32.837,
+      "median_ms": 2.358,
+      "p90_ms": 124.752,
+      "p99_ms": 243.483,
+      "total_s": 225.622
      },
      "timeout": 0,
      "vs_git": {
@@ -1113,12 +1114,12 @@
      "error": 0,
      "time": {
       "calls": 6871,
-      "max_ms": 12.67,
-      "mean_ms": 2.51,
-      "median_ms": 2.127,
-      "p90_ms": 4.458,
-      "p99_ms": 7.198,
-      "total_s": 17.248
+      "max_ms": 18.936,
+      "mean_ms": 4.023,
+      "median_ms": 3.38,
+      "p90_ms": 7.201,
+      "p99_ms": 11.096,
+      "total_s": 27.642
      },
      "timeout": 0,
      "vs_git": {
@@ -1142,12 +1143,12 @@
      "error": 0,
      "time": {
       "calls": 4193,
-      "max_ms": 10353.853,
-      "mean_ms": 46.996,
-      "median_ms": 6.305,
-      "p90_ms": 10.044,
-      "p99_ms": 1231.918,
-      "total_s": 197.055
+      "max_ms": 10491.417,
+      "mean_ms": 77.263,
+      "median_ms": 9.692,
+      "p90_ms": 15.955,
+      "p99_ms": 2083.719,
+      "total_s": 323.966
      },
      "timeout": 0,
      "vs_git": {
@@ -1171,12 +1172,12 @@
      "error": 0,
      "time": {
       "calls": 4193,
-      "max_ms": 998.538,
-      "mean_ms": 28.844,
-      "median_ms": 10.41,
-      "p90_ms": 24.502,
-      "p99_ms": 478.601,
-      "total_s": 120.945
+      "max_ms": 1556.707,
+      "mean_ms": 44.824,
+      "median_ms": 16.583,
+      "p90_ms": 39.206,
+      "p99_ms": 745.939,
+      "total_s": 187.947
      },
      "timeout": 0,
      "vs_git": {
@@ -1399,15 +1400,73 @@
    "wall_seconds": 164.181,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/sqlite__sqlite/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/sqlite__sqlite/src.git --name sqlite --out /home/runner/work/_temp/fleet/sqlite__sqlite/result/engines.json --checkpoint /home/runner/work/_temp/fleet/sqlite__sqlite/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/sqlite__sqlite/corpus/merges.jsonl",
+    "records": 2428,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/sqlite__sqlite/src.git --out /home/runner/work/_temp/fleet/sqlite__sqlite/corpus --name sqlite --rev 01d2ef3cb63efd8212382f23b810bee0e80eab7c --workers 4",
+     "corpus_bytes": 15613897,
+     "corpus_sha256": "226c9a06f78247231691c0c0d1880274df1c727e9666968fd4d0729d871dfbe2",
+     "counts": {
+      "clean_hand_edited": 564,
+      "git_clean": 564,
+      "git_conflicted": 1864,
+      "lossy_paths": 0,
+      "mainline": 1320,
+      "merge_tree_failed": 0,
+      "merges_total": 2442,
+      "multi_base": 3,
+      "no_base": 0,
+      "octopus_skipped": 14,
+      "records": 2428,
+      "with_attributes": {
+       "clean_hand_edited": 564,
+       "differ": 0,
+       "git_clean": 564,
+       "git_conflicted": 1864,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1864
+     },
+     "extracted_at": "2026-12-10T11:15:00Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "01d2ef3cb63efd8212382f23b810bee0e80eab7c",
+     "repo": "sqlite"
+    }
+   },
+   "date": "2026-12-10T11:15:00Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "01d2ef3cb63efd8212382f23b810bee0e80eab7c",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 256.162,
+   "workers": 4
+  },
   "repo": "sqlite",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2428,
-   "records_with_both": 1864,
-   "sampled": 1864,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

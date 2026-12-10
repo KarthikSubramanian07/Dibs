@@ -57,6 +57,7 @@
   "commits": 12565,
   "corpus_mb": 3,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 1,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/minio__minio/src.git --out /home/runner/work/_temp/fleet/minio__minio/corpus --name minio --rev 7aac2a2c5b7c882e68c1ce017d8256be2feea27f --workers 4",
@@ -1043,12 +1044,12 @@
      "error": 0,
      "time": {
       "calls": 61,
-      "max_ms": 51.282,
-      "mean_ms": 6.863,
-      "median_ms": 4.459,
-      "p90_ms": 14.468,
-      "p99_ms": 25.013,
-      "total_s": 0.419
+      "max_ms": 31.531,
+      "mean_ms": 4.367,
+      "median_ms": 2.882,
+      "p90_ms": 10.492,
+      "p99_ms": 16.143,
+      "total_s": 0.266
      },
      "timeout": 0,
      "vs_git": {
@@ -1072,12 +1073,12 @@
      "error": 0,
      "time": {
       "calls": 61,
-      "max_ms": 4.286,
-      "mean_ms": 2.115,
-      "median_ms": 1.958,
-      "p90_ms": 2.624,
-      "p99_ms": 3.554,
-      "total_s": 0.129
+      "max_ms": 4.26,
+      "mean_ms": 1.355,
+      "median_ms": 1.207,
+      "p90_ms": 1.577,
+      "p99_ms": 3.954,
+      "total_s": 0.083
      },
      "timeout": 0,
      "vs_git": {
@@ -1101,12 +1102,12 @@
      "error": 0,
      "time": {
       "calls": 11,
-      "max_ms": 337.001,
-      "mean_ms": 51.378,
-      "median_ms": 10.139,
-      "p90_ms": 126.793,
-      "p99_ms": 337.001,
-      "total_s": 0.565
+      "max_ms": 222.244,
+      "mean_ms": 32.501,
+      "median_ms": 6.239,
+      "p90_ms": 68.953,
+      "p99_ms": 222.244,
+      "total_s": 0.358
      },
      "timeout": 0,
      "vs_git": {
@@ -1130,12 +1131,12 @@
      "error": 0,
      "time": {
       "calls": 11,
-      "max_ms": 83.789,
-      "mean_ms": 18.003,
-      "median_ms": 6.947,
-      "p90_ms": 61.379,
-      "p99_ms": 83.789,
-      "total_s": 0.198
+      "max_ms": 63.093,
+      "mean_ms": 12.227,
+      "median_ms": 3.898,
+      "p90_ms": 35.995,
+      "p99_ms": 63.093,
+      "total_s": 0.134
      },
      "timeout": 0,
      "vs_git": {
@@ -1358,15 +1359,73 @@
    "wall_seconds": 0.675,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/minio__minio/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/minio__minio/src.git --name minio --out /home/runner/work/_temp/fleet/minio__minio/result/engines.json --checkpoint /home/runner/work/_temp/fleet/minio__minio/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/minio__minio/corpus/merges.jsonl",
+    "records": 1251,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/minio__minio/src.git --out /home/runner/work/_temp/fleet/minio__minio/corpus --name minio --rev 7aac2a2c5b7c882e68c1ce017d8256be2feea27f --workers 4",
+     "corpus_bytes": 2650617,
+     "corpus_sha256": "a3131ce2b16dabcedbc529cec75738f28fd8576e1e6ce2ccd93f4bee3ec1301d",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 1242,
+      "git_conflicted": 9,
+      "lossy_paths": 0,
+      "mainline": 1240,
+      "merge_tree_failed": 0,
+      "merges_total": 1251,
+      "multi_base": 0,
+      "no_base": 6,
+      "octopus_skipped": 0,
+      "records": 1251,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 1242,
+       "git_conflicted": 9,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 37
+     },
+     "extracted_at": "2026-12-10T11:16:28Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f",
+     "repo": "minio"
+    }
+   },
+   "date": "2026-12-10T11:16:36Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 0.444,
+   "workers": 4
+  },
   "repo": "minio",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1251,
-   "records_with_both": 37,
-   "sampled": 37,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

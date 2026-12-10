@@ -57,6 +57,7 @@
   "commits": 17992,
   "corpus_mb": 16,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 30,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/pytest-dev__pytest/src.git --out /home/runner/work/_temp/fleet/pytest-dev__pytest/corpus --name pytest --rev 29fb1dbcbb1355b15a60022a5670f3c8620789f8 --workers 4",
@@ -1184,12 +1185,12 @@
      "error": 0,
      "time": {
       "calls": 2269,
-      "max_ms": 68.737,
-      "mean_ms": 12.389,
-      "median_ms": 8.321,
-      "p90_ms": 29.823,
-      "p99_ms": 49.177,
-      "total_s": 28.11
+      "max_ms": 76.286,
+      "mean_ms": 13.779,
+      "median_ms": 9.115,
+      "p90_ms": 33.333,
+      "p99_ms": 55.024,
+      "total_s": 31.264
      },
      "timeout": 0,
      "vs_git": {
@@ -1213,12 +1214,12 @@
      "error": 0,
      "time": {
       "calls": 2269,
-      "max_ms": 8.869,
-      "mean_ms": 1.952,
-      "median_ms": 1.752,
-      "p90_ms": 2.849,
-      "p99_ms": 4.957,
-      "total_s": 4.429
+      "max_ms": 10.182,
+      "mean_ms": 2.582,
+      "median_ms": 2.396,
+      "p90_ms": 3.624,
+      "p99_ms": 5.702,
+      "total_s": 5.858
      },
      "timeout": 0,
      "vs_git": {
@@ -1242,12 +1243,12 @@
      "error": 0,
      "time": {
       "calls": 408,
-      "max_ms": 722.198,
-      "mean_ms": 88.275,
-      "median_ms": 26.162,
-      "p90_ms": 241.775,
-      "p99_ms": 551.595,
-      "total_s": 36.016
+      "max_ms": 1007.135,
+      "mean_ms": 125.479,
+      "median_ms": 35.194,
+      "p90_ms": 353.027,
+      "p99_ms": 843.843,
+      "total_s": 51.195
      },
      "timeout": 0,
      "vs_git": {
@@ -1271,12 +1272,12 @@
      "error": 0,
      "time": {
       "calls": 408,
-      "max_ms": 355.395,
-      "mean_ms": 47.743,
-      "median_ms": 24.013,
-      "p90_ms": 125.899,
-      "p99_ms": 235.037,
-      "total_s": 19.479
+      "max_ms": 395.007,
+      "mean_ms": 57.623,
+      "median_ms": 29.594,
+      "p90_ms": 153.021,
+      "p99_ms": 286.965,
+      "total_s": 23.51
      },
      "timeout": 0,
      "vs_git": {
@@ -1499,15 +1500,73 @@
    "wall_seconds": 30.205,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/pytest-dev__pytest/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/pytest-dev__pytest/src.git --name pytest --out /home/runner/work/_temp/fleet/pytest-dev__pytest/result/engines.json --checkpoint /home/runner/work/_temp/fleet/pytest-dev__pytest/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/pytest-dev__pytest/corpus/merges.jsonl",
+    "records": 4652,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/pytest-dev__pytest/src.git --out /home/runner/work/_temp/fleet/pytest-dev__pytest/corpus --name pytest --rev 29fb1dbcbb1355b15a60022a5670f3c8620789f8 --workers 4",
+     "corpus_bytes": 15750491,
+     "corpus_sha256": "62a0ab5b09b3aa62a01de781adfa490c8e6968f86293cfbdf031335b7cc0ff3a",
+     "counts": {
+      "clean_hand_edited": 21,
+      "git_clean": 4470,
+      "git_conflicted": 182,
+      "lossy_paths": 0,
+      "mainline": 3358,
+      "merge_tree_failed": 0,
+      "merges_total": 4652,
+      "multi_base": 1,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 4652,
+      "with_attributes": {
+       "clean_hand_edited": 23,
+       "differ": 8,
+       "git_clean": 4474,
+       "git_conflicted": 178,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 952
+     },
+     "extracted_at": "2026-12-10T11:11:26Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "29fb1dbcbb1355b15a60022a5670f3c8620789f8",
+     "repo": "pytest"
+    }
+   },
+   "date": "2026-12-10T11:11:28Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "29fb1dbcbb1355b15a60022a5670f3c8620789f8",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 37.671,
+   "workers": 4
+  },
   "repo": "pytest",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 4652,
-   "records_with_both": 952,
-   "sampled": 952,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

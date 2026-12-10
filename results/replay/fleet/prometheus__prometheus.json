@@ -57,6 +57,7 @@
   "commits": 19513,
   "corpus_mb": 54,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 221,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/prometheus__prometheus/src.git --out /home/runner/work/_temp/fleet/prometheus__prometheus/corpus --name prometheus --rev a215d6e2305b7bebabd16bbbd8497ba471cde4db --workers 4",
@@ -1355,12 +1356,12 @@
      "error": 0,
      "time": {
       "calls": 3405,
-      "max_ms": 625.94,
-      "mean_ms": 26.706,
-      "median_ms": 8.589,
-      "p90_ms": 64.705,
-      "p99_ms": 305.923,
-      "total_s": 90.934
+      "max_ms": 591.233,
+      "mean_ms": 25.683,
+      "median_ms": 8.574,
+      "p90_ms": 63.211,
+      "p99_ms": 273.136,
+      "total_s": 87.451
      },
      "timeout": 0,
      "vs_git": {
@@ -1384,12 +1385,12 @@
      "error": 0,
      "time": {
       "calls": 3405,
-      "max_ms": 46.005,
-      "mean_ms": 2.614,
-      "median_ms": 2.075,
-      "p90_ms": 4.227,
-      "p99_ms": 10.658,
-      "total_s": 8.902
+      "max_ms": 48.184,
+      "mean_ms": 2.603,
+      "median_ms": 2.042,
+      "p90_ms": 4.317,
+      "p99_ms": 10.581,
+      "total_s": 8.865
      },
      "timeout": 0,
      "vs_git": {
@@ -1413,12 +1414,12 @@
      "error": 0,
      "time": {
       "calls": 814,
-      "max_ms": 11138.558,
-      "mean_ms": 589.109,
-      "median_ms": 84.573,
-      "p90_ms": 1489.789,
-      "p99_ms": 10227.02,
-      "total_s": 479.535
+      "max_ms": 11261.618,
+      "mean_ms": 610.375,
+      "median_ms": 99.205,
+      "p90_ms": 1533.294,
+      "p99_ms": 10231.826,
+      "total_s": 496.845
      },
      "timeout": 0,
      "vs_git": {
@@ -1442,12 +1443,12 @@
      "error": 0,
      "time": {
       "calls": 814,
-      "max_ms": 12298.995,
-      "mean_ms": 234.614,
-      "median_ms": 36.527,
-      "p90_ms": 298.676,
-      "p99_ms": 8062.557,
-      "total_s": 190.976
+      "max_ms": 11059.346,
+      "mean_ms": 227.039,
+      "median_ms": 35.389,
+      "p90_ms": 281.748,
+      "p99_ms": 7486.527,
+      "total_s": 184.81
      },
      "timeout": 0,
      "vs_git": {
@@ -1670,15 +1671,73 @@
    "wall_seconds": 221.231,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/prometheus__prometheus/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/prometheus__prometheus/src.git --name prometheus --out /home/runner/work/_temp/fleet/prometheus__prometheus/result/engines.json --checkpoint /home/runner/work/_temp/fleet/prometheus__prometheus/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/prometheus__prometheus/corpus/merges.jsonl",
+    "records": 5370,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/prometheus__prometheus/src.git --out /home/runner/work/_temp/fleet/prometheus__prometheus/corpus --name prometheus --rev a215d6e2305b7bebabd16bbbd8497ba471cde4db --workers 4",
+     "corpus_bytes": 55992421,
+     "corpus_sha256": "2aa894542314736cf8660c7a819f08e4fbd44709b6b893cf15e0cb8a50bd7a86",
+     "counts": {
+      "clean_hand_edited": 12,
+      "git_clean": 5123,
+      "git_conflicted": 247,
+      "lossy_paths": 0,
+      "mainline": 4168,
+      "merge_tree_failed": 0,
+      "merges_total": 5370,
+      "multi_base": 12,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 5370,
+      "with_attributes": {
+       "clean_hand_edited": 12,
+       "differ": 0,
+       "git_clean": 5123,
+       "git_conflicted": 247,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1315
+     },
+     "extracted_at": "2026-12-10T11:09:49Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "a215d6e2305b7bebabd16bbbd8497ba471cde4db",
+     "repo": "prometheus"
+    }
+   },
+   "date": "2026-12-10T11:09:59Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "a215d6e2305b7bebabd16bbbd8497ba471cde4db",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 223.305,
+   "workers": 4
+  },
   "repo": "prometheus",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 5370,
-   "records_with_both": 1315,
-   "sampled": 1315,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

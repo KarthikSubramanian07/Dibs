@@ -57,6 +57,7 @@
   "commits": 13024,
   "corpus_mb": 65,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 151,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/tmux__tmux/src.git --out /home/runner/work/_temp/fleet/tmux__tmux/corpus --name tmux --rev 6001f9b54aa662b3fed36b49bdb71a64845e7dc7 --workers 4",
@@ -1039,12 +1040,12 @@
      "error": 0,
      "time": {
       "calls": 5933,
-      "max_ms": 197.789,
-      "mean_ms": 26.762,
-      "median_ms": 15.108,
-      "p90_ms": 66.151,
-      "p99_ms": 121.119,
-      "total_s": 158.776
+      "max_ms": 420.47,
+      "mean_ms": 38.952,
+      "median_ms": 21.767,
+      "p90_ms": 97.041,
+      "p99_ms": 185.957,
+      "total_s": 231.104
      },
      "timeout": 0,
      "vs_git": {
@@ -1068,12 +1069,12 @@
      "error": 0,
      "time": {
       "calls": 5933,
-      "max_ms": 13.364,
-      "mean_ms": 3.083,
-      "median_ms": 2.764,
-      "p90_ms": 4.822,
-      "p99_ms": 7.357,
-      "total_s": 18.29
+      "max_ms": 14.942,
+      "mean_ms": 3.37,
+      "median_ms": 3.053,
+      "p90_ms": 5.253,
+      "p99_ms": 7.943,
+      "total_s": 19.997
      },
      "timeout": 0,
      "vs_git": {
@@ -1097,12 +1098,12 @@
      "error": 0,
      "time": {
       "calls": 694,
-      "max_ms": 4786.791,
-      "mean_ms": 226.148,
-      "median_ms": 50.755,
-      "p90_ms": 698.962,
-      "p99_ms": 1568.879,
-      "total_s": 156.947
+      "max_ms": 5471.074,
+      "mean_ms": 268.322,
+      "median_ms": 60.208,
+      "p90_ms": 792.499,
+      "p99_ms": 1825.715,
+      "total_s": 186.216
      },
      "timeout": 0,
      "vs_git": {
@@ -1126,12 +1127,12 @@
      "error": 0,
      "time": {
       "calls": 694,
-      "max_ms": 763.503,
-      "mean_ms": 98.622,
-      "median_ms": 43.385,
-      "p90_ms": 269.272,
-      "p99_ms": 503.948,
-      "total_s": 68.444
+      "max_ms": 1065.578,
+      "mean_ms": 131.832,
+      "median_ms": 57.179,
+      "p90_ms": 373.75,
+      "p99_ms": 670.791,
+      "total_s": 91.491
      },
      "timeout": 0,
      "vs_git": {
@@ -1354,15 +1355,73 @@
    "wall_seconds": 150.893,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/tmux__tmux/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/tmux__tmux/src.git --name tmux --out /home/runner/work/_temp/fleet/tmux__tmux/result/engines.json --checkpoint /home/runner/work/_temp/fleet/tmux__tmux/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/tmux__tmux/corpus/merges.jsonl",
+    "records": 2519,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/tmux__tmux/src.git --out /home/runner/work/_temp/fleet/tmux__tmux/corpus --name tmux --rev 6001f9b54aa662b3fed36b49bdb71a64845e7dc7 --workers 4",
+     "corpus_bytes": 67963436,
+     "corpus_sha256": "375b5469fddc1768670b6c99c5cb153ac256c0469ea9142e3689753cbf9e2353",
+     "counts": {
+      "clean_hand_edited": 4,
+      "git_clean": 2306,
+      "git_conflicted": 213,
+      "lossy_paths": 0,
+      "mainline": 2159,
+      "merge_tree_failed": 0,
+      "merges_total": 2519,
+      "multi_base": 3,
+      "no_base": 1,
+      "octopus_skipped": 0,
+      "records": 2519,
+      "with_attributes": {
+       "clean_hand_edited": 4,
+       "differ": 0,
+       "git_clean": 2306,
+       "git_conflicted": 213,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1847
+     },
+     "extracted_at": "2026-12-10T11:14:14Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "6001f9b54aa662b3fed36b49bdb71a64845e7dc7",
+     "repo": "tmux"
+    }
+   },
+   "date": "2026-12-10T11:14:14Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "6001f9b54aa662b3fed36b49bdb71a64845e7dc7",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 199.005,
+   "workers": 4
+  },
   "repo": "tmux",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2519,
-   "records_with_both": 1847,
-   "sampled": 1847,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

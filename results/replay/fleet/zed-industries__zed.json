@@ -57,6 +57,7 @@
   "commits": 41263,
   "corpus_mb": 22,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 409,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/zed-industries__zed/src.git --out /home/runner/work/_temp/fleet/zed-industries__zed/corpus --name zed --rev 1ca4abb38f24eff690db1e896ed4df6d9ffd041d --workers 4",
@@ -1355,12 +1356,12 @@
      "error": 0,
      "time": {
       "calls": 3375,
-      "max_ms": 422.897,
-      "mean_ms": 57.14,
-      "median_ms": 20.312,
-      "p90_ms": 187.144,
-      "p99_ms": 346.383,
-      "total_s": 192.846
+      "max_ms": 267.751,
+      "mean_ms": 36.112,
+      "median_ms": 12.872,
+      "p90_ms": 118.423,
+      "p99_ms": 221.157,
+      "total_s": 121.88
      },
      "timeout": 0,
      "vs_git": {
@@ -1384,12 +1385,12 @@
      "error": 0,
      "time": {
       "calls": 3375,
-      "max_ms": 20.184,
-      "mean_ms": 4.422,
-      "median_ms": 3.453,
-      "p90_ms": 8.272,
-      "p99_ms": 11.927,
-      "total_s": 14.926
+      "max_ms": 13.26,
+      "mean_ms": 2.617,
+      "median_ms": 2.066,
+      "p90_ms": 4.9,
+      "p99_ms": 7.245,
+      "total_s": 8.832
      },
      "timeout": 0,
      "vs_git": {
@@ -1413,12 +1414,12 @@
      "error": 0,
      "time": {
       "calls": 951,
-      "max_ms": 11445.109,
-      "mean_ms": 892.378,
-      "median_ms": 412.333,
-      "p90_ms": 2086.374,
-      "p99_ms": 7494.604,
-      "total_s": 848.651
+      "max_ms": 8803.377,
+      "mean_ms": 479.01,
+      "median_ms": 219.188,
+      "p90_ms": 1085.859,
+      "p99_ms": 4112.876,
+      "total_s": 455.538
      },
      "timeout": 0,
      "vs_git": {
@@ -1442,12 +1443,12 @@
      "error": 0,
      "time": {
       "calls": 951,
-      "max_ms": 6810.091,
-      "mean_ms": 269.179,
-      "median_ms": 98.661,
-      "p90_ms": 700.595,
-      "p99_ms": 2298.281,
-      "total_s": 255.989
+      "max_ms": 4100.734,
+      "mean_ms": 162.172,
+      "median_ms": 58.358,
+      "p90_ms": 420.634,
+      "p99_ms": 1387.405,
+      "total_s": 154.225
      },
      "timeout": 0,
      "vs_git": {
@@ -1670,15 +1671,73 @@
    "wall_seconds": 408.526,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/zed-industries__zed/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/zed-industries__zed/src.git --name zed --out /home/runner/work/_temp/fleet/zed-industries__zed/result/engines.json --checkpoint /home/runner/work/_temp/fleet/zed-industries__zed/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/zed-industries__zed/corpus/merges.jsonl",
+    "records": 3172,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/zed-industries__zed/src.git --out /home/runner/work/_temp/fleet/zed-industries__zed/corpus --name zed --rev 1ca4abb38f24eff690db1e896ed4df6d9ffd041d --workers 4",
+     "corpus_bytes": 22595137,
+     "corpus_sha256": "d6f6ddc86d87dadcf9ae2420b5f61cbdfab27977b4bb1479c28f6e6716f3c07f",
+     "counts": {
+      "clean_hand_edited": 8,
+      "git_clean": 2846,
+      "git_conflicted": 326,
+      "lossy_paths": 0,
+      "mainline": 2614,
+      "merge_tree_failed": 0,
+      "merges_total": 3172,
+      "multi_base": 5,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 3172,
+      "with_attributes": {
+       "clean_hand_edited": 8,
+       "differ": 0,
+       "git_clean": 2846,
+       "git_conflicted": 326,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 948
+     },
+     "extracted_at": "2026-12-10T11:14:06Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "1ca4abb38f24eff690db1e896ed4df6d9ffd041d",
+     "repo": "zed"
+    }
+   },
+   "date": "2026-12-10T11:14:08Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "1ca4abb38f24eff690db1e896ed4df6d9ffd041d",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 235.987,
+   "workers": 4
+  },
   "repo": "zed",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 3172,
-   "records_with_both": 948,
-   "sampled": 948,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

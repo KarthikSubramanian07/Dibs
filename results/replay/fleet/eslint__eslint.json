@@ -57,6 +57,7 @@
   "commits": 11177,
   "corpus_mb": 7,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 4,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/eslint__eslint/src.git --out /home/runner/work/_temp/fleet/eslint__eslint/corpus --name eslint --rev 58a47acb02ff40c153f5b297849b0bb03042558c --workers 4",
@@ -938,12 +939,12 @@
      "error": 0,
      "time": {
       "calls": 502,
-      "max_ms": 152.371,
-      "mean_ms": 7.17,
-      "median_ms": 0.388,
-      "p90_ms": 21.85,
-      "p99_ms": 84.852,
-      "total_s": 3.599
+      "max_ms": 56.301,
+      "mean_ms": 3.703,
+      "median_ms": 0.246,
+      "p90_ms": 11.914,
+      "p99_ms": 45.498,
+      "total_s": 1.859
      },
      "timeout": 0,
      "vs_git": {
@@ -967,12 +968,12 @@
      "error": 0,
      "time": {
       "calls": 502,
-      "max_ms": 7.874,
-      "mean_ms": 2.145,
-      "median_ms": 1.913,
-      "p90_ms": 3.255,
-      "p99_ms": 4.957,
-      "total_s": 1.077
+      "max_ms": 5.821,
+      "mean_ms": 1.801,
+      "median_ms": 1.641,
+      "p90_ms": 2.579,
+      "p99_ms": 3.759,
+      "total_s": 0.904
      },
      "timeout": 0,
      "vs_git": {
@@ -996,12 +997,12 @@
      "error": 0,
      "time": {
       "calls": 43,
-      "max_ms": 215.301,
-      "mean_ms": 44.616,
-      "median_ms": 26.386,
-      "p90_ms": 113.808,
-      "p99_ms": 215.301,
-      "total_s": 1.918
+      "max_ms": 139.988,
+      "mean_ms": 30.743,
+      "median_ms": 17.75,
+      "p90_ms": 76.811,
+      "p99_ms": 139.988,
+      "total_s": 1.322
      },
      "timeout": 0,
      "vs_git": {
@@ -1025,12 +1026,12 @@
      "error": 0,
      "time": {
       "calls": 43,
-      "max_ms": 370.84,
-      "mean_ms": 30.637,
-      "median_ms": 7.992,
-      "p90_ms": 50.312,
-      "p99_ms": 370.84,
-      "total_s": 1.317
+      "max_ms": 192.376,
+      "mean_ms": 18.236,
+      "median_ms": 5.806,
+      "p90_ms": 30.957,
+      "p99_ms": 192.376,
+      "total_s": 0.784
      },
      "timeout": 0,
      "vs_git": {
@@ -1253,15 +1254,73 @@
    "wall_seconds": 3.394,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/eslint__eslint/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/eslint__eslint/src.git --name eslint --out /home/runner/work/_temp/fleet/eslint__eslint/result/engines.json --checkpoint /home/runner/work/_temp/fleet/eslint__eslint/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/eslint__eslint/corpus/merges.jsonl",
+    "records": 2109,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/eslint__eslint/src.git --out /home/runner/work/_temp/fleet/eslint__eslint/corpus --name eslint --rev 58a47acb02ff40c153f5b297849b0bb03042558c --workers 4",
+     "corpus_bytes": 7080376,
+     "corpus_sha256": "9869a69c8dac310fecc436b117809f9e90a9f53f271af534190e900cce96abd3",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 2097,
+      "git_conflicted": 12,
+      "lossy_paths": 0,
+      "mainline": 2052,
+      "merge_tree_failed": 0,
+      "merges_total": 2109,
+      "multi_base": 1,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 2109,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 2097,
+       "git_conflicted": 12,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 250
+     },
+     "extracted_at": "2026-12-10T11:14:45Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "58a47acb02ff40c153f5b297849b0bb03042558c",
+     "repo": "eslint"
+    }
+   },
+   "date": "2026-12-10T11:14:52Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "58a47acb02ff40c153f5b297849b0bb03042558c",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 2.094,
+   "workers": 4
+  },
   "repo": "eslint",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2109,
-   "records_with_both": 250,
-   "sampled": 250,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

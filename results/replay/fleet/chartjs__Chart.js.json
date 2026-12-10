@@ -57,6 +57,7 @@
   "commits": 4798,
   "corpus_mb": 2,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 27,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/chartjs__Chart.js/src.git --out /home/runner/work/_temp/fleet/chartjs__Chart.js/corpus --name Chart.js --rev 027cc91d6ef936d545bb4eb630aecf298240c02a --workers 4",
@@ -859,12 +860,12 @@
      "error": 0,
      "time": {
       "calls": 226,
-      "max_ms": 203.095,
-      "mean_ms": 19.596,
-      "median_ms": 11.989,
-      "p90_ms": 59.814,
-      "p99_ms": 95.075,
-      "total_s": 4.429
+      "max_ms": 144.716,
+      "mean_ms": 12.106,
+      "median_ms": 7.07,
+      "p90_ms": 35.448,
+      "p99_ms": 55.122,
+      "total_s": 2.736
      },
      "timeout": 0,
      "vs_git": {
@@ -888,12 +889,12 @@
      "error": 0,
      "time": {
       "calls": 226,
-      "max_ms": 8.975,
-      "mean_ms": 3.014,
-      "median_ms": 2.73,
-      "p90_ms": 4.271,
-      "p99_ms": 6.428,
-      "total_s": 0.681
+      "max_ms": 8.391,
+      "mean_ms": 3.132,
+      "median_ms": 2.704,
+      "p90_ms": 5.082,
+      "p99_ms": 7.499,
+      "total_s": 0.708
      },
      "timeout": 0,
      "vs_git": {
@@ -917,12 +918,12 @@
      "error": 0,
      "time": {
       "calls": 61,
-      "max_ms": 10472.998,
-      "mean_ms": 695.48,
-      "median_ms": 295.951,
-      "p90_ms": 902.476,
-      "p99_ms": 8919.93,
-      "total_s": 42.424
+      "max_ms": 10374.753,
+      "mean_ms": 638.91,
+      "median_ms": 228.15,
+      "p90_ms": 765.069,
+      "p99_ms": 10148.135,
+      "total_s": 38.974
      },
      "timeout": 0,
      "vs_git": {
@@ -946,12 +947,12 @@
      "error": 0,
      "time": {
       "calls": 61,
-      "max_ms": 1183.006,
-      "mean_ms": 114.118,
-      "median_ms": 48.293,
-      "p90_ms": 334.667,
-      "p99_ms": 738.307,
-      "total_s": 6.961
+      "max_ms": 729.343,
+      "mean_ms": 73.705,
+      "median_ms": 29.649,
+      "p90_ms": 203.369,
+      "p99_ms": 455.436,
+      "total_s": 4.496
      },
      "timeout": 0,
      "vs_git": {
@@ -1174,15 +1175,73 @@
    "wall_seconds": 27.559,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/chartjs__Chart.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/chartjs__Chart.js/src.git --name Chart.js --out /home/runner/work/_temp/fleet/chartjs__Chart.js/result/engines.json --checkpoint /home/runner/work/_temp/fleet/chartjs__Chart.js/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/chartjs__Chart.js/corpus/merges.jsonl",
+    "records": 592,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/chartjs__Chart.js/src.git --out /home/runner/work/_temp/fleet/chartjs__Chart.js/corpus --name Chart.js --rev 027cc91d6ef936d545bb4eb630aecf298240c02a --workers 4",
+     "corpus_bytes": 1189071,
+     "corpus_sha256": "dde2ee1aa5a650a6a8303e5f861221c7b25b424533d0fd955755be1461ec1e8e",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 562,
+      "git_conflicted": 30,
+      "lossy_paths": 0,
+      "mainline": 306,
+      "merge_tree_failed": 0,
+      "merges_total": 592,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 592,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 562,
+       "git_conflicted": 30,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 124
+     },
+     "extracted_at": "2026-12-10T11:18:31Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "027cc91d6ef936d545bb4eb630aecf298240c02a",
+     "repo": "Chart.js"
+    }
+   },
+   "date": "2026-12-10T11:18:40Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "027cc91d6ef936d545bb4eb630aecf298240c02a",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 26.044,
+   "workers": 4
+  },
   "repo": "Chart.js",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 592,
-   "records_with_both": 124,
-   "sampled": 124,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

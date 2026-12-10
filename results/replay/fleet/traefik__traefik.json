@@ -57,6 +57,7 @@
   "commits": 6827,
   "corpus_mb": 76,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 625,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/traefik__traefik/src.git --out /home/runner/work/_temp/fleet/traefik__traefik/corpus --name traefik --rev 43b27758c5ffc5fd92f50652fa1bcb7a4d97cf2b --workers 4",
@@ -1451,12 +1452,12 @@
      "error": 0,
      "time": {
       "calls": 5265,
-      "max_ms": 647.477,
-      "mean_ms": 14.191,
-      "median_ms": 3.236,
-      "p90_ms": 30.115,
-      "p99_ms": 213.17,
-      "total_s": 74.717
+      "max_ms": 646.638,
+      "mean_ms": 13.732,
+      "median_ms": 3.227,
+      "p90_ms": 28.629,
+      "p99_ms": 210.743,
+      "total_s": 72.301
      },
      "timeout": 0,
      "vs_git": {
@@ -1480,12 +1481,12 @@
      "error": 0,
      "time": {
       "calls": 5265,
-      "max_ms": 22.756,
-      "mean_ms": 2.898,
-      "median_ms": 2.231,
-      "p90_ms": 4.794,
-      "p99_ms": 11.558,
-      "total_s": 15.26
+      "max_ms": 29.734,
+      "mean_ms": 3.108,
+      "median_ms": 2.46,
+      "p90_ms": 5.051,
+      "p99_ms": 11.704,
+      "total_s": 16.363
      },
      "timeout": 0,
      "vs_git": {
@@ -1509,12 +1510,12 @@
      "error": 0,
      "time": {
       "calls": 2123,
-      "max_ms": 12756.179,
-      "mean_ms": 943.802,
-      "median_ms": 120.221,
-      "p90_ms": 1024.484,
-      "p99_ms": 12491.488,
-      "total_s": 2003.692
+      "max_ms": 12678.191,
+      "mean_ms": 909.079,
+      "median_ms": 118.241,
+      "p90_ms": 1004.974,
+      "p99_ms": 12376.935,
+      "total_s": 1929.975
      },
      "timeout": 0,
      "vs_git": {
@@ -1538,12 +1539,12 @@
      "error": 0,
      "time": {
       "calls": 2123,
-      "max_ms": 13857.668,
-      "mean_ms": 140.108,
-      "median_ms": 32.247,
-      "p90_ms": 206.957,
-      "p99_ms": 2277.585,
-      "total_s": 297.449
+      "max_ms": 11975.587,
+      "mean_ms": 126.343,
+      "median_ms": 30.776,
+      "p90_ms": 195.886,
+      "p99_ms": 1979.506,
+      "total_s": 268.226
      },
      "timeout": 0,
      "vs_git": {
@@ -1766,15 +1767,73 @@
    "wall_seconds": 625.564,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/traefik__traefik/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/traefik__traefik/src.git --name traefik --out /home/runner/work/_temp/fleet/traefik__traefik/result/engines.json --checkpoint /home/runner/work/_temp/fleet/traefik__traefik/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/traefik__traefik/corpus/merges.jsonl",
+    "records": 1082,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/traefik__traefik/src.git --out /home/runner/work/_temp/fleet/traefik__traefik/corpus --name traefik --rev 43b27758c5ffc5fd92f50652fa1bcb7a4d97cf2b --workers 4",
+     "corpus_bytes": 79152649,
+     "corpus_sha256": "212ffabc73a608e82538711e3b3e1061e8645322a37ee880beab5ac3daadb00a",
+     "counts": {
+      "clean_hand_edited": 19,
+      "git_clean": 708,
+      "git_conflicted": 374,
+      "lossy_paths": 0,
+      "mainline": 705,
+      "merge_tree_failed": 0,
+      "merges_total": 1082,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 1082,
+      "with_attributes": {
+       "clean_hand_edited": 19,
+       "differ": 2,
+       "git_clean": 707,
+       "git_conflicted": 375,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 506
+     },
+     "extracted_at": "2026-12-10T11:17:23Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "43b27758c5ffc5fd92f50652fa1bcb7a4d97cf2b",
+     "repo": "traefik"
+    }
+   },
+   "date": "2026-12-10T11:17:34Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "43b27758c5ffc5fd92f50652fa1bcb7a4d97cf2b",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 599.697,
+   "workers": 4
+  },
   "repo": "traefik",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1082,
-   "records_with_both": 506,
-   "sampled": 506,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

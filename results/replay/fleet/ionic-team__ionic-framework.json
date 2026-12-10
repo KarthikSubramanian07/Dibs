@@ -57,6 +57,7 @@
   "commits": 14937,
   "corpus_mb": 71,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 517,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/ionic-team__ionic-framework/src.git --out /home/runner/work/_temp/fleet/ionic-team__ionic-framework/corpus --name ionic-framework --rev 29eba986c3f0ad970e625c78f2a5b6ce03c0ad80 --workers 4",
@@ -1141,12 +1142,12 @@
      "error": 0,
      "time": {
       "calls": 2172,
-      "max_ms": 162.031,
-      "mean_ms": 6.092,
-      "median_ms": 1.471,
-      "p90_ms": 13.365,
-      "p99_ms": 73.42,
-      "total_s": 13.232
+      "max_ms": 206.51,
+      "mean_ms": 6.933,
+      "median_ms": 1.623,
+      "p90_ms": 15.045,
+      "p99_ms": 89.189,
+      "total_s": 15.059
      },
      "timeout": 0,
      "vs_git": {
@@ -1170,12 +1171,12 @@
      "error": 0,
      "time": {
       "calls": 2172,
-      "max_ms": 35.37,
-      "mean_ms": 2.296,
-      "median_ms": 1.413,
-      "p90_ms": 4.966,
-      "p99_ms": 11.377,
-      "total_s": 4.987
+      "max_ms": 35.621,
+      "mean_ms": 3.234,
+      "median_ms": 2.083,
+      "p90_ms": 6.857,
+      "p99_ms": 14.551,
+      "total_s": 7.023
      },
      "timeout": 0,
      "vs_git": {
@@ -1199,12 +1200,12 @@
      "error": 0,
      "time": {
       "calls": 1153,
-      "max_ms": 10984.348,
-      "mean_ms": 1310.783,
-      "median_ms": 49.459,
-      "p90_ms": 5626.091,
-      "p99_ms": 10548.286,
-      "total_s": 1511.332
+      "max_ms": 11335.335,
+      "mean_ms": 1510.703,
+      "median_ms": 70.654,
+      "p90_ms": 7314.85,
+      "p99_ms": 10768.504,
+      "total_s": 1741.841
      },
      "timeout": 0,
      "vs_git": {
@@ -1228,12 +1229,12 @@
      "error": 0,
      "time": {
       "calls": 1153,
-      "max_ms": 6491.974,
-      "mean_ms": 445.807,
-      "median_ms": 12.291,
-      "p90_ms": 1678.028,
-      "p99_ms": 5288.63,
-      "total_s": 514.015
+      "max_ms": 8113.041,
+      "mean_ms": 472.486,
+      "median_ms": 15.317,
+      "p90_ms": 1691.729,
+      "p99_ms": 5977.047,
+      "total_s": 544.777
      },
      "timeout": 0,
      "vs_git": {
@@ -1456,15 +1457,73 @@
    "wall_seconds": 517.56,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/ionic-team__ionic-framework/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/ionic-team__ionic-framework/src.git --name ionic-framework --out /home/runner/work/_temp/fleet/ionic-team__ionic-framework/result/engines.json --checkpoint /home/runner/work/_temp/fleet/ionic-team__ionic-framework/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/ionic-team__ionic-framework/corpus/merges.jsonl",
+    "records": 1265,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/ionic-team__ionic-framework/src.git --out /home/runner/work/_temp/fleet/ionic-team__ionic-framework/corpus --name ionic-framework --rev 29eba986c3f0ad970e625c78f2a5b6ce03c0ad80 --workers 4",
+     "corpus_bytes": 74319365,
+     "corpus_sha256": "d4f2b1b30230b53ebd1966e628d07fb9d5b9f09acd70e9607ab3a38a9709a3fc",
+     "counts": {
+      "clean_hand_edited": 4,
+      "git_clean": 1093,
+      "git_conflicted": 172,
+      "lossy_paths": 0,
+      "mainline": 645,
+      "merge_tree_failed": 0,
+      "merges_total": 1265,
+      "multi_base": 3,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 1265,
+      "with_attributes": {
+       "clean_hand_edited": 4,
+       "differ": 0,
+       "git_clean": 1093,
+       "git_conflicted": 172,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 291
+     },
+     "extracted_at": "2026-12-10T11:17:10Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "29eba986c3f0ad970e625c78f2a5b6ce03c0ad80",
+     "repo": "ionic-framework"
+    }
+   },
+   "date": "2026-12-10T11:17:20Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "29eba986c3f0ad970e625c78f2a5b6ce03c0ad80",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 588.154,
+   "workers": 4
+  },
   "repo": "ionic-framework",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 1265,
-   "records_with_both": 291,
-   "sampled": 291,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

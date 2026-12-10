@@ -57,6 +57,7 @@
   "commits": 2342,
   "corpus_mb": 2,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 2,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/rayon-rs__rayon/src.git --out /home/runner/work/_temp/fleet/rayon-rs__rayon/corpus --name rayon --rev 599425d4a4c64714632817f48496dbc53f656a90 --workers 4",
@@ -974,12 +975,12 @@
      "error": 0,
      "time": {
       "calls": 150,
-      "max_ms": 95.231,
-      "mean_ms": 16.521,
-      "median_ms": 8.663,
-      "p90_ms": 48.068,
-      "p99_ms": 77.462,
-      "total_s": 2.478
+      "max_ms": 59.054,
+      "mean_ms": 10.875,
+      "median_ms": 5.316,
+      "p90_ms": 30.939,
+      "p99_ms": 51.198,
+      "total_s": 1.631
      },
      "timeout": 0,
      "vs_git": {
@@ -1003,12 +1004,12 @@
      "error": 0,
      "time": {
       "calls": 150,
-      "max_ms": 5.715,
-      "mean_ms": 2.597,
-      "median_ms": 2.451,
-      "p90_ms": 3.778,
-      "p99_ms": 5.579,
-      "total_s": 0.39
+      "max_ms": 4.148,
+      "mean_ms": 1.849,
+      "median_ms": 1.785,
+      "p90_ms": 2.612,
+      "p99_ms": 3.75,
+      "total_s": 0.277
      },
      "timeout": 0,
      "vs_git": {
@@ -1032,12 +1033,12 @@
      "error": 0,
      "time": {
       "calls": 15,
-      "max_ms": 814.004,
-      "mean_ms": 207.892,
-      "median_ms": 62.275,
-      "p90_ms": 706.087,
-      "p99_ms": 814.004,
-      "total_s": 3.118
+      "max_ms": 472.766,
+      "mean_ms": 119.544,
+      "median_ms": 33.122,
+      "p90_ms": 403.518,
+      "p99_ms": 472.766,
+      "total_s": 1.793
      },
      "timeout": 0,
      "vs_git": {
@@ -1061,12 +1062,12 @@
      "error": 0,
      "time": {
       "calls": 15,
-      "max_ms": 164.986,
-      "mean_ms": 49.939,
-      "median_ms": 31.896,
-      "p90_ms": 159.919,
-      "p99_ms": 164.986,
-      "total_s": 0.749
+      "max_ms": 117.162,
+      "mean_ms": 33.15,
+      "median_ms": 22.064,
+      "p90_ms": 96.992,
+      "p99_ms": 117.162,
+      "total_s": 0.497
      },
      "timeout": 0,
      "vs_git": {
@@ -1289,15 +1290,73 @@
    "wall_seconds": 2.53,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/rayon-rs__rayon/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/rayon-rs__rayon/src.git --name rayon --out /home/runner/work/_temp/fleet/rayon-rs__rayon/result/engines.json --checkpoint /home/runner/work/_temp/fleet/rayon-rs__rayon/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/rayon-rs__rayon/corpus/merges.jsonl",
+    "records": 553,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/rayon-rs__rayon/src.git --out /home/runner/work/_temp/fleet/rayon-rs__rayon/corpus --name rayon --rev 599425d4a4c64714632817f48496dbc53f656a90 --workers 4",
+     "corpus_bytes": 1280905,
+     "corpus_sha256": "b3f78f0f43aacfc0930d87ad547bf77c0d5b81bd33cf2cdf63fb259a4ff44dbc",
+     "counts": {
+      "clean_hand_edited": 0,
+      "git_clean": 548,
+      "git_conflicted": 5,
+      "lossy_paths": 0,
+      "mainline": 543,
+      "merge_tree_failed": 0,
+      "merges_total": 561,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 8,
+      "records": 553,
+      "with_attributes": {
+       "clean_hand_edited": 0,
+       "differ": 0,
+       "git_clean": 548,
+       "git_conflicted": 5,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 87
+     },
+     "extracted_at": "2026-12-10T11:18:46Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "599425d4a4c64714632817f48496dbc53f656a90",
+     "repo": "rayon"
+    }
+   },
+   "date": "2026-12-10T11:18:55Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "599425d4a4c64714632817f48496dbc53f656a90",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 1.595,
+   "workers": 4
+  },
   "repo": "rayon",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 553,
-   "records_with_both": 87,
-   "sampled": 87,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

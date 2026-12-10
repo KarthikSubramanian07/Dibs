@@ -57,6 +57,7 @@
   "commits": 6127,
   "corpus_mb": 1,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 9,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/grpc__grpc-go/src.git --out /home/runner/work/_temp/fleet/grpc__grpc-go/corpus --name grpc-go --rev 973d5ac8b2a5c8564cb3f06aee6e43cb9203a1ce --workers 4",
@@ -911,12 +912,12 @@
      "error": 0,
      "time": {
       "calls": 203,
-      "max_ms": 163.941,
-      "mean_ms": 31.512,
-      "median_ms": 22.527,
-      "p90_ms": 85.997,
-      "p99_ms": 150.62,
-      "total_s": 6.397
+      "max_ms": 160.721,
+      "mean_ms": 23.702,
+      "median_ms": 15.245,
+      "p90_ms": 64.719,
+      "p99_ms": 141.795,
+      "total_s": 4.812
      },
      "timeout": 0,
      "vs_git": {
@@ -940,12 +941,12 @@
      "error": 0,
      "time": {
       "calls": 203,
-      "max_ms": 8.957,
-      "mean_ms": 3.13,
-      "median_ms": 2.831,
-      "p90_ms": 4.585,
-      "p99_ms": 8.169,
-      "total_s": 0.635
+      "max_ms": 6.385,
+      "mean_ms": 2.907,
+      "median_ms": 2.743,
+      "p90_ms": 4.048,
+      "p99_ms": 5.907,
+      "total_s": 0.59
      },
      "timeout": 0,
      "vs_git": {
@@ -969,12 +970,12 @@
      "error": 0,
      "time": {
       "calls": 50,
-      "max_ms": 938.724,
-      "mean_ms": 209.252,
-      "median_ms": 185.151,
-      "p90_ms": 450.576,
-      "p99_ms": 938.724,
-      "total_s": 10.463
+      "max_ms": 1108.632,
+      "mean_ms": 188.549,
+      "median_ms": 161.231,
+      "p90_ms": 416.592,
+      "p99_ms": 1108.632,
+      "total_s": 9.427
      },
      "timeout": 0,
      "vs_git": {
@@ -998,12 +999,12 @@
      "error": 0,
      "time": {
       "calls": 50,
-      "max_ms": 567.633,
-      "mean_ms": 106.353,
-      "median_ms": 83.116,
-      "p90_ms": 221.601,
-      "p99_ms": 567.633,
-      "total_s": 5.318
+      "max_ms": 578.945,
+      "mean_ms": 86.803,
+      "median_ms": 62.504,
+      "p90_ms": 182.676,
+      "p99_ms": 578.945,
+      "total_s": 4.34
      },
      "timeout": 0,
      "vs_git": {
@@ -1226,15 +1227,73 @@
    "wall_seconds": 8.7,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/grpc__grpc-go/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/grpc__grpc-go/src.git --name grpc-go --out /home/runner/work/_temp/fleet/grpc__grpc-go/result/engines.json --checkpoint /home/runner/work/_temp/fleet/grpc__grpc-go/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/grpc__grpc-go/corpus/merges.jsonl",
+    "records": 656,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/grpc__grpc-go/src.git --out /home/runner/work/_temp/fleet/grpc__grpc-go/corpus --name grpc-go --rev 973d5ac8b2a5c8564cb3f06aee6e43cb9203a1ce --workers 4",
+     "corpus_bytes": 1032400,
+     "corpus_sha256": "988f89081fd80068a57fc5fd8c971bac6d735becffc8fb9ce1ad659245359454",
+     "counts": {
+      "clean_hand_edited": 1,
+      "git_clean": 638,
+      "git_conflicted": 18,
+      "lossy_paths": 0,
+      "mainline": 544,
+      "merge_tree_failed": 0,
+      "merges_total": 656,
+      "multi_base": 0,
+      "no_base": 3,
+      "octopus_skipped": 0,
+      "records": 656,
+      "with_attributes": {
+       "clean_hand_edited": 1,
+       "differ": 0,
+       "git_clean": 638,
+       "git_conflicted": 18,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 108
+     },
+     "extracted_at": "2026-12-10T11:18:23Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "973d5ac8b2a5c8564cb3f06aee6e43cb9203a1ce",
+     "repo": "grpc-go"
+    }
+   },
+   "date": "2026-12-10T11:18:32Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "973d5ac8b2a5c8564cb3f06aee6e43cb9203a1ce",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 7.456,
+   "workers": 4
+  },
   "repo": "grpc-go",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 656,
-   "records_with_both": 108,
-   "sampled": 108,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

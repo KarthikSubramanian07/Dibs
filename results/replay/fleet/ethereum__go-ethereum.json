@@ -57,6 +57,7 @@
   "commits": 17590,
   "corpus_mb": 25,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 12,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/ethereum__go-ethereum/src.git --out /home/runner/work/_temp/fleet/ethereum__go-ethereum/corpus --name go-ethereum --rev 6b70de98c33ea0091806697e296b74899648dbcf --workers 4",
@@ -1212,12 +1213,12 @@
      "error": 0,
      "time": {
       "calls": 872,
-      "max_ms": 55.457,
-      "mean_ms": 9.369,
-      "median_ms": 7.406,
-      "p90_ms": 19.023,
-      "p99_ms": 40.861,
-      "total_s": 8.17
+      "max_ms": 93.41,
+      "mean_ms": 15.067,
+      "median_ms": 12.023,
+      "p90_ms": 29.324,
+      "p99_ms": 64.921,
+      "total_s": 13.139
      },
      "timeout": 0,
      "vs_git": {
@@ -1241,12 +1242,12 @@
      "error": 0,
      "time": {
       "calls": 872,
-      "max_ms": 6.301,
-      "mean_ms": 1.741,
-      "median_ms": 1.474,
-      "p90_ms": 2.606,
-      "p99_ms": 4.656,
-      "total_s": 1.518
+      "max_ms": 10.899,
+      "mean_ms": 2.931,
+      "median_ms": 2.653,
+      "p90_ms": 4.014,
+      "p99_ms": 7.186,
+      "total_s": 2.556
      },
      "timeout": 0,
      "vs_git": {
@@ -1270,12 +1271,12 @@
      "error": 0,
      "time": {
       "calls": 215,
-      "max_ms": 748.715,
-      "mean_ms": 94.365,
-      "median_ms": 53.962,
-      "p90_ms": 203.948,
-      "p99_ms": 691.377,
-      "total_s": 20.289
+      "max_ms": 1430.263,
+      "mean_ms": 183.088,
+      "median_ms": 104.266,
+      "p90_ms": 408.697,
+      "p99_ms": 1308.29,
+      "total_s": 39.364
      },
      "timeout": 0,
      "vs_git": {
@@ -1299,12 +1300,12 @@
      "error": 0,
      "time": {
       "calls": 215,
-      "max_ms": 156.773,
-      "mean_ms": 35.956,
-      "median_ms": 25.566,
-      "p90_ms": 78.957,
-      "p99_ms": 140.835,
-      "total_s": 7.731
+      "max_ms": 335.099,
+      "mean_ms": 61.161,
+      "median_ms": 45.533,
+      "p90_ms": 143.132,
+      "p99_ms": 228.974,
+      "total_s": 13.15
      },
      "timeout": 0,
      "vs_git": {
@@ -1527,15 +1528,73 @@
    "wall_seconds": 11.777,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/ethereum__go-ethereum/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/ethereum__go-ethereum/src.git --name go-ethereum --out /home/runner/work/_temp/fleet/ethereum__go-ethereum/result/engines.json --checkpoint /home/runner/work/_temp/fleet/ethereum__go-ethereum/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/ethereum__go-ethereum/corpus/merges.jsonl",
+    "records": 2782,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/ethereum__go-ethereum/src.git --out /home/runner/work/_temp/fleet/ethereum__go-ethereum/corpus --name go-ethereum --rev 6b70de98c33ea0091806697e296b74899648dbcf --workers 4",
+     "corpus_bytes": 25982267,
+     "corpus_sha256": "ec36365852f5d805bb23ac70114e6e42e43f4389b5af3e853f8c80c9de2b9bd3",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 2645,
+      "git_conflicted": 137,
+      "lossy_paths": 0,
+      "mainline": 1775,
+      "merge_tree_failed": 0,
+      "merges_total": 2782,
+      "multi_base": 14,
+      "no_base": 5,
+      "octopus_skipped": 0,
+      "records": 2782,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 2645,
+       "git_conflicted": 137,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 499
+     },
+     "extracted_at": "2026-12-10T11:14:05Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "6b70de98c33ea0091806697e296b74899648dbcf",
+     "repo": "go-ethereum"
+    }
+   },
+   "date": "2026-12-10T11:14:08Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "6b70de98c33ea0091806697e296b74899648dbcf",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 20.933,
+   "workers": 4
+  },
   "repo": "go-ethereum",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2782,
-   "records_with_both": 499,
-   "sampled": 499,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

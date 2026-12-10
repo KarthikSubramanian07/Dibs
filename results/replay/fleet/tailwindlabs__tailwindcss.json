@@ -57,6 +57,7 @@
   "commits": 7003,
   "corpus_mb": 3,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 4,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/src.git --out /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/corpus --name tailwindcss --rev 4a74dde2ee972de7f58548ac6f8b626ffc19f002 --workers 4",
@@ -900,12 +901,12 @@
      "error": 0,
      "time": {
       "calls": 343,
-      "max_ms": 174.207,
-      "mean_ms": 9.937,
-      "median_ms": 4.708,
-      "p90_ms": 28.576,
-      "p99_ms": 66.903,
-      "total_s": 3.408
+      "max_ms": 137.887,
+      "mean_ms": 8.756,
+      "median_ms": 4.164,
+      "p90_ms": 24.29,
+      "p99_ms": 71.699,
+      "total_s": 3.003
      },
      "timeout": 0,
      "vs_git": {
@@ -929,12 +930,12 @@
      "error": 0,
      "time": {
       "calls": 343,
-      "max_ms": 28.732,
-      "mean_ms": 6.226,
-      "median_ms": 4.037,
-      "p90_ms": 17.469,
-      "p99_ms": 27.311,
-      "total_s": 2.135
+      "max_ms": 45.062,
+      "mean_ms": 5.397,
+      "median_ms": 3.209,
+      "p90_ms": 15.049,
+      "p99_ms": 28.597,
+      "total_s": 1.851
      },
      "timeout": 0,
      "vs_git": {
@@ -958,12 +959,12 @@
      "error": 0,
      "time": {
       "calls": 63,
-      "max_ms": 442.37,
-      "mean_ms": 95.115,
-      "median_ms": 70.965,
-      "p90_ms": 206.136,
-      "p99_ms": 413.813,
-      "total_s": 5.992
+      "max_ms": 303.104,
+      "mean_ms": 73.13,
+      "median_ms": 56.258,
+      "p90_ms": 152.398,
+      "p99_ms": 286.819,
+      "total_s": 4.607
      },
      "timeout": 0,
      "vs_git": {
@@ -987,12 +988,12 @@
      "error": 0,
      "time": {
       "calls": 63,
-      "max_ms": 1058.829,
-      "mean_ms": 47.777,
-      "median_ms": 17.655,
-      "p90_ms": 107.354,
-      "p99_ms": 159.375,
-      "total_s": 3.01
+      "max_ms": 944.153,
+      "mean_ms": 41.995,
+      "median_ms": 15.109,
+      "p90_ms": 88.998,
+      "p99_ms": 154.354,
+      "total_s": 2.646
      },
      "timeout": 0,
      "vs_git": {
@@ -1215,15 +1216,73 @@
    "wall_seconds": 4.517,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/src.git --name tailwindcss --out /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/result/engines.json --checkpoint /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/corpus/merges.jsonl",
+    "records": 801,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/src.git --out /home/runner/work/_temp/fleet/tailwindlabs__tailwindcss/corpus --name tailwindcss --rev 4a74dde2ee972de7f58548ac6f8b626ffc19f002 --workers 4",
+     "corpus_bytes": 2108947,
+     "corpus_sha256": "66c6eb097124e617b6233476fc7a1a0cfee3d2bd3a893a5fba87aca92ad0089a",
+     "counts": {
+      "clean_hand_edited": 3,
+      "git_clean": 762,
+      "git_conflicted": 39,
+      "lossy_paths": 0,
+      "mainline": 579,
+      "merge_tree_failed": 0,
+      "merges_total": 801,
+      "multi_base": 0,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 801,
+      "with_attributes": {
+       "clean_hand_edited": 3,
+       "differ": 0,
+       "git_clean": 762,
+       "git_conflicted": 39,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 234
+     },
+     "extracted_at": "2026-12-10T11:18:13Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+     "repo": "tailwindcss"
+    }
+   },
+   "date": "2026-12-10T11:18:21Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 3.62,
+   "workers": 4
+  },
   "repo": "tailwindcss",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 801,
-   "records_with_both": 234,
-   "sampled": 234,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

@@ -57,6 +57,7 @@
   "commits": 29126,
   "corpus_mb": 28,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 118,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/mui__material-ui/src.git --out /home/runner/work/_temp/fleet/mui__material-ui/corpus --name material-ui --rev ec73fcaba940d74ed848bef3f8a17c07648a1f30 --workers 4",
@@ -1111,12 +1112,12 @@
      "error": 0,
      "time": {
       "calls": 1696,
-      "max_ms": 55.505,
-      "mean_ms": 1.56,
-      "median_ms": 0.211,
-      "p90_ms": 4.862,
-      "p99_ms": 10.369,
-      "total_s": 2.646
+      "max_ms": 29.555,
+      "mean_ms": 1.458,
+      "median_ms": 0.219,
+      "p90_ms": 4.605,
+      "p99_ms": 11.453,
+      "total_s": 2.473
      },
      "timeout": 0,
      "vs_git": {
@@ -1140,12 +1141,12 @@
      "error": 0,
      "time": {
       "calls": 1696,
-      "max_ms": 27.961,
-      "mean_ms": 1.303,
-      "median_ms": 1.061,
-      "p90_ms": 1.651,
-      "p99_ms": 6.439,
-      "total_s": 2.209
+      "max_ms": 25.726,
+      "mean_ms": 1.774,
+      "median_ms": 1.426,
+      "p90_ms": 2.464,
+      "p99_ms": 8.136,
+      "total_s": 3.009
      },
      "timeout": 0,
      "vs_git": {
@@ -1169,12 +1170,12 @@
      "error": 0,
      "time": {
       "calls": 960,
-      "max_ms": 10476.471,
-      "mean_ms": 173.412,
-      "median_ms": 84.215,
-      "p90_ms": 193.542,
-      "p99_ms": 1435.915,
-      "total_s": 166.476
+      "max_ms": 10510.34,
+      "mean_ms": 180.316,
+      "median_ms": 86.359,
+      "p90_ms": 194.083,
+      "p99_ms": 1294.042,
+      "total_s": 173.103
      },
      "timeout": 0,
      "vs_git": {
@@ -1198,12 +1199,12 @@
      "error": 0,
      "time": {
       "calls": 960,
-      "max_ms": 5905.686,
-      "mean_ms": 42.483,
-      "median_ms": 4.832,
-      "p90_ms": 17.73,
-      "p99_ms": 773.933,
-      "total_s": 40.784
+      "max_ms": 4943.882,
+      "mean_ms": 35.961,
+      "median_ms": 5.676,
+      "p90_ms": 17.737,
+      "p99_ms": 511.975,
+      "total_s": 34.523
      },
      "timeout": 0,
      "vs_git": {
@@ -1426,15 +1427,73 @@
    "wall_seconds": 117.833,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/mui__material-ui/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/mui__material-ui/src.git --name material-ui --out /home/runner/work/_temp/fleet/mui__material-ui/result/engines.json --checkpoint /home/runner/work/_temp/fleet/mui__material-ui/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/mui__material-ui/corpus/merges.jsonl",
+    "records": 2188,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/mui__material-ui/src.git --out /home/runner/work/_temp/fleet/mui__material-ui/corpus --name material-ui --rev ec73fcaba940d74ed848bef3f8a17c07648a1f30 --workers 4",
+     "corpus_bytes": 28684430,
+     "corpus_sha256": "bfa95540f0ec6fa23993f57bc0dfb3270516e86c629c3d44b898262b2506ff4d",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 2114,
+      "git_conflicted": 74,
+      "lossy_paths": 0,
+      "mainline": 1651,
+      "merge_tree_failed": 0,
+      "merges_total": 2188,
+      "multi_base": 4,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 2188,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 2114,
+       "git_conflicted": 74,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 402
+     },
+     "extracted_at": "2026-12-10T11:15:04Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "ec73fcaba940d74ed848bef3f8a17c07648a1f30",
+     "repo": "material-ui"
+    }
+   },
+   "date": "2026-12-10T11:15:04Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "ec73fcaba940d74ed848bef3f8a17c07648a1f30",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 118.278,
+   "workers": 4
+  },
   "repo": "material-ui",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 2188,
-   "records_with_both": 402,
-   "sampled": 402,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },

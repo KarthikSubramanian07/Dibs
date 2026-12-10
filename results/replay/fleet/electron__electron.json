@@ -57,6 +57,7 @@
   "commits": 31651,
   "corpus_mb": 21,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 15,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/electron__electron/src.git --out /home/runner/work/_temp/fleet/electron__electron/corpus --name electron --rev b4cc247501896ba40d65ebc3c7b73afddf474ca3 --workers 4",
@@ -1065,12 +1066,12 @@
      "error": 0,
      "time": {
       "calls": 1033,
-      "max_ms": 122.364,
-      "mean_ms": 6.735,
-      "median_ms": 0.857,
-      "p90_ms": 22.49,
-      "p99_ms": 77.323,
-      "total_s": 6.957
+      "max_ms": 142.164,
+      "mean_ms": 4.624,
+      "median_ms": 0.592,
+      "p90_ms": 14.774,
+      "p99_ms": 55.856,
+      "total_s": 4.776
      },
      "timeout": 0,
      "vs_git": {
@@ -1094,12 +1095,12 @@
      "error": 0,
      "time": {
       "calls": 1033,
-      "max_ms": 7.177,
-      "mean_ms": 2.578,
-      "median_ms": 2.341,
-      "p90_ms": 3.547,
-      "p99_ms": 5.552,
-      "total_s": 2.663
+      "max_ms": 8.521,
+      "mean_ms": 1.693,
+      "median_ms": 1.437,
+      "p90_ms": 2.582,
+      "p99_ms": 4.731,
+      "total_s": 1.748
      },
      "timeout": 0,
      "vs_git": {
@@ -1123,12 +1124,12 @@
      "error": 0,
      "time": {
       "calls": 141,
-      "max_ms": 1409.514,
-      "mean_ms": 181.346,
-      "median_ms": 86.62,
-      "p90_ms": 448.892,
-      "p99_ms": 1005.246,
-      "total_s": 25.57
+      "max_ms": 834.243,
+      "mean_ms": 102.777,
+      "median_ms": 42.509,
+      "p90_ms": 238.111,
+      "p99_ms": 575.693,
+      "total_s": 14.491
      },
      "timeout": 0,
      "vs_git": {
@@ -1152,12 +1153,12 @@
      "error": 0,
      "time": {
       "calls": 141,
-      "max_ms": 4441.154,
-      "mean_ms": 114.171,
-      "median_ms": 25.784,
-      "p90_ms": 196.842,
-      "p99_ms": 3127.353,
-      "total_s": 16.098
+      "max_ms": 3613.411,
+      "mean_ms": 82.341,
+      "median_ms": 18.899,
+      "p90_ms": 125.236,
+      "p99_ms": 2420.706,
+      "total_s": 11.61
      },
      "timeout": 0,
      "vs_git": {
@@ -1380,15 +1381,73 @@
    "wall_seconds": 15.388,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/electron__electron/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/electron__electron/src.git --name electron --out /home/runner/work/_temp/fleet/electron__electron/result/engines.json --checkpoint /home/runner/work/_temp/fleet/electron__electron/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/electron__electron/corpus/merges.jsonl",
+    "records": 4048,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/electron__electron/src.git --out /home/runner/work/_temp/fleet/electron__electron/corpus --name electron --rev b4cc247501896ba40d65ebc3c7b73afddf474ca3 --workers 4",
+     "corpus_bytes": 21847473,
+     "corpus_sha256": "5bd61a88c3ae34eb272ad604866f178dd1a5e84543cdb8cdc8cd995a079e9adb",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 3974,
+      "git_conflicted": 74,
+      "lossy_paths": 0,
+      "mainline": 3490,
+      "merge_tree_failed": 0,
+      "merges_total": 4048,
+      "multi_base": 5,
+      "no_base": 3,
+      "octopus_skipped": 0,
+      "records": 4048,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 3974,
+       "git_conflicted": 74,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 536
+     },
+     "extracted_at": "2026-12-10T11:12:13Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "b4cc247501896ba40d65ebc3c7b73afddf474ca3",
+     "repo": "electron"
+    }
+   },
+   "date": "2026-12-10T11:12:18Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "b4cc247501896ba40d65ebc3c7b73afddf474ca3",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 10.126,
+   "workers": 4
+  },
   "repo": "electron",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 4048,
-   "records_with_both": 536,
-   "sampled": 536,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
