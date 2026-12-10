@@ -379,6 +379,13 @@ html[data-present] {
   max-width: 22rem;
 }
 
+/* At phone width the large receipt would wrap its own lines, so it is drawn closer to its real size. */
+@media (max-width: 40rem) {
+  .forgery__card.ticket {
+    zoom: 1.08;
+  }
+}
+
 .forgery {
   display: grid;
   gap: 1.5rem;

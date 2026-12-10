@@ -435,6 +435,11 @@
   .mech__fn {
     min-height: 3.1rem;
   }
+
+  /* Narrow blocks size to their text, so a refused one makes room for its tag beside the holder's name. */
+  .mech__fn.is-refused .mech__holder {
+    padding-right: 4.4rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
