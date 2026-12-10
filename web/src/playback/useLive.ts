@@ -30,11 +30,19 @@ async function getJson(url: string, timeoutMs: number): Promise<unknown> {
   return JSON.parse(text) as unknown;
 }
 
-/** True when a coordinator answers at this origin. */
+/**
+ * True when a coordinator answers at this origin.
+ *
+ * The static site ships a file at /v1/healthz that says `{"static":true}`.
+ * A coordinator answers the same path itself. Asking for a path that always
+ * exists means a static host never logs a failed request for it.
+ */
 export async function probeCoordinator(): Promise<boolean> {
   try {
-    await getJson('/v1/healthz', 1500);
-    return true;
+    const response = await fetch('/v1/healthz', { signal: AbortSignal.timeout(1500) });
+    if (!response.ok) return false;
+    const text = await response.text();
+    return !text.trimStart().startsWith('<') && !text.includes('"static"');
   } catch {
     return false;
   }
@@ -49,6 +57,24 @@ function readPubkey(value: unknown): string | null {
     }
   }
   return null;
+}
+
+let probe: Promise<boolean> | undefined;
+
+/** Whether a coordinator answers at this origin: null while the question is open. Asked once per page load. */
+export function useCoordinatorPresent(): boolean | null {
+  const [present, setPresent] = useState<boolean | null>(null);
+  useEffect(() => {
+    let current = true;
+    probe ??= probeCoordinator();
+    void probe.then((answer) => {
+      if (current) setPresent(answer);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
+  return present;
 }
 
 /** Receipts already in the ledger when the page connects. */
