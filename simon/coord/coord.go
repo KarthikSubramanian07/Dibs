@@ -1,9 +1,8 @@
 // Package coord is the coordinator: every operation of PROTOCOL section 9 as
 // a plain Go method, with no transport in it.
 //
-// The HTTP API in package api is a thin layer over a Coordinator. The MCP
-// endpoint, when it is written, will be another thin layer over the same
-// methods. Nothing that decides who may do what lives in a transport.
+// The HTTP API in package api is a thin layer over a Coordinator, and the
+// MCP tools in package mcpapi are another thin layer over the same methods. Nothing that decides who may do what lives in a transport.
 package coord
 
 import (
