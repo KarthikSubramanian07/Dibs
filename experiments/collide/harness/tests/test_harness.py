@@ -214,6 +214,27 @@ class PlainMergeTest(unittest.TestCase):
         self.assertFalse(gitops.dirty(b))
         self.assertNotIn("<<<<<<<", (b / "a.c").read_text())
 
+    def test_line_merge_replay_ignores_the_lab_merge_driver(self):
+        from collide import linemerge
+
+        # A lab whose merge driver always fails, like a driver Git must not
+        # be asked about in the line replay.
+        (self.trunk_git / "info").mkdir(exist_ok=True)
+        (self.trunk_git / "info" / "attributes").write_text("* merge=dibs\n")
+        run(self.trunk_git, "git", "config", "merge.dibs.driver", "false")
+        a, b, c = self.tree("a"), self.tree("b"), self.tree("c")
+        self.edit(a, "a.c", "one", "ONE")
+        self.edit(b, "a.c", "three", "THREE")  # same file, another line
+        self.edit(c, "a.c", "one", "uno")  # same line as a
+        base = self.lab.branch_commit("trunk")
+        order = [(n, run(t, "git", "rev-parse", "HEAD").strip()) for n, t in (("a", a), ("b", b), ("c", c))]
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = linemerge.scratch(self.trunk_git, Path(tmp), True)
+            line = linemerge.scratch(self.trunk_git, Path(tmp), False)
+            statuses = lambda repo: [s["status"] for s in linemerge.replay(repo, base, order)]
+            self.assertEqual(statuses(entity), ["clean", "conflict", "conflict"])
+            self.assertEqual(statuses(line), ["clean", "clean", "conflict"])
+
 
 if __name__ == "__main__":
     unittest.main()
