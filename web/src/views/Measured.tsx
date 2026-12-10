@@ -13,10 +13,12 @@ import type { ReactNode } from 'react';
 
 import { Stamp } from '../components/Provenance';
 import { MEASURED, useMeasured, useMeasuredIndex } from '../data/load';
+import type { FleetDigest, Point, ReplayDigest } from '../data/replay';
 import type { BenchResult, MeasuredFile } from '../data/schema';
 import { formatCount } from '../format';
 import { type FrontierFits, type ModelSummary, isFits, isSummary } from '../model/frontier';
 import { HeldOut } from './HeldOut';
+import { engineRows } from './landing/data';
 import './measured.css';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -476,6 +478,172 @@ function TlaView({ data, file }: { data: JsonObject & { configurations: Json[] }
   );
 }
 
+function pct1(fraction: number): string {
+  return `${(fraction * 100).toFixed(1)}%`;
+}
+
+function isReplayDigest(data: Json): boolean {
+  return isObject(data) && data['schema'] === 'dibs-web/replay-digest/v1';
+}
+
+function isFleetDigest(data: Json): boolean {
+  return isObject(data) && data['schema'] === 'dibs-web/fleet-digest/v1';
+}
+
+function DigestSource({ data }: { data: JsonObject }) {
+  const from = isObject(data['from']) ? data['from'] : null;
+  const file = typeof from?.['file'] === 'string' ? from['file'] : null;
+  const sha = typeof from?.['sha256'] === 'string' ? from['sha256'] : null;
+  if (!file) return null;
+  return (
+    <p className="measured__text">
+      A small digest of <code>{file}</code>
+      {sha ? <span className="measured__digest"> sha256 {sha.slice(0, 12)}</span> : null}, made when the site was built: every number below is copied
+      from that file.
+    </p>
+  );
+}
+
+function EngineTable({ replay, fleet }: { replay: ReplayDigest | null; fleet: FleetDigest | null }) {
+  const rows = engineRows(replay, fleet);
+  if (rows.length === 0) return null;
+  const names = rows[0]?.engines.map((engine) => engine.engine) ?? [];
+  return (
+    <div className="measured__scroll">
+      <table className="measured__table">
+        <caption>Files merged cleanly, of the files Git could not merge</caption>
+        <thead>
+          <tr>
+            <th scope="col">History</th>
+            <th scope="col">Git could not merge</th>
+            {names.map((name) => (
+              <th key={name} scope="col">
+                {name === 'mergiraf' ? 'Mergiraf' : name}
+              </th>
+            ))}
+            <th scope="col">Same function, both sides</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const best = Math.max(...row.engines.map((engine) => engine.share));
+            return (
+              <tr key={row.repo}>
+                <th scope="row">{row.repo}</th>
+                <td className="num">{formatCount(row.files)}</td>
+                {names.map((name) => {
+                  const engine = row.engines.find((item) => item.engine === name);
+                  return (
+                    <td key={name} className={`num${name === 'dibs' && engine && engine.share < best ? ' measured__loss' : ''}`}>
+                      {engine ? `${pct1(engine.share)} (${formatCount(engine.clean)})` : ''}
+                    </td>
+                  );
+                })}
+                <td className="num">{row.sameFunction ? `${pct1(row.sameFunction.share)} of ${formatCount(row.sameFunction.files)}` : ''}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function at(curve: Point[], n: number): string {
+  const point = curve.find((item) => item.n === n);
+  return point ? pct1(point.p) : '';
+}
+
+function ReplayView({ data, file }: { data: Json; file: MeasuredFile }) {
+  if (!isObject(data)) return <FactSheet data={data} file={file} />;
+  const digest = data as unknown as ReplayDigest;
+  return (
+    <>
+      <DigestSource data={data} />
+      <EngineTable replay={digest} fleet={null} />
+      <div className="measured__scroll">
+        <table className="measured__table">
+          <caption>Windows of N merges in a row in which two touched the same function (file in brackets)</caption>
+          <thead>
+            <tr>
+              <th scope="col">History</th>
+              <th scope="col">Changes</th>
+              <th scope="col">Merges replayed</th>
+              {[2, 4, 8, 16].map((n) => (
+                <th key={n} scope="col">
+                  N = {n}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {digest.repositories.map((repo) => (
+              <tr key={repo.repo}>
+                <th scope="row">{repo.repo}</th>
+                <td className="num">{repo.changes === null ? '' : formatCount(repo.changes)}</td>
+                <td className="num">{repo.merges_replayed === null ? '' : formatCount(repo.merges_replayed)}</td>
+                {[2, 4, 8, 16].map((n) => (
+                  <td key={n} className="num">
+                    {at(repo.curves.function, n)} ({at(repo.curves.file, n)})
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="measured__text">
+        dibs merges fewer of these files cleanly than Mergiraf or weave. It is not built to repair a conflict after the fact; it is built so two agents
+        do not hold the same function at the same time, the case counted in the last column of the first table.
+      </p>
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
+function FleetView({ data, file }: { data: Json; file: MeasuredFile }) {
+  if (!isObject(data)) return <FactSheet data={data} file={file} />;
+  const digest = data as unknown as FleetDigest;
+  const t = digest.totals;
+  const rows: Array<[string, number | null]> = [
+    ['Repositories listed', t.listed],
+    ['Replayed', t.replayed],
+    ['Counted, not yet replayed', t.counted_only],
+    ['Dropped', t.dropped],
+    ['Failed', t.failed],
+    ['Merges extracted', t.merges],
+  ];
+  return (
+    <>
+      <DigestSource data={data} />
+      <dl className="measured__facts">
+        {rows
+          .filter((row): row is [string, number] => row[1] !== null)
+          .map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd className="num">{formatCount(value)}</dd>
+            </div>
+          ))}
+      </dl>
+      <EngineTable replay={null} fleet={digest} />
+      {digest.runs.length > 0 && (
+        <p className="measured__text">
+          From {digest.runs.length} workflow {digest.runs.length === 1 ? 'run' : 'runs'}:{' '}
+          {digest.runs.map((url, i) => (
+            <span key={url}>
+              {i > 0 ? ', ' : ''}
+              <a href={url}>{url.split('/').at(-1)}</a>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
 interface Family {
   id: string;
   kicker: string;
@@ -495,11 +663,13 @@ const FAMILIES: Family[] = [
     id: 'replay',
     kicker: 'History replay',
     title: 'Real merges, replayed',
-    what: 'Every merge in a real project history, merged again by Git and by function, with the outcomes counted.',
-    match: (path) => path === 'replay/summary.json',
+    what: 'Merges from real project histories, merged again by Git, Mergiraf, weave and dibs, with the outcomes counted, and how often changes in flight share a file or a function.',
+    match: (path) => path === 'replay/digest.json' || path === 'replay/fleet/digest.json',
     command: 'results/replay/summary.json',
-    render: (data, file) => <FactSheet data={data} file={file} />,
-    unit: ['run', 'runs'],
+    render: (data, file) =>
+      isReplayDigest(data) ? <ReplayView data={data} file={file} /> : isFleetDigest(data) ? <FleetView data={data} file={file} /> : <FactSheet data={data} file={file} />,
+    unit: ['file', 'files'],
+    order: ['replay/digest.json', 'replay/fleet/digest.json'],
   },
   {
     id: 'tla',
