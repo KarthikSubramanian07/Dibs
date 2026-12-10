@@ -11,8 +11,8 @@ categories = ["cryptography", "encoding"]
 
 [features]
 default = ["fast"]
-# Precomputed curve tables: faster signing and verification, about 30 kB more
-# code. The browser build turns this off.
+# Precomputed curve tables: faster signing and verification for more code.
+# The browser build turns this off to stay small.
 fast = ["ed25519-dalek/fast"]
 
 [dependencies]
