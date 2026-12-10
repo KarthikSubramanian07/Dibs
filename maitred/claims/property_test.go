@@ -153,10 +153,8 @@ func TestRandomOperations(t *testing.T) {
 		r := rand.New(rand.NewPCG(seed, 42))
 		clk := newClock()
 		m := newModel()
-		var during []Transition
 		tab := New(lease, clk.Now, func(tr Transition) {
 			m.apply(tr)
-			during = append(during, tr)
 			switch {
 			case tr.Kind == GrantedKind && tr.FromQueue:
 				seen["granted from queue"]++
@@ -182,14 +180,12 @@ func TestRandomOperations(t *testing.T) {
 
 		for step := range 400 {
 			agent := agents[r.IntN(len(agents))]
-			during = during[:0]
 			desc := ""
 			switch op := r.IntN(10); {
 			case op < 5:
 				ids, wait := pick(r, 1+r.IntN(3)), r.IntN(2) == 0
 				desc = fmt.Sprintf("%s requests %v wait=%v", agent, ids, wait)
 				before := heldBy(tab, agent)
-				during = during[:0]
 				res := tab.Request(agent, ids, "work", wait)
 				lastSeen[agent] = clk.Now()
 				after := heldBy(tab, agent)
