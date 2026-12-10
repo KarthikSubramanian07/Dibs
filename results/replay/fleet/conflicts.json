@@ -1,5 +1,5 @@
 {
- "one_line": "Across 104 open-source repositories and 189,751 real merges where both sides changed the same file, git could not merge 83,676 files. Of the 42,128 of those in a language dibs parses, 40,431 (96.0%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 136,342 same-entity overlaps, git merged 95,911 (70.3%) cleanly anyway, work a claim would have held up for nothing.",
+ "one_line": "Across 107 open-source repositories and 202,597 real merges where both sides changed the same file, git could not merge 94,132 files. Of the 45,126 of those in a language dibs parses, 43,378 (96.1%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 150,017 same-entity overlaps, git merged 106,639 (71.1%) cleanly anyway, work a claim would have held up for nothing.",
  "one_line_basis": "every merge",
  "per_repo": [
   {
@@ -1172,6 +1172,124 @@
    "same_entity_overlaps_git_clean": 429
   },
   {
+   "all_merges": false,
+   "both_changed_files": 8042,
+   "coverage": "sample of 2,000 of 37,898 merges with a both-changed file (seeded, uniform)",
+   "engines_on_git_clean_sample": {
+    "files": 313,
+    "per_engine": {
+     "dibs": {
+      "clean": 312,
+      "clean_differs": 1,
+      "clean_equal": 311,
+      "clean_no_result": 0,
+      "clean_ws_equal": 311,
+      "conflict": 1,
+      "error": 0,
+      "timeout": 0
+     },
+     "git": {
+      "clean": 313,
+      "clean_differs": 1,
+      "clean_equal": 312,
+      "clean_no_result": 0,
+      "clean_ws_equal": 312,
+      "conflict": 0,
+      "error": 0,
+      "timeout": 0
+     },
+     "mergiraf": {
+      "clean": 312,
+      "clean_differs": 4,
+      "clean_equal": 307,
+      "clean_no_result": 0,
+      "clean_ws_equal": 308,
+      "conflict": 1,
+      "error": 0,
+      "timeout": 0
+     },
+     "weave": {
+      "clean": 311,
+      "clean_differs": 3,
+      "clean_equal": 307,
+      "clean_no_result": 0,
+      "clean_ws_equal": 308,
+      "conflict": 2,
+      "error": 0,
+      "timeout": 0
+     }
+    }
+   },
+   "engines_on_real_conflicts": {
+    "files": 1188,
+    "per_engine": {
+     "dibs": {
+      "clean": 15,
+      "clean_differs": 5,
+      "clean_equal": 9,
+      "clean_no_result": 0,
+      "clean_ws_equal": 10,
+      "conflict": 1173,
+      "error": 0,
+      "timeout": 0
+     },
+     "git": {
+      "clean": 0,
+      "clean_differs": 0,
+      "clean_equal": 0,
+      "clean_no_result": 0,
+      "clean_ws_equal": 0,
+      "conflict": 1188,
+      "error": 0,
+      "timeout": 0
+     },
+     "mergiraf": {
+      "clean": 307,
+      "clean_differs": 109,
+      "clean_equal": 153,
+      "clean_no_result": 0,
+      "clean_ws_equal": 198,
+      "conflict": 881,
+      "error": 0,
+      "timeout": 0
+     },
+     "weave": {
+      "clean": 156,
+      "clean_differs": 63,
+      "clean_equal": 71,
+      "clean_no_result": 0,
+      "clean_ws_equal": 93,
+      "conflict": 1032,
+      "error": 0,
+      "timeout": 0
+     }
+    }
+   },
+   "files_added_on_both_sides": 7,
+   "files_replayed": 7704,
+   "files_skipped": {
+    "deleted on one side": 145,
+    "several merge bases": 182,
+    "symbolic link or submodule": 11
+   },
+   "git_agrees_with_corpus": 7704,
+   "git_disagrees_with_corpus": 0,
+   "head": "28fd2cd2c9ed656a3a536ee02f743004ebd25498",
+   "merges_in_corpus": 98310,
+   "merges_replayed": 2000,
+   "merges_with_both_changed": 37898,
+   "parsed_files": 1908,
+   "real_conflicts": 1188,
+   "real_conflicts_different_entities": 13,
+   "real_conflicts_different_entities_dibs_clean": 11,
+   "real_conflicts_parsed": 277,
+   "real_conflicts_same_entity": 264,
+   "repo": "ClickHouse/ClickHouse",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "same_entity_overlaps": 1487,
+   "same_entity_overlaps_git_clean": 1223
+  },
+  {
    "all_merges": true,
    "both_changed_files": 12692,
    "coverage": "every merge with a both-changed file",
@@ -1404,9 +1522,9 @@
    "same_entity_overlaps_git_clean": 326
   },
   {
-   "all_merges": false,
+   "all_merges": true,
    "both_changed_files": 926,
-   "coverage": "sample of 378 of 378 merges with a both-changed file (seeded, uniform)",
+   "coverage": "every merge with a both-changed file",
    "engines_on_git_clean_sample": {
     "files": 20,
     "per_engine": {
@@ -1476,12 +1594,12 @@
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 182,
+      "clean": 183,
       "clean_differs": 38,
-      "clean_equal": 86,
+      "clean_equal": 87,
       "clean_no_result": 1,
-      "clean_ws_equal": 143,
-      "conflict": 274,
+      "clean_ws_equal": 144,
+      "conflict": 273,
       "error": 0,
       "timeout": 0
      },
@@ -1516,7 +1634,7 @@
    "real_conflicts_parsed": 435,
    "real_conflicts_same_entity": 433,
    "repo": "d3/d3",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
    "same_entity_overlaps": 775,
    "same_entity_overlaps_git_clean": 342
   },
@@ -1935,64 +2053,64 @@
    "same_entity_overlaps_git_clean": 101
   },
   {
-   "all_merges": false,
-   "both_changed_files": 8834,
-   "coverage": "sample of 2,000 of 8,590 merges with a both-changed file (seeded, uniform)",
+   "all_merges": true,
+   "both_changed_files": 37851,
+   "coverage": "every merge with a both-changed file",
    "engines_on_git_clean_sample": {
-    "files": 287,
+    "files": 1299,
     "per_engine": {
      "dibs": {
-      "clean": 286,
-      "clean_differs": 3,
-      "clean_equal": 283,
+      "clean": 1297,
+      "clean_differs": 17,
+      "clean_equal": 1279,
       "clean_no_result": 0,
-      "clean_ws_equal": 283,
-      "conflict": 1,
+      "clean_ws_equal": 1280,
+      "conflict": 2,
       "error": 0,
       "timeout": 0
      },
      "git": {
-      "clean": 287,
-      "clean_differs": 3,
-      "clean_equal": 284,
+      "clean": 1299,
+      "clean_differs": 17,
+      "clean_equal": 1281,
       "clean_no_result": 0,
-      "clean_ws_equal": 284,
+      "clean_ws_equal": 1282,
       "conflict": 0,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 286,
-      "clean_differs": 5,
-      "clean_equal": 280,
+      "clean": 1296,
+      "clean_differs": 24,
+      "clean_equal": 1267,
       "clean_no_result": 0,
-      "clean_ws_equal": 281,
-      "conflict": 1,
+      "clean_ws_equal": 1272,
+      "conflict": 3,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 273,
-      "clean_differs": 3,
-      "clean_equal": 270,
+      "clean": 1244,
+      "clean_differs": 17,
+      "clean_equal": 1221,
       "clean_no_result": 0,
-      "clean_ws_equal": 270,
-      "conflict": 14,
+      "clean_ws_equal": 1227,
+      "conflict": 55,
       "error": 0,
       "timeout": 0
      }
     }
    },
    "engines_on_real_conflicts": {
-    "files": 1392,
+    "files": 6240,
     "per_engine": {
      "dibs": {
-      "clean": 9,
-      "clean_differs": 5,
-      "clean_equal": 2,
+      "clean": 49,
+      "clean_differs": 21,
+      "clean_equal": 23,
       "clean_no_result": 0,
-      "clean_ws_equal": 4,
-      "conflict": 1383,
+      "clean_ws_equal": 28,
+      "conflict": 6191,
       "error": 0,
       "timeout": 0
      },
@@ -2002,56 +2120,56 @@
       "clean_equal": 0,
       "clean_no_result": 0,
       "clean_ws_equal": 0,
-      "conflict": 1392,
+      "conflict": 6240,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 447,
-      "clean_differs": 169,
-      "clean_equal": 221,
-      "clean_no_result": 0,
-      "clean_ws_equal": 278,
-      "conflict": 945,
+      "clean": 2223,
+      "clean_differs": 850,
+      "clean_equal": 1053,
+      "clean_no_result": 1,
+      "clean_ws_equal": 1372,
+      "conflict": 4017,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 209,
-      "clean_differs": 72,
-      "clean_equal": 121,
+      "clean": 1008,
+      "clean_differs": 373,
+      "clean_equal": 545,
       "clean_no_result": 0,
-      "clean_ws_equal": 137,
-      "conflict": 1183,
+      "clean_ws_equal": 635,
+      "conflict": 5232,
       "error": 0,
       "timeout": 0
      }
     }
    },
-   "files_added_on_both_sides": 49,
-   "files_replayed": 7161,
+   "files_added_on_both_sides": 134,
+   "files_replayed": 31456,
    "files_skipped": {
-    "binary": 5,
-    "deleted on one side": 140,
-    "larger than 2 MiB": 7,
-    "several merge bases": 1521
+    "binary": 23,
+    "deleted on one side": 604,
+    "larger than 2 MiB": 29,
+    "several merge bases": 5739
    },
-   "git_agrees_with_corpus": 7160,
-   "git_disagrees_with_corpus": 1,
+   "git_agrees_with_corpus": 31453,
+   "git_disagrees_with_corpus": 3,
    "head": "7d751a9e500aad3a61d4574133f80be3e29a0333",
    "merges_in_corpus": 25099,
-   "merges_replayed": 2000,
+   "merges_replayed": 8590,
    "merges_with_both_changed": 8590,
-   "parsed_files": 174,
-   "real_conflicts": 1393,
-   "real_conflicts_different_entities": 4,
-   "real_conflicts_different_entities_dibs_clean": 4,
-   "real_conflicts_parsed": 40,
-   "real_conflicts_same_entity": 36,
+   "parsed_files": 871,
+   "real_conflicts": 6243,
+   "real_conflicts_different_entities": 32,
+   "real_conflicts_different_entities_dibs_clean": 29,
+   "real_conflicts_parsed": 210,
+   "real_conflicts_same_entity": 178,
    "repo": "duckdb/duckdb",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
-   "same_entity_overlaps": 91,
-   "same_entity_overlaps_git_clean": 55
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
+   "same_entity_overlaps": 415,
+   "same_entity_overlaps_git_clean": 237
   },
   {
    "all_merges": true,
@@ -5525,64 +5643,64 @@
    "same_entity_overlaps_git_clean": 1730
   },
   {
-   "all_merges": false,
-   "both_changed_files": 3576,
-   "coverage": "sample of 947 of 3,878 merges with a both-changed file (seeded, uniform)",
+   "all_merges": true,
+   "both_changed_files": 16505,
+   "coverage": "every merge with a both-changed file",
    "engines_on_git_clean_sample": {
-    "files": 137,
+    "files": 587,
     "per_engine": {
      "dibs": {
-      "clean": 137,
-      "clean_differs": 1,
-      "clean_equal": 136,
+      "clean": 587,
+      "clean_differs": 6,
+      "clean_equal": 577,
       "clean_no_result": 0,
-      "clean_ws_equal": 136,
+      "clean_ws_equal": 581,
       "conflict": 0,
       "error": 0,
       "timeout": 0
      },
      "git": {
-      "clean": 137,
-      "clean_differs": 1,
-      "clean_equal": 136,
+      "clean": 587,
+      "clean_differs": 6,
+      "clean_equal": 577,
       "clean_no_result": 0,
-      "clean_ws_equal": 136,
+      "clean_ws_equal": 581,
       "conflict": 0,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 137,
-      "clean_differs": 1,
-      "clean_equal": 109,
+      "clean": 587,
+      "clean_differs": 11,
+      "clean_equal": 468,
       "clean_no_result": 0,
-      "clean_ws_equal": 136,
+      "clean_ws_equal": 576,
       "conflict": 0,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 124,
-      "clean_differs": 1,
-      "clean_equal": 92,
+      "clean": 531,
+      "clean_differs": 12,
+      "clean_equal": 415,
       "clean_no_result": 0,
-      "clean_ws_equal": 123,
-      "conflict": 13,
+      "clean_ws_equal": 519,
+      "conflict": 56,
       "error": 0,
       "timeout": 0
      }
     }
    },
    "engines_on_real_conflicts": {
-    "files": 984,
+    "files": 3752,
     "per_engine": {
      "dibs": {
-      "clean": 4,
-      "clean_differs": 0,
-      "clean_equal": 3,
+      "clean": 16,
+      "clean_differs": 3,
+      "clean_equal": 11,
       "clean_no_result": 0,
-      "clean_ws_equal": 4,
-      "conflict": 980,
+      "clean_ws_equal": 13,
+      "conflict": 3736,
       "error": 0,
       "timeout": 0
      },
@@ -5592,55 +5710,55 @@
       "clean_equal": 0,
       "clean_no_result": 0,
       "clean_ws_equal": 0,
-      "conflict": 984,
+      "conflict": 3752,
       "error": 0,
       "timeout": 0
      },
      "mergiraf": {
-      "clean": 281,
-      "clean_differs": 122,
-      "clean_equal": 119,
+      "clean": 973,
+      "clean_differs": 399,
+      "clean_equal": 399,
       "clean_no_result": 0,
-      "clean_ws_equal": 159,
-      "conflict": 703,
+      "clean_ws_equal": 574,
+      "conflict": 2779,
       "error": 0,
       "timeout": 0
      },
      "weave": {
-      "clean": 182,
-      "clean_differs": 79,
-      "clean_equal": 68,
+      "clean": 545,
+      "clean_differs": 184,
+      "clean_equal": 208,
       "clean_no_result": 0,
-      "clean_ws_equal": 103,
-      "conflict": 800,
+      "clean_ws_equal": 361,
+      "conflict": 3205,
       "error": 2,
       "timeout": 0
      }
     }
    },
-   "files_added_on_both_sides": 102,
-   "files_replayed": 3438,
+   "files_added_on_both_sides": 150,
+   "files_replayed": 15672,
    "files_skipped": {
-    "deleted on one side": 69,
-    "larger than 2 MiB": 14,
-    "several merge bases": 55
+    "deleted on one side": 398,
+    "larger than 2 MiB": 108,
+    "several merge bases": 327
    },
-   "git_agrees_with_corpus": 3438,
-   "git_disagrees_with_corpus": 0,
+   "git_agrees_with_corpus": 15667,
+   "git_disagrees_with_corpus": 5,
    "head": "c567069899acb5d37eaa07276a17f281f8004210",
    "merges_in_corpus": 7798,
-   "merges_replayed": 947,
+   "merges_replayed": 3878,
    "merges_with_both_changed": 3878,
-   "parsed_files": 2838,
-   "real_conflicts": 984,
-   "real_conflicts_different_entities": 7,
-   "real_conflicts_different_entities_dibs_clean": 1,
-   "real_conflicts_parsed": 691,
-   "real_conflicts_same_entity": 684,
+   "parsed_files": 13004,
+   "real_conflicts": 3757,
+   "real_conflicts_different_entities": 17,
+   "real_conflicts_different_entities_dibs_clean": 5,
+   "real_conflicts_parsed": 2353,
+   "real_conflicts_same_entity": 2336,
    "repo": "microsoft/TypeScript",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
-   "same_entity_overlaps": 2740,
-   "same_entity_overlaps_git_clean": 2056
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
+   "same_entity_overlaps": 12485,
+   "same_entity_overlaps_git_clean": 10149
   },
   {
    "all_merges": true,
@@ -9505,7 +9623,7 @@
    "real_conflicts_parsed": 233,
    "real_conflicts_same_entity": 231,
    "repo": "rust-lang/rust",
-   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48527442832",
    "same_entity_overlaps": 1837,
    "same_entity_overlaps_git_clean": 1606
   },
@@ -13033,62 +13151,62 @@
   }
  ],
  "pooled": {
-  "both_changed_files": 543848,
+  "both_changed_files": 599130,
   "engines_on_git_clean_sample": {
-   "files": 19488,
+   "files": 21394,
    "per_engine": {
     "dibs": {
-     "clean": 19441,
-     "clean_differs": 248,
-     "clean_equal": 19141,
+     "clean": 21345,
+     "clean_differs": 275,
+     "clean_equal": 21013,
      "clean_no_result": 0,
-     "clean_ws_equal": 19193,
-     "conflict": 47,
+     "clean_ws_equal": 21070,
+     "conflict": 49,
      "error": 0,
      "timeout": 0
     },
     "git": {
-     "clean": 19480,
-     "clean_differs": 261,
-     "clean_equal": 19167,
+     "clean": 21386,
+     "clean_differs": 288,
+     "clean_equal": 21041,
      "clean_no_result": 0,
-     "clean_ws_equal": 19219,
+     "clean_ws_equal": 21098,
      "conflict": 8,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 19426,
-     "clean_differs": 390,
-     "clean_equal": 18850,
+     "clean": 21329,
+     "clean_differs": 429,
+     "clean_equal": 20601,
      "clean_no_result": 0,
-     "clean_ws_equal": 19036,
-     "conflict": 62,
+     "clean_ws_equal": 20900,
+     "conflict": 65,
      "error": 0,
      "timeout": 0
     },
     "weave": {
-     "clean": 18896,
-     "clean_differs": 355,
-     "clean_equal": 18424,
+     "clean": 20687,
+     "clean_differs": 387,
+     "clean_equal": 20072,
      "clean_no_result": 0,
-     "clean_ws_equal": 18541,
-     "conflict": 587,
+     "clean_ws_equal": 20300,
+     "conflict": 702,
      "error": 5,
      "timeout": 0
     }
    }
   },
   "engines_on_real_conflicts": {
-   "files": 83472,
+   "files": 93920,
    "per_engine": {
     "dibs": {
-     "clean": 2911,
-     "clean_differs": 979,
-     "clean_equal": 1402,
+     "clean": 2979,
+     "clean_differs": 1004,
+     "clean_equal": 1438,
      "clean_no_result": 1,
-     "clean_ws_equal": 1931,
-     "conflict": 80561,
+     "clean_ws_equal": 1974,
+     "conflict": 90941,
      "error": 0,
      "timeout": 0
     },
@@ -13098,121 +13216,121 @@
      "clean_equal": 9,
      "clean_no_result": 0,
      "clean_ws_equal": 9,
-     "conflict": 83463,
+     "conflict": 93911,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 25072,
-     "clean_differs": 9600,
-     "clean_equal": 12946,
-     "clean_no_result": 7,
-     "clean_ws_equal": 15465,
-     "conflict": 58395,
+     "clean": 28451,
+     "clean_differs": 10887,
+     "clean_equal": 14485,
+     "clean_no_result": 9,
+     "clean_ws_equal": 17555,
+     "conflict": 65464,
      "error": 5,
      "timeout": 0
     },
     "weave": {
-     "clean": 15645,
-     "clean_differs": 4704,
-     "clean_equal": 9382,
+     "clean": 17208,
+     "clean_differs": 5267,
+     "clean_equal": 10138,
      "clean_no_result": 8,
-     "clean_ws_equal": 10933,
-     "conflict": 67677,
-     "error": 148,
+     "clean_ws_equal": 11933,
+     "conflict": 76560,
+     "error": 150,
      "timeout": 2
     }
    }
   },
-  "files_added_on_both_sides": 5328,
-  "files_replayed": 473556,
+  "files_added_on_both_sides": 5620,
+  "files_replayed": 521571,
   "files_skipped": {
-   "binary": 2136,
-   "deleted on one side": 20637,
-   "larger than 2 MiB": 1848,
-   "several merge bases": 45328,
+   "binary": 2159,
+   "deleted on one side": 21671,
+   "larger than 2 MiB": 1985,
+   "several merge bases": 51401,
    "symbolic link or submodule": 343
   },
-  "merges_in_corpus": 737128,
-  "merges_replayed": 189751,
-  "merges_with_both_changed": 189751,
-  "parsed_files": 253629,
-  "real_conflicts": 83676,
-  "real_conflicts_different_entities": 1697,
-  "real_conflicts_different_entities_dibs_clean": 1375,
-  "real_conflicts_parsed": 42128,
-  "real_conflicts_same_entity": 40431,
-  "repos": 104,
-  "same_entity_overlaps": 136342,
-  "same_entity_overlaps_git_clean": 95911,
-  "share_of_parsed_conflicts_same_entity": 0.9597,
+  "merges_in_corpus": 770713,
+  "merges_replayed": 202597,
+  "merges_with_both_changed": 202597,
+  "parsed_files": 268308,
+  "real_conflicts": 94132,
+  "real_conflicts_different_entities": 1748,
+  "real_conflicts_different_entities_dibs_clean": 1410,
+  "real_conflicts_parsed": 45126,
+  "real_conflicts_same_entity": 43378,
+  "repos": 107,
+  "same_entity_overlaps": 150017,
+  "same_entity_overlaps_git_clean": 106639,
+  "share_of_parsed_conflicts_same_entity": 0.9613,
   "share_of_parsed_conflicts_same_entity_interval": [
-   0.9442,
-   0.9715
+   0.9467,
+   0.9725
   ],
-  "share_of_same_entity_overlaps_git_merged_clean": 0.7035,
+  "share_of_same_entity_overlaps_git_merged_clean": 0.7108,
   "share_of_same_entity_overlaps_git_merged_clean_interval": [
-   0.644,
-   0.7673
+   0.6525,
+   0.768
   ]
  },
  "pooled_including_samples": {
-  "both_changed_files": 645013,
+  "both_changed_files": 695001,
   "engines_on_git_clean_sample": {
-   "files": 21240,
+   "files": 23015,
    "per_engine": {
     "dibs": {
-     "clean": 21190,
-     "clean_differs": 286,
-     "clean_equal": 20847,
+     "clean": 22963,
+     "clean_differs": 306,
+     "clean_equal": 22595,
      "clean_no_result": 0,
-     "clean_ws_equal": 20904,
-     "conflict": 50,
+     "clean_ws_equal": 22657,
+     "conflict": 52,
      "error": 0,
      "timeout": 0
     },
     "git": {
-     "clean": 21231,
-     "clean_differs": 299,
-     "clean_equal": 20875,
+     "clean": 23006,
+     "clean_differs": 319,
+     "clean_equal": 22625,
      "clean_no_result": 0,
-     "clean_ws_equal": 20932,
+     "clean_ws_equal": 22687,
      "conflict": 9,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 21172,
-     "clean_differs": 435,
-     "clean_equal": 20511,
+     "clean": 22944,
+     "clean_differs": 468,
+     "clean_equal": 22164,
      "clean_no_result": 0,
-     "clean_ws_equal": 20737,
-     "conflict": 68,
+     "clean_ws_equal": 22476,
+     "conflict": 71,
      "error": 0,
      "timeout": 0
     },
     "weave": {
-     "clean": 20578,
-     "clean_differs": 405,
-     "clean_equal": 20015,
+     "clean": 22267,
+     "clean_differs": 433,
+     "clean_equal": 21596,
      "clean_no_result": 0,
-     "clean_ws_equal": 20173,
-     "conflict": 653,
+     "clean_ws_equal": 21834,
+     "conflict": 739,
      "error": 9,
      "timeout": 0
     }
    }
   },
   "engines_on_real_conflicts": {
-   "files": 94119,
+   "files": 102923,
    "per_engine": {
     "dibs": {
-     "clean": 3192,
-     "clean_differs": 1036,
-     "clean_equal": 1530,
+     "clean": 3259,
+     "clean_differs": 1060,
+     "clean_equal": 1568,
      "clean_no_result": 1,
-     "clean_ws_equal": 2155,
-     "conflict": 90927,
+     "clean_ws_equal": 2198,
+     "conflict": 99664,
      "error": 0,
      "timeout": 0
     },
@@ -13222,69 +13340,67 @@
      "clean_equal": 16,
      "clean_no_result": 0,
      "clean_ws_equal": 16,
-     "conflict": 94103,
+     "conflict": 102907,
      "error": 0,
      "timeout": 0
     },
     "mergiraf": {
-     "clean": 27336,
-     "clean_differs": 10418,
-     "clean_equal": 14136,
-     "clean_no_result": 9,
-     "clean_ws_equal": 16909,
-     "conflict": 66778,
+     "clean": 30112,
+     "clean_differs": 11485,
+     "clean_equal": 15402,
+     "clean_no_result": 10,
+     "clean_ws_equal": 18617,
+     "conflict": 72806,
      "error": 5,
      "timeout": 0
     },
     "weave": {
-     "clean": 17363,
-     "clean_differs": 5099,
-     "clean_equal": 10439,
+     "clean": 18681,
+     "clean_differs": 5568,
+     "clean_equal": 11074,
      "clean_no_result": 9,
-     "clean_ws_equal": 12255,
-     "conflict": 76587,
+     "clean_ws_equal": 13104,
+     "conflict": 84073,
      "error": 167,
      "timeout": 2
     }
    }
   },
-  "files_added_on_both_sides": 7101,
-  "files_replayed": 519580,
+  "files_added_on_both_sides": 7241,
+  "files_replayed": 563813,
   "files_skipped": {
-   "binary": 2153,
-   "deleted on one side": 31975,
-   "larger than 2 MiB": 2277,
-   "several merge bases": 88683,
-   "symbolic link or submodule": 345
+   "binary": 2171,
+   "deleted on one side": 32913,
+   "larger than 2 MiB": 2393,
+   "several merge bases": 93355,
+   "symbolic link or submodule": 356
   },
-  "merges_in_corpus": 1077980,
-  "merges_replayed": 203076,
-  "merges_with_both_changed": 304660,
-  "parsed_files": 282278,
-  "real_conflicts": 94342,
-  "real_conflicts_different_entities": 1832,
-  "real_conflicts_different_entities_dibs_clean": 1469,
-  "real_conflicts_parsed": 47644,
-  "real_conflicts_same_entity": 45812,
-  "repos": 112,
-  "same_entity_overlaps": 153008,
-  "same_entity_overlaps_git_clean": 107196,
-  "share_of_parsed_conflicts_same_entity": 0.9615,
+  "merges_in_corpus": 1176290,
+  "merges_replayed": 214597,
+  "merges_with_both_changed": 342558,
+  "parsed_files": 295049,
+  "real_conflicts": 103153,
+  "real_conflicts_different_entities": 1883,
+  "real_conflicts_different_entities_dibs_clean": 1509,
+  "real_conflicts_parsed": 49753,
+  "real_conflicts_same_entity": 47870,
+  "repos": 113,
+  "same_entity_overlaps": 164564,
+  "same_entity_overlaps_git_clean": 116694,
+  "share_of_parsed_conflicts_same_entity": 0.9622,
   "share_of_parsed_conflicts_same_entity_interval": [
-   0.948,
-   0.9721
+   0.9487,
+   0.9728
   ],
-  "share_of_same_entity_overlaps_git_merged_clean": 0.7006,
+  "share_of_same_entity_overlaps_git_merged_clean": 0.7091,
   "share_of_same_entity_overlaps_git_merged_clean_interval": [
-   0.6461,
-   0.7584
+   0.6561,
+   0.7638
   ]
  },
- "repos_every_merge": 104,
+ "repos_every_merge": 107,
  "repos_sampled": [
-  "d3/d3",
-  "duckdb/duckdb",
-  "microsoft/TypeScript",
+  "ClickHouse/ClickHouse",
   "openshift/origin",
   "php/php-src",
   "rust-lang/rust",
