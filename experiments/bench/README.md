@@ -156,14 +156,33 @@ read on 2026-12-09:
 | Job time | up to 6 hours | not applicable |
 | Cost | "free and unlimited on public repositories" | yours |
 
-The measured facts of the runners this pipeline actually got are in the
-"Runs" section below and in every result file.
+What the runs actually got, as read from the machines on 2026-12-09
+(`host-facts.json` in each artifact):
+
+| | Runner A | Runner B |
+| --- | --- | --- |
+| CPU model | Intel Xeon 6975P-C | Intel Xeon 6973P-C |
+| Logical CPUs | 4 (2 cores, 2 threads each, SMT active) | 4 (2 cores, 2 threads each, SMT active) |
+| Memory | 15.33 GiB | 15.61 GiB |
+| Root disk | 145 GB, 88 GB free | 145 GB, 85 GB free |
+| Virtualization | KVM, product `m8id.xlarge` | Hyper-V, product `Virtual Machine` |
+| Kernel | 7.0.0-1018-aws | 7.0.0-1020-azure |
+| `/dev/kvm` | present | present |
+| Docker | 28.0.4 | 28.0.4 |
+
+Two jobs started minutes apart landed on two different clouds and two
+different CPU models. A timing from one hosted runner is not comparable with a
+timing from the next one, before the benchmark's requirements even come up.
+The free disk is far above the documented 14 GB, so the disk cleanup step in
+the workflow only runs when it is needed.
 
 ## Check by check
 
 | Judge requirement or check | On the runner directly | In the 8-vCPU guest on the runner |
 | --- | --- | --- |
 | Linux x86-64, Docker, Git LFS, CPython 3.12 | passes | passes |
+| Judge runs as root, as in the benchmark's commands | passes with `sudo` | passes with `sudo` |
+| `tools.scoring_host check` preflight | one finding: Docker bridge MTU/MSS rules not set | same finding; the repair is for cloud networks and was not applied |
 | Locked host dependencies install with hashes | passes | passes |
 | Pinned image pulls by digest | passes | passes |
 | Source export with the benchmark's exporter | passes | passes |
