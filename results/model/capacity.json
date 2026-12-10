@@ -1,0 +1,371 @@
+{
+  "schema": "dibs-model/capacity/v1",
+  "label": "DERIVED from measured pair overlap under the assumptions listed here. A capacity is a model quantity, not a measured team size.",
+  "definition": "Agent capacity N_theta: the largest team size N for which the probability that some pair of N concurrent agents shares an ownership unit stays at or below theta. Closed form 1 - (1 - q)^(N (N - 1) / 2) with q the measured pair overlap; expected colliding pairs q N (N - 1) / 2.",
+  "assumptions": [
+    "q is the probability that two changes made at the same time share an ownership unit. Headline q: two changes next to each other on the mainline (the closest the history gets to two agents working at once). Sensitivity: two changes drawn at random from the whole history.",
+    "Agents' footprints look like the history's changes: same sizes, same hot spots.",
+    "Pairs collide independently (closed form). Under independent unit inclusions this overstates the chance of some collision (Harris inequality), so the capacity is a lower bound. Where measured windows exist they are shown next to it.",
+    "A collision is a shared unit, not a merge conflict: two changes to one file or one function may still merge cleanly. The capacity counts contention, not failures.",
+    "At function level, files the entity parser could not split count as one whole-file unit, so function-level q is an upper bound on what a full parser would give."
+  ],
+  "thresholds": [
+    0.5,
+    0.1
+  ],
+  "team_sizes": [
+    8,
+    16,
+    32
+  ],
+  "repositories": [
+    {
+      "repo": "git",
+      "source": "results/replay/git.collide.json",
+      "synthetic": false,
+      "revision": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+      "changes": 15885,
+      "span": [
+        "2005-04-18T19:12:00Z",
+        "2026-12-10T01:45:11Z"
+      ],
+      "provenance": {
+        "command": "corpus/bin/dibs-replay-collide run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.collide.json --no-engines --workers 2",
+        "date": "2026-12-10T09:02:46Z",
+        "dibs_commit": "eed4b750fa74678ff60c0a4b387149f844af0c3f",
+        "repo_head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6"
+      },
+      "grains": {
+        "file": {
+          "units": 7398,
+          "effective_units": 1399.174178,
+          "mean_footprint": 11.959018,
+          "headline": {
+            "q": 0.092357,
+            "q_interval": [
+              0.085157,
+              0.099245
+            ],
+            "q_source": "adjacent mainline pairs (n=2): 1467 of 15884",
+            "capacity": {
+              "50%": {
+                "agents": 4,
+                "range": [
+                  4,
+                  4
+                ],
+                "tolerated_pairs": 7.153
+              },
+              "10%": {
+                "agents": 2,
+                "range": [
+                  2,
+                  2
+                ],
+                "tolerated_pairs": 1.087
+              }
+            },
+            "at_team_size": {
+              "8": {
+                "expected_colliding_pairs": 2.586,
+                "expected_colliding_pairs_range": [
+                  2.384,
+                  2.779
+                ],
+                "p_some_pair_collides_closed_form": 0.9337
+              },
+              "16": {
+                "expected_colliding_pairs": 11.083,
+                "expected_colliding_pairs_range": [
+                  10.219,
+                  11.909
+                ],
+                "p_some_pair_collides_closed_form": 1.0
+              },
+              "32": {
+                "expected_colliding_pairs": 45.809,
+                "expected_colliding_pairs_range": [
+                  42.238,
+                  49.226
+                ],
+                "p_some_pair_collides_closed_form": 1.0
+              }
+            }
+          },
+          "sensitivity_random_pairs": {
+            "q": 0.044505,
+            "q_interval": [
+              0.04361,
+              0.045418
+            ],
+            "q_source": "random pairs from the whole history: 8901 of 200000",
+            "capacity": {
+              "50%": {
+                "agents": 6,
+                "range": [
+                  5,
+                  6
+                ],
+                "tolerated_pairs": 15.225
+              },
+              "10%": {
+                "agents": 2,
+                "range": [
+                  2,
+                  2
+                ],
+                "tolerated_pairs": 2.314
+              }
+            },
+            "at_team_size": {
+              "8": {
+                "expected_colliding_pairs": 1.246,
+                "expected_colliding_pairs_range": [
+                  1.221,
+                  1.272
+                ],
+                "p_some_pair_collides_closed_form": 0.7205
+              },
+              "16": {
+                "expected_colliding_pairs": 5.341,
+                "expected_colliding_pairs_range": [
+                  5.233,
+                  5.45
+                ],
+                "p_some_pair_collides_closed_form": 0.9958
+              },
+              "32": {
+                "expected_colliding_pairs": 22.074,
+                "expected_colliding_pairs_range": [
+                  21.631,
+                  22.527
+                ],
+                "p_some_pair_collides_closed_form": 1.0
+              }
+            }
+          },
+          "measured_windows": {
+            "points": [
+              {
+                "n": 2,
+                "p": 0.092357,
+                "lo": 0.085157,
+                "hi": 0.099245,
+                "trials": 15884
+              },
+              {
+                "n": 4,
+                "p": 0.311296,
+                "lo": 0.294403,
+                "hi": 0.326289,
+                "trials": 15882
+              },
+              {
+                "n": 8,
+                "p": 0.677604,
+                "lo": 0.657736,
+                "hi": 0.697547,
+                "trials": 15878
+              },
+              {
+                "n": 16,
+                "p": 0.961437,
+                "lo": 0.952054,
+                "hi": 0.969821,
+                "trials": 15870
+              },
+              {
+                "n": 32,
+                "p": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "trials": 15854
+              }
+            ],
+            "capacity": {
+              "50%": {
+                "at_least": 4,
+                "below": 6,
+                "note": "measured windows of consecutive mainline changes, grid points only"
+              },
+              "10%": {
+                "at_least": 2,
+                "below": 3,
+                "note": "measured windows of consecutive mainline changes, grid points only"
+              }
+            }
+          }
+        },
+        "function": {
+          "units": 52363,
+          "effective_units": 16215.371167,
+          "mean_footprint": 36.678816,
+          "headline": {
+            "q": 0.067426,
+            "q_interval": [
+              0.060629,
+              0.073333
+            ],
+            "q_source": "adjacent mainline pairs (n=2): 1071 of 15884",
+            "capacity": {
+              "50%": {
+                "agents": 4,
+                "range": [
+                  4,
+                  5
+                ],
+                "tolerated_pairs": 9.93
+              },
+              "10%": {
+                "agents": 2,
+                "range": [
+                  2,
+                  2
+                ],
+                "tolerated_pairs": 1.509
+              }
+            },
+            "at_team_size": {
+              "8": {
+                "expected_colliding_pairs": 1.888,
+                "expected_colliding_pairs_range": [
+                  1.698,
+                  2.053
+                ],
+                "p_some_pair_collides_closed_form": 0.8584
+              },
+              "16": {
+                "expected_colliding_pairs": 8.091,
+                "expected_colliding_pairs_range": [
+                  7.275,
+                  8.8
+                ],
+                "p_some_pair_collides_closed_form": 0.9998
+              },
+              "32": {
+                "expected_colliding_pairs": 33.443,
+                "expected_colliding_pairs_range": [
+                  30.072,
+                  36.373
+                ],
+                "p_some_pair_collides_closed_form": 1.0
+              }
+            }
+          },
+          "sensitivity_random_pairs": {
+            "q": 0.026775,
+            "q_interval": [
+              0.026077,
+              0.027492
+            ],
+            "q_source": "random pairs from the whole history: 5355 of 200000",
+            "capacity": {
+              "50%": {
+                "agents": 7,
+                "range": [
+                  7,
+                  7
+                ],
+                "tolerated_pairs": 25.54
+              },
+              "10%": {
+                "agents": 3,
+                "range": [
+                  3,
+                  3
+                ],
+                "tolerated_pairs": 3.882
+              }
+            },
+            "at_team_size": {
+              "8": {
+                "expected_colliding_pairs": 0.75,
+                "expected_colliding_pairs_range": [
+                  0.73,
+                  0.77
+                ],
+                "p_some_pair_collides_closed_form": 0.5323
+              },
+              "16": {
+                "expected_colliding_pairs": 3.213,
+                "expected_colliding_pairs_range": [
+                  3.129,
+                  3.299
+                ],
+                "p_some_pair_collides_closed_form": 0.9615
+              },
+              "32": {
+                "expected_colliding_pairs": 13.28,
+                "expected_colliding_pairs_range": [
+                  12.934,
+                  13.636
+                ],
+                "p_some_pair_collides_closed_form": 1.0
+              }
+            }
+          },
+          "measured_windows": {
+            "points": [
+              {
+                "n": 2,
+                "p": 0.067426,
+                "lo": 0.060629,
+                "hi": 0.073333,
+                "trials": 15884
+              },
+              {
+                "n": 4,
+                "p": 0.235802,
+                "lo": 0.219623,
+                "hi": 0.250377,
+                "trials": 15882
+              },
+              {
+                "n": 8,
+                "p": 0.550636,
+                "lo": 0.528805,
+                "hi": 0.574151,
+                "trials": 15878
+              },
+              {
+                "n": 16,
+                "p": 0.891556,
+                "lo": 0.87689,
+                "hi": 0.905998,
+                "trials": 15870
+              },
+              {
+                "n": 32,
+                "p": 0.998108,
+                "lo": 0.996094,
+                "hi": 0.999748,
+                "trials": 15854
+              }
+            ],
+            "capacity": {
+              "50%": {
+                "at_least": 6,
+                "below": 8,
+                "note": "measured windows of consecutive mainline changes, grid points only"
+              },
+              "10%": {
+                "at_least": 2,
+                "below": 3,
+                "note": "measured windows of consecutive mainline changes, grid points only"
+              }
+            }
+          }
+        }
+      },
+      "function_over_file": 0.7301
+    }
+  ],
+  "skipped": [],
+  "provenance": {
+    "command": "python -m dibs_model.capacity ",
+    "date": "2026-12-10T09:35:46Z",
+    "sources": [
+      "results/replay/git.collide.json"
+    ]
+  }
+}
