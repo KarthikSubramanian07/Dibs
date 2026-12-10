@@ -233,15 +233,15 @@ run and a live run look the same.
 | --- | --- |
 | `run.start`, `run.end` | run metadata: arm, agent count, repo, trunk |
 | `agent.join`, `agent.leave` | name, color index, model |
-| `claim.granted` | intent, lease_ms |
+| `claim.granted` | intent, lease_ms; `blocked_ms` when the agent was denied or queued since its last grant |
 | `claim.denied` | holders, suggestions |
 | `claim.queued`, `claim.released`, `claim.expired` | |
 | `claim.headsup` | coupled entity, holder |
 | `edit` | path, entity, lines added and removed (from the edit hook) |
 | `edit.blocked` | entity, holder (an edit attempted without dibs) |
-| `land.submitted` | commit, footprint |
-| `land.rejected` | reason: `unclaimed`, `stale`, `merge_conflict`, `check_failed` |
-| `land.landed` | trunk_after, receipt seq |
+| `land.submitted` | commit, footprint, `queue_wait_ms` |
+| `land.rejected` | reason: `unclaimed`, `stale`, `merge_conflict`, `check_failed`; `queue_wait_ms`, `gate_ms`, `check_ms` when the check ran |
+| `land.landed` | trunk_after, receipt seq, `queue_wait_ms`, `check_ms`, `gate_ms` |
 | `merge.conflict`, `merge.clean` | used by the plain Git arm of experiments |
 | `trunk.broken`, `trunk.green` | used by the plain Git arm of experiments |
 | `receipt.issued` | the receipt |
@@ -267,7 +267,45 @@ bearer token they got when they joined.
 | `GET /v1/pubkey` | Ed25519 public key, base64. |
 | `GET /v1/events` | Server-sent events. `?after=seq` to resume. |
 | `GET /v1/healthz` | Liveness. |
+| `GET /v1/stats` | Blocked time per agent, queue wait and check time per landing (section 9.1). |
 | `POST /mcp` | Model Context Protocol endpoint with the same operations as tools. |
+
+### 9.1 Run statistics
+
+A denial never blocks: it comes with suggestions, and an agent is free to
+work elsewhere at once. What it costs is measured, not assumed.
+
+- A **blocked spell** starts at an agent's first `claim.denied` or
+  `claim.queued` after its last grant, and ends at its next
+  `claim.granted`. That grant carries `blocked_ms`, the length of the
+  spell. A spell also ends, without a length, when the agent leaves.
+- Every landing that got its turn carries `queue_wait_ms` (time waiting for
+  the gate), `gate_ms` (time from the turn to the verdict) and, when the
+  check ran, `check_ms`. A successful `POST /v1/lands` answer carries the
+  same three; a `land_rejected` error carries them as details.
+
+`GET /v1/stats` folds the event log into one summary. It is computed from
+events alone, so a recorded `events.jsonl` gives the same numbers.
+
+```json
+{ "seq": 120, "at": "2026-12-10T08:15:30.120Z",
+  "agents": [ { "agent": "agent-2", "grants": 4, "denials": 2, "queued": 0,
+                "blocked_ms": 5300, "blocked_spells": 2, "blocked_now_ms": 0,
+                "landed": 2, "rejected": 1, "queue_wait_ms": 120, "check_ms": 4000,
+                "micro_usd": 81000 } ],
+  "blocked_ms":    { "count": 2, "total": 5300, "max": 4100, "p50": 1200, "p90": 4100 },
+  "queue_wait_ms": { "count": 3, "total": 120, "max": 90, "p50": 20, "p90": 90 },
+  "check_ms":      { "count": 2, "total": 4000, "max": 2100, "p50": 1900, "p90": 2100 },
+  "landed": 2, "rejected": { "stale": 1 },
+  "landings": [ { "seq": 88, "ts": "...", "agent": "agent-2", "commit": "...",
+                  "outcome": "landed", "reason": "", "queue_wait_ms": 20,
+                  "gate_ms": 2050, "check_ms": 1900 } ] }
+```
+
+`blocked_now_ms` is the length so far of a spell that has not ended. The
+distributions cover finished spells and landings; percentiles are
+nearest-rank. `landings` lists the newest 200 verdicts; `check_ms` is null
+for a landing that was rejected before its check.
 
 ## 10. Command line
 

@@ -92,6 +92,7 @@ func New(c *coord.Coordinator, opts Options) *Server {
 		{http.MethodGet, "/v1/pubkey", false, s.pubkey},
 		{http.MethodGet, "/v1/events", false, s.stream},
 		{http.MethodGet, "/v1/healthz", false, s.healthz},
+		{http.MethodGet, "/v1/stats", false, s.stats},
 		// The seam for the Model Context Protocol endpoint. Its tools are
 		// the methods of coord.Coordinator, the same ones the handlers in
 		// this file call. Until it is written the route answers 501.
@@ -343,6 +344,7 @@ func (s *Server) land(w http.ResponseWriter, r *http.Request, agent string) {
 		reply(w, http.StatusOK, map[string]any{
 			"landed": true, "trunk": landed.Receipt.TrunkAfter,
 			"receipt": landed.Receipt, "released": list(landed.Released),
+			"queue_wait_ms": landed.QueueWaitMS, "check_ms": landed.CheckMS, "gate_ms": landed.GateMS,
 		})
 	case errors.As(err, &rejection):
 		details := map[string]any{"reason": rejection.Reason, "commit": rejection.Commit}
@@ -354,6 +356,10 @@ func (s *Server) land(w http.ResponseWriter, r *http.Request, agent string) {
 		}
 		if rejection.Detail != "" {
 			details["detail"] = rejection.Detail
+		}
+		details["queue_wait_ms"], details["gate_ms"] = rejection.QueueWaitMS, rejection.GateMS
+		if rejection.CheckMS != nil {
+			details["check_ms"] = *rejection.CheckMS
 		}
 		if rejection.Reason == gate.CheckFailed {
 			details["log_tail"] = rejection.LogTail
@@ -439,6 +445,15 @@ func (s *Server) pubkey(w http.ResponseWriter, _ *http.Request, _ string) {
 
 func (s *Server) healthz(w http.ResponseWriter, _ *http.Request, _ string) {
 	reply(w, http.StatusOK, s.c.Health())
+}
+
+func (s *Server) stats(w http.ResponseWriter, r *http.Request, _ string) {
+	sum, err := s.c.Stats()
+	if err != nil {
+		s.fail(w, r, http.StatusInternalServerError, "internal", err.Error(), nil)
+		return
+	}
+	reply(w, http.StatusOK, sum)
 }
 
 func (s *Server) mcp(w http.ResponseWriter, r *http.Request, _ string) {

@@ -81,6 +81,8 @@ type Request struct {
 type Landed struct {
 	Receipt  receipt.Receipt
 	Released []string
+	// Timings in milliseconds, as in Rejection.
+	QueueWaitMS, CheckMS, GateMS int64
 }
 
 // Contested is an entity that stopped a landing.
@@ -105,6 +107,12 @@ type Rejection struct {
 	// LogTail is the end of the check log.
 	LogTail  string `json:"log_tail,omitempty"`
 	TimedOut bool   `json:"timed_out,omitempty"`
+	// Timings of the landing, in milliseconds. QueueWaitMS is the time
+	// spent waiting for the turn, GateMS the time from the turn to the
+	// verdict, and CheckMS the run of the check, when it ran.
+	QueueWaitMS int64  `json:"queue_wait_ms"`
+	GateMS      int64  `json:"gate_ms"`
+	CheckMS     *int64 `json:"check_ms,omitempty"`
 }
 
 func (r *Rejection) Error() string {
@@ -246,10 +254,19 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		}
 	}()
 
+	arrived := g.cfg.Now()
 	if err := g.turn.enter(ctx); err != nil {
 		return nil, err
 	}
 	defer g.turn.leave()
+	entered := g.cfg.Now()
+	queueWait := ms(entered.Sub(arrived))
+	var checkMS *int64
+	// reject stamps the timings on a rejection before it is recorded.
+	reject := func(rej *Rejection) error {
+		rej.QueueWaitMS, rej.GateMS, rej.CheckMS = queueWait, ms(g.cfg.Now().Sub(entered)), checkMS
+		return g.reject(req.Agent, rej)
+	}
 	// From here on the landing runs to the end even if the client goes
 	// away. A trunk that moved must always get its receipt.
 	ctx = context.WithoutCancel(ctx)
@@ -291,6 +308,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	}
 	g.events.Append(events.LandSubmitted, req.Agent, ids, map[string]any{
 		"commit": commit, "base": base, "trunk": trunk, "footprint": footprint,
+		"queue_wait_ms": queueWait,
 	})
 
 	// 1. Claims: the agent must hold dibs on everything it changed.
@@ -299,7 +317,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		for _, b := range missing {
 			rej.Entities = append(rej.Entities, Contested{ID: b.Entity, Change: change[b.Entity], Holder: b.Agent, Intent: b.Intent})
 		}
-		return nil, g.reject(req.Agent, rej)
+		return nil, reject(rej)
 	}
 
 	// 2. Freshness: nothing the agent changed may have changed on the
@@ -316,7 +334,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 			}
 		}
 		if len(rej.Entities) > 0 {
-			return nil, g.reject(req.Agent, rej)
+			return nil, reject(rej)
 		}
 	}
 
@@ -333,7 +351,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		return nil, err
 	}
 	if merged == "" {
-		return nil, g.reject(req.Agent, &Rejection{Reason: MergeConflict, Commit: commit, Files: conflicts})
+		return nil, reject(&Rejection{Reason: MergeConflict, Commit: commit, Files: conflicts})
 	}
 	// The merge must do to the trunk what the commit did to its base, no
 	// more and no less. A merge driver that drops the agent's change, or
@@ -346,7 +364,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 			return nil, fmt.Errorf("footprint of the merged tree: %w", err)
 		}
 		if diff := difference(footprint, landed); len(diff) > 0 {
-			return nil, g.reject(req.Agent, &Rejection{
+			return nil, reject(&Rejection{
 				Reason: MergeConflict, Commit: commit, Entities: diff,
 				Detail: "the merge onto the trunk does not change the same entities as the commit",
 			})
@@ -364,8 +382,10 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		return nil, fmt.Errorf("run the check: %w", err)
 	}
 	duration := g.cfg.Now().Sub(started)
+	checked := ms(duration)
+	checkMS = &checked
 	if !res.passed {
-		return nil, g.reject(req.Agent, &Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
+		return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
 	}
 
 	// 5. Advance. The receipt is signed first, so that a landing whose
@@ -410,8 +430,10 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		return nil, fmt.Errorf("the trunk advanced to %s but its receipt could not be stored: %w", merged, err)
 	}
 	g.meter.Paid(req.Agent, bill)
+	gateMS := ms(g.cfg.Now().Sub(entered))
 	g.events.Append(events.LandLanded, req.Agent, ids, map[string]any{
 		"commit": commit, "trunk_before": trunk, "trunk_after": merged, "receipt": rec.Seq,
+		"queue_wait_ms": queueWait, "check_ms": checked, "gate_ms": gateMS,
 	})
 	line, err := receipt.Marshal(rec)
 	if err != nil {
@@ -425,7 +447,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 
 	g.claims.Thaw(req.Agent)
 	frozen = false
-	out := &Landed{Receipt: rec}
+	out := &Landed{Receipt: rec, QueueWaitMS: queueWait, CheckMS: checked, GateMS: gateMS}
 	if !req.Keep {
 		if out.Released, err = g.claims.ReleaseAll(req.Agent); err != nil {
 			return nil, err
@@ -582,6 +604,9 @@ func (g *Gate) merge(ctx context.Context, tree, agent, intent, commit string) (m
 	}
 	return "", strings.Split(unmerged, "\n"), nil
 }
+
+// ms is a duration in whole milliseconds, never negative.
+func ms(d time.Duration) int64 { return max(d.Milliseconds(), 0) }
 
 func firstLine(s string) string {
 	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")

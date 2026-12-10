@@ -29,6 +29,7 @@ import (
 	"github.com/KarthikSubramanian07/Dibs/simon/events"
 	"github.com/KarthikSubramanian07/Dibs/simon/gate"
 	"github.com/KarthikSubramanian07/Dibs/simon/receipt"
+	"github.com/KarthikSubramanian07/Dibs/simon/stats"
 )
 
 // Error codes that a transport maps to its own status codes.
@@ -97,6 +98,17 @@ type Coordinator struct {
 	repo   string
 	check  string
 
+	// blockedSince is, for each agent that was denied or queued and has
+	// not been granted a claim since, the moment of the first such
+	// answer. It is its own lock because the claim table's observer reads
+	// it with the table locked.
+	blockedMu    sync.Mutex
+	blockedSince map[string]time.Time
+
+	// fold is the running summary of the event log behind Stats.
+	statsMu sync.Mutex
+	fold    *stats.Fold
+
 	mu     sync.RWMutex
 	agents map[string]*Agent
 	tokens map[[sha256.Size]byte]string
@@ -127,6 +139,9 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 		tokens: map[[sha256.Size]byte]string{},
 		index:  &core.Index{},
 		byID:   map[string]core.Entity{},
+
+		blockedSince: map[string]time.Time{},
+		fold:         stats.New(),
 	}
 	c.table = claims.New(opts.Lease, opts.Now, c.observe)
 
@@ -194,6 +209,9 @@ func (c *Coordinator) observe(tr claims.Transition) {
 		if tr.FromQueue {
 			data["queued"] = true
 		}
+		if ms, ok := c.unblock(tr.Agent); ok {
+			data["blocked_ms"] = ms
+		}
 		c.events.Append(events.ClaimGranted, tr.Agent, tr.Entities, data)
 		for _, h := range tr.HeadsUp {
 			// One note for each side of the pair. The event's agent is
@@ -206,13 +224,44 @@ func (c *Coordinator) observe(tr claims.Transition) {
 				"coupled": h.Entity, "holder": tr.Agent, "intent": tr.Intent,
 			})
 		}
+	case claims.DeniedKind:
+		// A blocked spell starts at the first answer that is not a grant
+		// and ends with the next claim.granted for the agent, which
+		// carries its length as blocked_ms. Both ends are seen here,
+		// under the table's lock, so a grant from the queue can never
+		// slip in before the start.
+		c.block(tr.Agent)
 	case claims.QueuedKind:
+		c.block(tr.Agent)
 		c.events.Append(events.ClaimQueued, tr.Agent, tr.Entities, map[string]any{"intent": tr.Intent})
 	case claims.ReleasedKind:
 		c.events.Append(events.ClaimReleased, tr.Agent, tr.Entities, waitingData(tr))
 	case claims.ExpiredKind:
 		c.events.Append(events.ClaimExpired, tr.Agent, tr.Entities, waitingData(tr))
 	}
+}
+
+// block starts a blocked spell for an agent that was denied or queued,
+// unless one is already running.
+func (c *Coordinator) block(agent string) {
+	c.blockedMu.Lock()
+	defer c.blockedMu.Unlock()
+	if _, ok := c.blockedSince[agent]; !ok {
+		c.blockedSince[agent] = c.now()
+	}
+}
+
+// unblock ends the agent's blocked spell, if it has one, and returns its
+// length in milliseconds.
+func (c *Coordinator) unblock(agent string) (int64, bool) {
+	c.blockedMu.Lock()
+	defer c.blockedMu.Unlock()
+	since, ok := c.blockedSince[agent]
+	if !ok {
+		return 0, false
+	}
+	delete(c.blockedSince, agent)
+	return max(c.now().Sub(since).Milliseconds(), 0), true
 }
 
 // waitingData marks events about a queued request, whose entities were
@@ -330,6 +379,7 @@ func (c *Coordinator) Leave(name string) ([]string, error) {
 		return released, nil
 	}
 	c.meter.Forget(name)
+	c.unblock(name)
 	c.events.Append(events.AgentLeave, name, nil, map[string]any{"name": name, "color": agent.Color, "model": agent.Model})
 	return released, nil
 }
@@ -692,4 +742,27 @@ func (c *Coordinator) Health() Health {
 	c.mu.RUnlock()
 	last, _ := c.ledger.Last()
 	return Health{OK: true, Trunk: trunk, Seq: c.events.Seq(), Receipts: last.Seq}
+}
+
+// Stats summarizes the run so far from its events: blocked time per agent,
+// queue wait and check time per landing. Spells still open are measured to
+// now.
+func (c *Coordinator) Stats() (stats.Summary, error) {
+	c.statsMu.Lock()
+	defer c.statsMu.Unlock()
+	for {
+		recs, err := c.events.Since(c.fold.Seq(), 1024)
+		if err != nil {
+			return stats.Summary{}, err
+		}
+		if len(recs) == 0 {
+			break
+		}
+		for _, rec := range recs {
+			if err := c.fold.AddJSON(rec.JSON); err != nil {
+				return stats.Summary{}, err
+			}
+		}
+	}
+	return c.fold.Summary(c.now()), nil
 }

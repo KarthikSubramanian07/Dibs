@@ -17,6 +17,7 @@ import (
 	"github.com/KarthikSubramanian07/Dibs/simon/internal/testrepo"
 	"github.com/KarthikSubramanian07/Dibs/simon/internal/testrig"
 	"github.com/KarthikSubramanian07/Dibs/simon/receipt"
+	"github.com/KarthikSubramanian07/Dibs/simon/stats"
 )
 
 const (
@@ -569,4 +570,79 @@ func TestExpiryIsJudgedBeforeRenewal(t *testing.T) {
 		t.Fatal("token refused")
 	}
 	mustClaim(t, r, "bob", alpha)
+}
+
+// A denial starts a blocked spell and the agent's next grant ends it. The
+// grant carries the length, and so does the summary.
+func TestBlockedTimeAndLandingTimings(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	join(t, r, "ann")
+	join(t, r, "bob")
+	mustClaim(t, r, "ann", alpha)
+
+	// Denied, then five seconds later Bob takes a suggestion.
+	if got := claim(t, r, "bob", false, alpha); got.Outcome != claims.Denied {
+		t.Fatalf("bob: %+v", got)
+	}
+	r.Clock.Advance(5 * time.Second)
+	start := r.Log.Seq()
+	mustClaim(t, r, "bob", beta)
+	if evs := r.Events(t, start); evs[0].Type != events.ClaimGranted || data(evs[0])["blocked_ms"] != float64(5000) {
+		t.Fatalf("grant after a denial: %+v", evs)
+	}
+	// A grant without a denial before it carries nothing.
+	start = r.Log.Seq()
+	mustClaim(t, r, "bob", gamma)
+	if _, has := data(r.Events(t, start)[0])["blocked_ms"]; has {
+		t.Fatal("a grant without a denial before it has blocked_ms")
+	}
+
+	// Queued for three seconds, then granted from the queue.
+	if got := claim(t, r, "bob", true, alpha); got.Outcome != claims.Queued {
+		t.Fatalf("bob: %+v", got)
+	}
+	r.Clock.Advance(3 * time.Second)
+	wt := r.Repo.Worktree("ann")
+	wt.Edit("lib.toy", "return 1", "return 100")
+	if _, err := r.Coord.Land(ctx, "ann", wt.Commit("Change alpha"), false); err != nil {
+		t.Fatal(err)
+	}
+
+	sum, err := r.Coord.Stats()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bob, ann stats.Agent
+	for _, a := range sum.Agents {
+		switch a.Agent {
+		case "bob":
+			bob = a
+		case "ann":
+			ann = a
+		}
+	}
+	if bob.BlockedMS != 8000 || bob.BlockedSpells != 2 || bob.Denials != 1 || bob.Queued != 1 || bob.BlockedNowMS != 0 {
+		t.Fatalf("bob: %+v", bob)
+	}
+	if ann.Landed != 1 || sum.Landed != 1 || sum.QueueWait.Count != 1 || sum.Check.Count != 1 || len(sum.Landings) != 1 {
+		t.Fatalf("summary: %+v", sum)
+	}
+	if l := sum.Landings[0]; l.Outcome != "landed" || l.CheckMS == nil || l.Agent != "ann" {
+		t.Fatalf("landing: %+v", l)
+	}
+	if sum.Blocked.Total != 8000 || sum.Blocked.Max != 5000 || sum.Blocked.Count != 2 {
+		t.Fatalf("blocked distribution: %+v", sum.Blocked)
+	}
+
+	// An open spell is measured to now.
+	if got := claim(t, r, "ann", false, beta); got.Outcome != claims.Denied {
+		t.Fatalf("ann: %+v", got)
+	}
+	r.Clock.Advance(2 * time.Second)
+	sum, _ = r.Coord.Stats()
+	for _, a := range sum.Agents {
+		if a.Agent == "ann" && a.BlockedNowMS != 2000 {
+			t.Fatalf("ann's open spell: %+v", a)
+		}
+	}
 }

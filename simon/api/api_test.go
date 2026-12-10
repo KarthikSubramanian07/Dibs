@@ -616,3 +616,30 @@ func TestLazyExpiryOverHTTP(t *testing.T) {
 		t.Fatal("no claim.expired event after a read past the lease")
 	}
 }
+
+func TestStats(t *testing.T) {
+	s := serve(t, api.Options{})
+	ann, bob := s.join("ann"), s.join("bob")
+	s.want(s.claim(ann, false, alpha), 200)
+	s.want(s.claim(bob, false, alpha), 409)
+	s.rig.Clock.Advance(1500 * time.Millisecond)
+	s.want(s.claim(bob, false, beta), 200)
+
+	a := s.want(s.call("GET", "/v1/stats", "", nil), 200)
+	if a.Header.Get("Access-Control-Allow-Origin") != "*" {
+		t.Fatal("stats is not readable from another origin")
+	}
+	agents, _ := a.Body["agents"].([]any)
+	if len(agents) != 2 {
+		t.Fatalf("agents: %s", a.Raw)
+	}
+	b, _ := agents[1].(map[string]any)
+	if b["agent"] != "bob" || b["blocked_ms"] != float64(1500) || b["blocked_spells"] != float64(1) || b["denials"] != float64(1) {
+		t.Fatalf("bob: %v", b)
+	}
+	for _, key := range []string{"seq", "at", "blocked_ms", "queue_wait_ms", "check_ms", "landed", "rejected", "landings"} {
+		if _, ok := a.Body[key]; !ok {
+			t.Fatalf("stats has no %q: %s", key, a.Raw)
+		}
+	}
+}

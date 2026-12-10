@@ -106,6 +106,10 @@ const (
 	QueuedKind
 	ReleasedKind
 	ExpiredKind
+	// DeniedKind reports a request that was turned down without waiting.
+	// Nothing in the table changed, but the observer learns of it in
+	// the same order as everything else.
+	DeniedKind
 )
 
 // Transition is one change of state, as reported to the observer.
@@ -219,6 +223,7 @@ func (t *Table) Request(agent string, entities []string, intent string, wait boo
 		return res
 	}
 	if !wait {
+		t.observe(Transition{Kind: DeniedKind, Agent: agent, Entities: entities, Intent: intent})
 		return Result{Outcome: Denied, Blockers: blockers, Suggestions: t.suggest(agent, blockers)}
 	}
 	if own < 0 {
