@@ -187,7 +187,7 @@ test('a visitor joins as an agent, calls dibs, and is told who holds a taken fun
   expect(sent.filter((request) => request.path === '/v1/agents')).toHaveLength(1);
 });
 
-test('a plain Git run is painted by editor and has no pass', async ({ page }) => {
+test('a plain Git run is painted by editor and has no gate', async ({ page }) => {
   await page.goto('/map?run=sim-plain&t=150');
   await expect(page.getByRole('heading', { name: 'The merge' })).toBeVisible();
   await expect(page.locator('.board__chart .chart__overlap').first()).toBeVisible();
