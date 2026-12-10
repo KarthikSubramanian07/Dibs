@@ -41,14 +41,28 @@ def pick(mapping, *keys):
     return {key: (mapping or {}).get(key) for key in keys}
 
 
+IMAGE_CHECK_LABEL = (
+    "Not a judge result and not a score. This is the public check that the task's "
+    "own instruction.md gives an agent, run inside the pinned task image without "
+    "network: rebuild, compare the seven public outputs byte for byte, run the nine "
+    "selected upstream suites. It uses no held-out inputs and measures no time."
+)
+
+
 def image_check(out):
     log = text(Path(out) / "image-check.log")
     if log is None:
         return None
     lines = log.rstrip().splitlines()
+    totals = {}
+    for line in lines:
+        parts = line.split()
+        if len(parts) == 2 and parts[0] in ("fixed", "success", "failed", "broken", "total") and parts[1].isdigit():
+            totals[parts[0]] = int(parts[1])
     return {"scope": "the task image's own public check from instruction.md; not the judge",
             "public_check_passed": "PUBLIC CHECK PASSED" in lines,
-            "log_tail": lines[-12:]}
+            "upstream_suites": totals or None,
+            "upstream_suites_exit_note": next((line for line in lines if line.startswith("UPSTREAM SUITES EXIT")), None)}
 
 
 def record(out, args):
@@ -81,7 +95,7 @@ def record(out, args):
         score["diagnostic_only"] = measurements.get("diagnostic_only")
     return {
         "schema": "dibs-bench-judge-result-v1",
-        "label": LABEL,
+        "label": IMAGE_CHECK_LABEL if facts.get("mode") == "image-check" else LABEL,
         "task": facts.get("task"),
         "candidate": facts.get("candidate"),
         "mode": facts.get("mode"),
@@ -101,7 +115,7 @@ def record(out, args):
 
 def markdown(value):
     host, outer, vm, score = value["host"] or {}, value["outer_host"], value["vm"], value["score"]
-    lines = [f"## bench-judge: {value['candidate']} ({value['mode']})", "", f"> {LABEL}", ""]
+    lines = [f"## bench-judge: {value['candidate']} ({value['mode']})", "", f"> {value['label']}", ""]
     lines += ["### Host", "", "| Fact | Where the judge ran |" + (" Machine underneath |" if outer else ""),
               "| --- | --- |" + (" --- |" if outer else "")]
     rows = [("CPU model", "cpu_model"), ("Vendor", "cpu_vendor"), ("Logical CPUs", "logical_cpus"),
@@ -117,8 +131,8 @@ def markdown(value):
         lines.append(f"The pipeline stopped before the judge finished, at stage `{value['blocked_at']}`.")
     if value["image_check"]:
         lines += ["This run did not call the judge. It ran the task image's own public check.",
-                  f"Public check passed: `{value['image_check']['public_check_passed']}`", "",
-                  "```", *value["image_check"]["log_tail"], "```"]
+                  "", f"Public outputs match: `{value['image_check']['public_check_passed']}`", "",
+                  f"Upstream suites (TAP totals): `{json.dumps(value['image_check']['upstream_suites'])}`"]
     elif score is None:
         lines.append("The judge wrote no result.json.")
     else:
