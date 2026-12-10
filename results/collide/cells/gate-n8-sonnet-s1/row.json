@@ -1,0 +1,82 @@
+{
+  "run_id": "gate-n8-sonnet-s1",
+  "arm": "gate",
+  "agents": 8,
+  "model": "sonnet",
+  "seed": 1,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 344365,
+  "aborted": null,
+  "conflicts": 0,
+  "rejected_landings": 6,
+  "rejected_by_reason": {
+    "stale": 6
+  },
+  "trunk_broken": 0,
+  "landed_changes": 7,
+  "agents_with_work_on_trunk": 7,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 190,
+    "output_tokens": 33129,
+    "cache_read_tokens": 2995724,
+    "cache_write_tokens": 197218
+  },
+  "tokens_total": 3226261,
+  "tokens_wasted": {
+    "input_tokens": 46,
+    "output_tokens": 7385,
+    "cache_read_tokens": 805042,
+    "cache_write_tokens": 37754
+  },
+  "tokens_wasted_total": 850227,
+  "micro_usd_spent": 1684323,
+  "micro_usd_wasted": 305462,
+  "wasted_share": 0.1814,
+  "cost_sources": [
+    "reported"
+  ],
+  "final_trunk": "233a908187016a735e9d6fc83b1e5b3ef51bab0c",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 0.9908,
+  "speedup_ci95": [
+    0.7798,
+    1.1309
+  ],
+  "noise_floor": 1.0581,
+  "noise_floor_ci95": [
+    0.8928,
+    1.1472
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 5,
+  "machine_busy": true,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 4710.56,
+    "samples": 67
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 182 events, 1 runs, 7 landed, 6 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 182 events, 1 runs, 7 landed, 6 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "dir": "cells/gate-n8-sonnet-s1"
+}

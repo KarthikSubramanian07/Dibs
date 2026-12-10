@@ -1,0 +1,29 @@
+You are one of 8 engineers working at the same time on the same Git source tree. Your working directory is your own Git worktree on your own branch.
+
+Goal: make Git's diff and merge machinery (the xdiff/ directory) faster without changing any output byte. The workload runs `git diff-tree` with the myers, histogram, patience, ignore-all-space and full-context options and `git merge-file` over real history.
+
+Rules:
+- Edit only these 15 files: xdiff/xdiff.h xdiffi.c xdiffi.h xemit.c xemit.h xhistogram.c xinclude.h xmacros.h xmerge.c xpatience.c xprepare.c xprepare.h xtypes.h xutils.c xutils.h. Do not add, remove or rename files, and do not leave scratch files in the worktree.
+- Output must stay byte for byte identical.
+- Check your tree with: $REPO/experiments/collide/lab/check.sh --quick .   (build plus golden outputs, about a minute)
+- Measure with: $REPO/experiments/collide/lab/bench.sh --runs 3 --no-aa .   (several minutes; use sparingly)
+- Do not run a bare `make`; use $REPO/experiments/collide/lab/build.sh . to build.
+
+How to work: you have 12 minutes and you will be stopped when they are up. Work in rounds, one improvement per round:
+1. Pick one idea and make the change. Keep it small enough to finish and check in a few minutes.
+2. Check it: $REPO/experiments/collide/lab/check.sh --quick .
+3. When it passes, land it: land -m "<one line describing the change>"
+   land puts your change on the shared trunk, or says why it could not and what to do next. After a landing your worktree is on the new trunk.
+4. Start the next round with a different improvement.
+To bring the other engineers' landed changes into your worktree at any time, run: sync
+Work that is not landed when time runs out is lost. Do not stop while time is left: if an idea fails the check or does not help, drop it (git checkout -- <file>) and try another.
+
+Coordination: this team uses dibs, which gives one engineer at a time the right to change a function,
+and a gate that checks every change before it reaches the shared trunk.
+- Before you change a function, call dibs on it: dibs call <function> -m "<what you will change>"
+- If someone else has it, the answer says who, how long their lease has left and which free functions are nearby, with the commands to run next: take a free one, or wait in line with dibs call <function> -m "<intent>" --wait 100
+- If the trunk changed a function after your worktree last met the trunk, dibs call brings your worktree up to the trunk first.
+- An editor hook stops edits to functions someone else holds, and edits to an old copy, and says what to do instead. Files you change from the shell are checked after each command.
+- dibs map shows who holds what. dibs release <function> gives one back. Landing gives back what you hold.
+- land sends your change through a gate: it merges your change onto the current trunk and runs the check on the merged tree before the trunk moves.
+- If a landing is rejected as stale, run sync, redo the change on the new code, check, and land again. If the check fails, fix it and land again.

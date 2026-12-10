@@ -7,11 +7,16 @@
     "none-n4-sonnet-s1",
     "claims-n4-sonnet-s1",
     "gate-n4-sonnet-s1",
-    "both-n4-sonnet-s1"
+    "both-n4-sonnet-s1",
+    "none-n8-sonnet-s1",
+    "claims-n8-sonnet-s1",
+    "gate-n8-sonnet-s1",
+    "both-n8-sonnet-s1"
   ],
   "cells_aborted_and_left_out": [],
   "team_sizes_run": [
-    4
+    4,
+    8
   ],
   "predictions": [
     {
@@ -29,15 +34,31 @@
           "value": 0,
           "cells": 1
         },
+        "none N=8": {
+          "value": 4,
+          "cells": 1
+        },
         "claims N=4": {
           "value": 1,
+          "cells": 1
+        },
+        "claims N=8": {
+          "value": 0,
           "cells": 1
         },
         "gate N=4": {
           "value": 0,
           "cells": 1
         },
+        "gate N=8": {
+          "value": 0,
+          "cells": 1
+        },
         "both N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "both N=8": {
           "value": 0,
           "cells": 1
         }
@@ -45,25 +66,25 @@
       "direction_checks": [
         {
           "claim": "claims and both have fewer conflicts than none and gate at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "failed",
+          "detail": "claims 0, both 0, none 4, gate 0"
         },
         {
           "claim": "conflicts in none rise faster than N from 4 to 8 (more than double)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "none N=4 0, N=8 4"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "claims or both at N=8 with as many conflicts as none at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "claims 0, both 0, none 4"
         },
         {
           "claim": "none at N=8 with no conflicts at all",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "none N=8 4"
         }
       ],
       "verdict": "inconclusive"
@@ -84,7 +105,15 @@
             "value": 0,
             "cells": 1
           },
+          "none N=8": {
+            "value": 0,
+            "cells": 1
+          },
           "claims N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "claims N=8": {
             "value": 0,
             "cells": 1
           },
@@ -92,7 +121,15 @@
             "value": 2,
             "cells": 1
           },
+          "gate N=8": {
+            "value": 6,
+            "cells": 1
+          },
           "both N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "both N=8": {
             "value": 0,
             "cells": 1
           }
@@ -102,7 +139,15 @@
             "value": 0,
             "cells": 1
           },
+          "none N=8": {
+            "value": 0,
+            "cells": 1
+          },
           "claims N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "claims N=8": {
             "value": 0,
             "cells": 1
           },
@@ -110,7 +155,15 @@
             "value": 0,
             "cells": 1
           },
+          "gate N=8": {
+            "value": 0,
+            "cells": 1
+          },
           "both N=4": {
+            "value": 0,
+            "cells": 1
+          },
+          "both N=8": {
             "value": 0,
             "cells": 1
           }
@@ -119,7 +172,11 @@
           "gate-n4-sonnet-s1": {
             "stale": 2
           },
-          "both-n4-sonnet-s1": {}
+          "both-n4-sonnet-s1": {},
+          "gate-n8-sonnet-s1": {
+            "stale": 6
+          },
+          "both-n8-sonnet-s1": {}
         }
       },
       "direction_checks": [
@@ -130,25 +187,25 @@
         },
         {
           "claim": "both <= gate in merge_conflict rejections at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "both 0, gate 0"
         },
         {
           "claim": "rejections grow with N in gate",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 2, N=8 6"
         },
         {
           "claim": "rejections grow with N in both",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "failed",
+          "detail": "N=4 0, N=8 0"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "both with more merge_conflict rejections than gate at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "both 0, gate 0"
         }
       ],
       "verdict": "inconclusive"
@@ -168,7 +225,15 @@
           "value": 0,
           "cells": 1
         },
+        "none N=8": {
+          "value": 0,
+          "cells": 1
+        },
         "claims N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "claims N=8": {
           "value": 0,
           "cells": 1
         },
@@ -176,7 +241,15 @@
           "value": 0,
           "cells": 1
         },
+        "gate N=8": {
+          "value": 0,
+          "cells": 1
+        },
         "both N=4": {
+          "value": 0,
+          "cells": 1
+        },
+        "both N=8": {
           "value": 0,
           "cells": 1
         }
@@ -184,18 +257,18 @@
       "direction_checks": [
         {
           "claim": "at least one broken trunk in none at N=8 (predicted likely, not certain)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "failed",
+          "detail": "none N=8 0"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "no broken trunk in gate or both (a broken one is a bug)",
           "result": "not triggered",
-          "detail": "gate-n4-sonnet-s1 0, both-n4-sonnet-s1 0"
+          "detail": "gate-n4-sonnet-s1 0, both-n4-sonnet-s1 0, gate-n8-sonnet-s1 0, both-n8-sonnet-s1 0"
         }
       ],
-      "verdict": "inconclusive"
+      "verdict": "failed"
     },
     {
       "metric": "wasted spend",
@@ -212,61 +285,77 @@
           "value": 0.0,
           "cells": 1
         },
+        "none N=8": {
+          "value": 0.5478,
+          "cells": 1
+        },
         "claims N=4": {
           "value": 0.2354,
+          "cells": 1
+        },
+        "claims N=8": {
+          "value": 0.2936,
           "cells": 1
         },
         "gate N=4": {
           "value": 0.0,
           "cells": 1
         },
+        "gate N=8": {
+          "value": 0.1814,
+          "cells": 1
+        },
         "both N=4": {
           "value": 0.2804,
+          "cells": 1
+        },
+        "both N=8": {
+          "value": 0.0,
           "cells": 1
         }
       },
       "direction_checks": [
         {
           "claim": "wasted share higher at N=8 than at N=4 in none",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 0.0, N=8 0.5478"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in claims",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 0.2354, N=8 0.2936"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in gate",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 0.0, N=8 0.1814"
         },
         {
           "claim": "wasted share higher at N=8 than at N=4 in both",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "failed",
+          "detail": "N=4 0.2804, N=8 0.0"
         },
         {
           "claim": "claims lower than none at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "claims 0.2936, none 0.5478"
         },
         {
           "claim": "both lowest of the four at N=8",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "none 0.5478, claims 0.2936, gate 0.1814, both 0.0"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "a lower wasted share at N=8 than at N=4 in none",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "N=4 0.0, N=8 0.5478"
         },
         {
           "claim": "a lower wasted share at N=8 than at N=4 in gate",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "N=4 0.0, N=8 0.1814"
         }
       ],
       "verdict": "inconclusive"
@@ -286,16 +375,32 @@
           "value": 0,
           "cells": 1
         },
+        "none N=8": {
+          "value": 0,
+          "cells": 1
+        },
         "claims N=4": {
           "value": 101708,
+          "cells": 1
+        },
+        "claims N=8": {
+          "value": 366026,
           "cells": 1
         },
         "gate N=4": {
           "value": 0,
           "cells": 1
         },
+        "gate N=8": {
+          "value": 0,
+          "cells": 1
+        },
         "both N=4": {
           "value": 60845,
+          "cells": 1
+        },
+        "both N=8": {
+          "value": 302541,
           "cells": 1
         }
       },
@@ -303,42 +408,42 @@
         {
           "claim": "blocked time is zero in none",
           "result": "held",
-          "detail": "0"
+          "detail": "0, 0"
         },
         {
           "claim": "blocked time is zero in gate",
           "result": "held",
-          "detail": "0"
+          "detail": "0, 0"
         },
         {
           "claim": "blocked time positive in claims at both N",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 101708 ms, N=8 366026 ms"
         },
         {
           "claim": "blocked time positive in both at both N",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 60845 ms, N=8 302541 ms"
         },
         {
           "claim": "blocked time grows faster than N in claims (N=8 more than twice N=4)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 101708 ms, N=8 366026 ms"
         },
         {
           "claim": "blocked time grows faster than N in both (N=8 more than twice N=4)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "N=4 60845 ms, N=8 302541 ms"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "total blocked time at N=8 less than twice that at N=4 in both claims and both",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "claims 101708 to 366026 ms, both 60845 to 302541 ms"
         }
       ],
-      "verdict": "inconclusive"
+      "verdict": "held"
     },
     {
       "metric": "final trunk speedup",
@@ -353,16 +458,32 @@
             "value": 0.9022,
             "cells": 1
           },
+          "none N=8": {
+            "value": 0.9274,
+            "cells": 1
+          },
           "claims N=4": {
             "value": 0.9879,
+            "cells": 1
+          },
+          "claims N=8": {
+            "value": 0.9671,
             "cells": 1
           },
           "gate N=4": {
             "value": 1.0249,
             "cells": 1
           },
+          "gate N=8": {
+            "value": 0.9908,
+            "cells": 1
+          },
           "both N=4": {
             "value": 1.0582,
+            "cells": 1
+          },
+          "both N=8": {
+            "value": 1.0488,
             "cells": 1
           }
         },
@@ -402,44 +523,80 @@
             ],
             "noise_floor": 1.1299,
             "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "none-n8-sonnet-s1": {
+            "speedup": 0.9274,
+            "ci95": [
+              0.8826,
+              1.0391
+            ],
+            "noise_floor": 1.004,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "claims-n8-sonnet-s1": {
+            "speedup": 0.9671,
+            "ci95": [
+              0.8814,
+              1.0693
+            ],
+            "noise_floor": 0.9966,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "gate-n8-sonnet-s1": {
+            "speedup": 0.9908,
+            "ci95": [
+              0.7798,
+              1.1309
+            ],
+            "noise_floor": 1.0581,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
+          },
+          "both-n8-sonnet-s1": {
+            "speedup": 1.0488,
+            "ci95": [
+              0.9057,
+              1.1111
+            ],
+            "noise_floor": 0.9847,
+            "verdict": "no difference shown: the interval does not clear the A/A noise floor"
           }
         }
       },
       "direction_checks": [
         {
           "claim": "N=8 not clearly faster than N=4 in none (the N=8 interval does not clear the N=4 interval)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "not clearly faster"
         },
         {
           "claim": "N=8 not clearly faster than N=4 in claims (the N=8 interval does not clear the N=4 interval)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "not clearly faster"
         },
         {
           "claim": "N=8 not clearly faster than N=4 in gate (the N=8 interval does not clear the N=4 interval)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "not clearly faster"
         },
         {
           "claim": "N=8 not clearly faster than N=4 in both (the N=8 interval does not clear the N=4 interval)",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "detail": "not clearly faster"
         }
       ],
       "counts_against_checks": [
         {
           "claim": "N=8 clearly faster than N=4 in claims or both but not in none",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "not triggered",
+          "detail": "claims False, both False, none False"
         }
       ],
-      "verdict": "inconclusive"
+      "verdict": "held"
     }
   ],
   "summary": {
-    "held": 0,
-    "failed": 0,
-    "inconclusive": 6
+    "held": 2,
+    "failed": 1,
+    "inconclusive": 3
   }
 }

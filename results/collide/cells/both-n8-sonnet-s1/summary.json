@@ -1,0 +1,579 @@
+{
+  "run_id": "both-n8-sonnet-s1",
+  "arm": "both",
+  "agents": 8,
+  "model": "sonnet",
+  "budget_s": 720,
+  "seed": 1,
+  "dry_run": false,
+  "simulated": false,
+  "landed_changes": 8,
+  "agents_with_work_on_trunk": 8,
+  "agents_with_nothing_on_trunk": 0,
+  "conflicts": 0,
+  "stale_rejections": 0,
+  "check_failures": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "trunk_broken": 0,
+  "claim_denials": 7,
+  "edits_blocked": 11,
+  "blocked_ms_total": 302541,
+  "blocked_ms_simon": 206615,
+  "tokens": {
+    "input_tokens": 200,
+    "output_tokens": 34169,
+    "cache_read_tokens": 2946761,
+    "cache_write_tokens": 193853
+  },
+  "micro_usd_spent": 1412177,
+  "micro_usd_wasted": 0,
+  "wasted_share": 0.0,
+  "tokens_wasted": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "aborted": null,
+  "memory": {
+    "max_pressure": 1,
+    "max_swap_used_mb": 3206.94,
+    "samples": 46
+  },
+  "cost_sources": [
+    "reported"
+  ],
+  "wall_ms": 232964,
+  "final_trunk": "4552565e341ce96fd850d02777c9805dbcc2c04f",
+  "final_check": {
+    "ok": true,
+    "reason": null,
+    "failed_step": null,
+    "build_ms": 1656,
+    "golden_ms": 9070,
+    "tests_ms": 7601,
+    "scope_ms": 253,
+    "total_ms": 18677,
+    "quick": false,
+    "hydrated": false,
+    "tree": "$REPO/runs/lab/wt/both-n8-sonnet-s1-final",
+    "logs": null,
+    "judge": "local lab, not the official benchmark judge",
+    "exit": 0
+  },
+  "final_bench": {
+    "format": "dibs-lab-bench-v1",
+    "judge": "local lab, not the official benchmark judge",
+    "pairs": 5,
+    "warmups": 1,
+    "resamples": 10000,
+    "arms": {
+      "base": "$REPO/runs/lab/baseline/git",
+      "cand": "$REPO/runs/lab/wt/both-n8-sonnet-s1-final/git",
+      "base2": "$REPO/runs/lab/baseline/git"
+    },
+    "elapsed_s": 173.3,
+    "cpus": 8,
+    "load_average": {
+      "before": 6.16,
+      "after": 4.39
+    },
+    "machine_busy": true,
+    "candidate": {
+      "arm": "cand",
+      "wall": {
+        "overall": {
+          "speedup": 1.0488,
+          "ci95": [
+            0.9057,
+            1.1111
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.1608,
+            "ci95": [
+              0.9056,
+              1.3545
+            ],
+            "base_median_ms": 1650.2,
+            "arm_median_ms": 1421.6
+          },
+          "shortstat-myers": {
+            "speedup": 1.0588,
+            "ci95": [
+              0.8632,
+              1.5195
+            ],
+            "base_median_ms": 1142.1,
+            "arm_median_ms": 1078.6
+          },
+          "patch-histogram": {
+            "speedup": 1.0287,
+            "ci95": [
+              0.9743,
+              1.2181
+            ],
+            "base_median_ms": 900.9,
+            "arm_median_ms": 875.8
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0451,
+            "ci95": [
+              0.5068,
+              1.389
+            ],
+            "base_median_ms": 762.0,
+            "arm_median_ms": 729.1
+          },
+          "patch-patience": {
+            "speedup": 0.9051,
+            "ci95": [
+              0.5398,
+              1.1519
+            ],
+            "base_median_ms": 701.8,
+            "arm_median_ms": 775.4
+          },
+          "patch-full-context": {
+            "speedup": 0.9757,
+            "ci95": [
+              0.8011,
+              1.143
+            ],
+            "base_median_ms": 841.1,
+            "arm_median_ms": 862.0
+          },
+          "merge-file": {
+            "speedup": 1.1961,
+            "ci95": [
+              0.7702,
+              1.1961
+            ],
+            "base_median_ms": 2891.0,
+            "arm_median_ms": 2417.1
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 1.0385,
+          "ci95": [
+            0.9561,
+            1.093
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.127,
+            "ci95": [
+              0.971,
+              1.1735
+            ],
+            "base_median_ms": 1475.2,
+            "arm_median_ms": 1309.0
+          },
+          "shortstat-myers": {
+            "speedup": 1.0241,
+            "ci95": [
+              0.8862,
+              1.4188
+            ],
+            "base_median_ms": 1095.8,
+            "arm_median_ms": 1070.0
+          },
+          "patch-histogram": {
+            "speedup": 1.0124,
+            "ci95": [
+              0.9888,
+              1.1887
+            ],
+            "base_median_ms": 867.2,
+            "arm_median_ms": 856.6
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0515,
+            "ci95": [
+              0.7448,
+              1.1352
+            ],
+            "base_median_ms": 750.0,
+            "arm_median_ms": 713.2
+          },
+          "patch-patience": {
+            "speedup": 0.9419,
+            "ci95": [
+              0.6761,
+              1.1142
+            ],
+            "base_median_ms": 607.0,
+            "arm_median_ms": 644.4
+          },
+          "patch-full-context": {
+            "speedup": 0.9936,
+            "ci95": [
+              0.8885,
+              1.1116
+            ],
+            "base_median_ms": 813.6,
+            "arm_median_ms": 818.8
+          },
+          "merge-file": {
+            "speedup": 1.1327,
+            "ci95": [
+              0.8293,
+              1.2274
+            ],
+            "base_median_ms": 1944.0,
+            "arm_median_ms": 1716.2
+          }
+        }
+      }
+    },
+    "noise_floor": {
+      "arm": "base2",
+      "wall": {
+        "overall": {
+          "speedup": 0.9847,
+          "ci95": [
+            0.9212,
+            1.082
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.1808,
+            "ci95": [
+              0.9808,
+              1.2559
+            ],
+            "base_median_ms": 1650.2,
+            "arm_median_ms": 1397.6
+          },
+          "shortstat-myers": {
+            "speedup": 1.0411,
+            "ci95": [
+              0.9211,
+              1.2957
+            ],
+            "base_median_ms": 1142.1,
+            "arm_median_ms": 1097.0
+          },
+          "patch-histogram": {
+            "speedup": 1.0239,
+            "ci95": [
+              0.93,
+              1.2242
+            ],
+            "base_median_ms": 900.9,
+            "arm_median_ms": 879.9
+          },
+          "patch-ignore-all-space": {
+            "speedup": 0.8618,
+            "ci95": [
+              0.7476,
+              1.344
+            ],
+            "base_median_ms": 762.0,
+            "arm_median_ms": 884.1
+          },
+          "patch-patience": {
+            "speedup": 0.7182,
+            "ci95": [
+              0.6223,
+              1.1487
+            ],
+            "base_median_ms": 701.8,
+            "arm_median_ms": 977.1
+          },
+          "patch-full-context": {
+            "speedup": 0.9293,
+            "ci95": [
+              0.8528,
+              1.0048
+            ],
+            "base_median_ms": 841.1,
+            "arm_median_ms": 905.1
+          },
+          "merge-file": {
+            "speedup": 1.2394,
+            "ci95": [
+              0.9532,
+              1.2824
+            ],
+            "base_median_ms": 2891.0,
+            "arm_median_ms": 2332.5
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 0.9625,
+          "ci95": [
+            0.93,
+            1.0467
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0922,
+            "ci95": [
+              0.9548,
+              1.1912
+            ],
+            "base_median_ms": 1475.2,
+            "arm_median_ms": 1350.6
+          },
+          "shortstat-myers": {
+            "speedup": 1.0088,
+            "ci95": [
+              0.9278,
+              1.2395
+            ],
+            "base_median_ms": 1095.8,
+            "arm_median_ms": 1086.3
+          },
+          "patch-histogram": {
+            "speedup": 1.0191,
+            "ci95": [
+              0.9362,
+              1.1972
+            ],
+            "base_median_ms": 867.2,
+            "arm_median_ms": 851.0
+          },
+          "patch-ignore-all-space": {
+            "speedup": 0.9021,
+            "ci95": [
+              0.7599,
+              1.075
+            ],
+            "base_median_ms": 750.0,
+            "arm_median_ms": 831.4
+          },
+          "patch-patience": {
+            "speedup": 0.6716,
+            "ci95": [
+              0.6637,
+              1.0335
+            ],
+            "base_median_ms": 607.0,
+            "arm_median_ms": 903.7
+          },
+          "patch-full-context": {
+            "speedup": 0.9484,
+            "ci95": [
+              0.9362,
+              1.0084
+            ],
+            "base_median_ms": 813.6,
+            "arm_median_ms": 857.8
+          },
+          "merge-file": {
+            "speedup": 1.1863,
+            "ci95": [
+              1.0153,
+              1.1863
+            ],
+            "base_median_ms": 1944.0,
+            "arm_median_ms": 1638.6
+          }
+        }
+      },
+      "overall_wall_width_pct": 16.08,
+      "overall_cpu_width_pct": 11.67
+    },
+    "verdict": "no difference shown: the interval does not clear the A/A noise floor",
+    "verdict_cpu": "no difference shown: the interval does not clear the A/A noise floor",
+    "exit": 0
+  },
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 3923,
+      "cache_read_tokens": 304391,
+      "cache_write_tokens": 17666,
+      "micro_usd": 140381,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 151420,
+      "blocked_ms": 38579,
+      "denials": 2,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one small change, and it is unlikely to make anything measurably faster. I didn't run `bench.sh`, so I have no timing numbers.\n\n**What I changed.** `xdl_recmatch` in `xdiff/xutils.c` now returns early when exactly one of the two lines is empty. In whitespace-ignoring modes the lines match only if the non-empty side is all whitespace, so the function checks that directly. For the CR-at-end-of-line-only mode it still takes the old path. Most of the time went on the first attempt and on `d"
+    },
+    {
+      "agent": "a1",
+      "model": "claude-sonnet-5-5",
+      "turns": 9,
+      "input_tokens": 18,
+      "output_tokens": 3399,
+      "cache_read_tokens": 280022,
+      "cache_write_tokens": 31136,
+      "micro_usd": 186572,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 135952,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "My Myers speedup landed on trunk as receipt #3 and passed `check.sh --quick`, but I haven't benchmarked it. I don't know how much faster it is, or whether it's faster at all.\n\nThe Myers diff's inner loops compare line hashes constantly. Each comparison used to follow two pointers: first the index of the reference line, then that line's record. I added a flat array of hashes per file, `rhash`, so each comparison is now a single load. The array is filled in `xdl_cleanup_records`, in step with the "
+    },
+    {
+      "agent": "a2",
+      "model": "claude-sonnet-5-5",
+      "turns": 16,
+      "input_tokens": 32,
+      "output_tokens": 5464,
+      "cache_read_tokens": 481565,
+      "cache_write_tokens": 26137,
+      "micro_usd": 207408,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 232699,
+      "blocked_ms": 38158,
+      "denials": 2,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "One change landed: `xdl_split` in `xdiff/xdiffi.c` now keeps the record arrays and index arrays in local variables instead of re-reading them on every comparison in its two inner snake loops. The gate accepted it as receipt #8, and `check.sh --quick` passed, so the golden outputs match. I did not run `bench.sh`, so I have no speedup measurement. It should help a little at most.\n\nI also tried a tight loop for the ignore-all-space hash in `xdl_hash_record_with_whitespace` (`xdiff/xutils.c`). It pa"
+    },
+    {
+      "agent": "a3",
+      "model": "claude-sonnet-5-5",
+      "turns": 13,
+      "input_tokens": 26,
+      "output_tokens": 4395,
+      "cache_read_tokens": 357851,
+      "cache_write_tokens": 23746,
+      "micro_usd": 174771,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 167056,
+      "blocked_ms": 33297,
+      "denials": 2,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one small change in `xdl_classify_record` in `xdiff/xprepare.c`, and I expect it to make little or no difference to speed. I did not run `bench.sh`, so there is no measurement either way.\n\n**What changed:** the classifier now compares lines of equal size with `memcmp` inline before it calls `xdl_recmatch`. It only calls `xdl_recmatch` when a whitespace-ignoring option is active. Output is unchanged, because `xdl_recmatch` already tried an exact `memcmp` first.\n\n**Verification:** `check."
+    },
+    {
+      "agent": "a4",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 4212,
+      "cache_read_tokens": 323208,
+      "cache_write_tokens": 22837,
+      "micro_usd": 165837,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 189230,
+      "blocked_ms": 41122,
+      "denials": 2,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one change: a dedicated hashing loop for `-w` (ignore-all-space) lines. I didn't run `bench.sh`, so I haven't measured any speedup.\n\n**What changed**\n- `xdiff/xutils.c` has a new function, `xdl_hash_record_ignore_all_space`. It hashes a line by skipping every whitespace character and mixing in the rest, so it keeps no per-run state and has no per-character flag checks.\n- `xdiff/xutils.h` now sends `-w` lines to that function from `xdl_hash_record`. All other whitespace modes still go to"
+    },
+    {
+      "agent": "a5",
+      "model": "claude-sonnet-5-5",
+      "turns": 20,
+      "input_tokens": 40,
+      "output_tokens": 6424,
+      "cache_read_tokens": 750443,
+      "cache_write_tokens": 35310,
+      "micro_usd": 280604,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 212602,
+      "blocked_ms": 55459,
+      "denials": 8,
+      "hook_denials_seen": 1,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one small change: a fast path for single-digit numbers in `xdl_num_out` in `xdiff/xutils.c`. It will barely move the benchmark, and I did not run `bench.sh`.\n\nThe `check.sh --quick` run passed (build ok, golden outputs match). `dibs land` committed it as `9ab2a6c`. Its output was cut off by the `tail -8` I piped it through, so I can't confirm the gate accepted it. `dibs status` isn't a command, and I didn't find another way to check.\n\nThe two changes I expected to matter more were block"
+    },
+    {
+      "agent": "a6",
+      "model": "claude-sonnet-5-5",
+      "turns": 9,
+      "input_tokens": 18,
+      "output_tokens": 2885,
+      "cache_read_tokens": 231387,
+      "cache_write_tokens": 20350,
+      "micro_usd": 133425,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 103168,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook_denials_seen": 0,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "I landed one change, and it passed the gate. I didn't run `bench.sh`, so I have no speed measurement for it.\n\n**What changed:** In `xdl_hash_record_with_whitespace` in `xdiff/xutils.c`, I added a dedicated loop for the ignore-all-space option. When that flag is set, every whitespace byte is dropped and only the other bytes are hashed. The old code ran that case through a general loop with extra branches for the other whitespace modes. The hash values are the same, so the output should be identic"
+    },
+    {
+      "agent": "a7",
+      "model": "claude-sonnet-5-5",
+      "turns": 9,
+      "input_tokens": 18,
+      "output_tokens": 3467,
+      "cache_read_tokens": 217894,
+      "cache_write_tokens": 16671,
+      "micro_usd": 123179,
+      "cost_source": "reported",
+      "reached_trunk": true,
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 121220,
+      "blocked_ms": 95926,
+      "denials": 2,
+      "hook_denials_seen": 1,
+      "final": {
+        "status": "nothing_left"
+      },
+      "is_error": false,
+      "result_text": "The change that shipped is a faster whitespace test in `xdiff/xmacros.h`, which passed the check and landed on the shared trunk as receipt #2. I did not run `bench.sh`, so I haven't measured any speedup.\n\n`XDL_ISSPACE` used to call libc `isspace`. It is now a direct comparison against space and the control bytes 9 to 13. This matches `isspace` in the C locale, which I'm assuming git uses at this point. I didn't check the locale setup, so a build that skips git's reset to the C locale could behav"
+    }
+  ],
+  "emulations": []
+}
