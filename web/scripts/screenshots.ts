@@ -1,6 +1,7 @@
 /**
  * Takes the screenshots in docs/screenshots/: every view at a desktop size
- * and a phone size, in the light and the dark theme.
+ * and a phone size, in the light and the dark theme, and the presentation
+ * mode of the map and the receipts at the size of a slide.
  *
  *   pnpm build && node scripts/screenshots.ts [--only chart] [--out docs/screenshots] [--url http://localhost:5173]
  *
@@ -26,6 +27,14 @@ interface Shot {
   fixtures?: boolean;
   /** Take the whole page, not only the first screen. */
   full?: boolean;
+  /** Sizes other than the usual desktop and phone, such as a slide. */
+  sizes?: Size[];
+}
+
+interface Size {
+  name: string;
+  width: number;
+  height: number;
 }
 
 const SHOTS: Shot[] = [
@@ -39,9 +48,12 @@ const SHOTS: Shot[] = [
   { name: 'model', path: '/model', full: true },
   { name: 'model-fixture', path: '/model', fixtures: true, full: true },
   { name: 'home-fixture', path: '/', fixtures: true, full: true },
+  // Presentation mode, at the size of a slide on a video call.
+  { name: 'present-map', path: '/map?present=1', sizes: [{ name: 'slide', width: 1280, height: 720 }] },
+  { name: 'present-receipts', path: '/receipts?present=1', sizes: [{ name: 'slide', width: 1280, height: 720 }] },
 ];
 
-const SIZES = [
+const SIZES: Size[] = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'phone', width: 390, height: 844 },
 ];
@@ -49,7 +61,7 @@ const SIZES = [
 const THEMES = ['light', 'dark'] as const;
 
 /** Tallest picture taken of a long page, in CSS pixels. */
-const MAX_HEIGHT = 2400;
+const MAX_HEIGHT = 5000;
 
 function flag(name: string): string | undefined {
   const at = process.argv.indexOf(`--${name}`);
@@ -71,7 +83,7 @@ async function take(browser: Browser, base: string, out: string, only: string | 
   const problems: string[] = [];
   for (const shot of SHOTS) {
     if (only && !shot.name.startsWith(only)) continue;
-    for (const size of SIZES) {
+    for (const size of shot.sizes ?? SIZES) {
       for (const theme of THEMES) {
         const context = await browser.newContext({
           viewport: { width: size.width, height: size.height },
