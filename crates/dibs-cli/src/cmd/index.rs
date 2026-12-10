@@ -55,7 +55,14 @@ pub fn run(args: Args, json: bool) -> anyhow::Result<ExitCode> {
                 .map(|p| paths::in_repo(&repo, p))
                 .collect::<anyhow::Result<Vec<_>>>()?;
             // The top of the repository as a path means everything.
-            let pathspecs: Vec<String> = pathspecs.into_iter().filter(|p| !p.is_empty()).collect();
+            let mut pathspecs: Vec<String> =
+                pathspecs.into_iter().filter(|p| !p.is_empty()).collect();
+            // `git ls-tree ... --end-of-options REV --` reads the `--` as a
+            // pathspec (seen with Git 2.54), so an empty list of pathspecs
+            // lists nothing. Name the whole tree explicitly.
+            if pathspecs.is_empty() && args.rev.is_some() {
+                pathspecs.push(":(top)".to_string());
+            }
             let rev = args.rev.as_deref().map(|r| repo.resolve(r)).transpose()?;
             let indexes = index_tree(&repo, rev.as_deref(), &pathspecs, WORKERS)?;
             if indexes.is_empty() && !args.paths.is_empty() {
