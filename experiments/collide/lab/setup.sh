@@ -2,13 +2,19 @@
 # Create the xdiff lab: pinned Git source as a one-commit trunk, a pristine
 # build, the fixed workload inputs, golden outputs and pristine test outcomes.
 #
-# usage: setup.sh [--source <git.git clone>] [--fresh] [<lab-dir>]
+# usage: setup.sh [--source <git.git clone>] [--tarball] [--fresh]
+#                 [--until <stage>] [<lab-dir>]
 #
 #   <lab-dir>   where to build the lab (default: <repository>/runs/lab)
 #   --source    a full clone of git.git to read history from. It is never
 #               written to. Also taken from $LAB_GIT_SOURCE. Without it the
 #               history is cloned from the public upstream.
+#   --tarball   take the source tree from the archive the benchmark pins
+#               (downloaded, sha256 checked) instead of exporting it from
+#               history. Both give the same tree, and setup checks its id.
 #   --fresh     delete an existing lab at <lab-dir> first
+#   --until     stop after a stage: inputs-repo, trunk, build, inputs,
+#               golden or tests
 #
 # Stages are resumable: a rerun skips what is already done.
 set -euo pipefail
@@ -16,19 +22,23 @@ set -euo pipefail
 
 source_repo=${LAB_GIT_SOURCE:-}
 fresh=0
+tarball=0
+until=
 lab=
 while test $# -gt 0; do
 	case "$1" in
 	--source) source_repo=$2; shift 2 ;;
 	--fresh) fresh=1; shift ;;
-	-h | --help) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	--tarball) tarball=1; shift ;;
+	--until) until=$2; shift 2 ;;
+	-h | --help) sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	-*) lab_die "unknown option $1" ;;
 	*) lab=$1; shift ;;
 	esac
 done
 test -n "$lab" || lab="$LAB_SCRIPTS/../../../runs/lab"
 
-for tool in git make cc python3 perl shasum tar; do
+for tool in git make cc python3 perl shasum tar curl; do
 	command -v "$tool" >/dev/null || lab_die "missing required tool: $tool"
 done
 
@@ -56,6 +66,12 @@ done_stage() { test -f "$lab/.stage/$1"; }
 mark_stage() { date -u +%Y-%m-%dT%H:%M:%SZ >"$lab/.stage/$1"; }
 record_ms() { echo "$2" >"$lab/.stage/$1.ms"; }
 stage_ms() { cat "$lab/.stage/$1.ms" 2>/dev/null || echo 0; }
+stop_after() {
+	if test "$until" = "$1"; then
+		lab_say "stopping after stage $1 as asked; rerun without --until to finish"
+		exit 0
+	fi
+}
 
 # --- 1. input history -------------------------------------------------------
 # A shared clone borrows the objects of the source clone through
@@ -75,21 +91,26 @@ if ! done_stage inputs-repo; then
 		lab_say "no --source given; cloning $LAB_UPSTREAM_URL (about 300 MB)"
 		lab_git clone --quiet --no-checkout "$LAB_UPSTREAM_URL" "$lab/inputs/git"
 	fi
-	if lab_git -C "$lab/inputs/git" cat-file -e "$LAB_UPSTREAM_COMMIT^{commit}" 2>/dev/null; then
-		lab_git -C "$lab/inputs/git" -c advice.detachedHead=false checkout --quiet --detach "$LAB_UPSTREAM_COMMIT"
-	else
-		lab_die "commit $LAB_UPSTREAM_COMMIT is not in the input history; the workload needs it"
+	if ! lab_git -C "$lab/inputs/git" cat-file -e "$LAB_UPSTREAM_COMMIT^{commit}" 2>/dev/null; then
+		# The workload reads history up to the pinned commit, so a source
+		# clone that stops short of it gets the rest from upstream. The fetch
+		# writes into the lab's clone only.
+		lab_say "pinned commit is not in the source; fetching it from $LAB_UPSTREAM_URL"
+		lab_git -C "$lab/inputs/git" fetch --quiet "$LAB_UPSTREAM_URL" "$LAB_UPSTREAM_COMMIT" ||
+			lab_die "could not fetch commit $LAB_UPSTREAM_COMMIT; the workload needs its history"
 	fi
+	lab_git -C "$lab/inputs/git" -c advice.detachedHead=false checkout --quiet --detach "$LAB_UPSTREAM_COMMIT"
 	record_ms inputs-repo $(($(lab_now_ms) - t0))
 	mark_stage inputs-repo
 fi
+stop_after inputs-repo
 
 # --- 2. trunk repository with the pinned source as its only commit ----------
 if ! done_stage trunk; then
 	t0=$(lab_now_ms)
 	rm -rf "$lab/trunk.git" "$lab/baseline" "$lab/tmp/export" "$lab/tmp/export.index"
 	mkdir -p "$lab/tmp/export"
-	if lab_git -C "$lab/inputs/git" cat-file -e "$LAB_UPSTREAM_COMMIT^{commit}" 2>/dev/null; then
+	if test "$tarball" = 0; then
 		lab_say "exporting source of $LAB_UPSTREAM_COMMIT"
 		lab_git -C "$lab/inputs/git" archive --format=tar "$LAB_UPSTREAM_COMMIT" |
 			tar -xf - -C "$lab/tmp/export"
@@ -130,6 +151,7 @@ if ! done_stage trunk; then
 	mark_stage trunk
 	lab_say "trunk.git created, baseline commit $commit"
 fi
+stop_after trunk
 
 # --- 3. the one full build ---------------------------------------------------
 if ! done_stage build; then
@@ -182,6 +204,7 @@ if ! done_stage build; then
 	mark_stage build
 	lab_say "full build took $(stage_ms build) ms"
 fi
+stop_after build
 
 # --- 4. workload inputs -------------------------------------------------------
 if ! done_stage inputs; then
@@ -190,6 +213,7 @@ if ! done_stage inputs; then
 	record_ms inputs $(($(lab_now_ms) - t0))
 	mark_stage inputs
 fi
+stop_after inputs
 
 # --- 5. golden outputs --------------------------------------------------------
 if ! done_stage golden; then
@@ -204,6 +228,7 @@ if ! done_stage golden; then
 	record_ms golden $(($(lab_now_ms) - t0))
 	mark_stage golden
 fi
+stop_after golden
 
 # --- 6. pristine outcomes of the selected upstream tests ---------------------
 if ! done_stage tests; then
@@ -214,6 +239,7 @@ if ! done_stage tests; then
 	record_ms tests $(($(lab_now_ms) - t0))
 	mark_stage tests
 fi
+stop_after tests
 
 # --- 7. lab description --------------------------------------------------------
 python3 - "$lab" "$LAB_SCRIPTS" "$(stage_ms build)" "$(stage_ms golden)" "$(stage_ms tests)" \
