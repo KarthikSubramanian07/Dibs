@@ -1,0 +1,288 @@
+/*
+ * Measured results. Cards sit in lanes with one constant gap between them and
+ * never touch. A card with no file yet is drawn as an empty slot: a dashed
+ * outline, like a function nobody has called dibs on.
+ */
+
+.measured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.measured__card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.25rem 1.25rem 1.35rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: inset 0.3rem 0 0 var(--dibs);
+  min-width: 0;
+}
+
+.measured__card.is-empty {
+  background: transparent;
+  box-shadow: none;
+  outline: 1.5px dashed var(--seat-edge);
+  outline-offset: -1.5px;
+}
+
+.measured__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.measured__status {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.measured__status.is-on {
+  padding: 0.1rem 0.45rem;
+  background: var(--dibs);
+  color: var(--on-dibs);
+  font-weight: 700;
+  border-radius: 2px;
+}
+
+.measured__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-3);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+.measured__what,
+.measured__none {
+  max-width: 38rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.measured__none {
+  color: var(--ink-3);
+}
+
+.measured__files {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.measured__notes {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  max-width: 40rem;
+}
+
+.measured__synthetic {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.measured__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.15rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.measured__facts > div {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+  min-width: 0;
+}
+
+.measured__facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.measured__facts dd {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.measured__scroll {
+  overflow-x: auto;
+}
+
+.measured__table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  min-width: 100%;
+}
+
+.measured__table caption {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-bottom: 0.3rem;
+}
+
+.measured__table th,
+.measured__table td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--rule-soft);
+  white-space: nowrap;
+}
+
+.measured__table th {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.measured__more {
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  padding-top: 0.3rem;
+}
+
+.measured__origin {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.measured__origin > div {
+  display: flex;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.measured__origin dt {
+  flex: none;
+  width: 4.5rem;
+}
+
+.measured__origin dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.measured__origin a,
+.bench__links a {
+  color: inherit;
+}
+
+.measured__digest {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.measured__busy {
+  min-height: 5rem;
+}
+
+/* One benchmark run. */
+.bench {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+.measured__files > :first-child .bench,
+.measured__files > .bench:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.bench__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.bench__name {
+  font-size: 1rem;
+}
+
+.bench__name .mono {
+  color: var(--ink-2);
+}
+
+.bench__verdict {
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.bench__verdict::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  translate: 0 -50%;
+  background: var(--ink-3);
+}
+
+.bench__verdict--good {
+  color: var(--good);
+}
+
+.bench__verdict--good::before {
+  background: var(--good);
+  border-radius: 50%;
+}
+
+.bench__verdict--bad {
+  color: var(--bad);
+}
+
+.bench__verdict--bad::before {
+  background: var(--bad);
+  height: 0.2rem;
+}
+
+.bench__label {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  padding: 0.5rem 0.75rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+  max-width: 44rem;
+}
+
+.bench__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}

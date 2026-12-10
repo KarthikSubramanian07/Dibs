@@ -202,3 +202,52 @@ export const RESULT_FILES = {
   summary: 'summary.json',
   model: 'model.json',
 } as const;
+
+// Measured results: public/data/measured/, copied from the repository's
+// results/ folder by scripts/sync-results.ts. Their shapes belong to the
+// experiments that write them, so the site reads them loosely and shows the
+// fields it does not know as they are.
+
+/** One file of `measured/index.json`. */
+export interface MeasuredFile {
+  /** Path under results/, for example "bench/48495396126.json". */
+  path: string;
+  bytes: number;
+  sha256: string;
+  modified: string;
+}
+
+/** `measured/index.json`: the measured files that exist. */
+export interface MeasuredIndex {
+  synced_at: string;
+  files: MeasuredFile[];
+}
+
+/** `results/bench/<run>.json`, as written by experiments/bench. Every field may be absent. */
+export interface BenchResult {
+  schema?: string;
+  /** What the number is and is not, in the producer's words. Shown as is. */
+  label?: string;
+  task?: string;
+  candidate?: string;
+  mode?: string;
+  run_url?: string;
+  run_id?: string;
+  commit?: string;
+  benchmark?: { repository?: string; tag?: string; commit?: string };
+  judge_exit_code?: number | null;
+  score?: {
+    status?: string | null;
+    correct?: boolean | null;
+    claimable?: boolean | null;
+    provisional?: boolean | null;
+    speedup?: number | null;
+    optim_score?: number | null;
+  } | null;
+  image_check?: {
+    public_check_passed?: boolean | null;
+    upstream_suites?: { success?: number; failed?: number; broken?: number; total?: number } | null;
+  } | null;
+  host?: { cpu_model?: string; logical_cpus?: number; os?: string; virtualization?: string } | null;
+  workflow_run?: { createdAt?: string; conclusion?: string } | null;
+}

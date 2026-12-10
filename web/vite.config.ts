@@ -1,8 +1,11 @@
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+import { sync } from './scripts/sync-results.ts';
 
 // The app is served by the coordinator daemon at the site root, next to the
 // /v1 API, so asset URLs are absolute. Set DIBS_URL to the address of a
@@ -51,10 +54,30 @@ function resultsIndex(): Plugin {
   };
 }
 
+/**
+ * During development, copies ../results again whenever the page asks for the
+ * list of measured files, so results produced while the dev server runs show
+ * up on a reload. The build runs the same copy once (see package.json).
+ */
+function measuredResults(): Plugin {
+  const resultsDir = fileURLToPath(new URL('../results/', import.meta.url));
+  const outDir = fileURLToPath(new URL('./public/data/measured/', import.meta.url));
+  return {
+    name: 'dibs-measured-results',
+    configureServer(server) {
+      server.middlewares.use('/data/measured/index.json', (_request, _response, next) => {
+        sync(resultsDir, outDir);
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     resultsIndex(),
+    measuredResults(),
     {
       name: 'dibs-site-url',
       transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),

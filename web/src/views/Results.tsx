@@ -10,6 +10,7 @@ import { useResult } from '../data/load';
 import { type CollisionResult, type ConflictResult, type Granularity, RESULT_FILES } from '../data/schema';
 import { formatCount, formatPercent } from '../format';
 import { type ChartSeries, LineChart } from '../viz/LineChart';
+import { Measured } from './Measured';
 import './results.css';
 
 const GRANULARITY: Record<Granularity, { label: string; meaning: string; color: string; dash?: string }> = {
@@ -143,8 +144,18 @@ export function Results() {
     <div className="page page--padded">
       <header className="page__head">
         <h1 className="display page__title">Results</h1>
-        <p className="page__lede">What real project history says about agents working in parallel. Measured by replaying commits, not by asking a model.</p>
+        <p className="page__lede">
+          What the experiments have measured so far, read straight from the files they write. A card with a dashed outline has no file yet, and shows
+          no number until it does.
+        </p>
       </header>
+
+      <section className="results__section results__section--first" aria-labelledby="measured-title">
+        <h2 className="section-title" id="measured-title">
+          Measured so far
+        </h2>
+        <Measured />
+      </section>
 
       <section className="results__section" aria-labelledby="collisions-title">
         <h2 className="section-title" id="collisions-title">

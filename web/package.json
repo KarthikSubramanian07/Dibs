@@ -10,8 +10,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender-routes.ts",
+    "dev": "node scripts/sync-results.ts && vite",
+    "build": "node scripts/sync-results.ts && tsc -b && vite build && node scripts/prerender-routes.ts",
     "preview": "node scripts/serve-static.ts",
     "typecheck": "tsc -b",
     "lint": "eslint .",
@@ -21,7 +21,8 @@
     "e2e": "playwright test",
     "screenshots": "node scripts/screenshots.ts",
     "wasm": "sh ../crates/dibs-wasm/build.sh src/wasm/dibs_wasm",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "sync": "node scripts/sync-results.ts"
   },
   "dependencies": {
     "d3-scale": "^4.0.3",

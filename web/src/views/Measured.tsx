@@ -1,0 +1,382 @@
+/**
+ * The measured results, read from the files the experiments write under
+ * results/ (copied into the site by scripts/sync-results.ts).
+ *
+ * The experiments own their file formats and some of them are still being
+ * written, so this view knows the shape of one (the benchmark runs) and shows
+ * every other file as a fact sheet: its scalar fields, its first table, its
+ * provenance and a link to the raw file. A result that has not been produced
+ * says "not run yet". Nothing here is ever a stand-in number.
+ */
+
+import type { ReactNode } from 'react';
+
+import { Stamp } from '../components/Provenance';
+import { MEASURED, useMeasured, useMeasuredIndex } from '../data/load';
+import type { BenchResult, MeasuredFile } from '../data/schema';
+import { formatCount } from '../format';
+import './measured.css';
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type JsonObject = { [key: string]: Json };
+
+function isObject(value: Json | undefined): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** True when a file says of itself that it is generated, not measured. */
+export function isSynthetic(data: Json): boolean {
+  if (!isObject(data)) return false;
+  if (data['synthetic'] === true) return true;
+  const provenance = data['provenance'];
+  return isObject(provenance) && provenance['kind'] === 'synthetic';
+}
+
+const NOTE_KEYS = ['label', 'note', 'about', 'summary', 'description', 'verdict', 'headline'];
+const SKIP_KEYS = new Set(['provenance', 'schema', ...NOTE_KEYS]);
+
+function humanKey(key: string): string {
+  return key.replaceAll('_', ' ').replaceAll('.', ' / ');
+}
+
+function scalarText(value: Json): string | null {
+  if (value === null) return null;
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (typeof value === 'number') return Number.isInteger(value) ? formatCount(value) : String(Number(value.toPrecision(4)));
+  if (typeof value === 'string') return value.length > 90 ? null : value;
+  return null;
+}
+
+/** Scalar fields of an object, one level of nesting deep, in file order. */
+export function facts(data: JsonObject, limit = 14): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  const visit = (object: JsonObject, prefix: string, depth: number) => {
+    for (const [key, value] of Object.entries(object)) {
+      if (out.length >= limit) return;
+      if (depth === 0 && SKIP_KEYS.has(key)) continue;
+      if (isObject(value)) {
+        if (depth === 0) visit(value, `${prefix}${key}.`, 1);
+        continue;
+      }
+      const text = scalarText(value);
+      if (text !== null) out.push([`${prefix}${key}`, text]);
+    }
+  };
+  visit(data, '', 0);
+  return out;
+}
+
+/** The first list of records in an object, at the top or one level down. */
+export function firstTable(data: JsonObject): { name: string; rows: JsonObject[]; columns: string[] } | null {
+  const candidates: Array<[string, Json]> = Object.entries(data);
+  for (const [key, value] of Object.entries(data)) {
+    if (isObject(value)) for (const [inner, nested] of Object.entries(value)) candidates.push([`${key}.${inner}`, nested]);
+  }
+  for (const [name, value] of candidates) {
+    if (!Array.isArray(value) || value.length === 0 || !value.every(isObject)) continue;
+    const rows = value as JsonObject[];
+    const columns: string[] = [];
+    for (const row of rows) {
+      for (const [key, cell] of Object.entries(row)) {
+        if (columns.length >= 6) break;
+        if (!columns.includes(key) && (cell === null || typeof cell !== 'object')) columns.push(key);
+      }
+    }
+    if (columns.length > 0) return { name, rows, columns };
+  }
+  return null;
+}
+
+function Notes({ data }: { data: JsonObject }) {
+  const notes = NOTE_KEYS.map((key) => data[key]).filter((value): value is string => typeof value === 'string' && value.length > 0);
+  if (notes.length === 0) return null;
+  return (
+    <div className="measured__notes">
+      {notes.map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+    </div>
+  );
+}
+
+function Origin({ data, file }: { data: JsonObject; file: MeasuredFile }) {
+  const provenance = isObject(data['provenance']) ? data['provenance'] : data;
+  const command = typeof provenance['command'] === 'string' ? provenance['command'] : null;
+  const commit = typeof provenance['commit'] === 'string' ? provenance['commit'] : null;
+  return (
+    <dl className="measured__origin">
+      {command && (
+        <div>
+          <dt>Command</dt>
+          <dd>
+            <code>{command}</code>
+          </dd>
+        </div>
+      )}
+      {commit && (
+        <div>
+          <dt>Commit</dt>
+          <dd>
+            <code>{commit.slice(0, 12)}</code>
+          </dd>
+        </div>
+      )}
+      <div>
+        <dt>File</dt>
+        <dd>
+          <a href={`${MEASURED}/${file.path}`}>
+            <code>results/{file.path}</code>
+          </a>{' '}
+          <span className="measured__digest">sha256 {file.sha256.slice(0, 12)}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/** Any results file, shown as it is. */
+function FactSheet({ data, file }: { data: Json; file: MeasuredFile }) {
+  if (!isObject(data)) {
+    return (
+      <p className="measured__notes">
+        This file holds a {Array.isArray(data) ? `list of ${data.length}` : 'single value'}. <a href={`${MEASURED}/${file.path}`}>Open it</a>.
+      </p>
+    );
+  }
+  const rows = facts(data);
+  const table = firstTable(data);
+  return (
+    <>
+      <Notes data={data} />
+      {rows.length > 0 && (
+        <dl className="measured__facts">
+          {rows.map(([key, value]) => (
+            <div key={key}>
+              <dt>{humanKey(key)}</dt>
+              <dd className="num">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {table && (
+        <div className="measured__scroll">
+          <table className="measured__table">
+            <caption>{humanKey(table.name)}</caption>
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th key={column} scope="col">
+                    {humanKey(column)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.slice(0, 16).map((row, index) => (
+                <tr key={index}>
+                  {table.columns.map((column) => (
+                    <td key={column} className="num">
+                      {scalarText(row[column] ?? null) ?? ''}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {table.rows.length > 16 && <p className="measured__more">{table.rows.length - 16} more rows in the file.</p>}
+        </div>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
+function LoadedFile({ file, render }: { file: MeasuredFile; render: (data: Json) => ReactNode }) {
+  const loaded = useMeasured<Json>(file.path);
+  if (loaded.status === 'loading') return <div aria-busy="true" className="measured__busy" />;
+  if (loaded.status !== 'ok') return <p className="measured__notes">results/{file.path} could not be read.</p>;
+  return (
+    <>
+      {isSynthetic(loaded.data) && (
+        <p className="measured__synthetic">
+          <Stamp kind="synthetic" flat /> This file says it is generated, not measured.
+        </p>
+      )}
+      {render(loaded.data)}
+    </>
+  );
+}
+
+function benchVerdict(run: BenchResult): { tone: 'good' | 'bad' | 'plain'; text: string } {
+  const status = run.score?.status;
+  if (typeof status === 'string' && status.length > 0) {
+    const good = run.score?.correct === true;
+    return { tone: good ? 'good' : status.includes('invalid') ? 'bad' : 'plain', text: `Judge: ${status}` };
+  }
+  const passed = run.image_check?.public_check_passed;
+  if (passed === true) return { tone: 'good', text: 'Public check passed' };
+  if (passed === false) return { tone: 'bad', text: 'Public check failed' };
+  return { tone: 'plain', text: run.judge_exit_code === 0 ? 'Finished' : `Exit code ${run.judge_exit_code ?? 'unknown'}` };
+}
+
+function BenchRun({ data, file }: { data: Json; file: MeasuredFile }) {
+  if (!isObject(data)) return <FactSheet data={data} file={file} />;
+  const run = data as unknown as BenchResult;
+  const verdict = benchVerdict(run);
+  const suites = run.image_check?.upstream_suites;
+  return (
+    <article className="bench">
+      <header className="bench__head">
+        <p className="bench__name">
+          <b>{run.task ?? 'task'}</b> <span className="mono">{run.candidate ?? ''}</span>
+        </p>
+        <p className={`bench__verdict bench__verdict--${verdict.tone}`}>{verdict.text}</p>
+      </header>
+      {run.label && <p className="bench__label">{run.label}</p>}
+      <dl className="measured__facts">
+        {run.mode && (
+          <div>
+            <dt>mode</dt>
+            <dd>{run.mode}</dd>
+          </div>
+        )}
+        {suites && typeof suites.total === 'number' && (
+          <div>
+            <dt>upstream suites</dt>
+            <dd className="num">
+              {formatCount(suites.success ?? 0)} of {formatCount(suites.total)} passed, {formatCount(suites.failed ?? 0)} failed, {formatCount(suites.broken ?? 0)}{' '}
+              broken
+            </dd>
+          </div>
+        )}
+        {typeof run.score?.speedup === 'number' && (
+          <div>
+            <dt>speedup</dt>
+            <dd className="num">{run.score.speedup}x</dd>
+          </div>
+        )}
+        {run.benchmark?.tag && (
+          <div>
+            <dt>benchmark</dt>
+            <dd>{run.benchmark.tag}</dd>
+          </div>
+        )}
+        {run.host?.cpu_model && (
+          <div>
+            <dt>host</dt>
+            <dd>
+              {run.host.cpu_model}
+              {run.host.logical_cpus ? `, ${run.host.logical_cpus} CPUs` : ''}
+            </dd>
+          </div>
+        )}
+        {run.workflow_run?.createdAt && (
+          <div>
+            <dt>ran</dt>
+            <dd>{run.workflow_run.createdAt.replace('T', ' ').replace(/:\d\dZ$/, ' UTC')}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="bench__links">
+        {run.run_url && <a href={run.run_url}>The run on GitHub Actions</a>}
+        <a href={`${MEASURED}/${file.path}`}>
+          <code>results/{file.path}</code>
+        </a>
+      </p>
+    </article>
+  );
+}
+
+interface Family {
+  id: string;
+  kicker: string;
+  title: string;
+  what: string;
+  match: (path: string) => boolean;
+  command: string;
+  render: (data: Json, file: MeasuredFile) => ReactNode;
+}
+
+const FAMILIES: Family[] = [
+  {
+    id: 'replay',
+    kicker: 'History replay',
+    title: 'Real merges, replayed',
+    what: 'Every merge in a real project history, merged again by Git and by function, with the outcomes counted.',
+    match: (path) => path === 'replay/summary.json',
+    command: 'results/replay/summary.json',
+    render: (data, file) => <FactSheet data={data} file={file} />,
+  },
+  {
+    id: 'tla',
+    kicker: 'Model check',
+    title: 'The protocol, checked by TLC',
+    what: 'The TLA+ specification of claims, the gate and leases, checked for every state a small team can reach, plus broken variants that must fail.',
+    match: (path) => path === 'tla/summary.json',
+    command: 'results/tla/summary.json',
+    render: (data, file) => <FactSheet data={data} file={file} />,
+  },
+  {
+    id: 'model',
+    kicker: 'Scaling model',
+    title: 'Fits of the scaling law',
+    what: 'The contention and coupling terms fitted to published multi-agent measurements and to the replay.',
+    match: (path) => path.startsWith('model/'),
+    command: 'results/model/*.json',
+    render: (data, file) => <FactSheet data={data} file={file} />,
+  },
+  {
+    id: 'bench',
+    kicker: 'Benchmark',
+    title: 'OptimizationBench runs',
+    what: "Runs of Replit's OptimizationBench task images on hosted runners. Each run says in its own words what it is and is not.",
+    match: (path) => path.startsWith('bench/'),
+    command: 'results/bench/*.json',
+    render: (data, file) => <BenchRun data={data} file={file} />,
+  },
+];
+
+function FamilyCard({ family, files }: { family: Family; files: MeasuredFile[] }) {
+  const newest = files.map((file) => file.modified).sort().at(-1);
+  return (
+    <section className={`measured__card${files.length === 0 ? ' is-empty' : ''}`} aria-labelledby={`measured-${family.id}`}>
+      <header className="measured__head">
+        <p className="kicker">{family.kicker}</p>
+        <p className={`measured__status${files.length === 0 ? '' : ' is-on'}`}>
+          {files.length === 0 ? 'Not run yet' : `${files.length === 1 ? 'Measured' : `${files.length} runs`}${newest ? `, ${newest.slice(0, 10)}` : ''}`}
+        </p>
+      </header>
+      <h3 className="measured__title" id={`measured-${family.id}`}>
+        {family.title}
+      </h3>
+      <p className="measured__what">{family.what}</p>
+      {files.length === 0 ? (
+        <p className="measured__none">
+          No result file yet. This card fills in when <code>{family.command}</code> exists and the site is rebuilt. No number is shown until then.
+        </p>
+      ) : (
+        <div className="measured__files">
+          {[...files].reverse().map((file) => (
+            <LoadedFile key={file.path} file={file} render={(data) => family.render(data, file)} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Measured() {
+  const index = useMeasuredIndex();
+  if (index.status !== 'ok') return <div aria-busy="true" className="measured__busy" />;
+  const files = index.data.files.filter((file) => !file.path.startsWith('runs/'));
+  const cards = FAMILIES.map((family) => ({ family, files: files.filter((file) => family.match(file.path)) }));
+  // Results that exist come first; the empty slots wait at the end.
+  const ordered = [...cards.filter((card) => card.files.length > 0), ...cards.filter((card) => card.files.length === 0)];
+  return (
+    <div className="measured">
+      {ordered.map(({ family, files: own }) => (
+        <FamilyCard key={family.id} family={family} files={own} />
+      ))}
+    </div>
+  );
+}
