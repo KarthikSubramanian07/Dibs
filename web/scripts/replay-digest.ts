@@ -130,6 +130,7 @@ export function taskSurfaceDigest(summary: unknown, prereg: unknown, sources: { 
     kind: 'derived',
     schema: 'dibs-web/tasksurface-digest/v1',
     verdict,
+    one_line: str(root['one_line']) ?? str(bag(root['result'])['one_line']),
     prereg_recorded_at: str(bag(prereg)['recorded_at']),
     summary: sources.summary,
     prereg: sources.prereg,

@@ -80,8 +80,23 @@ export interface TaskSurfaceDigest {
   schema: 'dibs-web/tasksurface-digest/v1';
   /** The verdict as the experiment wrote it, or null when it has not written one. */
   verdict: string | null;
+  /** The experiment's own one sentence summary of the result, copied as written. */
+  one_line: string | null;
   /** When the plan was preregistered, from prereg.json. */
   prereg_recorded_at: string | null;
   summary: Source | null;
   prereg: Source | null;
+}
+
+/** Tests and lines of source in the repository, counted at build time by the rules it carries. */
+export interface RepoDigest {
+  schema: 'dibs-web/repo-digest/v1';
+  /** The commit the count was taken at, or null outside a Git checkout. */
+  commit: string | null;
+  rules: { tests: string; lines: string };
+  files: number;
+  tests: { rust: number; go: number; typescript: number; python: number };
+  tests_total: number;
+  lines: { rust: number; go: number; typescript: number; python: number; tla: number };
+  lines_total: number;
 }

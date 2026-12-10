@@ -33,12 +33,14 @@
  * from RESULTS_DIR disappears from the site too.
  */
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { type Source, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest.ts';
+import { repoDigest } from './repo-digest.ts';
 
 export interface MeasuredFile {
   /** Path under the results folder, with forward slashes. */
@@ -181,6 +183,28 @@ export function digests(resultsDir: string, outDir: string, skipped: string[] = 
   return files;
 }
 
+/** Tests and lines of the checkout at `root`, or null when it is not a Git checkout. */
+export function countRepo(root: string): ReturnType<typeof repoDigest> | null {
+  try {
+    const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const paths = git('ls-files', '-z').split('\0').filter(Boolean);
+    const commit = git('rev-parse', '--short', 'HEAD').trim() || null;
+    return repoDigest(
+      paths,
+      (path) => {
+        try {
+          return readFileSync(join(root, path), 'utf8');
+        } catch {
+          return null;
+        }
+      },
+      commit,
+    );
+  } catch {
+    return null;
+  }
+}
+
 export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex; skipped: string[] } {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
@@ -200,6 +224,8 @@ export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex
     files.push(record(outDir, 'published/frontier_headcount.json', body, statSync(csv).mtime));
   }
   files.push(...digests(resultsDir, outDir, skipped));
+  const repo = countRepo(join(resultsDir, '..'));
+  if (repo) files.push(record(outDir, 'repo/digest.json', Buffer.from(`${JSON.stringify(repo)}\n`), new Date()));
   const index: MeasuredIndex = { synced_at: new Date().toISOString(), files };
   writeFileSync(join(outDir, 'index.json'), `${JSON.stringify(index, null, 1)}\n`);
   return { index, skipped };

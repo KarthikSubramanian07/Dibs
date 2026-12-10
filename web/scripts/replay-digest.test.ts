@@ -120,6 +120,7 @@ describe('taskSurfaceDigest', () => {
       verdict: 'nested',
       prereg_recorded_at: '2026-12-09',
     });
+    expect(taskSurfaceDigest({ verdict: 'fails', one_line: 'The two ends are swapped.' }, undefined, sources).one_line).toBe('The two ends are swapped.');
     expect(taskSurfaceDigest(undefined, { recorded_at: '2026-12-09' }, { summary: null, prereg: from })).toMatchObject({
       verdict: null,
       summary: null,
