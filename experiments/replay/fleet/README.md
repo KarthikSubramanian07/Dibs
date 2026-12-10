@@ -140,3 +140,41 @@ pass larger budgets to finish it.
   what the maintainer saw.
 - Hosted runners differ in speed between runs. Times in the reports are not
   benchmarks.
+
+## Waves
+
+The published results come from several runs, each with a list file in
+this directory and the same tools commit (`tools_ref=ebd91532e35b`):
+
+| Run | List | What it did |
+| --- | --- | --- |
+| wave 1 | `repos.txt` (first 19 entries) | Full replay, 2,000-merge engine sample, 10 minute collision budget |
+| counts | `repos.txt`, `repos-replit.txt` | `mode=count`: two-parent merges of every candidate |
+| wave 2 | `wave2.txt` | Full replay of every candidate with 500 merges or more not yet covered whole, 28 minute collision budget |
+| wave 3 | linux and rust, pinned | Collision curves over the whole history (80 minute budget, `job_minutes=170`) |
+| wave 4 | `wave4.txt`, pinned | `stages=engines`, `engine_sample=0`: the engines over every merge with a both-changed file |
+
+`collect.py` takes, for each repository, the collision curves from the run
+that covered the most of its history and the engine replay from the run
+that replayed the most merges (every merge beats a sample), and joins the
+two only when both name the same commit. The run URLs of both are kept in
+`fleet.json` (`collide_run_url`, `engines_run_url`).
+
+## Outputs for the model and the talk
+
+- `summary.json` holds a `repositories` list in the shape
+  `model/dibs_model/capacity.py` reads, so
+  `python -m dibs_model.capacity results/replay/fleet/summary.json` works.
+- `headcount.json`: per repository, the pair overlap by file and by function
+  and the headcount at 50 % and at 10 %, recomputed with the same closed
+  form (the test checks the two agree), with its lower-bound caveat.
+- `conflicts.json`: the counterfactual of a claim on a function. Of the
+  real conflicts (files `git merge-file` cannot merge) in languages dibs
+  parses, the share where both sides changed the same function or named
+  entity, and of the same-entity overlaps, the share git merged cleanly
+  anyway. Pooled as ratios of sums, with an interval from resampling
+  repositories. `one_line` states it in a sentence, `rules` states the
+  denominators.
+
+Repositories dropped for too few merges, or that could not be counted, are
+counted in the totals and not named in the results.
