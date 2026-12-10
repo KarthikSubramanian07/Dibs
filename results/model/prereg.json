@@ -1,0 +1,197 @@
+{
+  "schema": "dibs-model/prereg/v1",
+  "label": "PREDICTION recorded before the experiment. Not a measurement.",
+  "recorded_at": "2026-12-10T09:38:19Z",
+  "experiment": {
+    "harness": "experiments/collide/harness",
+    "lab": "experiments/collide/lab (Git xdiff, 15 editable files)",
+    "arms": [
+      "none",
+      "claims",
+      "gate",
+      "both"
+    ],
+    "team_sizes": [
+      4,
+      8
+    ],
+    "seeds": "one per cell, as planned in the harness README"
+  },
+  "assumptions": [
+    "Hot spots: agents edit xdiff files and functions with the weights of Git's own history of them (scenario history), or with those weights squared, a stand-in for agents converging on the profile's hot path (scenario hot_path).",
+    "Each agent lands one change of 2 files and 3 functions.",
+    "Textual conflicts and claim denials both need two agents in one function.",
+    "Changes land first come, first served; a change that overlaps one already landed is lost (first-wins), before any retry."
+  ],
+  "model_numbers": {
+    "history": {
+      "file": {
+        "units": 15,
+        "effective_units": 10.99,
+        "footprint": 2,
+        "pair_overlap_q": 0.2841,
+        "at": {
+          "4": {
+            "expected_colliding_pairs": 1.704,
+            "p_some_pair_collides": 0.911,
+            "agents_losing_first_wins": 1.378,
+            "share_of_agents_losing": 0.344
+          },
+          "8": {
+            "expected_colliding_pairs": 7.954,
+            "p_some_pair_collides": 1.0,
+            "agents_losing_first_wins": 4.338,
+            "share_of_agents_losing": 0.542
+          }
+        }
+      },
+      "function": {
+        "units": 327,
+        "effective_units": 197.99,
+        "footprint": 3,
+        "pair_overlap_q": 0.0438,
+        "at": {
+          "4": {
+            "expected_colliding_pairs": 0.263,
+            "p_some_pair_collides": 0.234,
+            "agents_losing_first_wins": 0.249,
+            "share_of_agents_losing": 0.062
+          },
+          "8": {
+            "expected_colliding_pairs": 1.225,
+            "p_some_pair_collides": 0.719,
+            "agents_losing_first_wins": 1.071,
+            "share_of_agents_losing": 0.134
+          }
+        }
+      }
+    },
+    "hot_path": {
+      "file": {
+        "units": 15,
+        "effective_units": 8.03,
+        "footprint": 2,
+        "pair_overlap_q": 0.3595,
+        "at": {
+          "4": {
+            "expected_colliding_pairs": 2.157,
+            "p_some_pair_collides": 0.966,
+            "agents_losing_first_wins": 1.652,
+            "share_of_agents_losing": 0.413
+          },
+          "8": {
+            "expected_colliding_pairs": 10.067,
+            "p_some_pair_collides": 1.0,
+            "agents_losing_first_wins": 4.858,
+            "share_of_agents_losing": 0.607
+          }
+        }
+      },
+      "function": {
+        "units": 327,
+        "effective_units": 55.34,
+        "footprint": 3,
+        "pair_overlap_q": 0.1403,
+        "at": {
+          "4": {
+            "expected_colliding_pairs": 0.842,
+            "p_some_pair_collides": 0.585,
+            "agents_losing_first_wins": 0.72,
+            "share_of_agents_losing": 0.18
+          },
+          "8": {
+            "expected_colliding_pairs": 3.928,
+            "p_some_pair_collides": 0.979,
+            "agents_losing_first_wins": 2.593,
+            "share_of_agents_losing": 0.324
+          }
+        }
+      }
+    }
+  },
+  "predictions": [
+    {
+      "metric": "conflicts",
+      "definition": "plain git merges that stop on a conflict, plus gate rejections with reason merge_conflict",
+      "prediction": {
+        "none": "N=4: about 0.2 to 0.7; N=8: about 1.1 to 2.6",
+        "gate": "about the same as none at the same N (the gate does not prevent overlap, it only refuses it at landing)",
+        "claims": "at most 1 at either N; most overlaps become blocked edits instead",
+        "both": "at most 1 at either N"
+      },
+      "direction": "claims and both have fewer conflicts than none and gate at N=8; conflicts in none rise faster than N from 4 to 8",
+      "reasoning": "Conflicts come from two agents in one function. With hot spots this concentrated the model gives the first-wins losses quoted, growing with the number of pairs (6 at N=4, 28 at N=8). Claims stop the second agent before it edits.",
+      "counts_against": "claims or both at N=8 with as many conflicts as none at N=8; or none at N=8 with no conflicts at all"
+    },
+    {
+      "metric": "rejected landings",
+      "definition": "land.rejected events from the gate, by reason",
+      "prediction": {
+        "none": "not applicable (no gate)",
+        "claims": "not applicable (no gate)",
+        "gate": "merge_conflict rejections about as many as conflicts in none (N=4: 0.2 to 0.7; N=8: 1.1 to 2.6); stale and check_failed rejections on top, with no size predicted: they depend on how often agents sync and how often they break the output, which the model does not cover",
+        "both": "fewer merge_conflict rejections than gate; stale and check_failed about the same as gate"
+      },
+      "direction": "both <= gate in merge_conflict rejections at each N; rejections grow with N in both gate arms",
+      "reasoning": "Stale rejections come from the serial queue (every landing moves the trunk), which claims do not change. Claims remove only the overlap.",
+      "counts_against": "both with more merge_conflict rejections than gate at N=8"
+    },
+    {
+      "metric": "trunk broken",
+      "definition": "a plain merge that went in and then failed the check",
+      "prediction": {
+        "none": "at least one at N=8 is likely",
+        "claims": "at least one at N=8 is likely; claims do not test anything",
+        "gate": "zero, by construction",
+        "both": "zero, by construction"
+      },
+      "direction": "this is a property of the gate, not a model prediction",
+      "reasoning": "The gate runs the check before the trunk moves; the TLA+ model checks that property (Green) on small configurations.",
+      "counts_against": "any broken trunk in gate or both is a bug, not a miss of the model"
+    },
+    {
+      "metric": "wasted spend",
+      "definition": "spend of agents with nothing on the trunk at the end, as a share of total spend",
+      "prediction": {
+        "none": "N=8: roughly 13% to 32% from conflicts alone, plus agents whose change fails the check",
+        "gate": "about the same as none",
+        "claims": "lower than none at N=8, but not zero: a blocked agent may find nothing else worth doing in 15 files",
+        "both": "lowest of the four at N=8"
+      },
+      "direction": "wasted share is higher at N=8 than at N=4 in every arm",
+      "reasoning": "The lab has 15 editable files and a few hot functions. At N=8 the pair count exceeds what the codebase absorbs, so some agents cannot land anything useful whatever the coordination.",
+      "counts_against": "a lower wasted share at N=8 than at N=4 in none or gate"
+    },
+    {
+      "metric": "blocked time",
+      "definition": "from claim.denied or edit.blocked until that agent's next claim.granted, or until it stopped",
+      "prediction": {
+        "none": "zero (no claims)",
+        "gate": "zero (no claims)",
+        "claims": "positive at both N; total blocked time at N=8 about 4.7 times that at N=4 (the ratio of expected overlapping pairs)",
+        "both": "as claims"
+      },
+      "direction": "grows faster than N, roughly with the number of pairs",
+      "reasoning": "A given agent is blocked when another holds what it wants, which grows with N - 1; summed over N agents it grows with N (N - 1).",
+      "counts_against": "total blocked time at N=8 less than twice that at N=4 in both claims and both"
+    },
+    {
+      "metric": "final trunk speedup",
+      "definition": "bench.sh on the final trunk",
+      "prediction": {
+        "all arms": "N=8 not clearly faster than N=4 (inside the lab's noise floor)"
+      },
+      "direction": "flat in N",
+      "reasoning": "Replit's published Git curves are flat in team size, and the fit puts almost all of it in the contention term sigma, which coordination does not change. Dibs is expected to change waste, not speed.",
+      "counts_against": "N=8 faster than N=4 by more than the noise floor in claims or both but not in none (that would mean coordination raised throughput, which the cautious reading says it cannot do here)"
+    }
+  ],
+  "how_to_read": "One seed per cell is one sample. A single cell cannot refute a size; the directions are the test. A direction that fails at both N counts against the model.",
+  "provenance": {
+    "command": "python -m dibs_model.prereg ",
+    "repo_commit": "15252723618eeb27d5059b88c6d37da74b1f2978",
+    "source": "results/replay/git.collide.json",
+    "seed": 20261210,
+    "trials": 20000
+  }
+}
