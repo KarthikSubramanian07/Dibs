@@ -230,10 +230,14 @@ def main(argv: list[str] | None = None) -> int:
     text = {p["id"]: p for p in prereg["predictions"]}
     for p in preds:
         p.update({k: text[p["id"]][k] for k in ("metric", "direction", "counts_against")})
+    builds = sorted({json.dumps(r.get("build") or {}, sort_keys=True) for r in t.rows})
+    if len(builds) > 1:
+        v, line = "invalid", f"The usable cells come from {len(builds)} different builds; run 2 needs one. " + line
     summary = {
         "schema": "dibs-collide/run2-summary/v1",
         "verdict": v,
         "one_line": line,
+        "build": [json.loads(b) for b in builds],
         "verdict_rule": prereg["verdict_rule"],
         "prereg": "results/collide/prereg_run2.json",
         "prereg_recorded_at": prereg["recorded_at"],

@@ -125,6 +125,9 @@ def cell_row(summary: dict, meta: dict, traces: dict) -> dict:
         "killed_at_budget": [a["agent"] for a in summary.get("agents_detail", []) if a.get("killed_at_budget")],
         "check_trace": traces,
         "claude_version": (meta.get("claude") or {}).get("version"),
+        "build": {"repo_commit": meta.get("repo_commit"), "repo_dirty": meta.get("repo_dirty"),
+                  "dibs_sha256": (meta.get("dibs") or {}).get("sha256"),
+                  "simon_sha256": (meta.get("simon") or {}).get("sha256")},
     }
 
 
