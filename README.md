@@ -1,6 +1,39 @@
 # dibs
 
-**What comes after Git.**
+**What comes after Git.** A coordination protocol for teams of coding agents: call dibs on a function, land through a gate, get a signed receipt.
+
+[![ci](https://github.com/KarthikSubramanian07/Dibs/actions/workflows/ci.yml/badge.svg)](https://github.com/KarthikSubramanian07/Dibs/actions/workflows/ci.yml)
+[![live demo](https://img.shields.io/badge/live-dibs--vc.replit.app-1f3bff)](https://dibs-vc.replit.app)
+[![license: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
+
+| | |
+| --- | --- |
+| **48% to 22%** | Share of spend wasted by eight real agents on one task, without dibs and with it. Three runs per arm, predictions written down first, and the two ranges do not overlap (39% to 54% against 18% to 24%). [Run 2](results/collide/run2/summary.json) |
+| **95.9%** | Of real merge conflicts were two changes to the same function, across 1,176,290 merges replayed from 113 open source codebases. [Replay](results/replay/fleet/summary.json) |
+| **955,818** | Distinct states explored by the model checker on a small-bounds version of the protocol, with every safety property holding and all 6 protocols broken on purpose caught. [TLA+](results/tla/summary.json) |
+| **In your browser** | Every receipt is signed and hash-chained, and the site verifies the ledger itself in WebAssembly. Change one number and it stops verifying. [Try it](https://dibs-vc.replit.app/receipts) |
+
+```mermaid
+sequenceDiagram
+  participant A as agent ann
+  participant B as agent bob
+  participant S as simon
+  participant T as Git trunk
+  A->>S: dibs on shop.py#fn:price
+  S-->>A: yours, lease 2m
+  B->>S: dibs on shop.py#fn:price
+  S-->>B: no. ann holds it, tax is free nearby
+  B->>S: dibs on shop.py#fn:tax
+  S-->>B: yours, lease 2m
+  A->>S: land
+  S->>T: gate passes (claims, fresh, merges, check), move trunk
+  S-->>A: receipt #1, signed and chained
+  B->>S: land
+  S->>T: gate passes, move trunk
+  S-->>B: receipt #2, signed and chained
+```
+
+Bob hears "no" before writing a line, not at merge time after the tokens are spent.
 
 Put more agents on one codebase and you do not reliably get more done.
 Replit measured it on a Git optimization task: with Claude Opus 5.5, one
@@ -105,6 +138,26 @@ definitions and the commands that made each file are in
 Four arms on the same task: plain Git, claims only, the gate only, and
 claims with the gate.
 
+**Run 2** (the headline). Predictions were recorded before the first cell
+([`prereg_run2.json`](results/collide/prereg_run2.json)), then each arm ran
+three times at each team size. The pre-registered verdict is "supported".
+Share of spend wasted, mean over three runs, with the lowest and highest
+run:
+
+| Arm | 4 agents | 8 agents |
+| --- | ---: | ---: |
+| Plain Git | 39% (32% to 46%) | 48% (39% to 54%) |
+| Claims only | 20% (16% to 27%) | 23% (20% to 25%) |
+| Gate only | 44% (38% to 53%) | 48% (43% to 54%) |
+| Claims and the gate | **20%** (13% to 25%) | **22%** (18% to 24%) |
+
+Claims do the work: the gate alone wastes as much as plain Git. No arm made
+the code faster. Two plain Git cells are left out because an agent ran
+`pkill -f check.sh` and stopped its teammates; the reason and both cells are
+in [`results/collide/run2/summary.json`](results/collide/run2/summary.json).
+
+**Run 1** (the first attempt, one run per cell, kept as it was):
+
 <!-- numbers:collide:begin -->
 Each cell is one run of Claude Sonnet agents on the same task. Wasted spend is what agents with nothing on the trunk at the end cost.
 
@@ -191,8 +244,9 @@ By BIC the simpler Amdahl fit is preferred (-212.2 against -209.3); the collisio
   better or faster code with dibs. In the live run, no cell's code got
   measurably faster, with or without it. What changed is how much paid
   work landed.
-- **One run per cell.** The live result is a direction, not a size, and at
-  four agents it flips between seeds.
+- **Small teams, three runs.** Run 2 has three runs per arm at four and
+  eight agents on one task. Run 1, one run per cell, flipped between seeds
+  at four agents. Nothing larger has been run.
 - **The task test failed.** How a task's code is wired did not predict the
   published speedups, and the team-size ordering that did match is a size
   effect.
