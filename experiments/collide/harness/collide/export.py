@@ -24,8 +24,21 @@ from collide.cell import REPO
 TEXT_FILES = ["events.jsonl", "summary.json", "meta.json", "simon-events.jsonl", "receipts.jsonl", "harness.log"]
 
 
+def git_identity() -> list[tuple[str, str]]:
+    """The machine owner's Git name and email, in case one slipped into a
+    transcript (agents commit under their own names)."""
+    pairs = []
+    for key, label in (("user.name", "$GIT_USER"), ("user.email", "$GIT_EMAIL")):
+        value = subprocess.run(["git", "config", "--global", key], capture_output=True, text=True).stdout.strip()
+        if value:
+            pairs.append((value, label))
+    return pairs
+
+
 def scrubber(extra: list[str]):
-    pairs = [(str(REPO), "$REPO")] + [(p, "$TMP") for p in extra if p] + [(str(Path.home()), "~")]
+    home = str(Path.home())
+    pairs = [(str(REPO), "$REPO"), (home, "~"), (home.replace("/", "-"), "-~")]
+    pairs += [(p, "$TMP") for p in extra if p] + git_identity()
     pairs.sort(key=lambda p: -len(p[0]))
 
     def scrub(text: str) -> str:

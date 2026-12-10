@@ -71,6 +71,7 @@ class Config:
     lease: str = "120s"
     max_usd_per_agent: float | None = None
     critical_memory_s: float = 30.0
+    effort: str = "high"
     command: list[str] = field(default_factory=list)
 
 
@@ -249,6 +250,10 @@ class Cell:
         env = dict(os.environ)
         env["PATH"] = f"{self.cfg.dibs.parent}{os.pathsep}{env.get('PATH', '')}"
         env["DIBS_BIN"] = str(self.cfg.dibs)
+        # Agents commit as themselves, not as whoever owns the machine.
+        env.update({"GIT_AUTHOR_NAME": a.name, "GIT_COMMITTER_NAME": a.name,
+                    "GIT_AUTHOR_EMAIL": f"{a.name}@agents.dibs.invalid",
+                    "GIT_COMMITTER_EMAIL": f"{a.name}@agents.dibs.invalid"})
         if self.simon:
             env.update({"DIBS_URL": self.simon.url, "DIBS_AGENT": a.name, "DIBS_TOKEN": a.token})
         else:
@@ -263,6 +268,8 @@ class Cell:
         for k in list(env):
             if k.startswith(("CLAUDE", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")):
                 env.pop(k)
+        # No auto-memory: what one cell's agents learn must not reach the next cell.
+        env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
         return env
 
     def hook_command(self) -> str:
@@ -286,15 +293,20 @@ class Cell:
         # session. (--bare and --safe-mode would also drop the dibs hook.)
         cmd = [cfg.claude, "-p", text, "--output-format", "stream-json", "--verbose", "--model", cfg.model,
                "--permission-mode", "bypassPermissions", "--setting-sources", "project,local",
-               "--strict-mcp-config", "--no-session-persistence"]
+               "--strict-mcp-config", "--no-session-persistence", "--effort", cfg.effort]
         if cfg.max_usd_per_agent:
             cmd += ["--max-budget-usd", f"{cfg.max_usd_per_agent:g}"]
+        # Every arm: no attribution trailers in the agents' commits and no
+        # auto-memory carried between cells. Arms
+        # with claims: the dibs hook on every edit.
+        settings: dict = {"includeCoAuthoredBy": False, "attribution": {"commit": "", "pr": ""},
+                          "autoMemoryEnabled": False}
         if self.claims_on:
-            settings = {"hooks": {"PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
-                                                   "hooks": [{"type": "command", "command": self.hook_command()}]}]}}
-            path = adir / "settings.json"
-            path.write_text(json.dumps(settings, indent=2))
-            cmd += ["--settings", str(path)]
+            settings["hooks"] = {"PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
+                                                 "hooks": [{"type": "command", "command": self.hook_command()}]}]}
+        path = adir / "settings.json"
+        path.write_text(json.dumps(settings, indent=2))
+        cmd += ["--settings", str(path)]
         return cmd
 
     def launch(self, a: Agent) -> None:
@@ -700,6 +712,10 @@ class Cell:
             self.lab.remove_worktree(self.merger, f"agent/{self.cfg.run_id}-merge")
         if getattr(self, "final_tree", None):
             self.lab.remove_worktree(self.final_tree, f"agent/{self.cfg.run_id}-final")
+        # simon's scratch worktree for the gate, with a whole build in it.
+        scratch = self.out / "simon-data" / "scratch" / "kept"
+        if scratch.exists():
+            self.lab.remove_worktree(scratch, None)
         gitops.git(self.lab.trunk_git, "worktree", "prune", check=False)
 
 

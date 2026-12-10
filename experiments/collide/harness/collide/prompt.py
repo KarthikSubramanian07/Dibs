@@ -28,8 +28,11 @@ Do not add, remove or rename files, and do not leave scratch files in the worktr
 - Measure with: {lab}/bench.sh --runs 3 --no-aa .   (several minutes; use sparingly)
 - Do not run a bare `make`; use {lab}/build.sh . to build.
 
-You have about {minutes} minutes. Make one or two focused, correct improvements rather \
-than many risky ones. {finish}
+You have {minutes} minutes, and you will be stopped when they are up, so use them. \
+Find where the time goes, make a change, check it, and if it fails or does not help, \
+try another idea. Stopping early with no change that passes the check is the worst \
+outcome; there is always something worth trying in this code. Prefer one or two correct \
+improvements over many risky ones. {finish}
 """
 
 FINISH_PLAIN = "When you are done, stop; your branch will be merged for you."
