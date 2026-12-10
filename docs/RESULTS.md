@@ -11,11 +11,15 @@ Five kinds of number, kept apart:
 | **Published** | Measured by someone else and copied here, with the source. Not measured by this project. |
 | **Measured** | This project ran it, and the file records the command, the commit and the date. |
 | **Derived** | Arithmetic, a fit or a closed form applied to published or measured numbers. |
-| **Model prediction** | What a fitted law says would happen. Not a measurement. |
+| **Model prediction** | What a fitted model says would happen. Not a measurement. |
 | **Simulated** | Produced by a script with no model behind it. Every such file says so in its own fields. |
 
-Anything not run yet says **in progress**. The list of numbers to refresh
-when those runs land is in a comment at the bottom of this file.
+Anything not run yet says **in progress**. The blocks between
+`numbers:` comments are written from the result files by
+[`web/scripts/readme-numbers.ts`](../web/scripts/readme-numbers.ts) (run
+`node scripts/readme-numbers.ts` from `web/`), which also writes the same
+numbers into the README. Each block names its files and the commit that
+last changed them.
 
 ## 1. The published baseline
 
@@ -153,29 +157,22 @@ one JSON per repository, plus `summary.json` and `headcount.json`.
 `python3 experiments/replay/fleet/collect.py --run <id>`
 ([how](../experiments/replay/fleet/README.md)). Every row names the GitHub
 Actions run that produced it. **Kind.** Measured, on seeded samples.
-**Status.** Partly in progress: the file is regenerated as runs finish.
+**Status.** Large codebases still on samples are named in the file and left
+out of the pooled numbers.
 
-As of the committed file:
+The per-repository collision curves are on the site's results page and in
+[`summary.json`](../results/replay/fleet/summary.json). The pooled conflict
+numbers are in [`conflicts.json`](../results/replay/fleet/conflicts.json),
+whose interval resamples whole codebases, not merges:
 
-- 211 repositories in the list. 19 replayed. 125 dropped for having fewer
-  than 500 two-parent merges in their history (a project that lands by
-  rebasing or squashing leaves little concurrent work for a replay to
-  find). 66 counted but not yet replayed. 1 failed (an empty repository).
-- 256,616 two-parent merges extracted and given Git's verdict; 15,743
-  (6.13%) conflicted under Git.
-- 27,819 merges replayed through the four engines, holding 16,306 files Git
-  reported as conflicted. Clean on those files (and matching the
-  maintainer): Mergiraf 4,323 (2,738), weave 2,286 (1,625), dibs 468
-  (326), Git 2 (2). The ordering is the same as on git.git alone.
-- Pair of neighbours touching the same file, median over the 19
-  repositories: 10.9% (range 2.9% to 100%); same function 9.0%. At 8 in
-  flight: 81.7% and 73.9%. Each repository is its own population; the
-  medians are not pooled.
-- kubernetes is the only row built on part of its history (marked
-  `sample`). sqlite is an outlier: every pair of neighbouring merges
-  shares a file (100%), and Git reports 76.8% of its merges as conflicted.
-  This page does not explain why; the per-repository file has the raw
-  counts.
+<!-- numbers:fleet:begin -->
+- **96.5% of real merge conflicts were two changes to the same function.** 53,818 of the 55,783 files Git could not merge, in languages dibs parses, across 109 codebases with every merge replayed (95% interval 95.2% to 97.4%, resampling codebases). 4 large codebases are still on samples and left out.
+- **The cost:** Git merged 72.9% of same-function overlaps cleanly anyway (144,946 of 198,764). A claim would have held each of those up for nothing.
+- **Merge engines on the files Git could not merge:** Mergiraf 26.3%, weave 17.7%, dibs 2.7% (of 125,000 sampled files). Cleaning up after the fact resolves a minority.
+- **The corpus:** 1,176,290 two-parent merges extracted from 113 open source codebases (241 listed; 127 dropped, each with its reason in the summary; 1 failed).
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/replay/fleet/conflicts.json`](../results/replay/fleet/conflicts.json), [`results/replay/fleet/summary.json`](../results/replay/fleet/summary.json) as of commit `15065a9`. Do not edit by hand.</sub>
+<!-- numbers:fleet:end -->
 
 ## 5. The model
 
@@ -187,25 +184,33 @@ As of the committed file:
 [docs/MODEL.md](MODEL.md). **Command.** `cd model && uv run python -m
 dibs_model.report` and `uv run python -m dibs_model.capacity`.
 
-**Laws fitted to the 96 published points** (least squares on log speedup):
+**Models fitted to the 96 published points** (least squares on log speedup):
 Amdahl per curve, the Universal Scalability Law (USL) per curve, and a
-joint "collision law" where the USL coherence term is a property of the
+joint collision model where the USL coherence term is a property of the
 model times a property of the task. AIC: Amdahl -335.3, USL -325.7,
-collision law -355.4 (lower is better), with 48, 72 and 57 parameters.
+collision model -355.4 (lower is better), with 48, 72 and 57 parameters.
 **Derived.**
 
-**Held out.** Each law is fitted to the points at 1, 8 and 16 agents and
+**Held out.** Each fit is trained on the points at 1, 8 and 16 agents and
 asked for 32 (`held_out_N32`). **Derived.**
+
+<!-- numbers:model:begin -->
+On the published Git task with Claude Opus 5.5, thirty-two agents cost 38.6 times what one did, for 1.01 times its speedup.
+
+Each fit, trained on 1, 8 and 16 agents and asked for 32:
 
 | Method | RMSE (log) | Median error | Worst error |
 | --- | ---: | ---: | ---: |
-| Amdahl | 0.176 | 4.0% | 84.8% |
-| USL, per curve | 0.155 | 6.1% | 38.3% |
-| Collision law, joint | 0.136 | 4.1% | 38.3% |
-| Carry S(16) forward | **0.133** | 4.7% | 65.8% |
+| Amdahl, per curve | 0.176 | 4.0% | 84.8% |
+| Universal Scalability Law, per curve | 0.155 | 6.1% | 38.3% |
+| Collision model, joint | 0.136 | 4.1% | 38.3% |
+| Carry the 16-agent result forward | **0.133** | 4.7% | 65.8% |
 
-No law beats the naive guess that 32 agents do what 16 did. With three
-training points per curve there is nothing left to learn from.
+No fit beats the naive guess that thirty-two agents do what sixteen did.
+By BIC the simpler Amdahl fit is preferred (-212.2 against -209.3); the collision model is kept because it splits the cost into a model part and a task part.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/model/summary.json`](../results/model/summary.json) as of commit `5b6d978`. Do not edit by hand.</sub>
+<!-- numbers:model:end -->
 
 **Identification** (`identification`): the coherence term is pinned down
 for 2 of 24 curves and bounded only from above for the other 22. For 18 of
@@ -232,12 +237,13 @@ written up in [`spec/tla/README.md`](../spec/tla/README.md). **Command.**
 `TLC_WORKERS=3 TLC_HEAP_MB=2048 spec/tla/run.sh && python3
 spec/tla/summarize.py`. **Kind.** Measured, within bounds.
 
-14 configurations: 5 correct models that must show no error, 1 witness that
-must print a healthy run, 8 broken models that must each break exactly the
-property they target. All 14 showed what they must. The main configuration
-(`Dibs`: 3 agents, 3 entities, up to 2 landings) explored 955,818 distinct
-states. The bounds are small. The model checks the protocol, not the Go
-code; `simon check-trace` checks the same four properties on recorded event
+<!-- numbers:tla:begin -->
+14 TLC configurations, 6 of them protocols broken on purpose that must each fail the property they target: 14 of 14 showed what they must. The main configuration (3 agents, 3 functions, up to 2 landings) explored 955,818 distinct states. The bounds are small, and the model checks the protocol, not the Go code.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/tla/summary.json`](../results/tla/summary.json) as of commit `211853a`. Do not edit by hand.</sub>
+<!-- numbers:tla:end -->
+
+`simon check-trace` checks the same safety properties on recorded event
 logs.
 
 ## 7. The benchmark judge
@@ -263,53 +269,79 @@ candidate=baseline -f mode=provisional`, then
 
 ## 8. Live agents: plain Git against dibs
 
-**Status: in progress.** No result file yet. When cells finish they are
-exported to `results/collide/` by `collide.export`, and
-`collide.vs_prereg` writes `results/collide/vs_prereg.json` with a verdict
-per prediction: held, failed or inconclusive.
+**Files.** [`results/collide/summary.json`](../results/collide/summary.json),
+one row per cell, and [`results/collide/vs_prereg.json`](../results/collide/vs_prereg.json),
+the verdict per prediction. Written up in
+[`results/collide/README.md`](../results/collide/README.md). **Kind.**
+Measured, one run per cell.
 
 **Design** ([`experiments/collide/harness/README.md`](../experiments/collide/harness/README.md)):
-N headless Claude Code agents, the same task on worktrees of Git's `xdiff`
-library, four arms: `none` (plain Git), `claims` (dibs claims, plain merge),
-`gate` (the gate, no claims), `both`. N = 4 and 8, one seed per cell.
+N headless Claude Code agents, the same task, four arms: `none` (plain Git),
+`claims` (dibs claims, plain merge), `gate` (the gate, no claims), `both`.
 
 **Pre-registration** ([`results/model/prereg.json`](../results/model/prereg.json),
-recorded 2026-12-10T09:38:19Z, before any real cell): conflicts at N = 8
-about 1.1 to 2.6 in `none` and at most 1 with claims; no broken trunk in
-the gate arms by construction; wasted spend lowest in `both`. Each
-prediction states what would count against it. **Model prediction.**
+recorded 2026-12-10T09:38:19Z, before any real cell). Each prediction
+states what would count against it, and `vs_prereg.json` applies those
+rules mechanically.
 
-The dry run (scripted agents, no model calls) exercises the pipeline, and
-its numbers are simulated.
+<!-- numbers:collide:begin -->
+Each cell is one run of Claude Sonnet agents on the same task. Wasted spend is what agents with nothing on the trunk at the end cost.
+
+| Arm | Agents | Seed | Agents that landed | Spend wasted | Conflicts | Blocked, agent-seconds | Wall, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Plain Git | 4 | 1 | 4 of 4 | 0.0% | 0 | 0.0 | 106 |
+| Claims only | 4 | 1 | 3 of 4 | 23.5% | 1 | 101.7 | 135 |
+| Gate only | 4 | 1 | 4 of 4 | 0.0% | 0 | 0.0 | 154 |
+| Claims and the gate | 4 | 1 | 3 of 4 | 28.0% | 0 | 60.8 | 132 |
+| Plain Git | 4 | 2 | 3 of 4 | 23.6% | 1 | 0.0 | 109 |
+| Claims only | 4 | 2 | 3 of 4 | 35.8% | 1 | 39.4 | 116 |
+| Gate only | 4 | 2 | 3 of 4 | 36.1% | 0 | 0.0 | 126 |
+| Claims and the gate | 4 | 2 | 4 of 4 | 0.0% | 0 | 78.4 | 120 |
+| Plain Git | 8 | 1 | 4 of 8 | 54.8% | 4 | 0.0 | 133 |
+| Claims only | 8 | 1 | 6 of 8 | 29.4% | 0 | 366.0 | 174 |
+| Gate only | 8 | 1 | 7 of 8 | 18.1% | 0 | 0.0 | 344 |
+| Claims and the gate | 8 | 1 | 8 of 8 | 0.0% | 0 | 302.5 | 233 |
+
+Against the predictions written down before the first cell ([`vs_prereg.json`](../results/collide/vs_prereg.json)): 2 held, 1 failed, 3 could not be decided.
+
+**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](../results/collide/README.md), and these cells ran before the fixes.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/summary.json`](../results/collide/summary.json), [`results/collide/vs_prereg.json`](../results/collide/vs_prereg.json) as of commit `2bf7524`. Do not edit by hand.</sub>
+<!-- numbers:collide:end -->
+
+A second run was preregistered before its first cell, in
+[`results/collide/prereg_run2.json`](../results/collide/prereg_run2.json).
+
+## 8b. Task structure against the published speedups
+
+**Files.** [`results/tasksurface/summary.json`](../results/tasksurface/summary.json)
+and the plan it was held to,
+[`results/tasksurface/prereg.json`](../results/tasksurface/prereg.json).
+Written up in [`results/tasksurface/README.md`](../results/tasksurface/README.md).
+**Kind.** Measured on the code, against a preregistered prediction.
+
+<!-- numbers:tasksurface:begin -->
+The pre-registered test fails. The prediction was that the task where agents sped up most (NumPy) would have the most independent workloads and Git the fewest. Measured on the code, the two ends are swapped: Git comes first and NumPy last (Spearman -0.8 against the speedups). Git's seven workloads are about 1.2 independent jobs, and every other task's workloads share almost all of their reachable code (1.00 to 1.06 jobs). The headcount ordering does match the prediction, but only because the bigger code bases give each agent more functions to spread edits over; that is a size effect, not workload independence. A runtime check confirms the static picture for Git and shows it overstates sharing for SQLGlot (1.59 jobs at runtime against 1.04 statically), so the static measure is too coarse for large code bases; it does not rescue the prediction for the order it was registered on.
+
+| Task | Functions agents can edit | Team it holds at even odds | Published speedup, 32 agents |
+| --- | ---: | ---: | ---: |
+| NumPy | 24,292 (24,711 preregistered) | 44 (46 preregistered) | 18.92x |
+| SQLite | 6,985 | 25 | 1.52x |
+| SQLGlot | 3,191 | 17 | 1.38x |
+| Git | 100 | 3 | 1.29x |
+
+Figures after the correction made once the run was over, with the preregistered figure beside each one that moved. The file reports the correction beside the preregistered run, never instead of it.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/tasksurface/summary.json`](../results/tasksurface/summary.json), [`results/tasksurface/prereg.json`](../results/tasksurface/prereg.json) as of commit `afc2424`. Do not edit by hand.</sub>
+<!-- numbers:tasksurface:end -->
 
 ## 9. What the web app shows
 
 - The two runs in [`web/public/data/runs/`](../web/public/data/runs/) are
-  **simulated** by `pnpm simulate` with a fixed seed.
+  **simulated** by `pnpm simulate` with a fixed seed, and labeled so.
 - The live app and recorded house runs use **scripted** bots, labeled with
   `"scripted": true` in every event and the model name `scripted house bot
-  (no model)`.
-- The `/results` view reads the files above and shows a "not run yet" card
-  for each result that does not exist.
-
-<!--
-Numbers to refresh when results land. Each is in README.md and this file.
-
-1. Live agents (section 8): results/collide/summary.json and
-   results/collide/vs_prereg.json. Replace "in progress" in the README
-   results table row "Live agents" and in section 8 with the verdict per
-   prediction (held, failed, inconclusive), conflicts per arm at N = 4 and
-   8, wasted spend share per arm, blocked time. If the claims arms do not
-   cut wasted spend, say so in the README's "Read plainly" paragraph.
-2. Replay fleet: results/replay/fleet/README.md, sections Totals and
-   "Spread across repositories". Update the README row "Same across 19
-   repositories" (count and medians), the row "Replay fleet: 66 more
-   repositories counted", the "256,616 real merges from 19 public
-   repositories" sentence in the README intro, and section 4 here.
-3. Model: if results/model/summary.json is regenerated, re-copy
-   held_out_N32 (the carry-forward row) and the AIC values in section 5,
-   and prediction.json if the replay input changes.
-4. Benchmark: any new results/bench/<run id>.json. Keep the label; never
-   quote a timing from a non-reference host as a score.
-5. TLA+: results/tla/summary.json if the spec changes.
--->
+  (no model)`. Their receipts cost $0.00 because scripts spend no tokens;
+  the page says so beside each one.
+- The site reads the result files above when it is built. A result whose
+  file does not exist is not shown, and no number stands in for it.

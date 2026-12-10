@@ -1,36 +1,51 @@
 # dibs
 
-**Version control for teams of AI agents.**
+**The collaboration protocol for machines.**
 
-More agents on one codebase do not reliably buy more progress. Replit
-measured it on a Git optimization task: with Claude Opus 5.5, one agent made
-the code 1.269x faster for $5.25, and 32 agents made it 1.287x faster for
-$202.75
+Put more agents on one codebase and you do not reliably get more done.
+Replit measured it on a Git optimization task: with Claude Opus 5.5, one
+agent made the code 1.269x faster for $5.25, and 32 agents made it 1.287x
+faster for $202.75
 ([Replit Frontier, "Throwing Headcount at the Problem", 2026-11-19](https://frontier.replit.com/throwing-headcount-at-the-problem/);
 the points are in [`model/data/frontier_headcount.csv`](model/data/frontier_headcount.csv)
 and re-checked against the article's chart data by the model script). Thirty
-one extra agents bought two hundredths of a speedup. The model in this
-repository says most of that flatness is a task with little left to divide.
-The rest is agents getting in each other's way: they work in parallel,
-blind, and find out about each other at merge time, after the tokens are
-spent. That part is what this project is about.
+one extra agents bought two hundredths of a speedup at 38.6 times
+the bill. Part of that is a task with little left to divide. Part is agents
+getting in each other's way: they work in parallel, blind, and find out
+about each other at merge time, after the tokens are spent. That second
+part is what this project is about.
 
 Git has no concept of dibs. This project adds one. Before an agent edits a
 function, it calls dibs on it, and everyone can see who holds what. If
 someone already has it, the agent is told who, why, and which functions
-nearby are free. Nothing reaches the trunk until it passes the gate, which
-merges the change onto the current trunk and runs the project's check on
-the result. Every landing carries a signed, hash-chained receipt that anyone
-can verify, in the terminal or in the browser.
+nearby are free, before it writes a line. Nothing reaches the trunk until it
+passes the gate, which merges the change onto the current trunk and runs
+the project's check on the result. Every landing carries a signed,
+hash-chained receipt that anyone can verify, in the terminal or in the
+browser.
 
-What is here: a working coordinator, a CLI, an entity-level merge, a receipt
-format with two independent implementations, a TLA+ model of the protocol,
-a replay of 256,616 real merges from 19 public repositories, a scaling
-model fitted to Replit's 96 published points, and a live demo. What is not
-here yet: proof that any of it makes a team of agents faster. That
-experiment is running. The results table below says which numbers are
-measured, which are derived, and which are still in progress, and some of
-them do not flatter this project.
+The coordinator is called Simon. The claims are the map. The gate is the
+gate. All three run live at [dibs-vc.replit.app](https://dibs-vc.replit.app).
+
+## Why functions
+
+Replaying every merge of more than a hundred open source codebases through
+Git, three structured merge engines and dibs gives the reason to claim
+functions, and its price:
+
+<!-- numbers:fleet:begin -->
+- **96.5% of real merge conflicts were two changes to the same function.** 53,818 of the 55,783 files Git could not merge, in languages dibs parses, across 109 codebases with every merge replayed (95% interval 95.2% to 97.4%, resampling codebases). 4 large codebases are still on samples and left out.
+- **The cost:** Git merged 72.9% of same-function overlaps cleanly anyway (144,946 of 198,764). A claim would have held each of those up for nothing.
+- **Merge engines on the files Git could not merge:** Mergiraf 26.3%, weave 17.7%, dibs 2.7% (of 125,000 sampled files). Cleaning up after the fact resolves a minority.
+- **The corpus:** 1,176,290 two-parent merges extracted from 113 open source codebases (241 listed; 127 dropped, each with its reason in the summary; 1 failed).
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/replay/fleet/conflicts.json`](results/replay/fleet/conflicts.json), [`results/replay/fleet/summary.json`](results/replay/fleet/summary.json) as of commit `15065a9`. Do not edit by hand.</sub>
+<!-- numbers:fleet:end -->
+
+So conflicts live inside functions, which makes the function the right
+thing to call dibs on. Most same-function overlaps still merge fine, which
+is the price: a claim makes an agent wait more often than strictly needed.
+The live experiment below measures that trade.
 
 ## Try it
 
@@ -78,55 +93,132 @@ The contract is [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Results
 
-Every number links to the file it comes from. **Measured** means this
-repository ran it. **Derived** means arithmetic or a fit on measured or
-published numbers. **Published** means someone else measured it. Full
-definitions are in [docs/RESULTS.md](docs/RESULTS.md); weaknesses are in
+Every number below is written into this page by
+[`web/scripts/readme-numbers.ts`](web/scripts/readme-numbers.ts) from the
+file it names, so the page and the files cannot drift apart. Full
+definitions and the commands that made each file are in
+[docs/RESULTS.md](docs/RESULTS.md); weaknesses are in
 [docs/HONESTY.md](docs/HONESTY.md).
 
-| Finding | Number | Kind | Source | Reproduce |
-| --- | --- | --- | --- | --- |
-| Git task, Claude Opus 5.5, 1 agent and 32 agents | 1.269x for $5.25; 1.287x for $202.75 | Published | [frontier_headcount.csv](model/data/frontier_headcount.csv) | [RESULTS.md, section 1](docs/RESULTS.md#1-the-published-baseline) |
-| Two topics merged next to each other in git.git share a file / a function | 9.2% / 6.7% (15,885 topics) | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Same, with 8 topics in flight | 67.8% / 55.1% | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Same across 19 repositories, median pair, file / function | 10.9% / 9.0% | Measured | [fleet README](results/replay/fleet/README.md) | [fleet](experiments/replay/fleet/README.md#reproducing-a-number) |
-| **Files Git could not merge (git.git, 3,211): merged cleanly by Mergiraf / weave / dibs** | **31.6% / 12.4% / 6.8%** | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Why dibs loses there: conflicted files where both sides changed the same function | 89.8% (1,492 of 1,662) | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Conflicted files where the sides changed different functions, merged by dibs | 146 of 170 | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Files Git merged cleanly that dibs turned into a conflict (of 31,362) | 7 | Measured | [git.json](results/replay/git.json) | [replay](results/replay/README.md#reproduce) |
-| Agents git.git holds before a shared unit is more likely than not, file / function | 4 / 4 to 5 (a lower bound) | Derived | [capacity.json](results/model/capacity.json) | `cd model && uv run python -m dibs_model.capacity` |
-| **Best predictor of the 32-agent point: a naive "32 agents do what 16 did"** | RMSE (log) 0.133, against 0.136 for the best fitted law | Derived | [summary.json](results/model/summary.json) | `cd model && uv run python -m dibs_model.report` |
-| Git task, Opus, 32 agents: ownership by file against by function | 1.29x against 1.30x | Model prediction | [prediction.json](results/model/prediction.json) | `cd model && uv run python -m dibs_model.report` |
-| Protocol: 14 TLC configurations (5 correct, 1 witness, 8 deliberately broken) | all 14 showed what they must | Measured (bounded) | [tla/summary.json](results/tla/summary.json) | [spec/tla](spec/tla/README.md#run-it) |
-| **Official benchmark judge on a free 4-CPU runner** | refused: "requires at least eight available logical CPUs". Nothing here is claimable. | Measured | [48496115771.json](results/bench/48496115771.json) | [bench](experiments/bench/README.md#what-the-pipeline-does) |
-| Live agents, plain Git against dibs, 4 arms at 4 and 8 agents | **in progress**; the prediction was recorded first | Pre-registered | [prereg.json](results/model/prereg.json) | [collide](experiments/collide/harness/README.md#run-it) |
-| Replay fleet: 66 more repositories counted, not yet replayed | **in progress** | | [fleet README](results/replay/fleet/README.md) | [fleet](experiments/replay/fleet/README.md#running-it) |
+### Real agents, with and without dibs
 
-Read plainly: calling dibs at function grain cuts collisions by about a
-quarter on git.git, not by an order of magnitude. As a merge engine, dibs
-resolves the fewest real conflicts of the three structured engines,
-because most real conflicts are two edits to one function, which is the
-case dibs is built to prevent rather than merge. And four published team sizes with one run each cannot tell the
-scaling laws apart. If the live experiment shows that claims and the gate
-do not cut wasted spend, this README will say so.
+Four arms on the same task: plain Git, claims only, the gate only, and
+claims with the gate.
+
+<!-- numbers:collide:begin -->
+Each cell is one run of Claude Sonnet agents on the same task. Wasted spend is what agents with nothing on the trunk at the end cost.
+
+| Arm | Agents | Seed | Agents that landed | Spend wasted | Conflicts | Blocked, agent-seconds | Wall, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Plain Git | 4 | 1 | 4 of 4 | 0.0% | 0 | 0.0 | 106 |
+| Claims only | 4 | 1 | 3 of 4 | 23.5% | 1 | 101.7 | 135 |
+| Gate only | 4 | 1 | 4 of 4 | 0.0% | 0 | 0.0 | 154 |
+| Claims and the gate | 4 | 1 | 3 of 4 | 28.0% | 0 | 60.8 | 132 |
+| Plain Git | 4 | 2 | 3 of 4 | 23.6% | 1 | 0.0 | 109 |
+| Claims only | 4 | 2 | 3 of 4 | 35.8% | 1 | 39.4 | 116 |
+| Gate only | 4 | 2 | 3 of 4 | 36.1% | 0 | 0.0 | 126 |
+| Claims and the gate | 4 | 2 | 4 of 4 | 0.0% | 0 | 78.4 | 120 |
+| Plain Git | 8 | 1 | 4 of 8 | 54.8% | 4 | 0.0 | 133 |
+| Claims only | 8 | 1 | 6 of 8 | 29.4% | 0 | 366.0 | 174 |
+| Gate only | 8 | 1 | 7 of 8 | 18.1% | 0 | 0.0 | 344 |
+| Claims and the gate | 8 | 1 | 8 of 8 | 0.0% | 0 | 302.5 | 233 |
+
+Against the predictions written down before the first cell ([`vs_prereg.json`](results/collide/vs_prereg.json)): 2 held, 1 failed, 3 could not be decided.
+
+**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](results/collide/README.md), and these cells ran before the fixes.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/summary.json`](results/collide/summary.json), [`results/collide/vs_prereg.json`](results/collide/vs_prereg.json) as of commit `2bf7524`. Do not edit by hand.</sub>
+<!-- numbers:collide:end -->
+
+### Does how the code is wired explain the published speedups?
+
+A separate experiment asked whether a task's code structure predicts how
+well a team of agents does on it, against a plan written down first.
+
+<!-- numbers:tasksurface:begin -->
+The pre-registered test fails. The prediction was that the task where agents sped up most (NumPy) would have the most independent workloads and Git the fewest. Measured on the code, the two ends are swapped: Git comes first and NumPy last (Spearman -0.8 against the speedups). Git's seven workloads are about 1.2 independent jobs, and every other task's workloads share almost all of their reachable code (1.00 to 1.06 jobs). The headcount ordering does match the prediction, but only because the bigger code bases give each agent more functions to spread edits over; that is a size effect, not workload independence. A runtime check confirms the static picture for Git and shows it overstates sharing for SQLGlot (1.59 jobs at runtime against 1.04 statically), so the static measure is too coarse for large code bases; it does not rescue the prediction for the order it was registered on.
+
+| Task | Functions agents can edit | Team it holds at even odds | Published speedup, 32 agents |
+| --- | ---: | ---: | ---: |
+| NumPy | 24,292 (24,711 preregistered) | 44 (46 preregistered) | 18.92x |
+| SQLite | 6,985 | 25 | 1.52x |
+| SQLGlot | 3,191 | 17 | 1.38x |
+| Git | 100 | 3 | 1.29x |
+
+Figures after the correction made once the run was over, with the preregistered figure beside each one that moved. The file reports the correction beside the preregistered run, never instead of it.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/tasksurface/summary.json`](results/tasksurface/summary.json), [`results/tasksurface/prereg.json`](results/tasksurface/prereg.json) as of commit `afc2424`. Do not edit by hand.</sub>
+<!-- numbers:tasksurface:end -->
+
+### The scaling model
+
+Fitted to Replit's 96 published points (4 tasks, 6 models, team sizes 1, 8,
+16 and 32, one run each). Written up in [docs/MODEL.md](docs/MODEL.md).
+
+<!-- numbers:model:begin -->
+On the published Git task with Claude Opus 5.5, thirty-two agents cost 38.6 times what one did, for 1.01 times its speedup.
+
+Each fit, trained on 1, 8 and 16 agents and asked for 32:
+
+| Method | RMSE (log) | Median error | Worst error |
+| --- | ---: | ---: | ---: |
+| Amdahl, per curve | 0.176 | 4.0% | 84.8% |
+| Universal Scalability Law, per curve | 0.155 | 6.1% | 38.3% |
+| Collision model, joint | 0.136 | 4.1% | 38.3% |
+| Carry the 16-agent result forward | **0.133** | 4.7% | 65.8% |
+
+No fit beats the naive guess that thirty-two agents do what sixteen did.
+By BIC the simpler Amdahl fit is preferred (-212.2 against -209.3); the collision model is kept because it splits the cost into a model part and a task part.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/model/summary.json`](results/model/summary.json) as of commit `5b6d978`. Do not edit by hand.</sub>
+<!-- numbers:model:end -->
+
+### The protocol, model checked
+
+<!-- numbers:tla:begin -->
+14 TLC configurations, 6 of them protocols broken on purpose that must each fail the property they target: 14 of 14 showed what they must. The main configuration (3 agents, 3 functions, up to 2 landings) explored 955,818 distinct states. The bounds are small, and the model checks the protocol, not the Go code.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/tla/summary.json`](results/tla/summary.json) as of commit `211853a`. Do not edit by hand.</sub>
+<!-- numbers:tla:end -->
+
+## Where it loses today
+
+- **It makes agents wait.** Most same-function overlaps would have merged
+  cleanly under Git, and a claim holds every one of them up. In the live
+  run, agents with claims spent real time blocked, and the runs took longer
+  end to end.
+- **No faster code yet.** Nothing here shows a team of agents producing
+  better or faster code with dibs. In the live run, no cell's code got
+  measurably faster, with or without it. What changed is how much paid
+  work landed.
+- **One run per cell.** The live result is a direction, not a size, and at
+  four agents it flips between seeds.
+- **The task test failed.** How a task's code is wired did not predict the
+  published speedups, and the team-size ordering that did match is a size
+  effect.
+- **The model is no better than a naive guess.** Carrying the 16-agent
+  result forward predicts 32 agents as well as any fit, and Amdahl's
+  simpler curve fits about as well.
+- **As a merge engine, dibs resolves the fewest real conflicts.** Mergiraf
+  and weave do better on files Git could not merge. Dibs is built to
+  prevent those, not to clean them up.
+- **The gate lands one change at a time.** With a slow check, the queue is
+  the bottleneck, and that has not been measured at scale.
+- **No official benchmark score.** The OptimizationBench judge refused to
+  run on a free 4-CPU runner ("requires at least eight available logical
+  CPUs"), so nothing here is claimable
+  ([48496115771.json](results/bench/48496115771.json)).
+- **Not checked for behaviour.** Disjoint functions can still break each
+  other (change a signature on one side, add a caller on the other). Only
+  the gate's check can catch that, and only if the check covers it.
 
 ## What this is not
 
 - **Not a Git replacement.** Storage, history and interchange stay plain
   Git. `simon` moves one branch with `git update-ref`.
-- **Not a speedup, yet.** Nothing here shows a team of agents going faster
-  with dibs. The model even predicts that on the Git task it will not, by
-  much: that task has little work to divide.
-- **Not a better merge tool than Mergiraf.** See the table.
-- **Not checked for behaviour.** Disjoint functions can still break each
-  other (change a signature on one side, add a caller on the other). The
-  claims do not catch that; only the gate's check can, and only if the
-  check covers it.
-- **Not parallel at the gate.** Landings go through one at a time, each
-  running the check. With a slow check, the queue is the bottleneck.
-- **Not tested at scale.** The largest run is a handful of agents on one
-  machine. The TLA+ model is checked at small bounds: 3 agents, 3
-  entities and up to 2 landings, or a slightly larger world with 1 landing.
+- **Not a better merge tool than Mergiraf.** See the numbers above.
+- **Not tested at scale.** The largest live run is eight agents on one
+  machine. The TLA+ model is checked at small bounds.
 
 More in [docs/HONESTY.md](docs/HONESTY.md).
 
@@ -208,6 +300,7 @@ page.
 | Replay summary check | `uv run --project model python -m dibs_model.replay check results/replay/summary.json` |
 | TLA+, three fast configurations | `cd spec/tla && ./run.sh Broken_DoubleGrant Broken_SkipCheck Broken_SkipClaims` |
 | Live experiment harness, unit tests | `cd experiments/collide/harness && uv run --no-project python -m unittest discover -s tests` |
+| The numbers on this page and in docs/RESULTS.md | `cd web && node scripts/readme-numbers.ts` (add `--check` to only compare) |
 
 `report` and `capacity` overwrite the committed files in `results/model/`;
 pass `--out <path>` to write somewhere else and compare.
@@ -267,4 +360,4 @@ combination, enforced, with receipts, and measured in the open.
 
 MIT. See [LICENSE](LICENSE).
 
-`ai-agents` `coding-agents` `version-control` `git` `multi-agent` `merge` `tree-sitter` `rust` `go` `typescript` `tla-plus` `mcp`
+`ai-agents` `coding-agents` `multi-agent` `collaboration-protocol` `git` `merge` `tree-sitter` `rust` `go` `typescript` `tla-plus` `mcp`
