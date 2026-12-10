@@ -218,6 +218,19 @@ class TestGraph(unittest.TestCase):
         self.assertIn("a.c#fn:helper", r1)
         self.assertNotIn("a.c#fn:leaf", r1)
 
+    def test_depth_is_shortest_and_order_free(self):
+        # entry -> p (pass-through) -> x is depth 1; entry -> m -> x is depth 2.
+        units = [unit("d.c", "fn", "entry", {"p", "m"}), unit("d.c", "var", "p", {"x"}),
+                 unit("d.c", "fn", "m", {"x", "n"}), unit("d.c", "fn", "n", {"far"}),
+                 unit("d.c", "fn", "x", {"y"}), unit("d.c", "fn", "y", set()), unit("d.c", "fn", "far", set())]
+        for perm in itertools.permutations(range(len(units))):
+            g = Graph([units[i] for i in perm])
+            r = g.reach(["d.c#fn:entry"], max_depth=2)
+            self.assertIn("d.c#fn:y", r)  # entry -> x (1) -> y (2)
+            self.assertNotIn("d.c#fn:far", r)  # entry -> m -> n -> far is depth 3
+            if perm[0] > 2:
+                break
+
     def test_class_name_links_constructor(self):
         r = self.g.reach(["c.py#fn:make"])
         self.assertIn("c.py#method:Thing.__init__", r)

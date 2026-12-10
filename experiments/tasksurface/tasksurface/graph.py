@@ -95,19 +95,36 @@ class Graph:
         """
         banned = set(banned)
         start = [e for e in entries if e not in banned]
-        seen = set(start)
+        if max_depth is None:
+            seen = set(start)
+            dq = deque(start)
+            while dq:
+                x = dq.popleft()
+                for y in self.edges.get(x, ()):
+                    if y not in seen and y not in banned:
+                        seen.add(y)
+                        dq.append(y)
+            return {s for s in seen if self.units[s].callable}
+        # Depth-limited: exact shortest depth (0-1 BFS: pass-through steps cost
+        # 0, callable steps 1). Correction after the pre-registered run: the
+        # earlier single-visit BFS kept the first depth found, which depends on
+        # set iteration order when pass-through nodes are involved.
+        dist = {e: 0 for e in start}
         dq = deque((e, 0) for e in start)
         while dq:
             x, d = dq.popleft()
+            if d > dist.get(x, d):
+                continue
             for y in self.edges.get(x, ()):
-                if y in seen or y in banned:
+                if y in banned:
                     continue
-                nd = d + (1 if self.units[y].callable else 0)
-                if max_depth is not None and nd > max_depth:
+                w = 1 if self.units[y].callable else 0
+                nd = d + w
+                if nd > max_depth or nd >= dist.get(y, max_depth + 1):
                     continue
-                seen.add(y)
-                dq.append((y, nd))
-        return {s for s in seen if self.units[s].callable}
+                dist[y] = nd
+                (dq.appendleft if w == 0 else dq.append)((y, nd))
+        return {s for s in dist if self.units[s].callable}
 
     def stats(self) -> dict:
         calls = self.callables()
