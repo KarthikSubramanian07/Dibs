@@ -430,3 +430,15 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* On a phone the links scroll sideways; the fade says there is more. */
+@media (max-width: 40rem) {
+  .topbar__nav {
+    padding-right: 1.25rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  .topbar__link {
+    padding: 0 0.55rem;
+  }
+}

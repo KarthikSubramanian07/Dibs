@@ -43,8 +43,8 @@ Other commands:
 | `/map` | The map: one lane per file, one block per function, sized by lines. The gate, the agents, the meters for spend and blocked time, and the latest receipt sit beside it. `/chart` still answers. |
 | `/compare` | The same tasks twice on one clock: agents on plain Git, and agents that call dibs. |
 | `/receipts` | The ledger as printed tickets. The browser verifies every one, and you can edit a receipt and watch it fail. |
-| `/results` | Collision curves and conflict outcomes from replayed history. Empty until the result files exist. |
-| `/model` | The scaling law with two sliders, and published data points when the file holds them. |
+| `/results` | Every result file the experiments have written under `../results/`, each with the command that made it, and a dashed "not run yet" card for each one that has not. Below that, collision curves and conflict outcomes from replayed history. |
+| `/model` | The scaling law with two sliders. When `results/model/fits.json` exists, any of its published speedup curves can be drawn as points with the sliders set to that curve's fit, next to a table of how well each law predicted a point it was not shown. |
 
 Query parameters on `/map` and `/compare`:
 
@@ -89,6 +89,42 @@ moves a cursor so that scrubbing backwards costs at most 64 steps.
 Routing is by path. The build writes a copy of the shell for each route with
 its own title, description and canonical link, so every address answers as a
 static file, plus a `404.html` for the rest.
+
+## Live mode and "try it"
+
+When a coordinator answers `/v1/healthz`, `/map?run=live` follows it: the map
+from `GET /v1/map`, then every event from the `/v1/events` stream through the
+same reducer the replays use. The meters count spend from `cost` events and
+blocked time the way Simon's `/v1/stats` does (a spell runs from an agent's
+first denial or queued answer to its next grant).
+
+Beside the live map, "Try it" lets a visitor join as an agent
+(`POST /v1/agents`), call dibs on a function (`POST /v1/claims`), see who holds
+a taken one and what is free nearby, and release or leave. When Simon's health
+says it runs the house sandbox, the panel also offers to land the claimed
+function through the gate (`POST /v1/house/land`) and says that the house bots
+are scripted. The seat lives in session storage only.
+
+By default the page talks to the Simon that served it. Build with
+`VITE_SIMON_URL=https://simon.example` to read a Simon at another address; that
+mode watches only, because Simon does not accept cross-origin writes.
+
+## Measured results
+
+`scripts/sync-results.ts` runs before every build and dev server. It copies the
+files the experiments write under `../results/` into `public/data/measured/`
+(ignored by Git) and writes an index with each file's size, SHA-256 and time:
+
+| Copied | From |
+| --- | --- |
+| `replay/summary.json` | the history replay |
+| `tla/summary.json` | the TLC model check |
+| `model/*.json` | the scaling model fits (`model/dibs_model`) |
+| `bench/*.json` | OptimizationBench runs |
+| `runs/index.json`, `runs/<id>/meta.json`, `runs/<id>/events.jsonl` | recorded runs, listed ahead of the bundled simulated ones |
+
+Results reads only that index. A file that is not there gives a "not run yet"
+card, never a number. Set `DIBS_RESULTS_DIR` to sync from somewhere else.
 
 ## Data and honesty
 
@@ -178,8 +214,10 @@ block of the map can be reached with the arrow keys.
 
 ## Screenshots
 
-`docs/screenshots/` holds every view at 1280x720 and at phone width, in both
-themes. The files named `-fixture` show Results, Model and the home page
+`docs/screenshots/` holds every view at 1440x900 and at phone width, in both
+themes, taken by `pnpm screenshots` from `dist/`. The `live-` pictures were
+taken against a running `simon house` sandbox, with a visitor who joined and
+called dibs from the page. The files named `-fixture` show Results, Model and the home page
 filled from the hand-written fixtures in `tests/fixtures/results/`. Those
 numbers are made up to exercise the layout. They are labeled synthetic and
 the pictures carry the SIMULATED stamp.
