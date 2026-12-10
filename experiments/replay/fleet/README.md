@@ -153,14 +153,17 @@ this directory and the same tools commit (`tools_ref=ebd91532e35b`):
 | wave 2 | `wave2.txt` | Full replay of every candidate with 500 merges or more not yet covered whole, 28 minute collision budget |
 | wave 3 | linux and rust, pinned | Collision curves over the whole history (80 minute budget, `job_minutes=170`) |
 | wave 4 | `wave4.txt`, pinned | `stages=engines`, `engine_sample=0`: the engines over every merge with a both-changed file |
+| wave 5 | `wave5.txt`, pinned | The same as wave 4 for the three repositories left off its list, with budgets that end before the results freeze (`engine_minutes=110`, `job_minutes=180`) |
 
 `collect.py` takes, for each repository, the collision curves from the run
 that covered the most of its history and the engine replay from the run
-that replayed the most merges (every merge beats a sample), and joins the
+that replayed the most (every merge beats a seeded sample, and a finished
+seeded sample beats a run over every merge that stopped on its budget,
+because that one covers only the oldest merges), and joins the
 two only when both name the same commit. The run URLs of both are kept in
 `fleet.json` (`collide_run_url`, `engines_run_url`).
 
-## Outputs for the model and the talk
+## Outputs for the model
 
 - `summary.json` holds a `repositories` list in the shape
   `model/dibs_model/capacity.py` reads, so
@@ -172,7 +175,12 @@ two only when both name the same commit. The run URLs of both are kept in
   real conflicts (files `git merge-file` cannot merge) in languages dibs
   parses, the share where both sides changed the same function or named
   entity, and of the same-entity overlaps, the share git merged cleanly
-  anyway. Pooled as ratios of sums, with an interval from resampling
+  anyway. Its engine row (`engines_on_real_conflicts`, and the sentence in
+  `engine_line`) runs all four engines on every replayed file the recorded
+  merge left conflicted, where the recorded merge is `git merge-tree` on the
+  two parents. That set is close to the real conflicts but not equal to it
+  (a different git command), and `engine_row_vs_real_conflicts` gives the
+  exact overlap. Pooled as ratios of sums, with an interval from resampling
   repositories. `one_line` states it in a sentence, `rules` states the
   denominators.
 
