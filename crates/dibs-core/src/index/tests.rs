@@ -152,6 +152,27 @@ typedef struct node *node_p;
 }
 
 #[test]
+fn c_macro_wrapped_declarations_are_named_by_the_wrapped_name() {
+    let src = "\
+#define API_FUNC(x) (*x)
+int API_FUNC(Module_Alloc)(int size);
+void API_FUNC(Module_Free)(void *p);
+int API_FUNC(Module_Len)(const char *s);
+";
+    let index = index_file("m.h", src.as_bytes());
+    check_invariants(&index, src.as_bytes());
+    assert_eq!(
+        names(&index),
+        [
+            "macro:API_FUNC",
+            "decl:Module_Alloc",
+            "decl:Module_Free",
+            "decl:Module_Len",
+        ]
+    );
+}
+
+#[test]
 fn c_old_style_definition_keeps_parameter_declarations_in_the_signature() {
     let before = "int knr(a, b)\n\tint a;\n\tchar *b;\n{\n\treturn a;\n}\n";
     let after = "int knr(a, b)\n\tint a;\n\tlong *b;\n{\n\treturn a;\n}\n";

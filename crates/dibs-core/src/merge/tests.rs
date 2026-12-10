@@ -651,3 +651,37 @@ fn stats_serialize_with_the_documented_field_names() {
         ]
     );
 }
+
+/// Redis declares its module API as `int API(Name)(...)`. An insertion on
+/// one side and an edit further down on the other must not collide just
+/// because the declarations were told apart by position.
+#[test]
+fn macro_wrapped_declarations_merge_like_named_ones() {
+    let base = "\
+int API(Alloc)(int size);
+int API(Free)(void *p);
+int API(Len)(const char *s);
+";
+    let ours = "\
+int API(Alloc)(int size);
+int API(Calloc)(int n, int size);
+int API(Free)(void *p);
+int API(Len)(const char *s);
+";
+    let theirs = "\
+int API(Alloc)(int size);
+int API(Free)(void *p);
+long API(Len)(const char *s);
+";
+    let out = merge("m.h", base, ours, theirs);
+    assert!(out.clean, "{:?}", out.conflicts);
+    assert_eq!(
+        text(&out),
+        "\
+int API(Alloc)(int size);
+int API(Calloc)(int n, int size);
+int API(Free)(void *p);
+long API(Len)(const char *s);
+"
+    );
+}

@@ -131,6 +131,12 @@ fn declared_name(mut node: Node<'_>) -> Option<Declared<'_>> {
             }
             "function_declarator" => {
                 let inner = node.child_by_field_name("declarator")?;
+                if let Some(name) = macro_wrapped_name(inner) {
+                    return Some(Declared {
+                        node: name,
+                        is_function: true,
+                    });
+                }
                 is_function =
                     matches!(strip_parens(inner).kind(), "identifier" | "type_identifier");
                 node = inner;
@@ -143,6 +149,36 @@ fn declared_name(mut node: Node<'_>) -> Option<Declared<'_>> {
             }
             _ => node = node.child_by_field_name("declarator")?,
         }
+    }
+}
+
+/// `int API(name)(int a);` is a function declarator whose declarator is a
+/// call of a macro on the name. C has no function that returns a function,
+/// so this shape only comes from a macro that wraps the name (Redis declares
+/// its whole module API this way). The name is the one argument, not the
+/// macro: otherwise every such declaration is called `API`, told apart only
+/// by its position, and an insertion renumbers all that follow.
+fn macro_wrapped_name(node: Node<'_>) -> Option<Node<'_>> {
+    if node.kind() != "function_declarator"
+        || node.child_by_field_name("declarator")?.kind() != "identifier"
+    {
+        return None;
+    }
+    let params = node.child_by_field_name("parameters")?;
+    let mut cursor = params.walk();
+    let args: Vec<Node<'_>> = params
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() != "comment")
+        .collect();
+    let [arg] = args.as_slice() else {
+        return None;
+    };
+    let mut cursor = arg.walk();
+    let parts: Vec<Node<'_>> = arg.named_children(&mut cursor).collect();
+    match (arg.kind(), parts.as_slice()) {
+        ("parameter_declaration", [name]) if name.kind() == "type_identifier" => Some(*name),
+        ("identifier" | "type_identifier", []) => Some(*arg),
+        _ => None,
     }
 }
 
