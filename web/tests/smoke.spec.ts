@@ -97,6 +97,12 @@ test('the home page leads with the published bill, replays the real mechanism an
   await expect(conflict.getByRole('link', { name: 'results/replay/fleet/conflicts.json' })).toBeVisible();
   await expect(losses).toContainText('A claim can hold up work Git would have merged.');
   await expect(losses.locator('.surface__table tbody tr')).toHaveCount(4);
+  // Built on Replit: four things the app uses there, each linked to the file that shows it.
+  const replit = page.locator('.replit');
+  await expect(replit.getByRole('heading', { level: 2 })).toHaveText('A builder should never have to debug a merge.');
+  await expect(replit.locator('.replit__list > li')).toHaveCount(4);
+  await expect(replit.getByRole('link', { name: '.replit', exact: true })).toHaveAttribute('href', /\/blob\/main\/\.replit$/);
+  await expect(replit.getByRole('link', { name: 'dibs-vc.replit.app' })).toHaveAttribute('href', 'https://dibs-vc.replit.app');
   // The hero is the recorded house run, held still under reduced motion: files, functions, holders, the gate and a receipt.
   const stage = page.locator('.hero__stage');
   await expect(stage.locator('.mech__file')).toHaveCount(4);

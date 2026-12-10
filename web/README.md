@@ -291,4 +291,17 @@ or `map.html` in the usual way, and answer unknown paths with `404.html`.
 Behind the coordinator, the API must win over the files: route `/v1/*` to the
 handlers first, then fall back to `dist/`.
 
+### On Replit
+
+The public copy runs on Replit at https://dibs-vc.replit.app, and the home
+page's "Built on Replit" section lists what it uses there. Each item can be
+checked in the repository:
+
+| What | Where to check it |
+| --- | --- |
+| An import of this GitHub repository | `[gitHubImport]` in `../.replit` |
+| One `.replit` file for the workspace Run button and the published app | `../.replit`, `../scripts/replit-build.sh`, `../scripts/replit-run.sh` |
+| Published on a Reserved VM, so Simon and the house bots run between visits | `deploymentTarget = "gce"` in `../.replit` |
+| Leases judged on every request, so a host that pauses the app loses nothing | `../simon/api/api.go`, `--sweep-every` in `../simon/README.md` |
+
 MIT licensed. Built by Karthik Subramanian.

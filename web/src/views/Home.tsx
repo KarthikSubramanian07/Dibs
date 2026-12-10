@@ -667,6 +667,64 @@ function Built() {
   );
 }
 
+// Built on Replit: only what this app really uses there, each checkable in the repository.
+
+const ON_REPLIT = [
+  {
+    name: 'Imported from GitHub',
+    body: 'The Replit App is an import of the public repository. Its .replit file names itself as the one file an import needs.',
+    file: '.replit',
+  },
+  {
+    name: 'One .replit file',
+    body: "The workspace Run button and the published app read the same file: Node.js 24 and Go 1.26, one port, and one build script that fetches the release binaries and checks their SHA-256 sums, or builds from source.",
+    file: 'scripts/replit-build.sh',
+  },
+  {
+    name: 'Published on a Reserved VM',
+    body: 'A Reserved VM keeps one server on at all times, so Simon and the house bots keep claiming and landing between visits, and the map is live whenever you open it.',
+    file: 'scripts/replit-run.sh',
+  },
+  {
+    name: 'A design the platform shaped',
+    body: 'Autoscale publishing can pause an app between requests, so Simon judges every lease against the clock on each request rather than trusting a timer. A paused host loses nothing.',
+    file: 'simon/api/api.go',
+  },
+];
+
+function OnReplit() {
+  const host = LIVE_SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (
+    <section className="wrap section replit" aria-labelledby="replit-title">
+      <header className="section__head">
+        <p className="label">Built on Replit</p>
+        <h2 className="section__title" id="replit-title">
+          A builder should never have to debug a merge.
+        </h2>
+        <p className="replit__lede">
+          Replit's promise is that you can build software without being an engineer. When two agents change the same function at the same time, the
+          person who asked for both is left with a conflict they cannot read. Dibs keeps the promise: the second agent hears the function is taken
+          before it writes a line.
+        </p>
+      </header>
+      <ul className="replit__list">
+        {ON_REPLIT.map((item) => (
+          <li key={item.name}>
+            <h3>{item.name}</h3>
+            <p>{item.body}</p>
+            <a className="replit__file mono" href={`${REPO_URL}/blob/main/${item.file}`}>
+              {item.file}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="replit__live">
+        Running now at <a href={LIVE_SITE_URL}>{host}</a>.
+      </p>
+    </section>
+  );
+}
+
 function Footer() {
   return (
     <footer className="foot">
@@ -695,6 +753,7 @@ export function Home() {
       <Results />
       <Losses />
       <Built />
+      <OnReplit />
       <Footer />
     </div>
   );
