@@ -32,12 +32,17 @@
     "r2-both-n8-sonnet-s1",
     "r2-both-n8-sonnet-s2",
     "r2-both-n8-sonnet-s3",
+    "r2-claims-n4-sonnet-s1",
+    "r2-claims-n4-sonnet-s2",
     "r2-claims-n8-sonnet-s1",
     "r2-claims-n8-sonnet-s2",
     "r2-claims-n8-sonnet-s3",
+    "r2-gate-n4-sonnet-s1",
     "r2-gate-n8-sonnet-s1",
     "r2-gate-n8-sonnet-s2",
     "r2-gate-n8-sonnet-s3",
+    "r2-none-n4-sonnet-s1",
+    "r2-none-n4-sonnet-s2",
     "r2-none-n8-sonnet-s1",
     "r2-none-n8-sonnet-s2",
     "r2-none-n8-sonnet-s4"
@@ -50,79 +55,483 @@
   ],
   "by_arm_and_n": {
     "none N=4": {
-      "cells": [],
-      "landed_changes": null,
-      "landings_per_agent": null,
-      "failed_attempts": null,
-      "collision_failures": null,
-      "merge_conflicts": null,
-      "stale_rejections": null,
-      "check_failures": null,
-      "trunk_broken": null,
-      "usd_spent": null,
-      "usd_wasted": null,
-      "wasted_share": null,
-      "usd_per_landed_change": null,
-      "claim_denials": null,
-      "edits_blocked": null,
-      "blocked_share": null,
-      "agents_with_unlanded_work_at_end": null,
-      "stop_hook_blocks": null,
-      "speedup": null,
-      "cell_wall_s": null,
-      "agent_wall_s_mean": null,
-      "blocked_s": null,
-      "agents_with_work_on_trunk": null
+      "cells": [
+        "r2-none-n4-sonnet-s1",
+        "r2-none-n4-sonnet-s2"
+      ],
+      "landed_changes": {
+        "mean": 15,
+        "sd": 2.8284,
+        "min": 13,
+        "max": 17,
+        "n": 2
+      },
+      "landings_per_agent": {
+        "mean": 3.75,
+        "sd": 0.7071,
+        "min": 3.25,
+        "max": 4.25,
+        "n": 2
+      },
+      "failed_attempts": {
+        "mean": 4.5,
+        "sd": 0.7071,
+        "min": 4,
+        "max": 5,
+        "n": 2
+      },
+      "collision_failures": {
+        "mean": 4.5,
+        "sd": 0.7071,
+        "min": 4,
+        "max": 5,
+        "n": 2
+      },
+      "merge_conflicts": {
+        "mean": 4.5,
+        "sd": 0.7071,
+        "min": 4,
+        "max": 5,
+        "n": 2
+      },
+      "stale_rejections": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "check_failures": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "trunk_broken": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "usd_spent": {
+        "mean": 1.8968,
+        "sd": 0.45,
+        "min": 1.5786,
+        "max": 2.215,
+        "n": 2
+      },
+      "usd_wasted": {
+        "mean": 0.7139,
+        "sd": 0.0085,
+        "min": 0.7078,
+        "max": 0.7199,
+        "n": 2
+      },
+      "wasted_share": {
+        "mean": 0.3879,
+        "sd": 0.0965,
+        "min": 0.3196,
+        "max": 0.4561,
+        "n": 2
+      },
+      "usd_per_landed_change": {
+        "mean": 0.1259,
+        "sd": 0.0063,
+        "min": 0.1214,
+        "max": 0.1303,
+        "n": 2
+      },
+      "claim_denials": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "edits_blocked": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "blocked_share": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2
+      },
+      "agents_with_unlanded_work_at_end": {
+        "mean": 1,
+        "sd": 1.4142,
+        "min": 0,
+        "max": 2,
+        "n": 2
+      },
+      "stop_hook_blocks": {
+        "mean": 18.5,
+        "sd": 6.364,
+        "min": 14,
+        "max": 23,
+        "n": 2
+      },
+      "speedup": {
+        "mean": 0.9821,
+        "sd": 0.054,
+        "min": 0.9439,
+        "max": 1.0203,
+        "n": 2
+      },
+      "cell_wall_s": {
+        "mean": 342.0685,
+        "sd": 53.3335,
+        "min": 304.356,
+        "max": 379.781,
+        "n": 2
+      },
+      "agent_wall_s_mean": {
+        "mean": 304.422,
+        "sd": 46.2801,
+        "min": 271.697,
+        "max": 337.147,
+        "n": 2
+      },
+      "blocked_s": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2
+      },
+      "agents_with_work_on_trunk": {
+        "mean": 4,
+        "sd": 0.0,
+        "min": 4,
+        "max": 4,
+        "n": 2
+      }
     },
     "claims N=4": {
-      "cells": [],
-      "landed_changes": null,
-      "landings_per_agent": null,
-      "failed_attempts": null,
-      "collision_failures": null,
-      "merge_conflicts": null,
-      "stale_rejections": null,
-      "check_failures": null,
-      "trunk_broken": null,
-      "usd_spent": null,
-      "usd_wasted": null,
-      "wasted_share": null,
-      "usd_per_landed_change": null,
-      "claim_denials": null,
-      "edits_blocked": null,
-      "blocked_share": null,
-      "agents_with_unlanded_work_at_end": null,
-      "stop_hook_blocks": null,
-      "speedup": null,
-      "cell_wall_s": null,
-      "agent_wall_s_mean": null,
-      "blocked_s": null,
-      "agents_with_work_on_trunk": null
+      "cells": [
+        "r2-claims-n4-sonnet-s1",
+        "r2-claims-n4-sonnet-s2"
+      ],
+      "landed_changes": {
+        "mean": 21,
+        "sd": 1.4142,
+        "min": 20,
+        "max": 22,
+        "n": 2
+      },
+      "landings_per_agent": {
+        "mean": 5.25,
+        "sd": 0.3536,
+        "min": 5.0,
+        "max": 5.5,
+        "n": 2
+      },
+      "failed_attempts": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "collision_failures": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "merge_conflicts": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "stale_rejections": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "check_failures": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "trunk_broken": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "usd_spent": {
+        "mean": 2.0247,
+        "sd": 0.1071,
+        "min": 1.9489,
+        "max": 2.1004,
+        "n": 2
+      },
+      "usd_wasted": {
+        "mean": 0.3436,
+        "sd": 0.0474,
+        "min": 0.31,
+        "max": 0.3771,
+        "n": 2
+      },
+      "wasted_share": {
+        "mean": 0.1693,
+        "sd": 0.0144,
+        "min": 0.1591,
+        "max": 0.1795,
+        "n": 2
+      },
+      "usd_per_landed_change": {
+        "mean": 0.0965,
+        "sd": 0.0014,
+        "min": 0.0955,
+        "max": 0.0974,
+        "n": 2
+      },
+      "claim_denials": {
+        "mean": 5,
+        "sd": 4.2426,
+        "min": 2,
+        "max": 8,
+        "n": 2
+      },
+      "edits_blocked": {
+        "mean": 0.5,
+        "sd": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2
+      },
+      "blocked_share": {
+        "mean": 0.0474,
+        "sd": 0.0557,
+        "min": 0.008,
+        "max": 0.0868,
+        "n": 2
+      },
+      "agents_with_unlanded_work_at_end": {
+        "mean": 0,
+        "sd": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2
+      },
+      "stop_hook_blocks": {
+        "mean": 22,
+        "sd": 2.8284,
+        "min": 20,
+        "max": 24,
+        "n": 2
+      },
+      "speedup": {
+        "mean": 0.9959,
+        "sd": 0.003,
+        "min": 0.9937,
+        "max": 0.998,
+        "n": 2
+      },
+      "cell_wall_s": {
+        "mean": 492.6265,
+        "sd": 33.2574,
+        "min": 469.11,
+        "max": 516.143,
+        "n": 2
+      },
+      "agent_wall_s_mean": {
+        "mean": 394.0859,
+        "sd": 49.3078,
+        "min": 359.22,
+        "max": 428.9518,
+        "n": 2
+      },
+      "blocked_s": {
+        "mean": 136.4715,
+        "sd": 160.5224,
+        "min": 22.965,
+        "max": 249.978,
+        "n": 2
+      },
+      "agents_with_work_on_trunk": {
+        "mean": 4,
+        "sd": 0.0,
+        "min": 4,
+        "max": 4,
+        "n": 2
+      }
     },
     "gate N=4": {
-      "cells": [],
-      "landed_changes": null,
-      "landings_per_agent": null,
-      "failed_attempts": null,
-      "collision_failures": null,
-      "merge_conflicts": null,
-      "stale_rejections": null,
-      "check_failures": null,
-      "trunk_broken": null,
-      "usd_spent": null,
-      "usd_wasted": null,
-      "wasted_share": null,
-      "usd_per_landed_change": null,
-      "claim_denials": null,
-      "edits_blocked": null,
-      "blocked_share": null,
-      "agents_with_unlanded_work_at_end": null,
-      "stop_hook_blocks": null,
-      "speedup": null,
-      "cell_wall_s": null,
-      "agent_wall_s_mean": null,
-      "blocked_s": null,
-      "agents_with_work_on_trunk": null
+      "cells": [
+        "r2-gate-n4-sonnet-s1"
+      ],
+      "landed_changes": {
+        "mean": 20,
+        "sd": null,
+        "min": 20,
+        "max": 20,
+        "n": 1
+      },
+      "landings_per_agent": {
+        "mean": 5.0,
+        "sd": null,
+        "min": 5.0,
+        "max": 5.0,
+        "n": 1
+      },
+      "failed_attempts": {
+        "mean": 5,
+        "sd": null,
+        "min": 5,
+        "max": 5,
+        "n": 1
+      },
+      "collision_failures": {
+        "mean": 5,
+        "sd": null,
+        "min": 5,
+        "max": 5,
+        "n": 1
+      },
+      "merge_conflicts": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "stale_rejections": {
+        "mean": 5,
+        "sd": null,
+        "min": 5,
+        "max": 5,
+        "n": 1
+      },
+      "check_failures": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "trunk_broken": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "usd_spent": {
+        "mean": 2.1059,
+        "sd": null,
+        "min": 2.1059,
+        "max": 2.1059,
+        "n": 1
+      },
+      "usd_wasted": {
+        "mean": 0.8046,
+        "sd": null,
+        "min": 0.8046,
+        "max": 0.8046,
+        "n": 1
+      },
+      "wasted_share": {
+        "mean": 0.3821,
+        "sd": null,
+        "min": 0.3821,
+        "max": 0.3821,
+        "n": 1
+      },
+      "usd_per_landed_change": {
+        "mean": 0.1053,
+        "sd": null,
+        "min": 0.1053,
+        "max": 0.1053,
+        "n": 1
+      },
+      "claim_denials": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "edits_blocked": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "blocked_share": {
+        "mean": 0.0,
+        "sd": null,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "agents_with_unlanded_work_at_end": {
+        "mean": 0,
+        "sd": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "stop_hook_blocks": {
+        "mean": 22,
+        "sd": null,
+        "min": 22,
+        "max": 22,
+        "n": 1
+      },
+      "speedup": {
+        "mean": 1.062,
+        "sd": null,
+        "min": 1.062,
+        "max": 1.062,
+        "n": 1
+      },
+      "cell_wall_s": {
+        "mean": 604.371,
+        "sd": null,
+        "min": 604.371,
+        "max": 604.371,
+        "n": 1
+      },
+      "agent_wall_s_mean": {
+        "mean": 391.5627,
+        "sd": null,
+        "min": 391.5627,
+        "max": 391.5627,
+        "n": 1
+      },
+      "blocked_s": {
+        "mean": 0.0,
+        "sd": null,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "agents_with_work_on_trunk": {
+        "mean": 4,
+        "sd": null,
+        "min": 4,
+        "max": 4,
+        "n": 1
+      }
     },
     "both N=4": {
       "cells": [
@@ -1387,6 +1796,216 @@
       "dir": "cells/r2-both-n8-sonnet-s3"
     },
     {
+      "run_id": "r2-claims-n4-sonnet-s1",
+      "arm": "claims",
+      "agents": 4,
+      "model": "sonnet",
+      "seed": 1,
+      "simulated": false,
+      "budget_s": 720,
+      "wall_ms": 516143,
+      "aborted": null,
+      "harness_version": 3,
+      "conflicts": 0,
+      "rejected_landings": 0,
+      "rejected_by_reason": {},
+      "failed_attempts": 0,
+      "failed_by_reason": {},
+      "landings_per_agent": 5.5,
+      "agents_with_unlanded_work_at_end": 0,
+      "micro_usd_wasted_tail": 377108,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landed_change": 95472,
+      "hook_totals": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 20,
+      "agents_released_by_stop_hook": 4,
+      "trunk_moved_outside_gate": 22,
+      "agent_wall_ms": [
+        426950,
+        515228,
+        404037,
+        369592
+      ],
+      "trunk_broken": 0,
+      "landed_changes": 22,
+      "agents_with_work_on_trunk": 4,
+      "claim_denials": 8,
+      "edits_blocked": 1,
+      "blocked_ms_total": 249978,
+      "blocked_ms_simon": 72441,
+      "tokens": {
+        "input_tokens": 354,
+        "output_tokens": 66414,
+        "cache_read_tokens": 8442472,
+        "cache_write_tokens": 236519
+      },
+      "tokens_total": 8745759,
+      "tokens_wasted": {},
+      "tokens_wasted_total": 0,
+      "micro_usd_spent": 2100393,
+      "micro_usd_wasted": 377108,
+      "wasted_share": 0.1795,
+      "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+      "cost_sources": [
+        "estimated"
+      ],
+      "final_trunk": "27a110bbbae5943f4461c714b4affd95324874f8",
+      "final_trunk_moved": true,
+      "final_build_ok": true,
+      "final_tests_ok": true,
+      "final_check_reason": null,
+      "speedup": 0.9937,
+      "speedup_ci95": [
+        0.9241,
+        1.092
+      ],
+      "noise_floor": 0.9858,
+      "noise_floor_ci95": [
+        0.9536,
+        1.0374
+      ],
+      "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+      "bench_pairs": 3,
+      "machine_busy": false,
+      "memory": {
+        "max_pressure": 2,
+        "max_swap_used_mb": 4769.56,
+        "samples": 101
+      },
+      "agent_errors": [],
+      "killed_at_budget": [],
+      "check_trace": {
+        "events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 325 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+        },
+        "simon-events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 258 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+        }
+      },
+      "claude_version": "2.1.341 (Claude Code)",
+      "build": {
+        "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+        "repo_dirty": false,
+        "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+        "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
+      },
+      "dir": "cells/r2-claims-n4-sonnet-s1"
+    },
+    {
+      "run_id": "r2-claims-n4-sonnet-s2",
+      "arm": "claims",
+      "agents": 4,
+      "model": "sonnet",
+      "seed": 2,
+      "simulated": false,
+      "budget_s": 720,
+      "wall_ms": 469110,
+      "aborted": null,
+      "harness_version": 3,
+      "conflicts": 0,
+      "rejected_landings": 0,
+      "rejected_by_reason": {},
+      "failed_attempts": 0,
+      "failed_by_reason": {},
+      "landings_per_agent": 5.0,
+      "agents_with_unlanded_work_at_end": 0,
+      "micro_usd_wasted_tail": 310008,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landed_change": 97446,
+      "hook_totals": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 24,
+      "agents_released_by_stop_hook": 4,
+      "trunk_moved_outside_gate": 20,
+      "agent_wall_ms": [
+        408848,
+        331994,
+        468193,
+        227845
+      ],
+      "trunk_broken": 0,
+      "landed_changes": 20,
+      "agents_with_work_on_trunk": 4,
+      "claim_denials": 2,
+      "edits_blocked": 0,
+      "blocked_ms_total": 22965,
+      "blocked_ms_simon": 22963,
+      "tokens": {
+        "input_tokens": 322,
+        "output_tokens": 62884,
+        "cache_read_tokens": 7544379,
+        "cache_write_tokens": 225999
+      },
+      "tokens_total": 7833584,
+      "tokens_wasted": {},
+      "tokens_wasted_total": 0,
+      "micro_usd_spent": 1948919,
+      "micro_usd_wasted": 310008,
+      "wasted_share": 0.1591,
+      "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+      "cost_sources": [
+        "estimated"
+      ],
+      "final_trunk": "d679912eaa804a6d365e3abc187b1ed4c5503c6c",
+      "final_trunk_moved": true,
+      "final_build_ok": true,
+      "final_tests_ok": true,
+      "final_check_reason": null,
+      "speedup": 0.998,
+      "speedup_ci95": [
+        0.9788,
+        1.0446
+      ],
+      "noise_floor": 1.0,
+      "noise_floor_ci95": [
+        0.9793,
+        1.0747
+      ],
+      "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+      "bench_pairs": 3,
+      "machine_busy": false,
+      "memory": {
+        "max_pressure": 1,
+        "max_swap_used_mb": 3753.56,
+        "samples": 91
+      },
+      "agent_errors": [],
+      "killed_at_budget": [],
+      "check_trace": {
+        "events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 294 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+        },
+        "simon-events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 233 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+        }
+      },
+      "claude_version": "2.1.341 (Claude Code)",
+      "build": {
+        "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+        "repo_dirty": false,
+        "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+        "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
+      },
+      "dir": "cells/r2-claims-n4-sonnet-s2"
+    },
+    {
       "run_id": "r2-claims-n8-sonnet-s1",
       "arm": "claims",
       "agents": 8,
@@ -1716,6 +2335,115 @@
         "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
       },
       "dir": "cells/r2-claims-n8-sonnet-s3"
+    },
+    {
+      "run_id": "r2-gate-n4-sonnet-s1",
+      "arm": "gate",
+      "agents": 4,
+      "model": "sonnet",
+      "seed": 1,
+      "simulated": false,
+      "budget_s": 720,
+      "wall_ms": 604371,
+      "aborted": null,
+      "harness_version": 3,
+      "conflicts": 0,
+      "rejected_landings": 5,
+      "rejected_by_reason": {
+        "stale": 5
+      },
+      "failed_attempts": 5,
+      "failed_by_reason": {
+        "stale": 5
+      },
+      "landings_per_agent": 5.0,
+      "agents_with_unlanded_work_at_end": 0,
+      "micro_usd_wasted_tail": 387302,
+      "micro_usd_wasted_redo": 417252,
+      "micro_usd_per_landed_change": 105292,
+      "hook_totals": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 22,
+      "agents_released_by_stop_hook": 4,
+      "trunk_moved_outside_gate": 0,
+      "agent_wall_ms": [
+        289552,
+        351666,
+        603233,
+        321800
+      ],
+      "trunk_broken": 0,
+      "landed_changes": 20,
+      "agents_with_work_on_trunk": 4,
+      "claim_denials": 0,
+      "edits_blocked": 0,
+      "blocked_ms_total": 0,
+      "blocked_ms_simon": 0,
+      "tokens": {
+        "input_tokens": 338,
+        "output_tokens": 63899,
+        "cache_read_tokens": 8526255,
+        "cache_write_tokens": 245423
+      },
+      "tokens_total": 8835915,
+      "tokens_wasted": {},
+      "tokens_wasted_total": 0,
+      "micro_usd_spent": 2105850,
+      "micro_usd_wasted": 804554,
+      "wasted_share": 0.3821,
+      "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+      "cost_sources": [
+        "estimated"
+      ],
+      "final_trunk": "af246d96b694ca6fa3c910ef18c35afdaab6e7fc",
+      "final_trunk_moved": true,
+      "final_build_ok": true,
+      "final_tests_ok": true,
+      "final_check_reason": null,
+      "speedup": 1.062,
+      "speedup_ci95": [
+        1.0138,
+        1.1127
+      ],
+      "noise_floor": 0.984,
+      "noise_floor_ci95": [
+        0.9531,
+        1.0554
+      ],
+      "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+      "bench_pairs": 3,
+      "machine_busy": false,
+      "memory": {
+        "max_pressure": 1,
+        "max_swap_used_mb": 3937.56,
+        "samples": 118
+      },
+      "agent_errors": [],
+      "killed_at_budget": [],
+      "check_trace": {
+        "events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 240 events, 1 runs, 20 landed, 5 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+        },
+        "simon-events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 240 events, 1 runs, 20 landed, 5 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+        }
+      },
+      "claude_version": "2.1.341 (Claude Code)",
+      "build": {
+        "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+        "repo_dirty": false,
+        "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+        "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
+      },
+      "dir": "cells/r2-gate-n4-sonnet-s1"
     },
     {
       "run_id": "r2-gate-n8-sonnet-s1",
@@ -2057,6 +2785,214 @@
         "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
       },
       "dir": "cells/r2-gate-n8-sonnet-s3"
+    },
+    {
+      "run_id": "r2-none-n4-sonnet-s1",
+      "arm": "none",
+      "agents": 4,
+      "model": "sonnet",
+      "seed": 1,
+      "simulated": false,
+      "budget_s": 720,
+      "wall_ms": 379781,
+      "aborted": null,
+      "harness_version": 3,
+      "conflicts": 4,
+      "rejected_landings": 4,
+      "rejected_by_reason": {
+        "merge_conflict": 4
+      },
+      "failed_attempts": 4,
+      "failed_by_reason": {
+        "merge_conflict": 4
+      },
+      "landings_per_agent": 4.25,
+      "agents_with_unlanded_work_at_end": 2,
+      "micro_usd_wasted_tail": 657272,
+      "micro_usd_wasted_redo": 50560,
+      "micro_usd_per_landed_change": 130295,
+      "hook_totals": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 23,
+      "agents_released_by_stop_hook": 4,
+      "trunk_moved_outside_gate": 0,
+      "agent_wall_ms": [
+        258177,
+        335147,
+        378779,
+        376485
+      ],
+      "trunk_broken": 0,
+      "landed_changes": 17,
+      "agents_with_work_on_trunk": 4,
+      "claim_denials": 0,
+      "edits_blocked": 0,
+      "blocked_ms_total": 0,
+      "blocked_ms_simon": 0,
+      "tokens": {
+        "input_tokens": 344,
+        "output_tokens": 70506,
+        "cache_read_tokens": 8835622,
+        "cache_write_tokens": 250285
+      },
+      "tokens_total": 9156757,
+      "tokens_wasted": {},
+      "tokens_wasted_total": 0,
+      "micro_usd_spent": 2215023,
+      "micro_usd_wasted": 707832,
+      "wasted_share": 0.3196,
+      "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+      "cost_sources": [
+        "estimated"
+      ],
+      "final_trunk": "a40e0c5eca73ca618f5edc155267b8255162e69b",
+      "final_trunk_moved": true,
+      "final_build_ok": true,
+      "final_tests_ok": true,
+      "final_check_reason": null,
+      "speedup": 0.9439,
+      "speedup_ci95": [
+        0.917,
+        1.042
+      ],
+      "noise_floor": 0.9695,
+      "noise_floor_ci95": [
+        0.9548,
+        1.063
+      ],
+      "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+      "bench_pairs": 3,
+      "machine_busy": false,
+      "memory": {
+        "max_pressure": 1,
+        "max_swap_used_mb": 3933.31,
+        "samples": 74
+      },
+      "agent_errors": [],
+      "killed_at_budget": [],
+      "check_trace": {
+        "events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 171 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed (skipped: claims were not required), green (only trunk continuity: the check was switched off)"
+        }
+      },
+      "claude_version": "2.1.341 (Claude Code)",
+      "build": {
+        "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+        "repo_dirty": false,
+        "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+        "simon_sha256": null
+      },
+      "dir": "cells/r2-none-n4-sonnet-s1"
+    },
+    {
+      "run_id": "r2-none-n4-sonnet-s2",
+      "arm": "none",
+      "agents": 4,
+      "model": "sonnet",
+      "seed": 2,
+      "simulated": false,
+      "budget_s": 720,
+      "wall_ms": 304356,
+      "aborted": null,
+      "harness_version": 3,
+      "conflicts": 5,
+      "rejected_landings": 5,
+      "rejected_by_reason": {
+        "merge_conflict": 5
+      },
+      "failed_attempts": 5,
+      "failed_by_reason": {
+        "merge_conflict": 5
+      },
+      "landings_per_agent": 3.25,
+      "agents_with_unlanded_work_at_end": 0,
+      "micro_usd_wasted_tail": 326605,
+      "micro_usd_wasted_redo": 393318,
+      "micro_usd_per_landed_change": 121429,
+      "hook_totals": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 14,
+      "agents_released_by_stop_hook": 4,
+      "trunk_moved_outside_gate": 0,
+      "agent_wall_ms": [
+        207664,
+        273837,
+        301879,
+        303408
+      ],
+      "trunk_broken": 0,
+      "landed_changes": 13,
+      "agents_with_work_on_trunk": 4,
+      "claim_denials": 0,
+      "edits_blocked": 0,
+      "blocked_ms_total": 0,
+      "blocked_ms_simon": 0,
+      "tokens": {
+        "input_tokens": 274,
+        "output_tokens": 48709,
+        "cache_read_tokens": 5932797,
+        "cache_write_tokens": 199064
+      },
+      "tokens_total": 6180844,
+      "tokens_wasted": {},
+      "tokens_wasted_total": 0,
+      "micro_usd_spent": 1578578,
+      "micro_usd_wasted": 719923,
+      "wasted_share": 0.4561,
+      "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+      "cost_sources": [
+        "estimated"
+      ],
+      "final_trunk": "50c42986046fcf4509f9cf9124247e1141e0d51d",
+      "final_trunk_moved": true,
+      "final_build_ok": true,
+      "final_tests_ok": true,
+      "final_check_reason": null,
+      "speedup": 1.0203,
+      "speedup_ci95": [
+        0.9703,
+        1.0459
+      ],
+      "noise_floor": 1.0007,
+      "noise_floor_ci95": [
+        0.9221,
+        1.005
+      ],
+      "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+      "bench_pairs": 3,
+      "machine_busy": false,
+      "memory": {
+        "max_pressure": 1,
+        "max_swap_used_mb": 3761.56,
+        "samples": 59
+      },
+      "agent_errors": [],
+      "killed_at_budget": [],
+      "check_trace": {
+        "events.jsonl": {
+          "ok": true,
+          "exit": 0,
+          "output": "ok: 145 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed (skipped: claims were not required), green (only trunk continuity: the check was switched off)"
+        }
+      },
+      "claude_version": "2.1.341 (Claude Code)",
+      "build": {
+        "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+        "repo_dirty": false,
+        "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+        "simon_sha256": null
+      },
+      "dir": "cells/r2-none-n4-sonnet-s2"
     },
     {
       "run_id": "r2-none-n8-sonnet-s1",

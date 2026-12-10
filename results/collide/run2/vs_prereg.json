@@ -53,13 +53,45 @@
         },
         {
           "claim": "claims <= none in collision_failures at N=4",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "clear": true,
+          "values": {
+            "claims": {
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0,
+              "n": 2
+            },
+            "none": {
+              "mean": 4.5,
+              "sd": 0.7071,
+              "min": 4,
+              "max": 5,
+              "n": 2
+            }
+          }
         },
         {
           "claim": "both <= gate in collision_failures at N=4",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "clear": true,
+          "values": {
+            "both": {
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "gate": {
+              "mean": 5,
+              "sd": null,
+              "min": 5,
+              "max": 5,
+              "n": 1
+            }
+          }
         }
       ],
       "counts_against_checks": [
@@ -72,7 +104,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "inconclusive",
+      "verdict": "held",
       "metric": "collision_failures",
       "direction": "claims < none and both < gate at N=8; claims <= none and both <= gate at N=4",
       "counts_against": "at N=8, claims >= none while none averages at least 1, or both >= gate while gate averages at least 1"
@@ -82,13 +114,45 @@
       "direction_checks": [
         {
           "claim": "claims <= none in wasted_share at N=4",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "clear": true,
+          "values": {
+            "claims": {
+              "mean": 0.1693,
+              "sd": 0.0144,
+              "min": 0.1591,
+              "max": 0.1795,
+              "n": 2
+            },
+            "none": {
+              "mean": 0.3879,
+              "sd": 0.0965,
+              "min": 0.3196,
+              "max": 0.4561,
+              "n": 2
+            }
+          }
         },
         {
           "claim": "both <= gate in wasted_share at N=4",
-          "result": "untestable",
-          "detail": "a cell it needs did not run"
+          "result": "held",
+          "clear": true,
+          "values": {
+            "both": {
+              "mean": 0.1317,
+              "sd": null,
+              "min": 0.1317,
+              "max": 0.1317,
+              "n": 1
+            },
+            "gate": {
+              "mean": 0.3821,
+              "sd": null,
+              "min": 0.3821,
+              "max": 0.3821,
+              "n": 1
+            }
+          }
         },
         {
           "claim": "claims <= none in wasted_share at N=8",
@@ -136,14 +200,14 @@
       "counts_against_checks": [
         {
           "claim": "claims > none + 0.05 at both N",
-          "result": "untestable"
+          "result": "did_not_fire"
         },
         {
           "claim": "both > gate + 0.05 at both N",
-          "result": "untestable"
+          "result": "did_not_fire"
         }
       ],
-      "verdict": "inconclusive",
+      "verdict": "held",
       "metric": "wasted_share",
       "direction": "claims <= none and both <= gate at each N",
       "counts_against": "claims > none + 0.05 at both N, or both > gate + 0.05 at both N"
@@ -275,18 +339,36 @@
       "direction_checks": [
         {
           "claim": "none averages at least 1.5 landings per agent at N=4",
-          "result": "untestable",
-          "value": null
+          "result": "held",
+          "value": {
+            "mean": 3.75,
+            "sd": 0.7071,
+            "min": 3.25,
+            "max": 4.25,
+            "n": 2
+          }
         },
         {
           "claim": "claims averages at least 1.5 landings per agent at N=4",
-          "result": "untestable",
-          "value": null
+          "result": "held",
+          "value": {
+            "mean": 5.25,
+            "sd": 0.3536,
+            "min": 5.0,
+            "max": 5.5,
+            "n": 2
+          }
         },
         {
           "claim": "gate averages at least 1.5 landings per agent at N=4",
-          "result": "untestable",
-          "value": null
+          "result": "held",
+          "value": {
+            "mean": 5.0,
+            "sd": null,
+            "min": 5.0,
+            "max": 5.0,
+            "n": 1
+          }
         },
         {
           "claim": "both averages at least 1.5 landings per agent at N=4",
@@ -307,7 +389,7 @@
           "where": []
         }
       ],
-      "verdict": "inconclusive",
+      "verdict": "held",
       "metric": "landings_per_agent",
       "direction": "every arm averages at least 1.5 at N=4",
       "counts_against": "any (arm, N) averaging below 1.0"
@@ -317,7 +399,7 @@
       "direction_checks": [
         {
           "claim": "trunk_broken is 0 in gate at N=4",
-          "result": "untestable"
+          "result": "held"
         },
         {
           "claim": "trunk_broken is 0 in gate at N=8",
@@ -338,7 +420,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "inconclusive",
+      "verdict": "held",
       "metric": "trunk_broken",
       "direction": "0 in gate and both",
       "counts_against": "any trunk_broken in gate or both"
@@ -348,8 +430,14 @@
       "direction_checks": [
         {
           "claim": "claims blocked_share at most 0.20 at N=4",
-          "result": "untestable",
-          "value": null
+          "result": "held",
+          "value": {
+            "mean": 0.0474,
+            "sd": 0.0557,
+            "min": 0.008,
+            "max": 0.0868,
+            "n": 2
+          }
         },
         {
           "claim": "claims blocked_share at most 0.20 at N=8",
@@ -388,7 +476,7 @@
       "counts_against_checks": [
         {
           "claim": "claims above 0.30 at N=4",
-          "result": "untestable"
+          "result": "did_not_fire"
         },
         {
           "claim": "claims above 0.30 at N=8",
@@ -403,7 +491,7 @@
           "result": "did_not_fire"
         }
       ],
-      "verdict": "inconclusive",
+      "verdict": "held",
       "metric": "blocked_share",
       "direction": "claims and both average at most 0.20 at each N",
       "counts_against": "claims or both above 0.30 at either N"
