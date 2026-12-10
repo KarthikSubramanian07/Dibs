@@ -16,7 +16,7 @@ Two versions of "k draws" are covered, and they bracket each other:
 
 Everything in this module is a formula or an exact finite computation. The
 Monte Carlo counterpart lives in :mod:`dibs_model.montecarlo` and the two are
-compared in the tests. The derivations are in ``MODEL.md``, Part 1.
+compared in the tests. The derivations are in ``docs/MODEL.md``, Part 1.
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ time gives the same functional form with
 where ``c`` is the pair collision probability from
 :mod:`dibs_model.collisions`, ``r`` the work redone per collision in units of
 one task, and ``phi`` the share of redo that blocks the team. The derivation
-and its assumptions are in ``MODEL.md``, Part 2.
+and its assumptions are in ``docs/MODEL.md``, Part 2.
 
 Absolute speedup is ``S(n) = single * C(n)``, with ``single`` the multiplier
 that one agent reaches alone.
