@@ -19,6 +19,7 @@
  *   replay/summary.json        becomes replay/digest.json
  *   replay/fleet/summary.json  becomes replay/fleet/digest.json
  *   replay/fleet/conflicts.json  becomes replay/fleet/conflicts-digest.json
+ *   collide/summary.json       becomes collide/digest.json
  *   tasksurface/summary.json   becomes tasksurface/digest.json, with prereg.json
  *
  * It also turns the published table the scaling model reads,
@@ -40,7 +41,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { type Source, conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest.ts';
+import { type Source, collideDigest, conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest.ts';
 import { repoDigest } from './repo-digest.ts';
 
 export interface MeasuredFile {
@@ -176,6 +177,8 @@ export function digests(resultsDir: string, outDir: string, skipped: string[] = 
   if (fleet) write('replay/fleet/digest.json', fleetDigest(fleet.doc, fleet.source), fleet.modified);
   const conflicts = load('replay/fleet/conflicts.json');
   if (conflicts) write('replay/fleet/conflicts-digest.json', conflictsDigest(conflicts.doc, conflicts.source), conflicts.modified);
+  const collide = load('collide/summary.json');
+  if (collide) write('collide/digest.json', collideDigest(collide.doc, collide.source), collide.modified);
   const summary = load('tasksurface/summary.json');
   const prereg = load('tasksurface/prereg.json');
   const surface = summary ?? prereg;

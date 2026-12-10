@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
+import { collideDigest, conflictsDigest, fleetDigest, replayDigest, taskSurfaceDigest } from './replay-digest';
 
 const from = { file: 'results/replay/summary.json', sha256: 'a'.repeat(64), bytes: 10 };
 
@@ -181,5 +181,17 @@ describe('conflictsDigest', () => {
     const digest = conflictsDigest({ pooled: pool(32, 0, 0) }, from);
     expect(digest.every_merge).toBeNull();
     expect(digest.with_samples).toBeNull();
+  });
+});
+
+describe('collideDigest', () => {
+  it('keeps real cells and leaves out dry runs and aborted cells', () => {
+    const cell = (extra: object) => ({ arm: 'both', agents: 8, seed: 1, model: 'sonnet', simulated: false, aborted: null, agents_with_work_on_trunk: 8, wasted_share: 0, micro_usd_spent: 10, micro_usd_wasted: 0, ...extra });
+    const digest = collideDigest({ cells: [cell({}), cell({ simulated: true }), cell({ aborted: 'budget' }), cell({ arm: 'none', agents_with_work_on_trunk: 4, wasted_share: 0.5478 })] }, from);
+    expect(digest.cells).toEqual([
+      { arm: 'both', agents: 8, seed: 1, model: 'sonnet', landed_agents: 8, wasted_share: 0, micro_usd_spent: 10, micro_usd_wasted: 0 },
+      { arm: 'none', agents: 8, seed: 1, model: 'sonnet', landed_agents: 4, wasted_share: 0.5478, micro_usd_spent: 10, micro_usd_wasted: 0 },
+    ]);
+    expect(digest.schema).toBe('dibs-web/collide-digest/v1');
   });
 });

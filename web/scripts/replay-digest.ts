@@ -10,6 +10,8 @@
  */
 
 import type {
+  CollideCell,
+  CollideDigest,
   ConflictsDigest,
   ConflictsPool,
   EngineCounts,
@@ -23,7 +25,7 @@ import type {
   TaskSurfaceTask,
 } from '../src/data/replay.ts';
 
-export type { ConflictsDigest, EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
+export type { CollideDigest, ConflictsDigest, EngineCounts, FleetDigest, FleetRepo, Point, ReplayDigest, ReplayRepo, Source, TaskSurfaceDigest };
 
 type Bag = Record<string, unknown>;
 
@@ -201,4 +203,28 @@ export function conflictsDigest(doc: unknown, source: Source): ConflictsDigest {
     repos_sampled: count(root['repos_sampled']),
     from: source,
   };
+}
+
+/** The team experiment's cells, real runs only: a dry run or an aborted cell is not a result. */
+export function collideDigest(doc: unknown, source: Source): CollideDigest {
+  const cells = list(bag(doc)['cells']).flatMap((item): CollideCell[] => {
+    const cell = bag(item);
+    const arm = str(cell['arm']);
+    const agents = num(cell['agents']);
+    const seed = num(cell['seed']);
+    if (arm === null || agents === null || seed === null || cell['simulated'] !== false || (cell['aborted'] ?? null) !== null) return [];
+    return [
+      {
+        arm,
+        agents,
+        seed,
+        model: str(cell['model']),
+        landed_agents: num(cell['agents_with_work_on_trunk']),
+        wasted_share: num(cell['wasted_share']),
+        micro_usd_spent: num(cell['micro_usd_spent']),
+        micro_usd_wasted: num(cell['micro_usd_wasted']),
+      },
+    ];
+  });
+  return { kind: 'derived', schema: 'dibs-web/collide-digest/v1', cells, from: source };
 }

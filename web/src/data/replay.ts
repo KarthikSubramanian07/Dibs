@@ -143,3 +143,25 @@ export interface ConflictsDigest {
   repos_sampled: number;
   from: Source;
 }
+
+/** One cell of the team experiment: one arm, one team size, one seed. */
+export interface CollideCell {
+  arm: string;
+  agents: number;
+  seed: number;
+  model: string | null;
+  /** Agents with at least one change on the trunk at the end. */
+  landed_agents: number | null;
+  /** Share of spend that went to agents with nothing on the trunk. */
+  wasted_share: number | null;
+  micro_usd_spent: number | null;
+  micro_usd_wasted: number | null;
+}
+
+export interface CollideDigest {
+  kind: 'derived';
+  schema: 'dibs-web/collide-digest/v1';
+  /** Real cells only: dry runs with scripted agents and aborted cells are left out. */
+  cells: CollideCell[];
+  from: Source;
+}
