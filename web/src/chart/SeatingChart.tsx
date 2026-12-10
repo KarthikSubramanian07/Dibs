@@ -93,7 +93,8 @@ export const SeatingChart = memo(function SeatingChart({ state, now, effectMs, c
   const layout: ChartLayout = useMemo(() => {
     const rows = Math.max(1, lanes.length);
     const perLane = fill && size.height > 0 ? Math.floor((size.height - TAB_HEIGHT + LANE_GAP) / rows) : compact ? 21 : 30;
-    const pitch = Math.max(compact ? 16 : 22, Math.min(perLane, 44));
+    // A small repository gets taller lanes, up to a limit, so the map never sits in an empty box.
+    const pitch = Math.max(compact ? 16 : 22, Math.min(perLane, compact ? 44 : 88));
     const blockHeight = Math.max(10, pitch - LANE_GAP);
     return layoutChart(lanes, {
       width: Math.max(0, size.width),
