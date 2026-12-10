@@ -19,8 +19,20 @@ import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
 import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
-import type { FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
-import { BILL, type ScaleFact, benchHeadline, fleetStatus, heldOutHeadline, scaleFacts, shareRows, tlaHeadline } from './landing/data';
+import type { ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
+import {
+  BILL,
+  type ConflictFacts,
+  type ScaleFact,
+  benchHeadline,
+  conflictFacts,
+  fleetStatus,
+  heldOutHeadline,
+  percentOne,
+  scaleFacts,
+  shareRows,
+  tlaHeadline,
+} from './landing/data';
 import { Engines } from './landing/Engines';
 import { Mechanism } from './landing/Mechanism';
 import { CurveChart, ShareTable } from './landing/Share';
@@ -409,10 +421,42 @@ function useDigest<T>(files: MeasuredFile[], path: string): T | null {
   return doc.status === 'ok' ? doc.data : null;
 }
 
+const CONFLICTS_PATH = 'replay/fleet/conflicts-digest.json';
+
+/** The one figure that says why dibs claims functions: nearly every real conflict sits inside one. */
+function ConflictFigure({ facts }: { facts: ConflictFacts }) {
+  return (
+    <figure className="conflict">
+      <p className="conflict__value num">{percentOne(facts.share)}</p>
+      <figcaption className="conflict__text">
+        <p className="conflict__claim">of real merge conflicts were two changes to the same function.</p>
+        <p className="conflict__detail">
+          {formatExact(facts.same)} of the {formatExact(facts.parsed)} files Git could not merge, in languages dibs parses, across {facts.repos}{' '}
+          codebases. That function is exactly what an agent calls dibs on, so the overlap shows before either side writes code.
+        </p>
+        <p className="conflict__note">
+          {facts.sampled > 0 && (
+            <>
+              Preliminary: {facts.sampled} of the codebases are sampled until their full replays land
+              {facts.inFull ? `; over the ${facts.inFull.repos} replayed merge by merge it is ${percentOne(facts.inFull.share)}` : ''}.{' '}
+            </>
+          )}
+          From{' '}
+          <a href={`${MEASURED}/${CONFLICTS_PATH}`}>
+            <code>results/replay/fleet/conflicts.json</code>
+          </a>
+          .
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Share({ files }: { files: MeasuredFile[] }) {
   const headcountDoc = useDigest<unknown>(files, 'replay/fleet/headcount.json');
   const capacityDoc = useDigest<unknown>(files, 'model/capacity.json');
   const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
+  const conflicts = conflictFacts(useDigest<ConflictsDigest>(files, CONFLICTS_PATH));
   const rows = shareRows(headcountDoc, capacityDoc);
   const [picked, setPicked] = useState<string | null>(null);
   const curveRepos = new Set(fleet?.repositories.map((item) => item.repo) ?? []);
@@ -426,6 +470,7 @@ function Share({ files }: { files: MeasuredFile[] }) {
         </h2>
         {rows.length > 0 && <p className="share__status">{fleetStatus(fleet, rows)}</p>}
       </header>
+      {conflicts && <ConflictFigure facts={conflicts} />}
       {rows.length === 0 ? (
         <div className="pending">
           <p className="pending__title">Not run yet</p>
@@ -481,6 +526,18 @@ function Losses() {
   const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
   const listed = files.some((file) => file.path === 'tasksurface/digest.json');
   const surface = useDigest<TaskSurfaceDigest>(files, 'tasksurface/digest.json');
+  const conflicts = conflictFacts(useDigest<ConflictsDigest>(files, CONFLICTS_PATH));
+  const clean = conflicts?.gitClean;
+  const losses = clean
+    ? [
+        ...LOSSES.slice(0, 2),
+        {
+          title: 'A claim can hold up work Git would have merged.',
+          body: `When both sides changed the same function, Git still merged ${percentOne(clean.share)} of those files cleanly (${formatExact(clean.clean)} of ${formatExact(clean.overlaps)}, across ${conflicts.repos} codebases). Under dibs, the second agent's claim would have been refused for every one of them.`,
+        },
+        ...LOSSES.slice(2),
+      ]
+    : LOSSES;
   return (
     <section className="wrap section losses" aria-labelledby="losses-title">
       <header className="section__head">
@@ -494,7 +551,7 @@ function Losses() {
         </p>
       </header>
       <ol className="losses__list">
-        {LOSSES.map((loss) => (
+        {losses.map((loss) => (
           <li key={loss.title}>
             <h3>{loss.title}</h3>
             <p>{loss.body}</p>

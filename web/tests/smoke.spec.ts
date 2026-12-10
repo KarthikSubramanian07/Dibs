@@ -91,6 +91,12 @@ test('the home page leads with the published bill, replays the real mechanism an
   await expect(losses).toContainText('not measured by anything on this site');
   await expect(losses.getByRole('link', { name: 'docs/HONESTY.md' })).toHaveAttribute('href', /docs\/HONESTY\.md$/);
   await expect(losses.locator('.engines__bars li')).toHaveCount(3);
+  // The same-function share of real conflicts, a percentage that names its file, and its cost among the losses.
+  const conflict = page.locator('.conflict');
+  await expect(conflict.locator('.conflict__value')).toHaveText(/^\d{1,3}\.\d%$/);
+  await expect(conflict.getByRole('link', { name: 'results/replay/fleet/conflicts.json' })).toBeVisible();
+  await expect(losses).toContainText('A claim can hold up work Git would have merged.');
+  await expect(losses.locator('.surface__table tbody tr')).toHaveCount(4);
   // The hero is the recorded house run, held still under reduced motion: files, functions, holders, the gate and a receipt.
   const stage = page.locator('.hero__stage');
   await expect(stage.locator('.mech__file')).toHaveCount(4);
@@ -117,6 +123,7 @@ test('the home page says not run yet, and shows no number, for every result whos
   await expect(cards.locator('.card__big:not(.card__big--pending)')).toHaveCount(0);
   await expect(page.locator('.share .pending')).toContainText('Not run yet');
   await expect(page.locator('.scale__item')).toHaveCount(0);
+  await expect(page.locator('.conflict')).toHaveCount(0);
   await expect(page.locator('.share__table')).toHaveCount(0);
   await expect(page.locator('.curves')).toHaveCount(0);
   await expect(page.locator('.engines .pending')).toContainText('Not run yet');

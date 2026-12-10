@@ -5,8 +5,9 @@
  * pending until then.
  */
 
-import type { TaskSurfaceDigest } from '../../data/replay';
+import type { TaskSurfaceDigest, TaskSurfaceTask } from '../../data/replay';
 import { MEASURED } from '../../data/load';
+import { formatExact } from '../../format';
 import { REPO_URL } from '../../site';
 
 export function TaskSurface({ digest, listed }: { digest: TaskSurfaceDigest | null; listed: boolean }) {
@@ -17,6 +18,7 @@ export function TaskSurface({ digest, listed }: { digest: TaskSurfaceDigest | nu
         <p className="label">Result</p>
         <p className="surface__verdict">The preregistered test {digest.verdict}.</p>
         {digest.one_line && <p className="surface__line">{digest.one_line}</p>}
+        {digest.tasks.length > 0 && <TaskTable tasks={digest.tasks} />}
         <p className="surface__file">
           In the experiment's own words, from{' '}
           <a href={`${MEASURED}/tasksurface/digest.json`}>
@@ -35,6 +37,45 @@ export function TaskSurface({ digest, listed }: { digest: TaskSurfaceDigest | nu
         between agents without two of them needing the same function.
         {prereg ? ` Its plan was preregistered on ${prereg}.` : ''} The result appears here when <code>results/tasksurface/summary.json</code> exists
         and the site is rebuilt. No number is shown until then.
+      </p>
+    </div>
+  );
+}
+
+const TASK_NAMES: Record<string, string> = { git: 'Git', numpy: 'NumPy', sqlite: 'SQLite', sqlglot: 'SQLGlot' };
+
+function TaskTable({ tasks }: { tasks: TaskSurfaceTask[] }) {
+  const corrected = tasks.filter((task) => task.after_correction && task.after_correction.surface_functions !== task.surface_functions);
+  return (
+    <div className="surface__tasks">
+      <table className="surface__table">
+        <caption>Each task, as the preregistered code measured it</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Functions agents can edit</th>
+            <th scope="col">Team it holds</th>
+            <th scope="col">Published speedup, 32 agents</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.map((task) => (
+            <tr key={task.name}>
+              <th scope="row">{TASK_NAMES[task.name] ?? task.name}</th>
+              <td className="num">{formatExact(task.surface_functions)}</td>
+              <td className="num">{task.headcount_50}</td>
+              <td className="num">{task.published_speedup_32 === null ? '' : `${task.published_speedup_32.toFixed(2)}x`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="surface__note">
+        The team a task holds is the largest one where the chance that two agents need the same function stays at or under one half, with each edit
+        touching three functions.
+        {corrected.map(
+          (task) =>
+            ` A correction made after the run gives ${TASK_NAMES[task.name] ?? task.name} ${formatExact(task.after_correction?.surface_functions ?? 0)} functions and a team of ${task.after_correction?.headcount_50}; the file reports both.`,
+        )}
       </p>
     </div>
   );

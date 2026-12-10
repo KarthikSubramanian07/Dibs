@@ -365,6 +365,59 @@
   color: var(--ink-3);
 }
 
+.conflict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 2rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.conflict__value {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(3.25rem, 7vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.conflict__text {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.conflict__claim {
+  font-family: var(--font-display);
+  font-weight: 550;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.conflict__detail {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.conflict__note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+@media (max-width: 40rem) {
+  .conflict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .share__grid {
   display: grid;
   gap: 2.5rem;
@@ -765,6 +818,58 @@
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--ink-2);
+}
+
+.surface__tasks {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  overflow-x: auto;
+}
+
+.surface__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.surface__table caption {
+  padding-bottom: 0.5rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.surface__table th,
+.surface__table td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.surface__table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.surface__table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.surface__table thead th:first-child {
+  font-weight: 500;
+}
+
+.surface__note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
 .surface__file {
