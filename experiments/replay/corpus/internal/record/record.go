@@ -9,6 +9,7 @@ package record
 import (
 	"bytes"
 	"encoding/json"
+	"slices"
 	"strings"
 )
 
@@ -68,9 +69,64 @@ type GitMerge struct {
 	// MatchesAuto is true when Clean is true and AutoTree equals MergeTree.
 	// Clean without MatchesAuto means someone changed the result by hand.
 	MatchesAuto bool `json:"matches_auto"`
+	// Attributes is present only when reading .gitattributes changes the
+	// outcome. See AttrMerge.
+	Attributes *AttrMerge `json:"attributes,omitempty"`
 	// Error holds git's message when merge-tree gave up on this pair. It
 	// is absent otherwise. Such a merge is neither clean nor conflicted.
 	Error string `json:"error,omitempty"`
+}
+
+// AttrMerge is the same merge with the .gitattributes of the first parent
+// applied, which is what "git merge" does in a checkout of that parent.
+// The fields mean what they mean in GitMerge.
+//
+// The plain merge in GitMerge ignores attributes, so it reports every
+// textual collision. This one shows what a person merging on their own
+// machine saw: a file marked merge=union never conflicts, a file marked
+// -merge or binary conflicts whenever both sides changed it.
+type AttrMerge struct {
+	Clean         bool     `json:"clean"`
+	ConflictFiles []string `json:"conflict_files"`
+	AutoTree      *string  `json:"auto_tree"`
+	MatchesAuto   bool     `json:"matches_auto"`
+	Error         string   `json:"error,omitempty"`
+}
+
+// Effective returns the verdict with attributes applied: the Attributes
+// block when there is one, and the plain verdict when attributes change
+// nothing.
+func (g *GitMerge) Effective() AttrMerge {
+	if g.Attributes != nil {
+		return *g.Attributes
+	}
+	return AttrMerge{Clean: g.Clean, ConflictFiles: g.ConflictFiles, AutoTree: g.AutoTree, MatchesAuto: g.MatchesAuto, Error: g.Error}
+}
+
+// NewAttrMerge compares the merge with attributes against the plain one and
+// returns the block to store, or nil when the two agree on the verdict, the
+// tree and the conflicted paths. Both arguments describe the same pair of
+// commits; mergeTree is the tree of the real merge commit.
+func NewAttrMerge(plain *GitMerge, clean bool, tree string, conflictFiles []string, failure, mergeTree string) *AttrMerge {
+	attr := &AttrMerge{ConflictFiles: conflictFiles, Error: failure}
+	if failure == "" {
+		attr.Clean = clean
+		attr.AutoTree = &tree
+		attr.MatchesAuto = clean && tree == mergeTree
+	}
+	same := attr.Clean == plain.Clean && (attr.Error == "") == (plain.Error == "") &&
+		equalID(attr.AutoTree, plain.AutoTree) && slices.Equal(attr.ConflictFiles, plain.ConflictFiles)
+	if same {
+		return nil
+	}
+	return attr
+}
+
+func equalID(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }
 
 // Change is one path that differs between the merge base and one parent.

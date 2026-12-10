@@ -85,3 +85,94 @@ func TestCleanPath(t *testing.T) {
 		}
 	}
 }
+
+func TestAttrMerge(t *testing.T) {
+	tree := func(c string) *string { s := strings.Repeat(c, 40); return &s }
+	merged := *tree("e")
+	plainConflict := GitMerge{ConflictFiles: []string{"notes.txt"}, AutoTree: tree("a"), MergeTree: merged}
+	plainClean := GitMerge{Clean: true, ConflictFiles: []string{}, AutoTree: tree("e"), MergeTree: merged, MatchesAuto: true}
+	plainFailed := GitMerge{ConflictFiles: []string{}, MergeTree: merged, Error: "git gave up"}
+
+	t.Run("nothing is stored when attributes change nothing", func(t *testing.T) {
+		if got := NewAttrMerge(&plainConflict, false, *tree("a"), []string{"notes.txt"}, "", merged); got != nil {
+			t.Errorf("same conflicted outcome stored as %+v", got)
+		}
+		if got := NewAttrMerge(&plainClean, true, merged, []string{}, "", merged); got != nil {
+			t.Errorf("same clean outcome stored as %+v", got)
+		}
+		if got := NewAttrMerge(&plainFailed, false, "", []string{}, "also gave up, in other words", merged); got != nil {
+			t.Errorf("two failures stored as %+v", got)
+		}
+		if eff := plainConflict.Effective(); eff.Clean || eff.MatchesAuto || *eff.AutoTree != *plainConflict.AutoTree ||
+			len(eff.ConflictFiles) != 1 || eff.Error != "" {
+			t.Errorf("Effective without a block = %+v, want the plain verdict", eff)
+		}
+		if eff := plainFailed.Effective(); eff.Error != plainFailed.Error || eff.AutoTree != nil {
+			t.Errorf("Effective of a failed merge = %+v", eff)
+		}
+	})
+
+	t.Run("a different verdict, tree or path list is stored", func(t *testing.T) {
+		cases := []struct {
+			name      string
+			plain     *GitMerge
+			clean     bool
+			tree      string
+			conflicts []string
+			failure   string
+			want      AttrMerge
+		}{
+			{"union makes it clean and equal to the real merge", &plainConflict, true, merged, []string{}, "",
+				AttrMerge{Clean: true, ConflictFiles: []string{}, AutoTree: &merged, MatchesAuto: true}},
+			{"union makes it clean but the real merge differs", &plainConflict, true, *tree("c"), []string{}, "",
+				AttrMerge{Clean: true, ConflictFiles: []string{}, AutoTree: tree("c")}},
+			{"-merge makes it conflict", &plainClean, false, *tree("d"), []string{"data.txt"}, "",
+				AttrMerge{ConflictFiles: []string{"data.txt"}, AutoTree: tree("d")}},
+			{"same verdict, other conflicted paths", &plainConflict, false, *tree("a"), []string{"other.txt"}, "",
+				AttrMerge{ConflictFiles: []string{"other.txt"}, AutoTree: tree("a")}},
+			{"same verdict and paths, other tree", &plainConflict, false, *tree("f"), []string{"notes.txt"}, "",
+				AttrMerge{ConflictFiles: []string{"notes.txt"}, AutoTree: tree("f")}},
+			{"only the attributes merge fails", &plainClean, false, "", []string{}, "git gave up",
+				AttrMerge{ConflictFiles: []string{}, Error: "git gave up"}},
+			{"only the plain merge fails", &plainFailed, true, merged, []string{}, "",
+				AttrMerge{Clean: true, ConflictFiles: []string{}, AutoTree: &merged, MatchesAuto: true}},
+		}
+		for _, c := range cases {
+			got := NewAttrMerge(c.plain, c.clean, c.tree, c.conflicts, c.failure, merged)
+			if got == nil {
+				t.Errorf("%s: nothing stored", c.name)
+				continue
+			}
+			gotJSON, _ := json.Marshal(got)
+			wantJSON, _ := json.Marshal(c.want)
+			if string(gotJSON) != string(wantJSON) {
+				t.Errorf("%s:\n got %s\nwant %s", c.name, gotJSON, wantJSON)
+			}
+			with := *c.plain
+			with.Attributes = got
+			if eff, _ := json.Marshal(with.Effective()); string(eff) != string(wantJSON) {
+				t.Errorf("%s: Effective = %s, want the stored block %s", c.name, eff, wantJSON)
+			}
+		}
+	})
+
+	t.Run("the block sits inside git and is left out when absent", func(t *testing.T) {
+		r := Record{Git: plainConflict, Ours: []Change{}, Theirs: []Change{}, Both: []Both{}}
+		line, err := r.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(line), "attributes") {
+			t.Errorf("a record without the block mentions it: %s", line)
+		}
+		r.Git.Attributes = NewAttrMerge(&plainConflict, true, merged, []string{}, "", merged)
+		line, err = r.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := `"matches_auto":false,"attributes":{"clean":true,"conflict_files":[],"auto_tree":"` + merged + `","matches_auto":true}}`
+		if !strings.Contains(string(line), want) {
+			t.Errorf("record %s\ndoes not contain %s", line, want)
+		}
+	})
+}
