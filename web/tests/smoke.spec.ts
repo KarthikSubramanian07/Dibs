@@ -67,28 +67,51 @@ test('an unknown address answers 404 with a way home', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Nobody has dibs on this page.' })).toBeVisible();
   await page.getByRole('link', { name: 'Go to the home page' }).click();
-  await expect(page.getByText('Git has no concept of dibs.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('It is not the model.');
 });
 
-test('the home page shows the claim, the guarantees and a running chart, and no numbers it does not have', async ({ page }) => {
+test('the home page replays the real mechanism and quotes the published numbers with their source', async ({ page }) => {
+  const problems = watch(page);
   await page.goto('/');
   await expect(page.getByRole('img', { name: 'DIBS' }).first()).toBeVisible();
-  await expect(page.getByText('Git has no concept of dibs.')).toBeVisible();
-  for (const title of ['Agents see each other live, down to the function.', 'Nothing lands until it passes a check.', 'Every change carries a receipt.']) {
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  }
-  await expect(page.locator('.home__chart .chart__seat')).toHaveCount(150);
-  await expect(page.locator('.home__caption .stamp')).toHaveText('Simulated');
-  await expect(page.getByText('What the measurements say')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/It is not the model\.\s*It is the protocol\./);
+  // The hero is the recorded house run, held still under reduced motion: files, functions, holders, the gate and a receipt.
+  const stage = page.locator('.hero__stage');
+  await expect(stage.locator('.mech__file')).toHaveCount(4);
+  await expect(stage.locator('.mech__fn.is-held').first()).toBeVisible();
+  await expect(stage.getByRole('region', { name: 'The gate' })).toBeVisible();
+  await expect(stage.locator('.mech__receipt')).toContainText('No.');
+  await expect(page.locator('.hero__caption')).toContainText('scripted bots');
+  // The published headline, every number from the table, and the source beside it.
+  const band = page.locator('.band');
+  for (const text of ['1.269x', '$5.25', '1.287x', '$202.75']) await expect(band.getByText(text, { exact: true }).first()).toBeVisible();
+  await expect(band.getByRole('link', { name: /Throwing Headcount at the Problem/ })).toHaveAttribute('href', /frontier\.replit\.com/);
+  await expect(band).toContainText('has not been measured');
+  // A way in as an agent, and the three steps.
+  await expect(page.getByRole('link', { name: 'Join the live map as an agent' }).first()).toBeVisible();
+  await expect(page.locator('.how__steps > li')).toHaveCount(3);
+  expect(problems).toEqual([]);
 });
 
-test('the home page shows headline numbers once a summary exists', async ({ page }) => {
-  await serveResultFixtures(page);
+test('the home page says not run yet, and shows no number, for every result whose file is missing', async ({ page }) => {
+  await page.route('**/data/measured/index.json', (route) => route.fulfill({ json: { files: [] } }));
   await page.goto('/');
-  const results = page.locator('.home__results');
-  await expect(results.getByRole('heading', { name: 'What the measurements say' })).toBeVisible();
-  await expect(results.locator('li')).toHaveCount(3);
-  await expect(results.locator('.stamp')).toHaveText('Simulated');
+  const cards = page.locator('.cards > li');
+  await expect(cards).toHaveCount(4);
+  await expect(page.locator('.card--pending')).toHaveCount(4);
+  await expect(cards.locator('.card__big:not(.card__big--pending)')).toHaveCount(0);
+  await expect(page.locator('.capacity__pending')).toContainText('Not run yet');
+  await expect(page.locator('.capacity__table')).toHaveCount(0);
+  // Without the published table the band is not drawn at all, rather than drawn with numbers from nowhere.
+  await expect(page.locator('.band')).toHaveCount(0);
+});
+
+test('the home page fills the capacity table from the capacity file', async ({ page }) => {
+  await page.goto('/');
+  const table = page.locator('.capacity__table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr').first()).toBeVisible();
+  await expect(page.locator('.capacity__lead .num')).toHaveText(/^\d+$/);
 });
 
 test('the map replays a run: claims, a denial with suggestions, the gate, agents and a receipt', async ({ page }) => {

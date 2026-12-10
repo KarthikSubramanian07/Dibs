@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { type MeasuredIndex, sync, wanted } from './sync-results';
+import { type MeasuredIndex, frontierJson, parseCsv, sync, wanted } from './sync-results';
 
 function put(root: string, path: string, body: string) {
   const full = join(root, path);
@@ -20,6 +20,8 @@ describe('sync-results', () => {
     expect(wanted('bench/123.json')).toBe(true);
     expect(wanted('runs/index.json')).toBe(true);
     expect(wanted('runs/live-1/events.jsonl')).toBe(true);
+    expect(wanted('replay/fleet/summary.json')).toBe(true);
+    expect(wanted('replay/fleet/git__git.json')).toBe(false);
     expect(wanted('replay/merges.jsonl')).toBe(false);
     expect(wanted('model/deep/fit.json')).toBe(false);
     expect(wanted('runs/../x/meta.json')).toBe(false);
@@ -45,5 +47,30 @@ describe('sync-results', () => {
     const out = mkdtempSync(join(tmpdir(), 'dibs-measured-'));
     const { index } = sync(join(out, 'nowhere'), out);
     expect(index.files).toEqual([]);
+  });
+  it('reads CSV with quoted fields, commas inside quotes and doubled quotes', () => {
+    expect(parseCsv('a,b\n"x, y","say ""hi"""\r\n\n1,2\n')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'say "hi"'],
+      ['1', '2'],
+    ]);
+  });
+
+  it('turns the published headcount table into records with its source', () => {
+    const doc = frontierJson('task,task_subtitle,agents,cost_usd\ngit,"History change summary, 7 Intel workloads",32,202.75\n');
+    expect(doc.kind).toBe('published');
+    expect(doc.source.title).toBe('Throwing Headcount at the Problem');
+    expect(doc.rows).toEqual([{ task: 'git', task_subtitle: 'History change summary, 7 Intel workloads', agents: 32, cost_usd: 202.75 }]);
+  });
+
+  it('adds the published table when model/data sits next to the results folder', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dibs-root-'));
+    const out = mkdtempSync(join(tmpdir(), 'dibs-measured-'));
+    put(root, 'model/data/frontier_headcount.csv', 'task,agents\ngit,1\n');
+    mkdirSync(join(root, 'results'));
+    const { index } = sync(join(root, 'results'), out);
+    expect(index.files.map((file) => file.path)).toEqual(['published/frontier_headcount.json']);
+    const doc = JSON.parse(readFileSync(join(out, 'published/frontier_headcount.json'), 'utf8')) as { rows: unknown[] };
+    expect(doc.rows).toEqual([{ task: 'git', agents: 1 }]);
   });
 });

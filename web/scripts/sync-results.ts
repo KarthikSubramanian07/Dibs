@@ -11,7 +11,13 @@
  *   model/*.json             fits of the scaling model
  *   tla/summary.json         the TLA+ model check
  *   bench/*.json             benchmark runs
+ *   replay/fleet/summary.json the history replay across many repositories
  *   runs/index.json          recorded runs, with runs/<id>/meta.json and events.jsonl
+ *
+ * It also turns the published table the scaling model reads,
+ * model/data/frontier_headcount.csv next to RESULTS_DIR, into
+ * published/frontier_headcount.json, so the home page can quote it with its
+ * source. Those are someone else's numbers and the file says so.
  *
  * It then writes OUT_DIR/index.json, the list of what was copied, with sizes
  * and SHA-256 digests. The site reads a measured file only when this list
@@ -22,7 +28,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,7 +49,7 @@ export interface MeasuredIndex {
 
 /** Which files under the results folder the site reads. */
 export function wanted(path: string): boolean {
-  if (path === 'replay/summary.json' || path === 'tla/summary.json' || path === 'runs/index.json') return true;
+  if (path === 'replay/summary.json' || path === 'replay/fleet/summary.json' || path === 'tla/summary.json' || path === 'runs/index.json') return true;
   if (/^(model|bench)\/[^/]+\.json$/.test(path)) return true;
   return /^runs\/[A-Za-z0-9][A-Za-z0-9._-]*\/(meta\.json|events\.jsonl)$/.test(path);
 }
@@ -70,6 +76,66 @@ function readable(full: string, path: string): boolean {
   }
 }
 
+/** Splits CSV text into rows of fields. Handles quoted fields with commas and doubled quotes. */
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charAt(i);
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(field);
+      if (row.some((cell) => cell !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((cell) => cell !== '')) rows.push(row);
+  return rows;
+}
+
+export const FRONTIER_SOURCE = {
+  publisher: 'Replit Frontier',
+  title: 'Throwing Headcount at the Problem',
+  date: '2026-11-19',
+  url: 'https://frontier.replit.com/throwing-headcount-at-the-problem/',
+} as const;
+
+/** The published headcount table as JSON records, numbers parsed, with its source. */
+export function frontierJson(csv: string): { kind: 'published'; source: typeof FRONTIER_SOURCE; file: string; rows: Record<string, string | number>[] } {
+  const [header = [], ...body] = parseCsv(csv);
+  const rows = body.map((cells) => {
+    const record: Record<string, string | number> = {};
+    header.forEach((name, i) => {
+      const cell = cells[i] ?? '';
+      const value = Number(cell);
+      record[name] = cell !== '' && Number.isFinite(value) ? value : cell;
+    });
+    return record;
+  });
+  return { kind: 'published', source: FRONTIER_SOURCE, file: 'model/data/frontier_headcount.csv', rows };
+}
+
+function record(outDir: string, path: string, body: Buffer, modified: Date): MeasuredFile {
+  const to = join(outDir, path);
+  mkdirSync(dirname(to), { recursive: true });
+  writeFileSync(to, body);
+  return { path, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex'), modified: modified.toISOString() };
+}
+
 export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex; skipped: string[] } {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
@@ -81,16 +147,12 @@ export function sync(resultsDir: string, outDir: string): { index: MeasuredIndex
       skipped.push(path);
       continue;
     }
-    const to = join(outDir, path);
-    mkdirSync(dirname(to), { recursive: true });
-    copyFileSync(from, to);
-    const body = readFileSync(from);
-    files.push({
-      path,
-      bytes: body.length,
-      sha256: createHash('sha256').update(body).digest('hex'),
-      modified: statSync(from).mtime.toISOString(),
-    });
+    files.push(record(outDir, path, readFileSync(from), statSync(from).mtime));
+  }
+  const csv = join(resultsDir, '..', 'model', 'data', 'frontier_headcount.csv');
+  if (existsSync(csv)) {
+    const body = Buffer.from(`${JSON.stringify(frontierJson(readFileSync(csv, 'utf8')), null, 1)}\n`);
+    files.push(record(outDir, 'published/frontier_headcount.json', body, statSync(csv).mtime));
   }
   const index: MeasuredIndex = { synced_at: new Date().toISOString(), files };
   writeFileSync(join(outDir, 'index.json'), `${JSON.stringify(index, null, 1)}\n`);

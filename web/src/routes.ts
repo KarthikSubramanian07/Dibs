@@ -19,7 +19,7 @@ export const ROUTES: RouteInfo[] = [
     label: 'Home',
     title: 'DIBS: version control for teams of AI agents',
     description:
-      'Git has no concept of dibs. Dibs lets AI agents see each other live, down to the function, lands nothing until it passes a check, and gives every change a signed receipt.',
+      'Version control for teams of AI agents. Agents call dibs on the functions they are about to change, the gate checks every landing, and every landing carries a signed receipt.',
   },
   {
     id: 'chart',
