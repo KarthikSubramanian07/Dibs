@@ -21,3 +21,37 @@ export function usePresentMode(applies = true): boolean {
   }, [on]);
   return on;
 }
+
+/** The keys a slide deck uses to move between slides. */
+export const DECK_KEYS = ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'b', 'r'] as const;
+
+/** True when this page is inside a frame, such as a slide in a deck. */
+export function isFramed(): boolean {
+  try {
+    return window.parent !== window;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * In presentation mode inside a frame, hand the deck's keys to the parent
+ * with `postMessage({ type: 'dibs-key', key }, '*')`, so the deck keeps
+ * moving while the frame has focus. Any origin may receive it: the deck's
+ * origin is not known in advance, and a key name is all that is sent.
+ */
+export function useForwardDeckKeys(on: boolean): void {
+  useEffect(() => {
+    if (!on || !isFramed()) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      if (!(DECK_KEYS as readonly string[]).includes(event.key)) return;
+      event.preventDefault();
+      window.parent.postMessage({ type: 'dibs-key', key: event.key }, '*');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [on]);
+}

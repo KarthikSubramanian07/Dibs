@@ -85,7 +85,7 @@ test('the receipts page forges the newest live receipt and catches it', async ({
   await expect(verdict).toContainText('Verifies.', { timeout: 30_000 });
   await page.getByRole('button', { name: 'Forge the cost' }).click();
   await expect(verdict).toContainText('Does not verify.');
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Put it back' }).click();
   await expect(verdict).toContainText('Verifies.');
   await page.context().close();
 });

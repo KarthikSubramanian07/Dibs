@@ -3,7 +3,8 @@
  * beside a guide that walks one visitor through the protocol in five
  * presses of "next".
  *
- * Next is the one control. It also answers the N key, the right arrow, and
+ * Next is the one control. It also answers the N key, the right arrow when
+ * the page is not framed, and
  * `postMessage({ type: "dibs-present", action: "next" })` from a parent
  * window of any origin, so a slide deck that frames this page can drive it.
  * Restart puts everything back, and leaves Simon, which releases every claim.
@@ -45,6 +46,7 @@ import {
   recordedScript,
   refuse,
 } from './sequence';
+import { isFramed, useForwardDeckKeys } from './flag';
 import './present.css';
 
 /** The recorded run the sequence falls back to. */
@@ -98,14 +100,20 @@ function saveSeat(seat: Seat | null): void {
 
 class Restarted extends Error {}
 
-/** N, the right arrow, and a message from the frame's parent all mean next. */
+/**
+ * N, a message from the frame's parent, and (when the page is not framed) the
+ * right arrow all mean next. Inside a frame the arrows belong to the deck,
+ * which receives them from `useForwardDeckKeys`.
+ */
 function useAdvance(next: () => void): void {
+  useForwardDeckKeys(true);
   useEffect(() => {
+    const framed = isFramed();
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-      if (event.key === 'n' || event.key === 'N' || event.key === 'ArrowRight') {
+      if (event.key === 'n' || event.key === 'N' || (!framed && event.key === 'ArrowRight')) {
         event.preventDefault();
         next();
       }
@@ -324,7 +332,7 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
     return (
       <div className="guide__card">
         <p className="guide__big">{recorded ? 'Five steps of one agent.' : 'Five steps as an agent.'}</p>
-        <p className="guide__text">Press next, N or the right arrow to begin.</p>
+        <p className="guide__text">Press next or N to begin.</p>
       </div>
     );
   }
@@ -372,7 +380,7 @@ function Result({ sequence, colorOf, pubkey, verifier, recorded }: ResultProps) 
         <p className="guide__big">Refused.</p>
         <p className="guide__text">
           <code>{nameOf(refusal.entity)}</code> is held by <b>{refusal.holder}</b>
-          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. Nobody waits and nobody collides.
+          {refusal.intent ? <>, for “{refusal.intent}”</> : null}. No one waits, and the function keeps one editor at a time.
         </p>
       </div>
     );

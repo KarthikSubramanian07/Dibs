@@ -44,7 +44,7 @@ test('presentation mode hides the navigation and replays the five steps of a rec
   await expect(page.locator('.guide__big')).toContainText('Five steps');
 });
 
-test('the receipts in presentation mode verify, catch a forged cost, and reset', async ({ page }) => {
+test('the receipts in presentation mode verify, catch a forged cost, and put it back', async ({ page }) => {
   await page.goto('/receipts?present=1');
   await expect(page.locator('.topbar')).toHaveCount(0);
   await expect(page.locator('.present__banner')).toContainText('Replaying a recorded run');
@@ -54,7 +54,7 @@ test('the receipts in presentation mode verify, catch a forged cost, and reset',
   await expect(verdict).toContainText('Does not verify.');
   await expect(verdict).toContainText('no longer matches the hash');
   await expect(page.locator('.forgery__facts .is-different')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Put it back' }).click();
   await expect(verdict).toContainText('Verifies.');
 });
 
@@ -72,5 +72,27 @@ test('the presentation pages can be framed by another origin and driven from it'
   const frame = page.frameLocator('#deck');
   await expect(frame.locator('.guide__steps li')).toHaveCount(5);
   await page.evaluate(() => (document.getElementById('deck') as HTMLIFrameElement).contentWindow?.postMessage({ type: 'dibs-present', action: 'next' }, '*'));
+  await expect(frame.locator('.guide__steps li').nth(0)).toHaveClass(/is-done/);
+});
+
+test('inside a frame the deck keys go to the parent, and the arrow no longer moves the map', async ({ page, baseURL }) => {
+  await page.goto(`${baseURL}/robots.txt`);
+  await page.setContent(`<iframe id="deck" src="${baseURL}/map?present=1" width="1200" height="680"></iframe>`);
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    window.addEventListener('message', (event) => {
+      const data = event.data as { type?: string; key?: string };
+      if (data?.type === 'dibs-key' && data.key) seen.push(data.key);
+    });
+  });
+  const frame = page.frameLocator('#deck');
+  await expect(frame.locator('.guide__steps li')).toHaveCount(5);
+  await frame.locator('.guide__big').click();
+  for (const key of ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'b', 'r']) await page.keyboard.press(key);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'b', 'r']);
+  await expect(frame.locator('.guide__steps li.is-done')).toHaveCount(0);
+  // N still moves the map inside the frame.
+  await page.keyboard.press('n');
   await expect(frame.locator('.guide__steps li').nth(0)).toHaveClass(/is-done/);
 });

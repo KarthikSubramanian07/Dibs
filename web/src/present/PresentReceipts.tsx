@@ -1,8 +1,9 @@
 /**
  * The receipts in presentation mode: the newest receipt, checked in the
  * browser, one large control that forges its cost, the failure shown so it
- * cannot be missed, and a reset. The receipt is chosen when the page opens
- * (or is reset), so the ledger growing behind it never swaps it mid-sentence.
+ * cannot be missed, and a control that puts it back. The receipt is chosen when the page opens
+ * (or put back), so the ledger growing behind it never swaps it mid-sentence,
+ * and a forged receipt stays on screen until "Put it back".
  *
  * With no coordinator answering, the receipt comes from the recorded house
  * run, under a banner that says so.
@@ -18,6 +19,7 @@ import type { Receipt } from '../protocol/types';
 import { useVerifier } from '../verify/useVerifier';
 import type { Verdict } from '../verify/verifier';
 import { FAILURE_WORDS } from '../verify/words';
+import { useForwardDeckKeys } from './flag';
 import './present.css';
 
 const RECORDED = 'house';
@@ -30,6 +32,7 @@ function forge(receipt: Receipt): Receipt {
 }
 
 export function PresentReceipts() {
+  useForwardDeckKeys(true);
   const coordinator = useCoordinatorPresent();
   const live = useLive(coordinator === true);
   const [gaveUp, setGaveUp] = useState(false);
@@ -125,8 +128,8 @@ export function PresentReceipts() {
           <button type="button" className="button button--accent forgery__forge" onClick={() => setForged(true)} disabled={forged}>
             Forge the cost
           </button>
-          <button type="button" className="button forgery__reset" onClick={reset}>
-            Reset
+          <button type="button" className={`button forgery__reset${forged ? ' button--accent' : ''}`} onClick={reset}>
+            Put it back
           </button>
         </div>
       </section>
