@@ -1,0 +1,100 @@
+{
+  "schema": "dibs-bench-judge-result-v1",
+  "label": "Not a judge result and not a score. This is the public check that the task's own instruction.md gives an agent, run inside the pinned task image without network: rebuild, compare the seven public outputs byte for byte, run the nine selected upstream suites. It uses no held-out inputs and measures no time.",
+  "task": "git-history-change-summary",
+  "candidate": "smoke-sizeof",
+  "mode": "image-check",
+  "host_kind": "hosted-runner",
+  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48495396126",
+  "run_id": "48495396126",
+  "commit": "7400ded5d4ca5a880353be3de242203e625475c6",
+  "ref": "main",
+  "benchmark": {
+    "repository": "https://github.com/replit/optimization-bench.git",
+    "tag": "optimbench-v1.0.0",
+    "commit": "c119e10b36b824a244ee01aa879b99ebfccf5bc8"
+  },
+  "task_image": "public.ecr.aws/h1f5v5u6/optimbench@sha256:7b994964fc10dee23188848bf92e7cf46dd9bdb1b26b4092319c99a5ea43d25a",
+  "blocked_at": null,
+  "judge_exit_code": 0,
+  "score": null,
+  "judge_summary_txt": null,
+  "image_check": {
+    "scope": "the task image's own public check from instruction.md; not the judge",
+    "public_check_passed": true,
+    "upstream_suites": {
+      "fixed": 0,
+      "success": 331,
+      "failed": 0,
+      "broken": 2,
+      "total": 334
+    },
+    "upstream_suites_exit_note": null
+  },
+  "host": {
+    "cpu_model": "Intel(R) Xeon(R) 6973P-C",
+    "cpu_vendor": "GenuineIntel",
+    "architecture": "x86_64",
+    "logical_cpus": 4,
+    "usable_cpus": 4,
+    "sockets": "1",
+    "cores_per_socket": "2",
+    "threads_per_core": "2",
+    "thread_sibling_groups": [
+      "0-1",
+      "2-3"
+    ],
+    "smt_active": "1",
+    "hypervisor_flag": true,
+    "hypervisor_vendor": "Microsoft",
+    "virtualization": "microsoft",
+    "product_name": "Virtual Machine",
+    "memory_total_gib": 15.61,
+    "disk_free_gib_cwd": 84.8,
+    "kernel": "7.0.0-1020-azure",
+    "os": "Ubuntu 24.04.5 LTS",
+    "cgroup_fs": "cgroup2fs",
+    "docker_server": "28.0.4",
+    "kvm_device": true,
+    "python": "3.12.3",
+    "runner_image": "ubuntu24",
+    "runner_image_version": "20261129.29.1"
+  },
+  "outer_host": null,
+  "vm": null,
+  "stages": [
+    {
+      "stage": "clone-benchmark",
+      "exit_code": 0,
+      "seconds": 12
+    },
+    {
+      "stage": "pull-image",
+      "exit_code": 0,
+      "seconds": 75
+    },
+    {
+      "stage": "take-pristine",
+      "exit_code": 0,
+      "seconds": 1
+    },
+    {
+      "stage": "overlay-candidate",
+      "exit_code": 0,
+      "seconds": 1
+    },
+    {
+      "stage": "image-check",
+      "exit_code": 0,
+      "seconds": 115
+    }
+  ],
+  "workflow_run": {
+    "displayTitle": "bench-judge smoke-sizeof image-check runner",
+    "status": "completed",
+    "conclusion": "success",
+    "createdAt": "2026-12-10T07:24:38Z",
+    "updatedAt": "2026-12-10T07:28:21Z",
+    "headSha": "7400ded5d4ca5a880353be3de242203e625475c6"
+  }
+}
