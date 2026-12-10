@@ -133,14 +133,18 @@ def main():
         table("%s, wall clock, %d pairs" % (label, measurements["pairs"]), wall, out)
         table("%s, CPU time (user + system), reported and not scored" % label, cpu, out)
     if result["candidate"]:
-        noise = result["noise_floor"]["wall"] if result["noise_floor"] else None
-        result["verdict"] = verdict(result["candidate"]["wall"], noise)
-        print("verdict: " + result["verdict"], file=out)
+        # The task scores wall clock, so that verdict comes first. The CPU time
+        # verdict is the steadier one on a machine that is doing other work.
+        for key, metric, label in (("verdict", "wall", "wall clock"), ("verdict_cpu", "cpu", "CPU time")):
+            noise = result["noise_floor"][metric] if result["noise_floor"] else None
+            result[key] = verdict(result["candidate"][metric], noise)
+            print("verdict (%s): %s" % (label, result[key]), file=out)
     if result["noise_floor"]:
-        low, high = result["noise_floor"]["wall"]["overall"]["ci95"]
-        result["noise_floor"]["overall_wall_width_pct"] = round((high - low) * 100, 2)
-        print("A/A noise floor, overall wall clock: [%.3f, %.3f], width %.1f percentage points" % (
-            low, high, (high - low) * 100), file=out)
+        for metric, label in (("wall", "wall clock"), ("cpu", "CPU time")):
+            low, high = result["noise_floor"][metric]["overall"]["ci95"]
+            result["noise_floor"]["overall_%s_width_pct" % metric] = round((high - low) * 100, 2)
+            print("A/A noise floor, overall %s: [%.3f, %.3f], width %.1f percentage points" % (
+                label, low, high, (high - low) * 100), file=out)
     print(json.dumps(result))
 
 
