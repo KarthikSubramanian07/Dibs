@@ -88,7 +88,9 @@ class Collect(unittest.TestCase):
             self.assertEqual(heads["o/full"]["file"]["hottest"][0]["unit"], "a.c")
             self.assertEqual(summary["total"]["repos_dropped"], 1)
             readme = (out / "README.md").read_text()
-            self.assertIn("o/few", readme)
+            self.assertNotIn("o/few", readme)
+            self.assertNotIn("o/few", (out / "summary.json").read_text())
+            self.assertFalse((out / "o__few.json").exists())
             self.assertNotIn("—", readme)
             self.assertTrue(math.isfinite(summary["total"]["git_conflicted_pct"]))
 
