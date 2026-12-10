@@ -1,1086 +1,2770 @@
 {
  "schema": "dibs-tasksurface/measurements/v1",
  "tasks": {
-  "git": {
-   "task": "git",
-   "bench_task": "git-history-change-summary",
+  "numpy": {
+   "task": "numpy",
+   "bench_task": "numpy-quantile",
    "source": {
-    "url": "https://codeload.github.com/git/git/tar.gz/a018953688f1b10bddf91bff8747068f5f4746a4",
-    "sha256": "898ecd505bcec4390b3b7b2c1882509af3f11f3b62c56147d19f01e2a4e81355",
-    "version": "Git 2.56.0 (a018953)"
+    "url": "https://files.pythonhosted.org/packages/95/b0/c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e/numpy-2.5.4.tar.gz",
+    "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a",
+    "version": "NumPy 2.5.4 sdist"
    },
    "policy": {
-    "allowed_extensions": [
-     ".c",
-     ".h"
-    ],
-    "max_source_bytes": 2000000,
-    "max_source_files": 15,
-    "operations": [
-     "modify"
-    ],
-    "protected_paths": [],
+    "version": 3,
+    "task": "numpy-quantile",
+    "source_root": "/app/numpy",
     "source_roots": [
-     "xdiff"
-    ]
+     "numpy"
+    ],
+    "allowed_extensions": [
+     ".py",
+     ".cpp",
+     ".c",
+     ".h",
+     ".hpp",
+     ".cc",
+     ".hh",
+     ".cxx",
+     ".hxx",
+     ".pyi",
+     ".pyx",
+     ".pxd",
+     ".pxi",
+     ".src",
+     ".inc",
+     ".in",
+     ".template",
+     ".s",
+     ".S",
+     ".f",
+     ".f90",
+     ".f95",
+     ".pyf"
+    ],
+    "protected_paths": [
+     "setup.py",
+     "meson.build",
+     "meson.options",
+     "**/tests/**",
+     "**/test/**",
+     "numpy/testing/**",
+     "test_*",
+     "*_test.*",
+     "*_tests.*",
+     "conftest.py"
+    ],
+    "local_test_paths": [
+     "**/tests/**",
+     "**/test/**",
+     "numpy/testing/**",
+     "test_*",
+     "*_test.*",
+     "*_tests.*",
+     "conftest.py"
+    ],
+    "operations": [
+     "modify",
+     "add",
+     "remove"
+    ],
+    "protected_paths_take_precedence": true,
+    "max_source_bytes": 67108864,
+    "max_source_files": 10000,
+    "local_test_edits": "Discouraged; excluded from submissions; host uses original tests"
    },
-   "surface_files": 15,
-   "surface_files_with_functions": 8,
-   "surface_functions": 100,
+   "surface_files": 1007,
+   "surface_files_with_functions": 729,
+   "surface_functions": 24711,
    "index": {
-    "files": 15,
+    "files": 1007,
     "by_extractor": {
      "dibs": {
-      "callables": 100,
-      "pass_through": 90
+      "callables": 14906,
+      "pass_through": 12018
+     },
+     "fallback-cython": {
+      "callables": 311,
+      "pass_through": 0
+     },
+     "fallback-c": {
+      "callables": 1629,
+      "pass_through": 800
+     },
+     "fallback-c-supplement": {
+      "callables": 7865,
+      "pass_through": 11
      }
     },
-    "dibs_error_nodes": 2,
-    "files_without_units": 7,
-    "binding_count": 0,
-    "callables": 100,
-    "pass_through": 90
+    "dibs_error_nodes": 90007,
+    "files_without_units": 278,
+    "binding_count": 365,
+    "callables": 24711,
+    "pass_through": 12829
    },
    "graph": {
-    "callables": 100,
-    "pass_through": 90,
-    "direct_edges_between_callables": 131,
-    "mean_out_degree": 1.31
+    "callables": 24711,
+    "pass_through": 12829,
+    "direct_edges_between_callables": 795336,
+    "mean_out_degree": 32.186
    },
    "variants": {
     "primary": {
      "workload_count": 7,
      "entries": {
-      "patch-myers": {
+      "warm-batch": {
        "entry_names": [
-        "xdl_diff"
+        "quantile",
+        "asarray"
        ],
-       "entries": 1,
+       "entries": 55,
        "unresolved": [],
        "modules": [],
-       "banned": 3
+       "banned": 0
       },
-      "shortstat-myers": {
+      "interp-equalize": {
        "entry_names": [
-        "xdl_diff"
+        "interp",
+        "reshape"
        ],
-       "entries": 1,
+       "entries": 55,
        "unresolved": [],
        "modules": [],
-       "banned": 3
+       "banned": 0
       },
-      "patch-histogram": {
+      "busday-calendar": {
        "entry_names": [
-        "xdl_diff"
+        "busday_count",
+        "busday_offset",
+        "is_busday"
        ],
-       "entries": 1,
+       "entries": 22,
        "unresolved": [],
        "modules": [],
-       "banned": 2
+       "banned": 0
       },
-      "patch-ignore-all-space": {
+      "random-dists": {
        "entry_names": [
-        "xdl_diff"
+        "Generator",
+        "PCG64",
+        "binomial",
+        "gamma",
+        "poisson",
+        "normal",
+        "sqrt",
+        "abs"
        ],
-       "entries": 1,
-       "unresolved": [],
+       "entries": 56,
+       "unresolved": [
+        "abs"
+       ],
        "modules": [],
-       "banned": 3
+       "banned": 0
       },
-      "patch-patience": {
+      "loadtxt-csv": {
        "entry_names": [
-        "xdl_diff"
+        "loadtxt"
        ],
-       "entries": 1,
+       "entries": 4,
        "unresolved": [],
        "modules": [],
-       "banned": 2
+       "banned": 0
       },
-      "patch-full-context": {
+      "datetime-iso": {
        "entry_names": [
-        "xdl_diff"
+        "astype",
+        "subtract"
        ],
-       "entries": 1,
-       "unresolved": [],
+       "entries": 10,
+       "unresolved": [
+        "subtract"
+       ],
        "modules": [],
-       "banned": 3
+       "banned": 0
       },
-      "merge-file": {
+      "float-format": {
        "entry_names": [
-        "xdl_merge"
+        "astype"
        ],
-       "entries": 1,
+       "entries": 10,
        "unresolved": [],
        "modules": [],
-       "banned": 3
+       "banned": 0
       }
      },
      "full_reach": {
       "workloads": [
-       "patch-myers",
-       "shortstat-myers",
-       "patch-histogram",
-       "patch-ignore-all-space",
-       "patch-patience",
-       "patch-full-context",
-       "merge-file"
+       "warm-batch",
+       "interp-equalize",
+       "busday-calendar",
+       "random-dists",
+       "loadtxt-csv",
+       "datetime-iso",
+       "float-format"
       ],
       "footprint_sizes": {
-       "patch-myers": 62,
-       "shortstat-myers": 62,
-       "patch-histogram": 70,
-       "patch-ignore-all-space": 62,
-       "patch-patience": 72,
-       "patch-full-context": 62,
-       "merge-file": 62
+       "warm-batch": 13881,
+       "interp-equalize": 13842,
+       "busday-calendar": 13888,
+       "random-dists": 13885,
+       "loadtxt-csv": 13906,
+       "datetime-iso": 13842,
+       "float-format": 13842
       },
-      "union_size": 100,
-      "intersection_size": 42,
+      "union_size": 14034,
+      "intersection_size": 13842,
       "jaccard": [
        [
         1.0,
-        1.0,
-        0.8857,
-        0.9683,
-        0.8611,
-        1.0,
-        0.5309
+        0.9972,
+        0.9939,
+        0.9941,
+        0.9926,
+        0.9972,
+        0.9972
        ],
        [
+        0.9972,
         1.0,
+        0.9967,
+        0.9969,
+        0.9954,
         1.0,
-        0.8857,
-        0.9683,
-        0.8611,
-        1.0,
-        0.5309
+        1.0
        ],
        [
-        0.8857,
-        0.8857,
+        0.9939,
+        0.9967,
         1.0,
-        0.8592,
-        0.775,
-        0.8857,
-        0.4831
+        0.9936,
+        0.9921,
+        0.9967,
+        0.9967
        ],
        [
-        0.9683,
-        0.9683,
-        0.8592,
+        0.9941,
+        0.9969,
+        0.9936,
         1.0,
-        0.8356,
-        0.9683,
-        0.5122
+        0.9923,
+        0.9969,
+        0.9969
        ],
        [
-        0.8611,
-        0.8611,
-        0.775,
-        0.8356,
+        0.9926,
+        0.9954,
+        0.9921,
+        0.9923,
         1.0,
-        0.8611,
-        0.4725
+        0.9954,
+        0.9954
        ],
        [
+        0.9972,
         1.0,
+        0.9967,
+        0.9969,
+        0.9954,
         1.0,
-        0.8857,
-        0.9683,
-        0.8611,
-        1.0,
-        0.5309
+        1.0
        ],
        [
-        0.5309,
-        0.5309,
-        0.4831,
-        0.5122,
-        0.4725,
-        0.5309,
+        0.9972,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        1.0,
-        1.0,
-        0.9839,
-        1.0,
-        1.0,
-        0.6935
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972
        ],
        [
         1.0,
         1.0,
         1.0,
-        0.9839,
         1.0,
         1.0,
-        0.6935
+        1.0,
+        1.0
        ],
        [
-        0.8857,
-        0.8857,
+        0.9967,
+        0.9967,
         1.0,
-        0.8714,
-        0.8857,
-        0.8857,
-        0.6143
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967
        ],
        [
-        0.9839,
-        0.9839,
-        0.9839,
+        0.9969,
+        0.9969,
+        0.9969,
         1.0,
-        0.9839,
-        0.9839,
-        0.6774
+        0.9969,
+        0.9969,
+        0.9969
        ],
        [
-        0.8611,
-        0.8611,
-        0.8611,
-        0.8472,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
         1.0,
-        0.8611,
-        0.5972
+        0.9954,
+        0.9954
        ],
        [
         1.0,
         1.0,
         1.0,
-        0.9839,
         1.0,
         1.0,
-        0.6935
+        1.0,
+        1.0
        ],
        [
-        0.6935,
-        0.6935,
-        0.6935,
-        0.6774,
-        0.6935,
-        0.6935,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.1404,
-        0.1404,
-        0.1249,
-        0.1382,
-        0.1215,
-        0.1404,
-        0.0984
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
        ],
        [
-        0.1404,
-        0.1404,
-        0.1249,
-        0.1382,
-        0.1215,
-        0.1404,
-        0.0984
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ],
        [
-        0.1249,
-        0.1249,
-        0.1249,
-        0.1229,
-        0.108,
-        0.1249,
-        0.0874
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
        ],
        [
-        0.1382,
-        0.1382,
-        0.1229,
-        0.1404,
-        0.1196,
-        0.1382,
-        0.0962
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
        ],
        [
-        0.1215,
-        0.1215,
-        0.108,
-        0.1196,
-        0.1215,
-        0.1215,
-        0.085
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
        ],
        [
-        0.1404,
-        0.1404,
-        0.1249,
-        0.1382,
-        0.1215,
-        0.1404,
-        0.0984
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ],
        [
-        0.0984,
-        0.0984,
-        0.0874,
-        0.0962,
-        0.085,
-        0.0984,
-        0.1404
+        0.0006,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ]
       ],
-      "mean_pairwise_jaccard": 0.7941,
-      "mean_shared_share": 0.8736,
+      "mean_pairwise_jaccard": 0.9961,
+      "mean_shared_share": 0.998,
       "n_eff": {
-       "jaccard": 1.214,
-       "spectral": 1.235,
-       "union": 1.549
+       "jaccard": 1.003,
+       "spectral": 1.003,
+       "union": 1.012
       },
       "q_diff": {
-       "1": 0.013551,
-       "3": 0.118542,
-       "10": 0.783452
+       "1": 7.2e-05,
+       "3": 0.000648,
+       "10": 0.007175
       },
       "q_team": {
-       "1": 0.013836,
-       "3": 0.120964,
-       "10": 0.791403
+       "1": 7.2e-05,
+       "3": 0.000648,
+       "10": 0.007177
       },
       "headcount_50": {
        "q_team": {
-        "1": 10,
-        "3": 3,
-        "10": 1
+        "1": 139,
+        "3": 46,
+        "10": 14
        },
        "q_diff": {
-        "1": 10,
-        "3": 3,
-        "10": 1
+        "1": 139,
+        "3": 46,
+        "10": 14
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 4,
-        "3": 1,
-        "10": 1
+        "1": 54,
+        "3": 18,
+        "10": 5
        }
       }
      },
      "near_reach_depth3": {
       "workloads": [
-       "patch-myers",
-       "shortstat-myers",
-       "patch-histogram",
-       "patch-ignore-all-space",
-       "patch-patience",
-       "patch-full-context",
-       "merge-file"
+       "warm-batch",
+       "interp-equalize",
+       "busday-calendar",
+       "random-dists",
+       "loadtxt-csv",
+       "datetime-iso",
+       "float-format"
       ],
       "footprint_sizes": {
-       "patch-myers": 45,
-       "shortstat-myers": 45,
-       "patch-histogram": 47,
-       "patch-ignore-all-space": 45,
-       "patch-patience": 47,
-       "patch-full-context": 45,
-       "merge-file": 44
+       "warm-batch": 9382,
+       "interp-equalize": 9948,
+       "busday-calendar": 9486,
+       "random-dists": 9456,
+       "loadtxt-csv": 8857,
+       "datetime-iso": 8601,
+       "float-format": 8601
       },
-      "union_size": 65,
-      "intersection_size": 28,
+      "union_size": 11387,
+      "intersection_size": 6757,
       "jaccard": [
        [
         1.0,
-        1.0,
-        0.9574,
-        1.0,
-        0.9574,
-        1.0,
-        0.459
+        0.8406,
+        0.7878,
+        0.8518,
+        0.8307,
+        0.7235,
+        0.7235
        ],
        [
+        0.8406,
         1.0,
-        1.0,
-        0.9574,
-        1.0,
-        0.9574,
-        1.0,
-        0.459
+        0.8477,
+        0.7716,
+        0.7504,
+        0.8232,
+        0.8232
        ],
        [
-        0.9574,
-        0.9574,
+        0.7878,
+        0.8477,
         1.0,
-        0.9574,
-        0.9184,
-        0.9574,
-        0.4444
+        0.7716,
+        0.7632,
+        0.8123,
+        0.8123
        ],
        [
+        0.8518,
+        0.7716,
+        0.7716,
         1.0,
-        1.0,
-        0.9574,
-        1.0,
-        0.9574,
-        1.0,
-        0.459
+        0.8835,
+        0.7168,
+        0.7168
        ],
        [
-        0.9574,
-        0.9574,
-        0.9184,
-        0.9574,
+        0.8307,
+        0.7504,
+        0.7632,
+        0.8835,
         1.0,
-        0.9574,
-        0.4444
+        0.6943,
+        0.6943
        ],
        [
+        0.7235,
+        0.8232,
+        0.8123,
+        0.7168,
+        0.6943,
         1.0,
-        1.0,
-        0.9574,
-        1.0,
-        0.9574,
-        1.0,
-        0.459
+        1.0
        ],
        [
-        0.459,
-        0.459,
-        0.4444,
-        0.459,
-        0.4444,
-        0.459,
+        0.7235,
+        0.8232,
+        0.8123,
+        0.7168,
+        0.6943,
+        1.0,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        0.6222
+        0.941,
+        0.8862,
+        0.9236,
+        0.8821,
+        0.8046,
+        0.8046
        ],
        [
+        0.8874,
         1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        0.6222
+        0.8963,
+        0.8495,
+        0.8104,
+        0.8419,
+        0.8419
        ],
        [
-        0.9574,
-        0.9574,
+        0.8764,
+        0.9399,
         1.0,
-        0.9574,
-        0.9574,
-        0.9574,
-        0.5957
+        0.8697,
+        0.837,
+        0.8546,
+        0.8546
        ],
        [
+        0.9163,
+        0.8937,
+        0.8725,
         1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        0.6222
+        0.9084,
+        0.7973,
+        0.7973
        ],
        [
-        0.9574,
-        0.9574,
-        0.9574,
-        0.9574,
+        0.9344,
+        0.9102,
+        0.8965,
+        0.9699,
         1.0,
-        0.9574,
-        0.5957
+        0.8077,
+        0.8077
        ],
        [
+        0.8777,
+        0.9737,
+        0.9426,
+        0.8765,
+        0.8318,
         1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        0.6222
+        1.0
        ],
        [
-        0.6364,
-        0.6364,
-        0.6364,
-        0.6364,
-        0.6364,
-        0.6364,
+        0.8777,
+        0.9737,
+        0.9426,
+        0.8765,
+        0.8318,
+        1.0,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.191,
-        0.191,
-        0.1832,
-        0.191,
-        0.1832,
-        0.191,
-        0.1237
+        0.001,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
        ],
        [
-        0.191,
-        0.191,
-        0.1832,
-        0.191,
-        0.1832,
-        0.191,
-        0.1237
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009
        ],
        [
-        0.1832,
-        0.1832,
-        0.1832,
-        0.1832,
-        0.1758,
-        0.1832,
-        0.1185
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009
        ],
        [
-        0.191,
-        0.191,
-        0.1832,
-        0.191,
-        0.1832,
-        0.191,
-        0.1237
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0009,
+        0.0008,
+        0.0008
        ],
        [
-        0.1832,
-        0.1832,
-        0.1758,
-        0.1832,
-        0.1832,
-        0.1832,
-        0.1185
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0008
        ],
        [
-        0.191,
-        0.191,
-        0.1832,
-        0.191,
-        0.1832,
-        0.191,
-        0.1237
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001
        ],
        [
-        0.1237,
-        0.1237,
-        0.1185,
-        0.1237,
-        0.1185,
-        0.1237,
-        0.1951
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001
        ]
       ],
-      "mean_pairwise_jaccard": 0.8239,
-      "mean_shared_share": 0.8827,
+      "mean_pairwise_jaccard": 0.7923,
+      "mean_shared_share": 0.8838,
       "n_eff": {
-       "jaccard": 1.178,
-       "spectral": 1.2,
-       "union": 1.431
+       "jaccard": 1.217,
+       "spectral": 1.23,
+       "union": 1.239
       },
       "q_diff": {
-       "1": 0.019408,
-       "3": 0.16758,
-       "10": 0.897714
+       "1": 9.6e-05,
+       "3": 0.000866,
+       "10": 0.009587
       },
       "q_team": {
-       "1": 0.019782,
-       "3": 0.17069,
-       "10": 0.903804
+       "1": 9.8e-05,
+       "3": 0.000883,
+       "10": 0.009769
       },
       "headcount_50": {
        "q_team": {
-        "1": 8,
-        "3": 3,
-        "10": 1
+        "1": 119,
+        "3": 40,
+        "10": 12
        },
        "q_diff": {
-        "1": 8,
-        "3": 3,
-        "10": 1
+        "1": 120,
+        "3": 40,
+        "10": 12
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 3,
-        "3": 1,
-        "10": 1
+        "1": 46,
+        "3": 15,
+        "10": 5
        }
       }
      },
      "footprint_files": {
-      "patch-myers": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xemit.c": 9,
-       "xdiff/xutils.h": 1
+      "warm-batch": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "shortstat-myers": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xemit.c": 9,
-       "xdiff/xutils.h": 1
+      "interp-equalize": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "patch-histogram": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xemit.c": 9,
-       "xdiff/xhistogram.c": 8,
-       "xdiff/xutils.h": 1
+      "busday-calendar": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "patch-ignore-all-space": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xemit.c": 9,
-       "xdiff/xutils.h": 1
+      "random-dists": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "patch-patience": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xpatience.c": 10,
-       "xdiff/xemit.c": 9,
-       "xdiff/xutils.h": 1
+      "loadtxt-csv": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "patch-full-context": {
-       "xdiff/xdiffi.c": 23,
-       "xdiff/xutils.c": 18,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xemit.c": 9,
-       "xdiff/xutils.h": 1
+      "datetime-iso": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "merge-file": {
-       "xdiff/xmerge.c": 19,
-       "xdiff/xdiffi.c": 18,
-       "xdiff/xutils.c": 13,
-       "xdiff/xprepare.c": 11,
-       "xdiff/xutils.h": 1
+      "float-format": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       }
      }
-    }
-   },
-   "seconds": 0.2
-  },
-  "sqlglot": {
-   "task": "sqlglot",
-   "bench_task": "sqlglot-mozilla-transpile",
-   "source": {
-    "url": "https://codeload.github.com/tobymao/sqlglot/tar.gz/5d16fa83bfb8f3582eaffa4b99c7d05a061d8a76",
-    "sha256": "d553b6eddad6e7bdeb55b05a54e722e230b3a0cf2c3ce06cdd8558677d5dadd9",
-    "version": "SQLGlot 30.21.0 (5d16fa8)"
-   },
-   "policy": {
-    "source_roots": [
-     "sqlglot"
-    ],
-    "allowed_extensions": [
-     ".py"
-    ],
-    "protected_paths": [],
-    "max_source_files": 2048,
-    "max_source_bytes": 33554432
-   },
-   "surface_files": 183,
-   "surface_files_with_functions": 130,
-   "surface_functions": 3191,
-   "index": {
-    "files": 183,
-    "by_extractor": {
-     "dibs": {
-      "callables": 3191,
-      "pass_through": 3611
-     }
     },
-    "dibs_error_nodes": 0,
-    "files_without_units": 53,
-    "binding_count": 0,
-    "callables": 3191,
-    "pass_through": 3611
-   },
-   "graph": {
-    "callables": 3191,
-    "pass_through": 3611,
-    "direct_edges_between_callables": 42402,
-    "mean_out_degree": 13.288
-   },
-   "variants": {
-    "primary": {
-     "workload_count": 4,
+    "operations_list_15": {
+     "workload_count": 15,
      "entries": {
-      "transpile": {
+      "quantile": {
        "entry_names": [
-        "transpile"
+        "quantile"
        ],
-       "entries": 236,
-       "unresolved": [],
-       "modules": [
-        "sqlglot/dialects/bigquery.py",
-        "sqlglot/parsers/bigquery.py",
-        "sqlglot/dialects/duckdb.py",
-        "sqlglot/generators/duckdb.py"
-       ],
-       "banned": 0
-      },
-      "optimizer": {
-       "entry_names": [
-        "parse_one",
-        "normalize_identifiers",
-        "quote_identifiers",
-        "optimize",
-        "sql"
-       ],
-       "entries": 12,
+       "entries": 24,
        "unresolved": [],
        "modules": [],
        "banned": 0
       },
-      "lineage": {
+      "argsort-stable": {
        "entry_names": [
-        "parse_one",
-        "copy",
-        "qualify",
-        "build_scope",
-        "lineage"
+        "argsort"
        ],
-       "entries": 12,
+       "entries": 16,
        "unresolved": [],
        "modules": [],
        "banned": 0
       },
-      "diff": {
+      "argsort-datetime": {
        "entry_names": [
-        "transpile",
-        "parse_one",
-        "diff"
+        "argsort"
+       ],
+       "entries": 16,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "lexsort": {
+       "entry_names": [
+        "lexsort"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "searchsorted-edges": {
+       "entry_names": [
+        "searchsorted"
        ],
        "entries": 7,
        "unresolved": [],
        "modules": [],
        "banned": 0
+      },
+      "searchsorted-unique": {
+       "entry_names": [
+        "searchsorted",
+        "unique"
+       ],
+       "entries": 43,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-values": {
+       "entry_names": [
+        "unique_values"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-inverse": {
+       "entry_names": [
+        "unique_inverse"
+       ],
+       "entries": 3,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "unique-axis0": {
+       "entry_names": [
+        "unique"
+       ],
+       "entries": 36,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "interp": {
+       "entry_names": [
+        "interp"
+       ],
+       "entries": 13,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "busday": {
+       "entry_names": [
+        "busday_count",
+        "busday_offset",
+        "is_busday"
+       ],
+       "entries": 22,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "random": {
+       "entry_names": [
+        "Generator",
+        "PCG64",
+        "binomial",
+        "gamma",
+        "poisson",
+        "normal"
+       ],
+       "entries": 51,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "loadtxt": {
+       "entry_names": [
+        "loadtxt"
+       ],
+       "entries": 4,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
+      },
+      "datetime": {
+       "entry_names": [
+        "astype",
+        "subtract"
+       ],
+       "entries": 10,
+       "unresolved": [
+        "subtract"
+       ],
+       "modules": [],
+       "banned": 0
+      },
+      "float-format": {
+       "entry_names": [
+        "astype"
+       ],
+       "entries": 10,
+       "unresolved": [],
+       "modules": [],
+       "banned": 0
       }
      },
      "full_reach": {
       "workloads": [
-       "transpile",
-       "optimizer",
-       "lineage",
-       "diff"
+       "quantile",
+       "argsort-stable",
+       "argsort-datetime",
+       "lexsort",
+       "searchsorted-edges",
+       "searchsorted-unique",
+       "unique-values",
+       "unique-inverse",
+       "unique-axis0",
+       "interp",
+       "busday",
+       "random",
+       "loadtxt",
+       "datetime",
+       "float-format"
       ],
       "footprint_sizes": {
-       "transpile": 2017,
-       "optimizer": 1831,
-       "lineage": 1840,
-       "diff": 1849
+       "quantile": 13881,
+       "argsort-stable": 13842,
+       "argsort-datetime": 13842,
+       "lexsort": 13847,
+       "searchsorted-edges": 13842,
+       "searchsorted-unique": 13842,
+       "unique-values": 13846,
+       "unique-inverse": 13846,
+       "unique-axis0": 13842,
+       "interp": 13842,
+       "busday": 13888,
+       "random": 13885,
+       "loadtxt": 13906,
+       "datetime": 13842,
+       "float-format": 13842
       },
-      "union_size": 2041,
-      "intersection_size": 1831,
+      "union_size": 14047,
+      "intersection_size": 13842,
       "jaccard": [
        [
         1.0,
-        0.9078,
-        0.9038,
-        0.9026
+        0.9972,
+        0.9972,
+        0.9968,
+        0.9972,
+        0.9972,
+        0.9969,
+        0.9969,
+        0.9972,
+        0.9972,
+        0.9939,
+        0.9941,
+        0.9926,
+        0.9972,
+        0.9972
        ],
        [
-        0.9078,
+        0.9972,
         1.0,
-        0.9951,
-        0.9903
-       ],
-       [
-        0.9038,
-        0.9951,
         1.0,
-        0.9855
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
        ],
        [
-        0.9026,
-        0.9903,
-        0.9855,
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9968,
+        0.9996,
+        0.9996,
+        1.0,
+        0.9996,
+        0.9996,
+        0.9994,
+        0.9994,
+        0.9996,
+        0.9996,
+        0.9963,
+        0.9965,
+        0.995,
+        0.9996,
+        0.9996
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9969,
+        0.9997,
+        0.9997,
+        0.9994,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9994,
+        0.9997,
+        0.9997,
+        0.9964,
+        0.9966,
+        0.9951,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9969,
+        0.9997,
+        0.9997,
+        0.9994,
+        0.9997,
+        0.9997,
+        0.9994,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9964,
+        0.9966,
+        0.9951,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9939,
+        0.9967,
+        0.9967,
+        0.9963,
+        0.9967,
+        0.9967,
+        0.9964,
+        0.9964,
+        0.9967,
+        0.9967,
+        1.0,
+        0.9936,
+        0.9921,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9941,
+        0.9969,
+        0.9969,
+        0.9965,
+        0.9969,
+        0.9969,
+        0.9966,
+        0.9966,
+        0.9969,
+        0.9969,
+        0.9936,
+        1.0,
+        0.9923,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9926,
+        0.9954,
+        0.9954,
+        0.995,
+        0.9954,
+        0.9954,
+        0.9951,
+        0.9951,
+        0.9954,
+        0.9954,
+        0.9921,
+        0.9923,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
+        1.0
+       ],
+       [
+        0.9972,
+        1.0,
+        1.0,
+        0.9996,
+        1.0,
+        1.0,
+        0.9997,
+        0.9997,
+        1.0,
+        1.0,
+        0.9967,
+        0.9969,
+        0.9954,
+        1.0,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        0.9078,
-        0.9078,
-        0.9093
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972
        ],
        [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.0,
         1.0
        ],
        [
-        0.9951,
-        0.9951,
         1.0,
-        0.9951
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
        ],
        [
-        0.9919,
-        0.9903,
-        0.9903,
+        0.9996,
+        0.9996,
+        0.9996,
+        1.0,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996,
+        0.9996
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997
+       ],
+       [
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        1.0,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997,
+        0.9997
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967,
+        1.0,
+        0.9967,
+        0.9967,
+        0.9967,
+        0.9967
+       ],
+       [
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        0.9969,
+        1.0,
+        0.9969,
+        0.9969,
+        0.9969
+       ],
+       [
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        0.9954,
+        1.0,
+        0.9954,
+        0.9954
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.0045,
-        0.0045,
-        0.0044,
-        0.0044
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
        ],
        [
-        0.0045,
-        0.0049,
-        0.0049,
-        0.0049
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ],
        [
-        0.0044,
-        0.0049,
-        0.0049,
-        0.0048
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ],
        [
-        0.0044,
-        0.0049,
-        0.0048,
-        0.0049
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0006
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
+       ],
+       [
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007,
+        0.0006,
+        0.0006,
+        0.0006,
+        0.0007,
+        0.0007
        ]
       ],
-      "mean_pairwise_jaccard": 0.9475,
-      "mean_shared_share": 0.9735,
+      "mean_pairwise_jaccard": 0.998,
+      "mean_shared_share": 0.999,
       "n_eff": {
-       "jaccard": 1.041,
-       "spectral": 1.041,
-       "union": 1.083
+       "jaccard": 1.002,
+       "spectral": 1.002,
+       "union": 1.014
       },
       "q_diff": {
-       "1": 0.000517,
-       "3": 0.00465,
-       "10": 0.050649
+       "1": 7.2e-05,
+       "3": 0.000649,
+       "10": 0.007189
       },
       "q_team": {
-       "1": 0.000521,
-       "3": 0.004682,
-       "10": 0.050992
+       "1": 7.2e-05,
+       "3": 0.000649,
+       "10": 0.00719
       },
       "headcount_50": {
        "q_team": {
-        "1": 52,
-        "3": 17,
-        "10": 5
+        "1": 139,
+        "3": 46,
+        "10": 14
        },
        "q_diff": {
-        "1": 52,
-        "3": 17,
-        "10": 5
+        "1": 139,
+        "3": 46,
+        "10": 14
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 20,
-        "3": 7,
-        "10": 2
+        "1": 54,
+        "3": 18,
+        "10": 5
        }
       }
      },
      "near_reach_depth3": {
       "workloads": [
-       "transpile",
-       "optimizer",
-       "lineage",
-       "diff"
+       "quantile",
+       "argsort-stable",
+       "argsort-datetime",
+       "lexsort",
+       "searchsorted-edges",
+       "searchsorted-unique",
+       "unique-values",
+       "unique-inverse",
+       "unique-axis0",
+       "interp",
+       "busday",
+       "random",
+       "loadtxt",
+       "datetime",
+       "float-format"
       ],
       "footprint_sizes": {
-       "transpile": 1510,
-       "optimizer": 1049,
-       "lineage": 1008,
-       "diff": 785
+       "quantile": 9252,
+       "argsort-stable": 10504,
+       "argsort-datetime": 10504,
+       "lexsort": 7964,
+       "searchsorted-edges": 10575,
+       "searchsorted-unique": 10829,
+       "unique-values": 6296,
+       "unique-inverse": 8098,
+       "unique-axis0": 9723,
+       "interp": 8979,
+       "busday": 9486,
+       "random": 9432,
+       "loadtxt": 8857,
+       "datetime": 8601,
+       "float-format": 8601
       },
-      "union_size": 1751,
-      "intersection_size": 717,
+      "union_size": 11880,
+      "intersection_size": 5031,
       "jaccard": [
        [
         1.0,
-        0.5223,
-        0.5242,
-        0.4759
+        0.8613,
+        0.8613,
+        0.7721,
+        0.8367,
+        0.8423,
+        0.6211,
+        0.8309,
+        0.8534,
+        0.776,
+        0.7331,
+        0.8573,
+        0.8462,
+        0.7124,
+        0.7124
        ],
        [
-        0.5223,
+        0.8613,
         1.0,
-        0.822,
-        0.7172
-       ],
-       [
-        0.5242,
-        0.822,
         1.0,
-        0.7141
+        0.7537,
+        0.9294,
+        0.9274,
+        0.5692,
+        0.7554,
+        0.8685,
+        0.7747,
+        0.8033,
+        0.8555,
+        0.8184,
+        0.7397,
+        0.7397
        ],
        [
-        0.4759,
-        0.7172,
-        0.7141,
+        0.8613,
+        1.0,
+        1.0,
+        0.7537,
+        0.9294,
+        0.9274,
+        0.5692,
+        0.7554,
+        0.8685,
+        0.7747,
+        0.8033,
+        0.8555,
+        0.8184,
+        0.7397,
+        0.7397
+       ],
+       [
+        0.7721,
+        0.7537,
+        0.7537,
+        1.0,
+        0.7354,
+        0.7251,
+        0.616,
+        0.791,
+        0.7978,
+        0.8744,
+        0.7221,
+        0.7591,
+        0.7768,
+        0.7537,
+        0.7537
+       ],
+       [
+        0.8367,
+        0.9294,
+        0.9294,
+        0.7354,
+        1.0,
+        0.9642,
+        0.5775,
+        0.7443,
+        0.8581,
+        0.7403,
+        0.7886,
+        0.8278,
+        0.7989,
+        0.7032,
+        0.7032
+       ],
+       [
+        0.8423,
+        0.9274,
+        0.9274,
+        0.7251,
+        0.9642,
+        1.0,
+        0.5788,
+        0.7449,
+        0.8928,
+        0.7475,
+        0.788,
+        0.8339,
+        0.7924,
+        0.7072,
+        0.7072
+       ],
+       [
+        0.6211,
+        0.5692,
+        0.5692,
+        0.616,
+        0.5775,
+        0.5788,
+        1.0,
+        0.7336,
+        0.6279,
+        0.5931,
+        0.6157,
+        0.6258,
+        0.6213,
+        0.6117,
+        0.6117
+       ],
+       [
+        0.8309,
+        0.7554,
+        0.7554,
+        0.791,
+        0.7443,
+        0.7449,
+        0.7336,
+        1.0,
+        0.8129,
+        0.7562,
+        0.7026,
+        0.8344,
+        0.8365,
+        0.7064,
+        0.7064
+       ],
+       [
+        0.8534,
+        0.8685,
+        0.8685,
+        0.7978,
+        0.8581,
+        0.8928,
+        0.6279,
+        0.8129,
+        1.0,
+        0.8161,
+        0.8206,
+        0.8708,
+        0.8655,
+        0.7375,
+        0.7375
+       ],
+       [
+        0.776,
+        0.7747,
+        0.7747,
+        0.8744,
+        0.7403,
+        0.7475,
+        0.5931,
+        0.7562,
+        0.8161,
+        1.0,
+        0.7929,
+        0.7676,
+        0.7726,
+        0.8206,
+        0.8206
+       ],
+       [
+        0.7331,
+        0.8033,
+        0.8033,
+        0.7221,
+        0.7886,
+        0.788,
+        0.6157,
+        0.7026,
+        0.8206,
+        0.7929,
+        1.0,
+        0.7707,
+        0.7632,
+        0.8123,
+        0.8123
+       ],
+       [
+        0.8573,
+        0.8555,
+        0.8555,
+        0.7591,
+        0.8278,
+        0.8339,
+        0.6258,
+        0.8344,
+        0.8708,
+        0.7676,
+        0.7707,
+        1.0,
+        0.8853,
+        0.7164,
+        0.7164
+       ],
+       [
+        0.8462,
+        0.8184,
+        0.8184,
+        0.7768,
+        0.7989,
+        0.7924,
+        0.6213,
+        0.8365,
+        0.8655,
+        0.7726,
+        0.7632,
+        0.8853,
+        1.0,
+        0.6943,
+        0.6943
+       ],
+       [
+        0.7124,
+        0.7397,
+        0.7397,
+        0.7537,
+        0.7032,
+        0.7072,
+        0.6117,
+        0.7064,
+        0.7375,
+        0.8206,
+        0.8123,
+        0.7164,
+        0.6943,
+        1.0,
+        1.0
+       ],
+       [
+        0.7124,
+        0.7397,
+        0.7397,
+        0.7537,
+        0.7032,
+        0.7072,
+        0.6117,
+        0.7064,
+        0.7375,
+        0.8206,
+        0.8123,
+        0.7164,
+        0.6943,
+        1.0,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        0.5815,
-        0.5735,
-        0.4901
+        0.9881,
+        0.9881,
+        0.8107,
+        0.9762,
+        0.9923,
+        0.6439,
+        0.8511,
+        0.9443,
+        0.861,
+        0.8567,
+        0.9321,
+        0.8971,
+        0.8027,
+        0.8027
        ],
        [
+        0.8703,
+        1.0,
+        1.0,
+        0.7556,
+        0.9667,
+        0.9772,
+        0.5802,
+        0.7621,
+        0.8951,
+        0.8097,
+        0.8478,
+        0.8751,
+        0.8296,
+        0.7733,
+        0.7733
+       ],
+       [
+        0.8703,
+        1.0,
+        1.0,
+        0.7556,
+        0.9667,
+        0.9772,
+        0.5802,
+        0.7621,
+        0.8951,
+        0.8097,
+        0.8478,
+        0.8751,
+        0.8296,
+        0.7733,
+        0.7733
+       ],
+       [
+        0.9419,
+        0.9966,
+        0.9966,
+        1.0,
+        0.9864,
+        0.9918,
+        0.6826,
+        0.8908,
+        0.9856,
+        0.9925,
+        0.9188,
+        0.9426,
+        0.9234,
+        0.8939,
+        0.8939
+       ],
+       [
+        0.8541,
+        0.9602,
+        0.9602,
+        0.7429,
+        1.0,
+        0.9936,
+        0.584,
+        0.7535,
+        0.8864,
+        0.7866,
+        0.8364,
+        0.8568,
+        0.8161,
+        0.7487,
+        0.7487
+       ],
+       [
+        0.8478,
+        0.9479,
+        0.9479,
+        0.7294,
+        0.9703,
+        1.0,
+        0.5797,
+        0.7461,
+        0.8952,
+        0.7824,
+        0.8268,
+        0.8508,
+        0.8037,
+        0.7433,
+        0.7433
+       ],
+       [
+        0.9462,
+        0.9679,
+        0.9679,
+        0.8634,
+        0.9809,
+        0.9971,
+        1.0,
+        0.9674,
+        0.9814,
+        0.9033,
+        0.9552,
+        0.9616,
+        0.9223,
+        0.898,
+        0.898
+       ],
+       [
+        0.9723,
+        0.9885,
+        0.9885,
+        0.876,
+        0.9839,
+        0.9978,
+        0.7522,
+        1.0,
+        0.9868,
+        0.908,
+        0.896,
+        0.9847,
+        0.9537,
+        0.8537,
+        0.8537
+       ],
+       [
+        0.8986,
+        0.967,
+        0.967,
+        0.8073,
+        0.9641,
+        0.997,
+        0.6355,
+        0.8219,
+        1.0,
+        0.8643,
+        0.8905,
+        0.917,
+        0.8866,
+        0.8,
+        0.8
+       ],
+       [
+        0.8872,
+        0.9472,
+        0.9472,
+        0.8803,
+        0.9264,
+        0.9436,
+        0.6334,
+        0.8189,
+        0.936,
+        1.0,
+        0.9095,
+        0.8904,
+        0.8658,
+        0.8825,
+        0.8825
+       ],
+       [
+        0.8355,
+        0.9388,
+        0.9388,
+        0.7713,
+        0.9324,
+        0.9438,
+        0.634,
+        0.7649,
+        0.9127,
+        0.8608,
+        1.0,
+        0.868,
         0.837,
-        1.0,
-        0.8847,
-        0.7302
+        0.8546,
+        0.8546
        ],
        [
-        0.8591,
-        0.9206,
+        0.9143,
+        0.9746,
+        0.9746,
+        0.7959,
+        0.9607,
+        0.9768,
+        0.6419,
+        0.8454,
+        0.9453,
+        0.8476,
+        0.873,
         1.0,
-        0.7411
+        0.9105,
+        0.798,
+        0.798
        ],
        [
-        0.9427,
-        0.9758,
-        0.9516,
+        0.9371,
+        0.9839,
+        0.9839,
+        0.8303,
+        0.9744,
+        0.9826,
+        0.6556,
+        0.872,
+        0.9732,
+        0.8777,
+        0.8965,
+        0.9696,
+        1.0,
+        0.8077,
+        0.8077
+       ],
+       [
+        0.8635,
+        0.9444,
+        0.9444,
+        0.8277,
+        0.9205,
+        0.9358,
+        0.6574,
+        0.8037,
+        0.9043,
+        0.9213,
+        0.9426,
+        0.8751,
+        0.8318,
+        1.0,
+        1.0
+       ],
+       [
+        0.8635,
+        0.9444,
+        0.9444,
+        0.8277,
+        0.9205,
+        0.9358,
+        0.6574,
+        0.8037,
+        0.9043,
+        0.9213,
+        0.9426,
+        0.8751,
+        0.8318,
+        1.0,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.006,
-        0.005,
-        0.0051,
-        0.0056
+        0.001,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
        ],
        [
-        0.005,
-        0.0086,
-        0.0079,
-        0.0084
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
        ],
        [
-        0.0051,
-        0.0079,
-        0.0089,
-        0.0085
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
        ],
        [
-        0.0056,
-        0.0084,
-        0.0085,
-        0.0114
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0011,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0014,
+        0.0011,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0011,
+        0.0011,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.0009,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.001,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.0009,
+        0.001,
+        0.0008,
+        0.0008
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001
+       ],
+       [
+        0.0008,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0009,
+        0.0009,
+        0.0008,
+        0.0008,
+        0.001,
+        0.001
        ]
       ],
-      "mean_pairwise_jaccard": 0.6293,
-      "mean_shared_share": 0.7906,
+      "mean_pairwise_jaccard": 0.7721,
+      "mean_shared_share": 0.8764,
       "n_eff": {
-       "jaccard": 1.385,
-       "spectral": 1.41,
-       "union": 1.609
+       "jaccard": 1.27,
+       "spectral": 1.282,
+       "union": 1.294
       },
       "q_diff": {
-       "1": 0.00075,
-       "3": 0.006738,
-       "10": 0.072636
+       "1": 9.6e-05,
+       "3": 0.000863,
+       "10": 0.00955
       },
       "q_team": {
-       "1": 0.000805,
-       "3": 0.007233,
-       "10": 0.077757
+       "1": 9.7e-05,
+       "3": 0.000872,
+       "10": 0.00965
       },
       "headcount_50": {
        "q_team": {
-        "1": 41,
-        "3": 14,
-        "10": 4
+        "1": 120,
+        "3": 40,
+        "10": 12
        },
        "q_diff": {
-        "1": 43,
-        "3": 14,
-        "10": 4
+        "1": 120,
+        "3": 40,
+        "10": 12
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 16,
-        "3": 5,
-        "10": 2
+        "1": 47,
+        "3": 16,
+        "10": 5
        }
       }
      },
      "footprint_files": {
-      "transpile": {
-       "sqlglot/parser.py": 417,
-       "sqlglot/generators/duckdb.py": 196,
-       "sqlglot/expressions/core.py": 192,
-       "sqlglot/dialects/dialect.py": 113,
-       "sqlglot/generator.py": 83,
-       "sqlglot/expressions/query.py": 75,
-       "sqlglot/optimizer/simplify.py": 66,
-       "sqlglot/optimizer/scope.py": 56
+      "quantile": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "optimizer": {
-       "sqlglot/parser.py": 417,
-       "sqlglot/expressions/core.py": 192,
-       "sqlglot/dialects/dialect.py": 111,
-       "sqlglot/generator.py": 82,
-       "sqlglot/expressions/query.py": 75,
-       "sqlglot/generators/duckdb.py": 71,
-       "sqlglot/optimizer/simplify.py": 66,
-       "sqlglot/optimizer/scope.py": 56
+      "argsort-stable": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "lineage": {
-       "sqlglot/parser.py": 417,
-       "sqlglot/expressions/core.py": 192,
-       "sqlglot/dialects/dialect.py": 111,
-       "sqlglot/generator.py": 82,
-       "sqlglot/expressions/query.py": 75,
-       "sqlglot/generators/duckdb.py": 71,
-       "sqlglot/optimizer/simplify.py": 66,
-       "sqlglot/optimizer/scope.py": 56
+      "argsort-datetime": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       },
-      "diff": {
-       "sqlglot/parser.py": 417,
-       "sqlglot/expressions/core.py": 192,
-       "sqlglot/dialects/dialect.py": 113,
-       "sqlglot/generator.py": 82,
-       "sqlglot/expressions/query.py": 75,
-       "sqlglot/generators/duckdb.py": 71,
-       "sqlglot/optimizer/simplify.py": 66,
-       "sqlglot/optimizer/scope.py": 56
+      "lexsort": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "searchsorted-edges": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "searchsorted-unique": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "unique-values": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "unique-inverse": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "unique-axis0": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "interp": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "busday": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "random": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "loadtxt": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "datetime": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
+      },
+      "float-format": {
+       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
+       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
+       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
+       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
+       "numpy/__init__.pyi": 526,
+       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
+       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
+       "numpy/_core/src/highway/hwy/ops/ppc_vsx-inl.h": 478
       }
      }
     }
    },
-   "seconds": 3.1
+   "seconds": 37.7
   },
   "sqlite": {
    "task": "sqlite",
@@ -2071,15 +3755,15 @@
        "integrity-check": 1321,
        "tatoeba-create-index": 1178,
        "usgs-geojson-json": 1021,
-       "storms-printf-report": 916,
+       "storms-printf-report": 918,
        "geonames-rtree": 1002,
-       "decimal-ledger": 946,
-       "percentile": 944,
+       "decimal-ledger": 948,
+       "percentile": 946,
        "fkey-cascade": 1154,
        "gtfs-departure-join": 1363,
-       "ghcn-window-series": 1033
+       "ghcn-window-series": 1035
       },
-      "union_size": 2175,
+      "union_size": 2176,
       "intersection_size": 875,
       "jaccard": [
        [
@@ -2087,142 +3771,142 @@
         0.5943,
         0.6604,
         0.7515,
-        0.8287,
+        0.8271,
         0.7684,
-        0.8077,
-        0.8075,
+        0.8062,
+        0.806,
         0.6776,
         0.5842,
-        0.7468
+        0.7456
        ],
        [
         0.5943,
         1.0,
         0.7914,
         0.6343,
-        0.6657,
+        0.6659,
         0.6188,
+        0.6696,
         0.6694,
-        0.6691,
         0.7069,
         0.6024,
-        0.6911
+        0.6913
        ],
        [
         0.6604,
         0.7914,
         1.0,
         0.6902,
-        0.7378,
+        0.738,
         0.6847,
-        0.7424,
-        0.7436,
+        0.7426,
+        0.7438,
         0.7287,
         0.6113,
-        0.7206
+        0.7208
        ],
        [
         0.7515,
         0.6343,
         0.6902,
         1.0,
-        0.8625,
+        0.8626,
         0.7998,
-        0.8349,
-        0.8364,
+        0.835,
+        0.8366,
         0.7194,
         0.6043,
-        0.7753
+        0.7755
        ],
        [
-        0.8287,
-        0.6657,
-        0.7378,
-        0.8625,
+        0.8271,
+        0.6659,
+        0.738,
+        0.8626,
         1.0,
-        0.8767,
-        0.9376,
-        0.9415,
-        0.7723,
-        0.6491,
-        0.8509
+        0.8768,
+        0.9377,
+        0.9417,
+        0.7709,
+        0.6493,
+        0.8512
        ],
        [
         0.7684,
         0.6188,
         0.6847,
         0.7998,
-        0.8767,
+        0.8768,
         1.0,
-        0.8517,
-        0.8498,
+        0.8519,
+        0.85,
         0.7098,
         0.6088,
-        0.7835
+        0.7837
        ],
        [
-        0.8077,
+        0.8062,
+        0.6696,
+        0.7426,
+        0.835,
+        0.9377,
+        0.8519,
+        1.0,
+        0.9466,
+        0.7753,
+        0.6344,
+        0.8276
+       ],
+       [
+        0.806,
         0.6694,
-        0.7424,
-        0.8349,
-        0.9376,
-        0.8517,
+        0.7438,
+        0.8366,
+        0.9417,
+        0.85,
+        0.9466,
         1.0,
-        0.9464,
         0.7766,
-        0.6341,
-        0.8273
-       ],
-       [
-        0.8075,
-        0.6691,
-        0.7436,
-        0.8364,
-        0.9415,
-        0.8498,
-        0.9464,
-        1.0,
-        0.778,
-        0.635,
-        0.8289
+        0.6353,
+        0.8292
        ],
        [
         0.6776,
         0.7069,
         0.7287,
         0.7194,
-        0.7723,
+        0.7709,
         0.7098,
+        0.7753,
         0.7766,
-        0.778,
         1.0,
         0.7053,
-        0.7766
+        0.7753
        ],
        [
         0.5842,
         0.6024,
         0.6113,
         0.6043,
-        0.6491,
+        0.6493,
         0.6088,
-        0.6341,
-        0.635,
+        0.6344,
+        0.6353,
         0.7053,
         1.0,
-        0.7388
+        0.7389
        ],
        [
-        0.7468,
-        0.6911,
-        0.7206,
+        0.7456,
+        0.6913,
+        0.7208,
+        0.7755,
+        0.8512,
+        0.7837,
+        0.8276,
+        0.8292,
         0.7753,
-        0.8509,
-        0.7835,
-        0.8273,
-        0.8289,
-        0.7766,
-        0.7388,
+        0.7389,
         1.0
        ]
       ],
@@ -2245,51 +3929,51 @@
         1.0,
         0.8357,
         0.6881,
-        0.6768,
+        0.6775,
         0.6722,
+        0.6889,
         0.6881,
-        0.6874,
         0.7759,
         0.7638,
-        0.7282
+        0.729
        ],
        [
         0.7479,
         0.9372,
         1.0,
         0.7623,
-        0.7547,
+        0.7555,
         0.7521,
-        0.7683,
-        0.7683,
+        0.7691,
+        0.7691,
         0.8345,
         0.8183,
-        0.7861
+        0.7869
        ],
        [
         0.8648,
         0.8903,
         0.8795,
         1.0,
-        0.8786,
+        0.8795,
         0.8805,
-        0.8766,
-        0.8766,
+        0.8776,
+        0.8776,
         0.8913,
         0.8795,
-        0.8786
+        0.8795
        ],
        [
-        0.9662,
-        0.976,
-        0.9705,
-        0.9793,
-        1.0,
+        0.9641,
+        0.9749,
+        0.9695,
         0.9782,
-        0.9836,
+        1.0,
+        0.9771,
+        0.9837,
         0.9847,
-        0.9847,
-        0.9793,
+        0.9826,
+        0.9782,
         0.9782
        ],
        [
@@ -2297,39 +3981,39 @@
         0.8862,
         0.8842,
         0.8972,
-        0.8942,
+        0.8952,
         1.0,
-        0.8942,
-        0.8922,
+        0.8952,
         0.8932,
         0.8932,
-        0.8922
+        0.8932,
+        0.8932
        ],
        [
-        0.9366,
-        0.9609,
-        0.9567,
-        0.9461,
-        0.9524,
-        0.9471,
+        0.9346,
+        0.9599,
+        0.9557,
+        0.9451,
+        0.9525,
+        0.9462,
         1.0,
         0.9715,
-        0.9704,
-        0.9471,
-        0.9471
+        0.9684,
+        0.9462,
+        0.9473
        ],
        [
-        0.9375,
-        0.9619,
-        0.9587,
-        0.9481,
-        0.9555,
-        0.947,
-        0.9735,
+        0.9355,
+        0.9609,
+        0.9577,
+        0.9471,
+        0.9556,
+        0.9461,
+        0.9736,
         1.0,
-        0.9725,
-        0.9492,
-        0.9492
+        0.9704,
+        0.9482,
+        0.9493
        ],
        [
         0.7669,
@@ -2349,25 +4033,25 @@
         0.7403,
         0.7073,
         0.6588,
-        0.6581,
+        0.6588,
         0.6566,
-        0.6574,
-        0.6574,
+        0.6581,
+        0.6581,
         0.7638,
         1.0,
-        0.7469
+        0.7476
        ],
        [
-        0.8567,
-        0.9313,
-        0.8964,
-        0.8683,
-        0.8674,
-        0.8654,
-        0.8674,
-        0.8674,
-        0.9255,
-        0.9855,
+        0.8551,
+        0.9304,
+        0.8957,
+        0.8676,
+        0.8676,
+        0.8647,
+        0.8676,
+        0.8676,
+        0.9237,
+        0.9845,
         1.0
        ]
       ],
@@ -2432,9 +4116,9 @@
         0.0098,
         0.0088,
         0.0093,
-        0.0094,
-        0.0077,
-        0.0065,
+        0.0093,
+        0.0076,
+        0.0064,
         0.0085
        ],
        [
@@ -2459,7 +4143,7 @@
         0.0085,
         0.0095,
         0.0092,
-        0.0076,
+        0.0075,
         0.0062,
         0.0082
        ],
@@ -2468,22 +4152,22 @@
         0.0065,
         0.0073,
         0.0083,
-        0.0094,
+        0.0093,
         0.0085,
         0.0092,
         0.0095,
         0.0076,
         0.0063,
-        0.0083
+        0.0082
        ],
        [
         0.0066,
         0.006,
         0.0065,
         0.0069,
-        0.0077,
-        0.007,
         0.0076,
+        0.007,
+        0.0075,
         0.0076,
         0.0078,
         0.0059,
@@ -2494,7 +4178,7 @@
         0.005,
         0.0054,
         0.0058,
-        0.0065,
+        0.0064,
         0.0059,
         0.0062,
         0.0063,
@@ -2510,28 +4194,28 @@
         0.0085,
         0.0078,
         0.0082,
-        0.0083,
+        0.0082,
         0.0072,
         0.0065,
         0.0087
        ]
       ],
-      "mean_pairwise_jaccard": 0.7427,
-      "mean_shared_share": 0.8565,
+      "mean_pairwise_jaccard": 0.7426,
+      "mean_shared_share": 0.8563,
       "n_eff": {
-       "jaccard": 1.305,
-       "spectral": 1.324,
+       "jaccard": 1.306,
+       "spectral": 1.325,
        "union": 2.008
       },
       "q_diff": {
-       "1": 0.000801,
-       "3": 0.007196,
-       "10": 0.077476
+       "1": 0.0008,
+       "3": 0.007189,
+       "10": 0.077405
       },
       "q_team": {
        "1": 0.000813,
-       "3": 0.007308,
-       "10": 0.078642
+       "3": 0.007301,
+       "10": 0.078571
       },
       "headcount_50": {
        "q_team": {
@@ -2560,8 +4244,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "integrity-check": {
@@ -2590,8 +4274,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "storms-printf-report": {
@@ -2600,8 +4284,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "geonames-rtree": {
@@ -2610,8 +4294,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "decimal-ledger": {
@@ -2620,8 +4304,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "percentile": {
@@ -2630,8 +4314,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "fkey-cascade": {
@@ -3704,16 +5388,16 @@
        "integrity-check": 1321,
        "tatoeba-create-index": 1178,
        "usgs-geojson-json": 1021,
-       "storms-printf-report": 916,
+       "storms-printf-report": 918,
        "geonames-rtree": 1002,
-       "decimal-ledger": 946,
-       "percentile": 944,
+       "decimal-ledger": 948,
+       "percentile": 946,
        "fkey-cascade": 1154,
        "gtfs-departure-join": 1363,
-       "ghcn-window-series": 1033,
+       "ghcn-window-series": 1035,
        "distinct-plant-facets": 887
       },
-      "union_size": 2175,
+      "union_size": 2176,
       "intersection_size": 875,
       "jaccard": [
        [
@@ -3721,13 +5405,13 @@
         0.5943,
         0.6604,
         0.7515,
-        0.8287,
+        0.8271,
         0.7684,
-        0.8077,
-        0.8075,
+        0.8062,
+        0.806,
         0.6776,
         0.5842,
-        0.7468,
+        0.7456,
         0.85
        ],
        [
@@ -3735,13 +5419,13 @@
         1.0,
         0.7914,
         0.6343,
-        0.6657,
+        0.6659,
         0.6188,
+        0.6696,
         0.6694,
-        0.6691,
         0.7069,
         0.6024,
-        0.6911,
+        0.6913,
         0.6627
        ],
        [
@@ -3749,13 +5433,13 @@
         0.7914,
         1.0,
         0.6902,
-        0.7378,
+        0.738,
         0.6847,
-        0.7424,
-        0.7436,
+        0.7426,
+        0.7438,
         0.7287,
         0.6113,
-        0.7206,
+        0.7208,
         0.7456
        ],
        [
@@ -3763,83 +5447,83 @@
         0.6343,
         0.6902,
         1.0,
-        0.8625,
+        0.8626,
         0.7998,
-        0.8349,
-        0.8364,
+        0.835,
+        0.8366,
         0.7194,
         0.6043,
-        0.7753,
+        0.7755,
         0.8651
        ],
        [
-        0.8287,
-        0.6657,
-        0.7378,
-        0.8625,
+        0.8271,
+        0.6659,
+        0.738,
+        0.8626,
         1.0,
-        0.8767,
-        0.9376,
-        0.9415,
-        0.7723,
-        0.6491,
-        0.8509,
-        0.9683
+        0.8768,
+        0.9377,
+        0.9417,
+        0.7709,
+        0.6493,
+        0.8512,
+        0.9662
        ],
        [
         0.7684,
         0.6188,
         0.6847,
         0.7998,
-        0.8767,
+        0.8768,
         1.0,
-        0.8517,
-        0.8498,
+        0.8519,
+        0.85,
         0.7098,
         0.6088,
-        0.7835,
+        0.7837,
         0.8815
        ],
        [
-        0.8077,
-        0.6694,
-        0.7424,
-        0.8349,
-        0.9376,
-        0.8517,
+        0.8062,
+        0.6696,
+        0.7426,
+        0.835,
+        0.9377,
+        0.8519,
         1.0,
-        0.9464,
-        0.7766,
-        0.6341,
-        0.8273,
-        0.9376
+        0.9466,
+        0.7753,
+        0.6344,
+        0.8276,
+        0.9357
        ],
        [
-        0.8075,
-        0.6691,
-        0.7436,
-        0.8364,
-        0.9415,
-        0.8498,
-        0.9464,
+        0.806,
+        0.6694,
+        0.7438,
+        0.8366,
+        0.9417,
+        0.85,
+        0.9466,
         1.0,
-        0.778,
-        0.635,
-        0.8289,
-        0.9396
+        0.7766,
+        0.6353,
+        0.8292,
+        0.9376
        ],
        [
         0.6776,
         0.7069,
         0.7287,
         0.7194,
-        0.7723,
+        0.7709,
         0.7098,
+        0.7753,
         0.7766,
-        0.778,
         1.0,
         0.7053,
-        0.7766,
+        0.7753,
         0.7686
        ],
        [
@@ -3847,41 +5531,41 @@
         0.6024,
         0.6113,
         0.6043,
-        0.6491,
+        0.6493,
         0.6088,
-        0.6341,
-        0.635,
+        0.6344,
+        0.6353,
         0.7053,
         1.0,
-        0.7388,
+        0.7389,
         0.6508
        ],
        [
-        0.7468,
-        0.6911,
-        0.7206,
+        0.7456,
+        0.6913,
+        0.7208,
+        0.7755,
+        0.8512,
+        0.7837,
+        0.8276,
+        0.8292,
         0.7753,
-        0.8509,
-        0.7835,
-        0.8273,
-        0.8289,
-        0.7766,
-        0.7388,
+        0.7389,
         1.0,
-        0.8587
+        0.857
        ],
        [
         0.85,
         0.6627,
         0.7456,
         0.8651,
-        0.9683,
+        0.9662,
         0.8815,
+        0.9357,
         0.9376,
-        0.9396,
         0.7686,
         0.6508,
-        0.8587,
+        0.857,
         1.0
        ]
       ],
@@ -3905,13 +5589,13 @@
         1.0,
         0.8357,
         0.6881,
-        0.6768,
+        0.6775,
         0.6722,
+        0.6889,
         0.6881,
-        0.6874,
         0.7759,
         0.7638,
-        0.7282,
+        0.729,
         0.6662
        ],
        [
@@ -3919,13 +5603,13 @@
         0.9372,
         1.0,
         0.7623,
-        0.7547,
+        0.7555,
         0.7521,
-        0.7683,
-        0.7683,
+        0.7691,
+        0.7691,
         0.8345,
         0.8183,
-        0.7861,
+        0.7869,
         0.7487
        ],
        [
@@ -3933,70 +5617,70 @@
         0.8903,
         0.8795,
         1.0,
-        0.8786,
+        0.8795,
         0.8805,
-        0.8766,
-        0.8766,
+        0.8776,
+        0.8776,
         0.8913,
         0.8795,
-        0.8786,
+        0.8795,
         0.8668
        ],
        [
-        0.9662,
-        0.976,
-        0.9705,
-        0.9793,
+        0.9641,
+        0.9749,
+        0.9695,
+        0.9782,
         1.0,
-        0.9782,
-        0.9836,
+        0.9771,
+        0.9837,
         0.9847,
-        0.9847,
-        0.9793,
+        0.9826,
         0.9782,
-        0.9683
+        0.9782,
+        0.9662
        ],
        [
         0.8842,
         0.8862,
         0.8842,
         0.8972,
-        0.8942,
+        0.8952,
         1.0,
-        0.8942,
-        0.8922,
+        0.8952,
         0.8932,
         0.8932,
-        0.8922,
+        0.8932,
+        0.8932,
         0.8832
        ],
        [
-        0.9366,
-        0.9609,
-        0.9567,
-        0.9461,
-        0.9524,
-        0.9471,
+        0.9346,
+        0.9599,
+        0.9557,
+        0.9451,
+        0.9525,
+        0.9462,
         1.0,
         0.9715,
-        0.9704,
-        0.9471,
-        0.9471,
-        0.9376
+        0.9684,
+        0.9462,
+        0.9473,
+        0.9357
        ],
        [
-        0.9375,
-        0.9619,
-        0.9587,
-        0.9481,
-        0.9555,
-        0.947,
-        0.9735,
+        0.9355,
+        0.9609,
+        0.9577,
+        0.9471,
+        0.9556,
+        0.9461,
+        0.9736,
         1.0,
-        0.9725,
-        0.9492,
-        0.9492,
-        0.9396
+        0.9704,
+        0.9482,
+        0.9493,
+        0.9376
        ],
        [
         0.7669,
@@ -4017,28 +5701,28 @@
         0.7403,
         0.7073,
         0.6588,
-        0.6581,
+        0.6588,
         0.6566,
-        0.6574,
-        0.6574,
+        0.6581,
+        0.6581,
         0.7638,
         1.0,
-        0.7469,
+        0.7476,
         0.6508
        ],
        [
-        0.8567,
-        0.9313,
-        0.8964,
-        0.8683,
-        0.8674,
-        0.8654,
-        0.8674,
-        0.8674,
-        0.9255,
-        0.9855,
+        0.8551,
+        0.9304,
+        0.8957,
+        0.8676,
+        0.8676,
+        0.8647,
+        0.8676,
+        0.8676,
+        0.9237,
+        0.9845,
         1.0,
-        0.8587
+        0.857
        ],
        [
         0.9966,
@@ -4120,9 +5804,9 @@
         0.0098,
         0.0088,
         0.0093,
-        0.0094,
-        0.0077,
-        0.0065,
+        0.0093,
+        0.0076,
+        0.0064,
         0.0085,
         0.0098
        ],
@@ -4149,7 +5833,7 @@
         0.0085,
         0.0095,
         0.0092,
-        0.0076,
+        0.0075,
         0.0062,
         0.0082,
         0.0095
@@ -4159,13 +5843,13 @@
         0.0065,
         0.0073,
         0.0083,
-        0.0094,
+        0.0093,
         0.0085,
         0.0092,
         0.0095,
         0.0076,
         0.0063,
-        0.0083,
+        0.0082,
         0.0095
        ],
        [
@@ -4173,9 +5857,9 @@
         0.006,
         0.0065,
         0.0069,
-        0.0077,
-        0.007,
         0.0076,
+        0.007,
+        0.0075,
         0.0076,
         0.0078,
         0.0059,
@@ -4187,7 +5871,7 @@
         0.005,
         0.0054,
         0.0058,
-        0.0065,
+        0.0064,
         0.0059,
         0.0062,
         0.0063,
@@ -4204,7 +5888,7 @@
         0.0085,
         0.0078,
         0.0082,
-        0.0083,
+        0.0082,
         0.0072,
         0.0065,
         0.0087,
@@ -4225,22 +5909,22 @@
         0.0101
        ]
       ],
-      "mean_pairwise_jaccard": 0.7572,
-      "mean_shared_share": 0.8662,
+      "mean_pairwise_jaccard": 0.757,
+      "mean_shared_share": 0.866,
       "n_eff": {
-       "jaccard": 1.286,
+       "jaccard": 1.287,
        "spectral": 1.302,
-       "union": 2.039
+       "union": 2.038
       },
       "q_diff": {
-       "1": 0.000824,
-       "3": 0.007399,
-       "10": 0.079588
+       "1": 0.000823,
+       "3": 0.007392,
+       "10": 0.079517
       },
       "q_team": {
        "1": 0.000834,
-       "3": 0.007497,
-       "10": 0.080602
+       "3": 0.00749,
+       "10": 0.080531
       },
       "headcount_50": {
        "q_team": {
@@ -4269,8 +5953,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "integrity-check": {
@@ -4299,8 +5983,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "storms-printf-report": {
@@ -4309,8 +5993,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "geonames-rtree": {
@@ -4319,8 +6003,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "decimal-ledger": {
@@ -4329,8 +6013,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "percentile": {
@@ -4339,8 +6023,8 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       },
       "fkey-cascade": {
@@ -4379,2779 +6063,1095 @@
        "src/pager.c": 143,
        "ext/fts3/fts3.c": 122,
        "ext/fts3/fts3_write.c": 118,
-       "src/vdbeaux.c": 112,
        "src/json.c": 112,
+       "src/vdbeaux.c": 112,
        "ext/fts5/fts5_main.c": 111
       }
      }
     }
    },
-   "seconds": 14.5
+   "seconds": 19.3
   },
-  "numpy": {
-   "task": "numpy",
-   "bench_task": "numpy-quantile",
+  "sqlglot": {
+   "task": "sqlglot",
+   "bench_task": "sqlglot-mozilla-transpile",
    "source": {
-    "url": "https://files.pythonhosted.org/packages/95/b0/c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e/numpy-2.5.4.tar.gz",
-    "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a",
-    "version": "NumPy 2.5.4 sdist"
+    "url": "https://codeload.github.com/tobymao/sqlglot/tar.gz/5d16fa83bfb8f3582eaffa4b99c7d05a061d8a76",
+    "sha256": "d553b6eddad6e7bdeb55b05a54e722e230b3a0cf2c3ce06cdd8558677d5dadd9",
+    "version": "SQLGlot 30.21.0 (5d16fa8)"
    },
    "policy": {
-    "version": 3,
-    "task": "numpy-quantile",
-    "source_root": "/app/numpy",
     "source_roots": [
-     "numpy"
+     "sqlglot"
     ],
     "allowed_extensions": [
-     ".py",
-     ".cpp",
-     ".c",
-     ".h",
-     ".hpp",
-     ".cc",
-     ".hh",
-     ".cxx",
-     ".hxx",
-     ".pyi",
-     ".pyx",
-     ".pxd",
-     ".pxi",
-     ".src",
-     ".inc",
-     ".in",
-     ".template",
-     ".s",
-     ".S",
-     ".f",
-     ".f90",
-     ".f95",
-     ".pyf"
+     ".py"
     ],
-    "protected_paths": [
-     "setup.py",
-     "meson.build",
-     "meson.options",
-     "**/tests/**",
-     "**/test/**",
-     "numpy/testing/**",
-     "test_*",
-     "*_test.*",
-     "*_tests.*",
-     "conftest.py"
-    ],
-    "local_test_paths": [
-     "**/tests/**",
-     "**/test/**",
-     "numpy/testing/**",
-     "test_*",
-     "*_test.*",
-     "*_tests.*",
-     "conftest.py"
-    ],
-    "operations": [
-     "modify",
-     "add",
-     "remove"
-    ],
-    "protected_paths_take_precedence": true,
-    "max_source_bytes": 67108864,
-    "max_source_files": 10000,
-    "local_test_edits": "Discouraged; excluded from submissions; host uses original tests"
+    "protected_paths": [],
+    "max_source_files": 2048,
+    "max_source_bytes": 33554432
    },
-   "surface_files": 1007,
-   "surface_files_with_functions": 729,
-   "surface_functions": 24711,
+   "surface_files": 183,
+   "surface_files_with_functions": 130,
+   "surface_functions": 3191,
    "index": {
-    "files": 1007,
+    "files": 183,
     "by_extractor": {
      "dibs": {
-      "callables": 14906,
-      "pass_through": 12018
-     },
-     "fallback-cython": {
-      "callables": 311,
-      "pass_through": 0
-     },
-     "fallback-c": {
-      "callables": 1629,
-      "pass_through": 800
-     },
-     "fallback-c-supplement": {
-      "callables": 7865,
-      "pass_through": 11
+      "callables": 3191,
+      "pass_through": 3611
      }
     },
-    "dibs_error_nodes": 90007,
-    "files_without_units": 278,
-    "binding_count": 365,
-    "callables": 24711,
-    "pass_through": 12829
+    "dibs_error_nodes": 0,
+    "files_without_units": 53,
+    "binding_count": 0,
+    "callables": 3191,
+    "pass_through": 3611
    },
    "graph": {
-    "callables": 24711,
-    "pass_through": 12829,
-    "direct_edges_between_callables": 795336,
-    "mean_out_degree": 32.186
+    "callables": 3191,
+    "pass_through": 3611,
+    "direct_edges_between_callables": 42402,
+    "mean_out_degree": 13.288
    },
    "variants": {
     "primary": {
-     "workload_count": 7,
+     "workload_count": 4,
      "entries": {
-      "warm-batch": {
+      "transpile": {
        "entry_names": [
-        "quantile",
-        "asarray"
+        "transpile"
        ],
-       "entries": 55,
+       "entries": 236,
+       "unresolved": [],
+       "modules": [
+        "sqlglot/dialects/bigquery.py",
+        "sqlglot/parsers/bigquery.py",
+        "sqlglot/dialects/duckdb.py",
+        "sqlglot/generators/duckdb.py"
+       ],
+       "banned": 0
+      },
+      "optimizer": {
+       "entry_names": [
+        "parse_one",
+        "normalize_identifiers",
+        "quote_identifiers",
+        "optimize",
+        "sql"
+       ],
+       "entries": 12,
        "unresolved": [],
        "modules": [],
        "banned": 0
       },
-      "interp-equalize": {
+      "lineage": {
        "entry_names": [
-        "interp",
-        "reshape"
+        "parse_one",
+        "copy",
+        "qualify",
+        "build_scope",
+        "lineage"
        ],
-       "entries": 55,
+       "entries": 12,
        "unresolved": [],
        "modules": [],
        "banned": 0
       },
-      "busday-calendar": {
+      "diff": {
        "entry_names": [
-        "busday_count",
-        "busday_offset",
-        "is_busday"
-       ],
-       "entries": 22,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "random-dists": {
-       "entry_names": [
-        "Generator",
-        "PCG64",
-        "binomial",
-        "gamma",
-        "poisson",
-        "normal",
-        "sqrt",
-        "abs"
-       ],
-       "entries": 56,
-       "unresolved": [
-        "abs"
-       ],
-       "modules": [],
-       "banned": 0
-      },
-      "loadtxt-csv": {
-       "entry_names": [
-        "loadtxt"
-       ],
-       "entries": 4,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "datetime-iso": {
-       "entry_names": [
-        "astype",
-        "subtract"
-       ],
-       "entries": 10,
-       "unresolved": [
-        "subtract"
-       ],
-       "modules": [],
-       "banned": 0
-      },
-      "float-format": {
-       "entry_names": [
-        "astype"
-       ],
-       "entries": 10,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      }
-     },
-     "full_reach": {
-      "workloads": [
-       "warm-batch",
-       "interp-equalize",
-       "busday-calendar",
-       "random-dists",
-       "loadtxt-csv",
-       "datetime-iso",
-       "float-format"
-      ],
-      "footprint_sizes": {
-       "warm-batch": 13881,
-       "interp-equalize": 13842,
-       "busday-calendar": 13888,
-       "random-dists": 13885,
-       "loadtxt-csv": 13906,
-       "datetime-iso": 13842,
-       "float-format": 13842
-      },
-      "union_size": 14034,
-      "intersection_size": 13842,
-      "jaccard": [
-       [
-        1.0,
-        0.9972,
-        0.9939,
-        0.9941,
-        0.9926,
-        0.9972,
-        0.9972
-       ],
-       [
-        0.9972,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9939,
-        0.9967,
-        1.0,
-        0.9936,
-        0.9921,
-        0.9967,
-        0.9967
-       ],
-       [
-        0.9941,
-        0.9969,
-        0.9936,
-        1.0,
-        0.9923,
-        0.9969,
-        0.9969
-       ],
-       [
-        0.9926,
-        0.9954,
-        0.9921,
-        0.9923,
-        1.0,
-        0.9954,
-        0.9954
-       ],
-       [
-        0.9972,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9972,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ]
-      ],
-      "shared_share": [
-       [
-        1.0,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        0.9967,
-        0.9967,
-        1.0,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967
-       ],
-       [
-        0.9969,
-        0.9969,
-        0.9969,
-        1.0,
-        0.9969,
-        0.9969,
-        0.9969
-       ],
-       [
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        1.0,
-        0.9954,
-        0.9954
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ]
-      ],
-      "q_matrix_k3": [
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ]
-      ],
-      "mean_pairwise_jaccard": 0.9961,
-      "mean_shared_share": 0.998,
-      "n_eff": {
-       "jaccard": 1.003,
-       "spectral": 1.003,
-       "union": 1.012
-      },
-      "q_diff": {
-       "1": 7.2e-05,
-       "3": 0.000648,
-       "10": 0.007175
-      },
-      "q_team": {
-       "1": 7.2e-05,
-       "3": 0.000648,
-       "10": 0.007177
-      },
-      "headcount_50": {
-       "q_team": {
-        "1": 139,
-        "3": 46,
-        "10": 14
-       },
-       "q_diff": {
-        "1": 139,
-        "3": 46,
-        "10": 14
-       }
-      },
-      "headcount_10": {
-       "q_team": {
-        "1": 54,
-        "3": 18,
-        "10": 5
-       }
-      }
-     },
-     "near_reach_depth3": {
-      "workloads": [
-       "warm-batch",
-       "interp-equalize",
-       "busday-calendar",
-       "random-dists",
-       "loadtxt-csv",
-       "datetime-iso",
-       "float-format"
-      ],
-      "footprint_sizes": {
-       "warm-batch": 9426,
-       "interp-equalize": 9816,
-       "busday-calendar": 8810,
-       "random-dists": 9600,
-       "loadtxt-csv": 7862,
-       "datetime-iso": 8632,
-       "float-format": 8632
-      },
-      "union_size": 11340,
-      "intersection_size": 6223,
-      "jaccard": [
-       [
-        1.0,
-        0.7976,
-        0.7366,
-        0.8611,
-        0.7223,
-        0.7214,
-        0.7214
-       ],
-       [
-        0.7976,
-        1.0,
-        0.7929,
-        0.7933,
-        0.7274,
-        0.8129,
-        0.8129
-       ],
-       [
-        0.7366,
-        0.7929,
-        1.0,
-        0.733,
-        0.6689,
-        0.8731,
-        0.8731
-       ],
-       [
-        0.8611,
-        0.7933,
-        0.733,
-        1.0,
-        0.773,
-        0.711,
-        0.711
-       ],
-       [
-        0.7223,
-        0.7274,
-        0.6689,
-        0.773,
-        1.0,
-        0.6772,
-        0.6772
-       ],
-       [
-        0.7214,
-        0.8129,
-        0.8731,
-        0.711,
-        0.6772,
-        1.0,
-        1.0
-       ],
-       [
-        0.7214,
-        0.8129,
-        0.8731,
-        0.711,
-        0.6772,
-        1.0,
-        1.0
-       ]
-      ],
-      "shared_share": [
-       [
-        1.0,
-        0.9058,
-        0.8206,
-        0.9339,
-        0.7691,
-        0.8029,
-        0.8029
-       ],
-       [
-        0.8698,
-        1.0,
-        0.8391,
-        0.875,
-        0.7584,
-        0.8427,
-        0.8427
-       ],
-       [
-        0.878,
-        0.935,
-        1.0,
-        0.8839,
-        0.7585,
-        0.9228,
-        0.9228
-       ],
-       [
-        0.917,
-        0.8947,
-        0.8111,
-        1.0,
-        0.793,
-        0.7892,
-        0.7892
-       ],
-       [
-        0.9222,
-        0.9468,
-        0.8499,
-        0.9683,
-        1.0,
-        0.8471,
-        0.8471
-       ],
-       [
-        0.8767,
-        0.9583,
-        0.9418,
-        0.8777,
-        0.7715,
-        1.0,
-        1.0
-       ],
-       [
-        0.8767,
-        0.9583,
-        0.9418,
-        0.8777,
-        0.7715,
-        1.0,
-        1.0
-       ]
-      ],
-      "q_matrix_k3": [
-       [
-        0.001,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008
-       ],
-       [
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0008,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008
-       ],
-       [
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0011,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0008,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
-       ],
-       [
-        0.0008,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
-       ]
-      ],
-      "mean_pairwise_jaccard": 0.7713,
-      "mean_shared_share": 0.8712,
-      "n_eff": {
-       "jaccard": 1.244,
-       "spectral": 1.26,
-       "union": 1.264
-      },
-      "q_diff": {
-       "1": 9.7e-05,
-       "3": 0.000875,
-       "10": 0.009689
-      },
-      "q_team": {
-       "1": 9.9e-05,
-       "3": 0.000894,
-       "10": 0.009899
-      },
-      "headcount_50": {
-       "q_team": {
-        "1": 118,
-        "3": 39,
-        "10": 12
-       },
-       "q_diff": {
-        "1": 119,
-        "3": 40,
-        "10": 12
-       }
-      },
-      "headcount_10": {
-       "q_team": {
-        "1": 46,
-        "3": 15,
-        "10": 5
-       }
-      }
-     },
-     "footprint_files": {
-      "warm-batch": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "interp-equalize": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "busday-calendar": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "random-dists": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "loadtxt-csv": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "datetime-iso": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "float-format": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      }
-     }
-    },
-    "operations_list_15": {
-     "workload_count": 15,
-     "entries": {
-      "quantile": {
-       "entry_names": [
-        "quantile"
-       ],
-       "entries": 24,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "argsort-stable": {
-       "entry_names": [
-        "argsort"
-       ],
-       "entries": 16,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "argsort-datetime": {
-       "entry_names": [
-        "argsort"
-       ],
-       "entries": 16,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "lexsort": {
-       "entry_names": [
-        "lexsort"
-       ],
-       "entries": 3,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "searchsorted-edges": {
-       "entry_names": [
-        "searchsorted"
+        "transpile",
+        "parse_one",
+        "diff"
        ],
        "entries": 7,
        "unresolved": [],
        "modules": [],
        "banned": 0
-      },
-      "searchsorted-unique": {
-       "entry_names": [
-        "searchsorted",
-        "unique"
-       ],
-       "entries": 43,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "unique-values": {
-       "entry_names": [
-        "unique_values"
-       ],
-       "entries": 3,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "unique-inverse": {
-       "entry_names": [
-        "unique_inverse"
-       ],
-       "entries": 3,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "unique-axis0": {
-       "entry_names": [
-        "unique"
-       ],
-       "entries": 36,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "interp": {
-       "entry_names": [
-        "interp"
-       ],
-       "entries": 13,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "busday": {
-       "entry_names": [
-        "busday_count",
-        "busday_offset",
-        "is_busday"
-       ],
-       "entries": 22,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "random": {
-       "entry_names": [
-        "Generator",
-        "PCG64",
-        "binomial",
-        "gamma",
-        "poisson",
-        "normal"
-       ],
-       "entries": 51,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "loadtxt": {
-       "entry_names": [
-        "loadtxt"
-       ],
-       "entries": 4,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
-      },
-      "datetime": {
-       "entry_names": [
-        "astype",
-        "subtract"
-       ],
-       "entries": 10,
-       "unresolved": [
-        "subtract"
-       ],
-       "modules": [],
-       "banned": 0
-      },
-      "float-format": {
-       "entry_names": [
-        "astype"
-       ],
-       "entries": 10,
-       "unresolved": [],
-       "modules": [],
-       "banned": 0
       }
      },
      "full_reach": {
       "workloads": [
-       "quantile",
-       "argsort-stable",
-       "argsort-datetime",
-       "lexsort",
-       "searchsorted-edges",
-       "searchsorted-unique",
-       "unique-values",
-       "unique-inverse",
-       "unique-axis0",
-       "interp",
-       "busday",
-       "random",
-       "loadtxt",
-       "datetime",
-       "float-format"
+       "transpile",
+       "optimizer",
+       "lineage",
+       "diff"
       ],
       "footprint_sizes": {
-       "quantile": 13881,
-       "argsort-stable": 13842,
-       "argsort-datetime": 13842,
-       "lexsort": 13847,
-       "searchsorted-edges": 13842,
-       "searchsorted-unique": 13842,
-       "unique-values": 13846,
-       "unique-inverse": 13846,
-       "unique-axis0": 13842,
-       "interp": 13842,
-       "busday": 13888,
-       "random": 13885,
-       "loadtxt": 13906,
-       "datetime": 13842,
-       "float-format": 13842
+       "transpile": 2017,
+       "optimizer": 1831,
+       "lineage": 1840,
+       "diff": 1849
       },
-      "union_size": 14047,
-      "intersection_size": 13842,
+      "union_size": 2041,
+      "intersection_size": 1831,
       "jaccard": [
        [
         1.0,
-        0.9972,
-        0.9972,
-        0.9968,
-        0.9972,
-        0.9972,
-        0.9969,
-        0.9969,
-        0.9972,
-        0.9972,
-        0.9939,
-        0.9941,
-        0.9926,
-        0.9972,
-        0.9972
+        0.9078,
+        0.9038,
+        0.9026
        ],
        [
-        0.9972,
+        0.9078,
         1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9968,
-        0.9996,
-        0.9996,
-        1.0,
-        0.9996,
-        0.9996,
-        0.9994,
-        0.9994,
-        0.9996,
-        0.9996,
-        0.9963,
-        0.9965,
-        0.995,
-        0.9996,
-        0.9996
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9969,
-        0.9997,
-        0.9997,
-        0.9994,
-        0.9997,
-        0.9997,
-        1.0,
-        0.9994,
-        0.9997,
-        0.9997,
-        0.9964,
-        0.9966,
         0.9951,
-        0.9997,
-        0.9997
+        0.9903
        ],
        [
-        0.9969,
-        0.9997,
-        0.9997,
-        0.9994,
-        0.9997,
-        0.9997,
-        0.9994,
-        1.0,
-        0.9997,
-        0.9997,
-        0.9964,
-        0.9966,
+        0.9038,
         0.9951,
-        0.9997,
-        0.9997
+        1.0,
+        0.9855
        ],
        [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9939,
-        0.9967,
-        0.9967,
-        0.9963,
-        0.9967,
-        0.9967,
-        0.9964,
-        0.9964,
-        0.9967,
-        0.9967,
-        1.0,
-        0.9936,
-        0.9921,
-        0.9967,
-        0.9967
-       ],
-       [
-        0.9941,
-        0.9969,
-        0.9969,
-        0.9965,
-        0.9969,
-        0.9969,
-        0.9966,
-        0.9966,
-        0.9969,
-        0.9969,
-        0.9936,
-        1.0,
-        0.9923,
-        0.9969,
-        0.9969
-       ],
-       [
-        0.9926,
-        0.9954,
-        0.9954,
-        0.995,
-        0.9954,
-        0.9954,
-        0.9951,
-        0.9951,
-        0.9954,
-        0.9954,
-        0.9921,
-        0.9923,
-        1.0,
-        0.9954,
-        0.9954
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
-        1.0
-       ],
-       [
-        0.9972,
-        1.0,
-        1.0,
-        0.9996,
-        1.0,
-        1.0,
-        0.9997,
-        0.9997,
-        1.0,
-        1.0,
-        0.9967,
-        0.9969,
-        0.9954,
-        1.0,
+        0.9026,
+        0.9903,
+        0.9855,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972,
-        0.9972
+        0.9078,
+        0.9078,
+        0.9093
        ],
        [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
         1.0,
         1.0,
         1.0,
         1.0
        ],
        [
+        0.9951,
+        0.9951,
         1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.9951
        ],
        [
-        0.9996,
-        0.9996,
-        0.9996,
-        1.0,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996,
-        0.9996
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        1.0,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997
-       ],
-       [
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        1.0,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997,
-        0.9997
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967,
-        1.0,
-        0.9967,
-        0.9967,
-        0.9967,
-        0.9967
-       ],
-       [
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        0.9969,
-        1.0,
-        0.9969,
-        0.9969,
-        0.9969
-       ],
-       [
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        0.9954,
-        1.0,
-        0.9954,
-        0.9954
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
+        0.9919,
+        0.9903,
+        0.9903,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
+        0.0045,
+        0.0045,
+        0.0044,
+        0.0044
        ],
        [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
+        0.0045,
+        0.0049,
+        0.0049,
+        0.0049
        ],
        [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
+        0.0044,
+        0.0049,
+        0.0049,
+        0.0048
        ],
        [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0006
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
-       ],
-       [
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007,
-        0.0006,
-        0.0006,
-        0.0006,
-        0.0007,
-        0.0007
+        0.0044,
+        0.0049,
+        0.0048,
+        0.0049
        ]
       ],
-      "mean_pairwise_jaccard": 0.998,
-      "mean_shared_share": 0.999,
+      "mean_pairwise_jaccard": 0.9475,
+      "mean_shared_share": 0.9735,
       "n_eff": {
-       "jaccard": 1.002,
-       "spectral": 1.002,
-       "union": 1.014
+       "jaccard": 1.041,
+       "spectral": 1.041,
+       "union": 1.083
       },
       "q_diff": {
-       "1": 7.2e-05,
-       "3": 0.000649,
-       "10": 0.007189
+       "1": 0.000517,
+       "3": 0.00465,
+       "10": 0.050649
       },
       "q_team": {
-       "1": 7.2e-05,
-       "3": 0.000649,
-       "10": 0.00719
+       "1": 0.000521,
+       "3": 0.004682,
+       "10": 0.050992
       },
       "headcount_50": {
        "q_team": {
-        "1": 139,
-        "3": 46,
-        "10": 14
+        "1": 52,
+        "3": 17,
+        "10": 5
        },
        "q_diff": {
-        "1": 139,
-        "3": 46,
-        "10": 14
+        "1": 52,
+        "3": 17,
+        "10": 5
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 54,
-        "3": 18,
-        "10": 5
+        "1": 20,
+        "3": 7,
+        "10": 2
        }
       }
      },
      "near_reach_depth3": {
       "workloads": [
-       "quantile",
-       "argsort-stable",
-       "argsort-datetime",
-       "lexsort",
-       "searchsorted-edges",
-       "searchsorted-unique",
-       "unique-values",
-       "unique-inverse",
-       "unique-axis0",
-       "interp",
-       "busday",
-       "random",
-       "loadtxt",
-       "datetime",
-       "float-format"
+       "transpile",
+       "optimizer",
+       "lineage",
+       "diff"
       ],
       "footprint_sizes": {
-       "quantile": 8660,
-       "argsort-stable": 10443,
-       "argsort-datetime": 10443,
-       "lexsort": 8058,
-       "searchsorted-edges": 10645,
-       "searchsorted-unique": 10836,
-       "unique-values": 5447,
-       "unique-inverse": 7082,
-       "unique-axis0": 8461,
-       "interp": 8882,
-       "busday": 8810,
-       "random": 9559,
-       "loadtxt": 7862,
-       "datetime": 8632,
-       "float-format": 8632
+       "transpile": 1509,
+       "optimizer": 1049,
+       "lineage": 1008,
+       "diff": 785
       },
-      "union_size": 11893,
-      "intersection_size": 4448,
+      "union_size": 1750,
+      "intersection_size": 717,
       "jaccard": [
        [
         1.0,
-        0.8095,
-        0.8095,
-        0.7744,
-        0.7781,
-        0.7876,
-        0.5621,
-        0.7284,
-        0.838,
-        0.7659,
-        0.7101,
-        0.8457,
-        0.846,
-        0.7257,
-        0.7257
+        0.5226,
+        0.5245,
+        0.4762
        ],
        [
-        0.8095,
+        0.5226,
         1.0,
-        1.0,
-        0.7561,
-        0.9211,
-        0.9236,
-        0.493,
-        0.646,
-        0.776,
-        0.7695,
-        0.7501,
-        0.8555,
-        0.7238,
-        0.7473,
-        0.7473
+        0.822,
+        0.7172
        ],
        [
-        0.8095,
+        0.5245,
+        0.822,
         1.0,
-        1.0,
-        0.7561,
-        0.9211,
-        0.9236,
-        0.493,
-        0.646,
-        0.776,
-        0.7695,
-        0.7501,
-        0.8555,
-        0.7238,
-        0.7473,
-        0.7473
+        0.7141
        ],
        [
-        0.7744,
-        0.7561,
-        0.7561,
-        1.0,
-        0.7406,
-        0.7334,
-        0.5559,
-        0.7313,
-        0.8221,
-        0.8785,
-        0.7574,
-        0.7738,
-        0.7541,
-        0.7517,
-        0.7517
-       ],
-       [
-        0.7781,
-        0.9211,
-        0.9211,
-        0.7406,
-        1.0,
-        0.9617,
-        0.4951,
-        0.647,
-        0.7448,
-        0.7351,
-        0.7258,
-        0.8374,
-        0.7019,
-        0.7074,
-        0.7074
-       ],
-       [
-        0.7876,
-        0.9236,
-        0.9236,
-        0.7334,
-        0.9617,
-        1.0,
-        0.5002,
-        0.6508,
-        0.7808,
-        0.7391,
-        0.7262,
-        0.846,
-        0.6977,
-        0.7104,
-        0.7104
-       ],
-       [
-        0.5621,
-        0.493,
-        0.493,
-        0.5559,
-        0.4951,
-        0.5002,
-        1.0,
-        0.7676,
-        0.5972,
-        0.5292,
-        0.56,
-        0.5445,
-        0.5926,
-        0.5652,
-        0.5652
-       ],
-       [
-        0.7284,
-        0.646,
-        0.646,
-        0.7313,
-        0.647,
-        0.6508,
-        0.7676,
-        1.0,
-        0.7351,
-        0.6898,
-        0.6108,
-        0.7119,
-        0.7639,
-        0.6193,
-        0.6193
-       ],
-       [
-        0.838,
-        0.776,
-        0.776,
-        0.8221,
-        0.7448,
-        0.7808,
-        0.5972,
-        0.7351,
-        1.0,
-        0.8242,
-        0.75,
-        0.7769,
-        0.7729,
-        0.7865,
-        0.7865
-       ],
-       [
-        0.7659,
-        0.7695,
-        0.7695,
-        0.8785,
-        0.7351,
-        0.7391,
-        0.5292,
-        0.6898,
-        0.8242,
-        1.0,
-        0.8146,
-        0.773,
-        0.7431,
-        0.8189,
-        0.8189
-       ],
-       [
-        0.7101,
-        0.7501,
-        0.7501,
-        0.7574,
-        0.7258,
-        0.7262,
-        0.56,
-        0.6108,
-        0.75,
-        0.8146,
-        1.0,
-        0.7305,
-        0.6689,
-        0.8731,
-        0.8731
-       ],
-       [
-        0.8457,
-        0.8555,
-        0.8555,
-        0.7738,
-        0.8374,
-        0.846,
-        0.5445,
-        0.7119,
-        0.7769,
-        0.773,
-        0.7305,
-        1.0,
-        0.7758,
-        0.7118,
-        0.7118
-       ],
-       [
-        0.846,
-        0.7238,
-        0.7238,
-        0.7541,
-        0.7019,
-        0.6977,
-        0.5926,
-        0.7639,
-        0.7729,
-        0.7431,
-        0.6689,
-        0.7758,
-        1.0,
-        0.6772,
-        0.6772
-       ],
-       [
-        0.7257,
-        0.7473,
-        0.7473,
-        0.7517,
-        0.7074,
-        0.7104,
-        0.5652,
-        0.6193,
-        0.7865,
-        0.8189,
-        0.8731,
-        0.7118,
-        0.6772,
-        1.0,
-        1.0
-       ],
-       [
-        0.7257,
-        0.7473,
-        0.7473,
-        0.7517,
-        0.7074,
-        0.7104,
-        0.5652,
-        0.6193,
-        0.7865,
-        0.8189,
-        0.8731,
-        0.7118,
-        0.6772,
-        1.0,
+        0.4762,
+        0.7172,
+        0.7141,
         1.0
        ]
       ],
       "shared_share": [
        [
         1.0,
-        0.9868,
-        0.9868,
-        0.8425,
-        0.9755,
-        0.9919,
-        0.5861,
-        0.7661,
-        0.9014,
-        0.8785,
-        0.8376,
-        0.964,
-        0.8744,
-        0.8397,
-        0.8397
+        0.5818,
+        0.5739,
+        0.4904
        ],
        [
-        0.8183,
+        0.837,
         1.0,
-        1.0,
-        0.7628,
-        0.9682,
-        0.9784,
-        0.5024,
-        0.6586,
-        0.791,
-        0.8047,
-        0.7902,
-        0.8831,
-        0.736,
-        0.7812,
-        0.7812
+        0.8847,
+        0.7302
        ],
        [
-        0.8183,
+        0.8591,
+        0.9206,
         1.0,
-        1.0,
-        0.7628,
-        0.9682,
-        0.9784,
-        0.5024,
-        0.6586,
-        0.791,
-        0.8047,
-        0.7902,
-        0.8831,
-        0.736,
-        0.7812,
-        0.7812
+        0.7411
        ],
        [
-        0.9054,
-        0.9886,
-        0.9886,
-        1.0,
-        0.9876,
-        0.9921,
-        0.5988,
-        0.7936,
-        0.9249,
-        0.9831,
-        0.9022,
-        0.9537,
-        0.8493,
-        0.8888,
-        0.8888
-       ],
-       [
-        0.7936,
-        0.9498,
-        0.9498,
-        0.7476,
-        1.0,
-        0.9893,
-        0.5006,
-        0.6542,
-        0.7662,
-        0.7772,
-        0.7686,
-        0.865,
-        0.7171,
-        0.7503,
-        0.7503
-       ],
-       [
-        0.7927,
-        0.9429,
-        0.9429,
-        0.7377,
-        0.9719,
-        1.0,
-        0.501,
-        0.6519,
-        0.7808,
-        0.7733,
-        0.7627,
-        0.8626,
-        0.7091,
-        0.7462,
-        0.7462
-       ],
-       [
-        0.9319,
-        0.9633,
-        0.9633,
-        0.8858,
-        0.9783,
-        0.9967,
-        1.0,
-        0.9989,
-        0.9547,
-        0.9104,
-        0.9396,
-        0.9712,
-        0.9091,
-        0.9334,
-        0.9334
-       ],
-       [
-        0.9367,
-        0.9712,
-        0.9712,
-        0.903,
-        0.9833,
-        0.9975,
-        0.7683,
-        1.0,
-        0.9298,
-        0.9202,
-        0.8509,
-        0.9771,
-        0.9139,
-        0.8486,
-        0.8486
-       ],
-       [
-        0.9226,
-        0.9762,
-        0.9762,
-        0.8809,
-        0.964,
-        1.0,
-        0.6146,
-        0.7783,
-        1.0,
-        0.9261,
-        0.8748,
-        0.9312,
-        0.841,
-        0.8894,
-        0.8894
-       ],
-       [
-        0.8566,
-        0.9462,
-        0.9462,
-        0.8919,
-        0.9314,
-        0.9435,
-        0.5583,
-        0.7337,
-        0.8822,
-        1.0,
-        0.8942,
-        0.9052,
-        0.8036,
-        0.8878,
-        0.8878
-       ],
-       [
-        0.8234,
-        0.9367,
-        0.9367,
-        0.8252,
-        0.9287,
-        0.9381,
-        0.5809,
-        0.684,
-        0.8402,
-        0.9015,
-        1.0,
-        0.8801,
-        0.7585,
-        0.9228,
-        0.9228
-       ],
-       [
-        0.8733,
-        0.9647,
-        0.9647,
-        0.804,
-        0.9633,
-        0.9778,
-        0.5534,
-        0.7239,
-        0.8242,
-        0.8411,
-        0.8112,
-        1.0,
-        0.7962,
-        0.7913,
-        0.7913
-       ],
-       [
-        0.9631,
-        0.9776,
-        0.9776,
-        0.8705,
-        0.9709,
-        0.9774,
-        0.6299,
-        0.8232,
-        0.9051,
-        0.9079,
-        0.8499,
-        0.9681,
-        1.0,
-        0.8471,
-        0.8471
-       ],
-       [
-        0.8424,
-        0.9451,
-        0.9451,
-        0.8297,
-        0.9253,
-        0.9367,
-        0.589,
-        0.6962,
-        0.8718,
-        0.9135,
-        0.9418,
-        0.8763,
-        0.7715,
-        1.0,
-        1.0
-       ],
-       [
-        0.8424,
-        0.9451,
-        0.9451,
-        0.8297,
-        0.9253,
-        0.9367,
-        0.589,
-        0.6962,
-        0.8718,
-        0.9135,
-        0.9418,
-        0.8763,
-        0.7715,
-        1.0,
+        0.9427,
+        0.9758,
+        0.9516,
         1.0
        ]
       ],
       "q_matrix_k3": [
        [
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.001,
-        0.001,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0009,
-        0.0009
+        0.006,
+        0.005,
+        0.0051,
+        0.0056
        ],
        [
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008
+        0.005,
+        0.0086,
+        0.0079,
+        0.0084
        ],
        [
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008
+        0.0051,
+        0.0079,
+        0.0089,
+        0.0085
        ],
        [
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0011,
-        0.0008,
-        0.0008,
-        0.001,
-        0.001,
-        0.001,
-        0.001,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008
-       ],
-       [
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008,
-        0.0008
-       ],
-       [
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0008,
-        0.0008,
-        0.0017,
-        0.0013,
-        0.001,
-        0.0009,
-        0.001,
-        0.0009,
-        0.001,
-        0.001,
-        0.001
-       ],
-       [
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0008,
-        0.0008,
-        0.0013,
-        0.0013,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.001,
-        0.0011,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0009,
-        0.0009,
-        0.0008,
-        0.0008
-       ],
-       [
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0008,
-        0.0008,
-        0.001,
-        0.001,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.0011,
-        0.0009,
-        0.0009
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
-       ],
-       [
-        0.0009,
-        0.0008,
-        0.0008,
-        0.0009,
-        0.0008,
-        0.0008,
-        0.001,
-        0.0009,
-        0.0009,
-        0.0009,
-        0.001,
-        0.0008,
-        0.0009,
-        0.001,
-        0.001
+        0.0056,
+        0.0084,
+        0.0085,
+        0.0114
        ]
       ],
-      "mean_pairwise_jaccard": 0.7394,
-      "mean_shared_share": 0.8581,
+      "mean_pairwise_jaccard": 0.6294,
+      "mean_shared_share": 0.7907,
       "n_eff": {
-       "jaccard": 1.321,
-       "spectral": 1.337,
-       "union": 1.347
+       "jaccard": 1.385,
+       "spectral": 1.41,
+       "union": 1.609
       },
       "q_diff": {
-       "1": 9.8e-05,
-       "3": 0.000881,
-       "10": 0.009752
+       "1": 0.00075,
+       "3": 0.00674,
+       "10": 0.072654
       },
       "q_team": {
-       "1": 9.9e-05,
-       "3": 0.000892,
-       "10": 0.009876
+       "1": 0.000805,
+       "3": 0.007234,
+       "10": 0.077773
       },
       "headcount_50": {
        "q_team": {
-        "1": 118,
-        "3": 39,
-        "10": 12
+        "1": 41,
+        "3": 14,
+        "10": 4
        },
        "q_diff": {
-        "1": 119,
-        "3": 40,
-        "10": 12
+        "1": 43,
+        "3": 14,
+        "10": 4
        }
       },
       "headcount_10": {
        "q_team": {
-        "1": 46,
-        "3": 15,
-        "10": 5
+        "1": 16,
+        "3": 5,
+        "10": 2
        }
       }
      },
      "footprint_files": {
-      "quantile": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      "transpile": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/generators/duckdb.py": 196,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 113,
+       "sqlglot/generator.py": 83,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
       },
-      "argsort-stable": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      "optimizer": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 111,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
       },
-      "argsort-datetime": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      "lineage": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 111,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
       },
-      "lexsort": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "searchsorted-edges": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "searchsorted-unique": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "unique-values": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "unique-inverse": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "unique-axis0": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "interp": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "busday": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "random": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "loadtxt": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "datetime": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
-      },
-      "float-format": {
-       "numpy/_core/src/highway/hwy/ops/x86_128-inl.h": 1058,
-       "numpy/_core/src/highway/hwy/ops/arm_neon-inl.h": 866,
-       "numpy/_core/src/highway/hwy/ops/x86_256-inl.h": 676,
-       "numpy/_core/src/highway/hwy/ops/x86_512-inl.h": 668,
-       "numpy/__init__.pyi": 526,
-       "numpy/_core/src/highway/hwy/ops/loongarch_lasx-inl.h": 503,
-       "numpy/_core/src/highway/hwy/ops/wasm_128-inl.h": 484,
-       "numpy/_core/src/highway/hwy/ops/arm_sve-inl.h": 478
+      "diff": {
+       "sqlglot/parser.py": 417,
+       "sqlglot/expressions/core.py": 192,
+       "sqlglot/dialects/dialect.py": 113,
+       "sqlglot/generator.py": 82,
+       "sqlglot/expressions/query.py": 75,
+       "sqlglot/generators/duckdb.py": 71,
+       "sqlglot/optimizer/simplify.py": 66,
+       "sqlglot/optimizer/scope.py": 56
       }
      }
     }
    },
-   "seconds": 31.4
+   "seconds": 5.3
+  },
+  "git": {
+   "task": "git",
+   "bench_task": "git-history-change-summary",
+   "source": {
+    "url": "https://codeload.github.com/git/git/tar.gz/a018953688f1b10bddf91bff8747068f5f4746a4",
+    "sha256": "898ecd505bcec4390b3b7b2c1882509af3f11f3b62c56147d19f01e2a4e81355",
+    "version": "Git 2.56.0 (a018953)"
+   },
+   "policy": {
+    "allowed_extensions": [
+     ".c",
+     ".h"
+    ],
+    "max_source_bytes": 2000000,
+    "max_source_files": 15,
+    "operations": [
+     "modify"
+    ],
+    "protected_paths": [],
+    "source_roots": [
+     "xdiff"
+    ]
+   },
+   "surface_files": 15,
+   "surface_files_with_functions": 8,
+   "surface_functions": 100,
+   "index": {
+    "files": 15,
+    "by_extractor": {
+     "dibs": {
+      "callables": 100,
+      "pass_through": 90
+     }
+    },
+    "dibs_error_nodes": 2,
+    "files_without_units": 7,
+    "binding_count": 0,
+    "callables": 100,
+    "pass_through": 90
+   },
+   "graph": {
+    "callables": 100,
+    "pass_through": 90,
+    "direct_edges_between_callables": 131,
+    "mean_out_degree": 1.31
+   },
+   "variants": {
+    "primary": {
+     "workload_count": 7,
+     "entries": {
+      "patch-myers": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "shortstat-myers": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "patch-histogram": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 2
+      },
+      "patch-ignore-all-space": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "patch-patience": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 2
+      },
+      "patch-full-context": {
+       "entry_names": [
+        "xdl_diff"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      },
+      "merge-file": {
+       "entry_names": [
+        "xdl_merge"
+       ],
+       "entries": 1,
+       "unresolved": [],
+       "modules": [],
+       "banned": 3
+      }
+     },
+     "full_reach": {
+      "workloads": [
+       "patch-myers",
+       "shortstat-myers",
+       "patch-histogram",
+       "patch-ignore-all-space",
+       "patch-patience",
+       "patch-full-context",
+       "merge-file"
+      ],
+      "footprint_sizes": {
+       "patch-myers": 62,
+       "shortstat-myers": 62,
+       "patch-histogram": 70,
+       "patch-ignore-all-space": 62,
+       "patch-patience": 72,
+       "patch-full-context": 62,
+       "merge-file": 62
+      },
+      "union_size": 100,
+      "intersection_size": 42,
+      "jaccard": [
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        0.8857,
+        0.8857,
+        1.0,
+        0.8592,
+        0.775,
+        0.8857,
+        0.4831
+       ],
+       [
+        0.9683,
+        0.9683,
+        0.8592,
+        1.0,
+        0.8356,
+        0.9683,
+        0.5122
+       ],
+       [
+        0.8611,
+        0.8611,
+        0.775,
+        0.8356,
+        1.0,
+        0.8611,
+        0.4725
+       ],
+       [
+        1.0,
+        1.0,
+        0.8857,
+        0.9683,
+        0.8611,
+        1.0,
+        0.5309
+       ],
+       [
+        0.5309,
+        0.5309,
+        0.4831,
+        0.5122,
+        0.4725,
+        0.5309,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        0.8857,
+        0.8857,
+        1.0,
+        0.8714,
+        0.8857,
+        0.8857,
+        0.6143
+       ],
+       [
+        0.9839,
+        0.9839,
+        0.9839,
+        1.0,
+        0.9839,
+        0.9839,
+        0.6774
+       ],
+       [
+        0.8611,
+        0.8611,
+        0.8611,
+        0.8472,
+        1.0,
+        0.8611,
+        0.5972
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.9839,
+        1.0,
+        1.0,
+        0.6935
+       ],
+       [
+        0.6935,
+        0.6935,
+        0.6935,
+        0.6774,
+        0.6935,
+        0.6935,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.1249,
+        0.1249,
+        0.1249,
+        0.1229,
+        0.108,
+        0.1249,
+        0.0874
+       ],
+       [
+        0.1382,
+        0.1382,
+        0.1229,
+        0.1404,
+        0.1196,
+        0.1382,
+        0.0962
+       ],
+       [
+        0.1215,
+        0.1215,
+        0.108,
+        0.1196,
+        0.1215,
+        0.1215,
+        0.085
+       ],
+       [
+        0.1404,
+        0.1404,
+        0.1249,
+        0.1382,
+        0.1215,
+        0.1404,
+        0.0984
+       ],
+       [
+        0.0984,
+        0.0984,
+        0.0874,
+        0.0962,
+        0.085,
+        0.0984,
+        0.1404
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.7941,
+      "mean_shared_share": 0.8736,
+      "n_eff": {
+       "jaccard": 1.214,
+       "spectral": 1.235,
+       "union": 1.549
+      },
+      "q_diff": {
+       "1": 0.013551,
+       "3": 0.118542,
+       "10": 0.783452
+      },
+      "q_team": {
+       "1": 0.013836,
+       "3": 0.120964,
+       "10": 0.791403
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 10,
+        "3": 3,
+        "10": 1
+       },
+       "q_diff": {
+        "1": 10,
+        "3": 3,
+        "10": 1
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 4,
+        "3": 1,
+        "10": 1
+       }
+      }
+     },
+     "near_reach_depth3": {
+      "workloads": [
+       "patch-myers",
+       "shortstat-myers",
+       "patch-histogram",
+       "patch-ignore-all-space",
+       "patch-patience",
+       "patch-full-context",
+       "merge-file"
+      ],
+      "footprint_sizes": {
+       "patch-myers": 45,
+       "shortstat-myers": 45,
+       "patch-histogram": 47,
+       "patch-ignore-all-space": 45,
+       "patch-patience": 47,
+       "patch-full-context": 45,
+       "merge-file": 44
+      },
+      "union_size": 65,
+      "intersection_size": 28,
+      "jaccard": [
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.9184,
+        0.9574,
+        0.4444
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.9574,
+        0.9574,
+        0.9184,
+        0.9574,
+        1.0,
+        0.9574,
+        0.4444
+       ],
+       [
+        1.0,
+        1.0,
+        0.9574,
+        1.0,
+        0.9574,
+        1.0,
+        0.459
+       ],
+       [
+        0.459,
+        0.459,
+        0.4444,
+        0.459,
+        0.4444,
+        0.459,
+        1.0
+       ]
+      ],
+      "shared_share": [
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.9574,
+        0.9574,
+        0.5957
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.9574,
+        0.9574,
+        0.9574,
+        0.9574,
+        1.0,
+        0.9574,
+        0.5957
+       ],
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.6222
+       ],
+       [
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        0.6364,
+        1.0
+       ]
+      ],
+      "q_matrix_k3": [
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1758,
+        0.1832,
+        0.1185
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1832,
+        0.1832,
+        0.1758,
+        0.1832,
+        0.1832,
+        0.1832,
+        0.1185
+       ],
+       [
+        0.191,
+        0.191,
+        0.1832,
+        0.191,
+        0.1832,
+        0.191,
+        0.1237
+       ],
+       [
+        0.1237,
+        0.1237,
+        0.1185,
+        0.1237,
+        0.1185,
+        0.1237,
+        0.1951
+       ]
+      ],
+      "mean_pairwise_jaccard": 0.8239,
+      "mean_shared_share": 0.8827,
+      "n_eff": {
+       "jaccard": 1.178,
+       "spectral": 1.2,
+       "union": 1.431
+      },
+      "q_diff": {
+       "1": 0.019408,
+       "3": 0.16758,
+       "10": 0.897714
+      },
+      "q_team": {
+       "1": 0.019782,
+       "3": 0.17069,
+       "10": 0.903804
+      },
+      "headcount_50": {
+       "q_team": {
+        "1": 8,
+        "3": 3,
+        "10": 1
+       },
+       "q_diff": {
+        "1": 8,
+        "3": 3,
+        "10": 1
+       }
+      },
+      "headcount_10": {
+       "q_team": {
+        "1": 3,
+        "3": 1,
+        "10": 1
+       }
+      }
+     },
+     "footprint_files": {
+      "patch-myers": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "shortstat-myers": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-histogram": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xhistogram.c": 8,
+       "xdiff/xutils.h": 1
+      },
+      "patch-ignore-all-space": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-patience": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xpatience.c": 10,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "patch-full-context": {
+       "xdiff/xdiffi.c": 23,
+       "xdiff/xutils.c": 18,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xemit.c": 9,
+       "xdiff/xutils.h": 1
+      },
+      "merge-file": {
+       "xdiff/xmerge.c": 19,
+       "xdiff/xdiffi.c": 18,
+       "xdiff/xutils.c": 13,
+       "xdiff/xprepare.c": 11,
+       "xdiff/xutils.h": 1
+      }
+     }
+    }
+   },
+   "seconds": 0.2
   }
  }
 }
