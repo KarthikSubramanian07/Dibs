@@ -33,8 +33,47 @@ The script exits 0 only if every correct model passes and every broken model
 fails in exactly the way it is meant to. A broken model that passes is a
 failure, because it would mean the property it targets checks nothing.
 
-Full TLC logs go to `.out/`. The numbers and traces from the last recorded
-run are in [RESULTS.md](RESULTS.md).
+Full TLC logs go to `.out/`. `python3 summarize.py` reads them and writes
+`results/tla/summary.json`: for each configuration the TLC version, states
+generated, distinct states, depth, wall time, the outcome, and for a broken
+one the violated property and the length of the counterexample.
+
+## The recorded run
+
+Every configuration showed what it must. Run on 2026-12-10 with
+`TLC_WORKERS=3 TLC_HEAP_MB=2048 ./run.sh`, TLA+ tools release v1.8.0 (TLC
+reports itself as version 2026.12.06.053005, rev ee917f6), Java 25.0.2, on a
+shared 8-core machine. In that run the `NoHook` process ended after seven
+minutes without printing any verdict, so `NoHook` was run again alone with
+the same settings; its row is from that second run. The machine's load
+average was between 20 and 38 throughout, so the wall times describe that
+machine on that night more than they describe TLC. The source of every
+number below is `results/tla/summary.json`.
+
+| Configuration | Must show | Showed | States generated | Distinct states | Depth | Seconds | Trace states |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `Dibs` | no error | no error | 8,517,825 | 955,818 | 42 | 442 | |
+| `NoHook` | no error | no error | 10,426,535 | 955,818 | 34 | 387 | |
+| `Dibs_4x3` | no error | no error | 751,924 | 77,848 | 37 | 85 | |
+| `Dibs_3x4` | no error | no error | 1,122,947 | 108,338 | 36 | 112 | |
+| `Live` | no error | no error | 3,638,953 | 456,840 | 29 | 494 | |
+| `Witness_Handover` | `NeverHandedOver` violated | `NeverHandedOver` violated | 441,403 | 74,706 | 18 | 51 | 18 |
+| `Broken_DoubleGrant` | `Exclusive` violated | `Exclusive` violated | 47 | 6 | 3 | 1 | 3 |
+| `Broken_SkipClaims` | `Claimed` violated | `Claimed` violated | 13,188 | 2,698 | 10 | 3 | 10 |
+| `Broken_SkipFreshness` | `NoLostUpdate` violated | `NoLostUpdate` violated | 262,301 | 45,572 | 17 | 21 | 17 |
+| `Broken_SkipCheck` | `Green` violated | `Green` violated | 6,312 | 1,285 | 9 | 3 | 9 |
+| `Broken_UnpinnedLease` | `Claimed` violated | `Claimed` violated | 16,543 | 2,705 | 10 | 7 | 10 |
+| `Broken_SloppySync` | `NoLostUpdate` violated | `NoLostUpdate` violated | 492,858 | 86,894 | 18 | 63 | 18 |
+| `Live_NoFairness` | `Live` violated | `Live` violated | 11,477 | 3,048 | 6 | 4 | 6 |
+| `Live_StalledPass` | `Live` violated | `Live` violated | 439,835 | 81,434 | 11 | 66 | 10 |
+
+"Trace states" counts the states TLC printed in the counterexample,
+including the initial state; for the two liveness failures the last of them
+is the state the run then stutters in forever. The broken models are
+searched breadth first with one worker, so each invariant trace is a
+shortest one. The correct models explore their whole state space; for them
+"depth" is the longest shortest path TLC found, and for a broken model it is
+how deep the search had reached when it stopped.
 
 ## The model in plain words
 
@@ -189,9 +228,9 @@ have one.
    protocol checks claims in step 1 and advances in step 5, and the check in
    between can run for a long time. If the lease runs out in that window, the
    landing changes an entity its agent no longer holds, and another agent
-   may already have claimed it. `Broken_UnpinnedLease` is the nine step
-   trace. The model's fix is that `Expire` does not touch the claims of the
-   agent whose landing is in the gate. The same must hold for release
+   may already have claimed it. `Broken_UnpinnedLease` is the trace: ten
+   states, nine steps. The model's fix is that `Expire` does not touch the
+   claims of the agent whose landing is in the gate. The same must hold for release
    requests from that agent. An implementation can also get there by
    checking claims again in the same critical section as the advance; that
    alternative is not model checked here.
@@ -207,8 +246,8 @@ have one.
    can still end up with an edit to an entity it does not hold: it claims,
    edits, and the lease runs out. So the gate must handle unheld edits
    whether or not the hook is installed, and the model shows it does. In
-   the recorded runs `Dibs` and `NoHook` reach the same number of distinct
-   states, which is consistent with this argument. What the hook buys is
+   the recorded run `Dibs` and `NoHook` reach the same number of distinct
+   states (955,818), which is consistent with this argument. What the hook buys is
    earlier feedback: the agent is stopped before it spends effort on an edit
    the gate would reject.
 
@@ -276,4 +315,4 @@ A few notations:
 | `Dibs.tla` | The model. |
 | `models/*.cfg` | One TLC configuration per run. |
 | `run.sh` | Fetches the tools, runs every configuration, compares outcomes with expectations. |
-| `RESULTS.md` | What TLC reported on the last recorded run, with traces. |
+| `summarize.py` | Reads the TLC logs in `.out/` and writes `results/tla/summary.json`. |
