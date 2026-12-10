@@ -19,11 +19,11 @@ sequenceDiagram
   participant B as agent bob
   participant S as simon
   participant T as Git trunk
-  A->>S: dibs on shop.py#fn:price
+  A->>S: dibs on the function price
   S-->>A: yours, lease 2m
-  B->>S: dibs on shop.py#fn:price
+  B->>S: dibs on the function price
   S-->>B: no. ann holds it, tax is free nearby
-  B->>S: dibs on shop.py#fn:tax
+  B->>S: dibs on the function tax
   S-->>B: yours, lease 2m
   A->>S: land
   S->>T: gate passes (claims, fresh, merges, check), move trunk
