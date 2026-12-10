@@ -324,7 +324,7 @@ every route above, with these house rules and additions.
 | Method and path | Purpose |
 | --- | --- |
 | `GET /v1/house` | The house: `{mode: "house", resets_on_restart, scripted_bots, bot_model, sandbox: {repo, branch, files}, limits: {requests_per_second, burst, max_visitors, max_streams_per_client, visitor_idle_ms, visitor_land_every_ms, lease_ms}, visitors_can, runs}`. |
-| `POST /v1/house/land` | Body `{entity}`, bearer token. The visitor must hold dibs on that function. The house writes the change itself (it counts up a `_revision = N` line at the top of the body), commits it as the visitor and lands it. The answer is that of `POST /v1/lands`. At most one per visitor every `visitor_land_every_ms`. |
+| `POST /v1/house/land` | Body `{entity}`, bearer token. The entity is a function, method or variable the visitor holds dibs on (not a whole file). The house writes the change itself, inside that entity: in a function or method it counts up a `_revision = N` line at the top of the body; in a variable it counts up a `_revision N` line comment at the end of the variable's last line. It commits the change as the visitor and lands it. The answer is that of `POST /v1/lands`. At most one per visitor every `visitor_land_every_ms`. |
 | `GET /v1/runs` | `{runs: [{id, meta, events, bytes, arm, trace: {ok, violation, claims_checked, check_checked}}]}`. `meta` is the run's `meta.json` or null. `trace` is `simon check-trace` on the run, computed at start; a run that breaks a property is still listed, with its first violation. |
 | `GET /v1/runs/{id}` | One run as above, plus `stats`, the summary of section 9.1 for the whole run. |
 | `GET /v1/runs/{id}/events` | The run's `events.jsonl`, as `application/x-ndjson`. |
