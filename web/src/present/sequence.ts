@@ -94,6 +94,12 @@ export interface Env {
   call: Caller;
   /** The live map as it is now. */
   state: () => ViewState | null;
+  /**
+   * The map read straight from Simon, not from the stream. A step that finds
+   * nothing to act on in the streamed map asks this before it waits longer,
+   * so a stream that has stalled cannot hold a step up.
+   */
+  snapshot?: () => Promise<ViewState | null>;
   /** Waits, and throws if the sequence was restarted meanwhile. */
   wait: (ms: number) => Promise<void>;
   /** Shows a line under the running step. */
@@ -163,22 +169,29 @@ async function release(env: Env, seat: Seat, entity: string): Promise<void> {
   }
 }
 
+/** How often a step that finds nothing in the streamed map asks Simon directly. */
+const SNAPSHOT_EVERY_MS = 1500;
+
 /** Step 2: call dibs on a function another agent holds, and be refused by name. */
 export async function refuse(env: Env, seat: Seat, limitMs = 20_000): Promise<Refusal> {
   const failures = { count: 0 };
-  const deadline = env.now() + limitMs;
+  const started = env.now();
+  const deadline = started + limitMs;
   const slipped = new Set<string>();
-  let waiting = false;
+  const open = (state: ViewState | null) => (state ? heldByOthers(state, seat.agent).find((item) => !slipped.has(`${item.entity}@${item.since}`)) : undefined);
+  let asked = started;
   while (env.now() < deadline) {
-    const state = env.state();
-    const target = state ? heldByOthers(state, seat.agent).find((item) => !slipped.has(`${item.entity}@${item.since}`)) : undefined;
+    let target = open(env.state());
+    if (!target && env.snapshot && env.now() - asked >= SNAPSHOT_EVERY_MS) {
+      asked = env.now();
+      target = open(await env.snapshot().catch(() => null));
+    }
     if (!target) {
-      if (!waiting) env.note('No bot holds a function at this moment. Waiting for the next one to call dibs.');
-      waiting = true;
+      const left = Math.max(0, Math.ceil((deadline - env.now()) / 1000));
+      env.note(`No bot holds a function at this moment. Waiting for the next one to call dibs (${left} s left).`);
       await env.wait(250);
       continue;
     }
-    waiting = false;
     env.note(`Calling dibs on ${nameOf(target.entity)}, which ${target.agent} holds.`);
     const reply = await attempt(env, () => env.call('POST', '/v1/claims', { entities: [target.entity], intent: INTENT, wait: false }, seat.token), failures);
     if (!reply) continue;

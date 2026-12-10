@@ -116,6 +116,20 @@ describe('the live steps', () => {
     expect(notes[0]).toContain('Waiting for the next one');
   });
 
+  it('asks Simon directly when the streamed map has stalled with nothing held', async () => {
+    const { env, notes, sent } = fake([() => no(409, 'claim_denied', { holders: [{ entity: TAKE, agent: 'house-kay', intent: 'tidy' }] })], () => board());
+    let asked = 0;
+    env.snapshot = async () => {
+      asked += 1;
+      return board({ [TAKE]: { agent: 'house-kay', since: 3 } });
+    };
+    await expect(refuse(env, SEAT)).resolves.toMatchObject({ entity: TAKE, holder: 'house-kay' });
+    expect(asked).toBe(1);
+    expect(sent.map((item) => `${item.method} ${item.path}`)).toEqual(['POST /v1/claims']);
+    // While it waits, the note counts down, so the step never looks frozen.
+    expect(notes[0]).toMatch(/\(\d+ s left\)/);
+  });
+
   it('gives up with a way forward when no bot holds anything for the whole limit', async () => {
     const { env } = fake([], () => board());
     await expect(refuse(env, SEAT, 2000)).rejects.toBeInstanceOf(StepError);
