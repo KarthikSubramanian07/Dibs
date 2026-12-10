@@ -1,0 +1,1555 @@
+{
+ "corpus_counts": {
+  "clean_hand_edited": 5,
+  "first_date": "2011-05-22T04:06:17Z",
+  "git_clean": 9977,
+  "git_conflicted": 137,
+  "git_failed": 0,
+  "last_date": "2026-12-10T00:07:43Z",
+  "mainline": 8182,
+  "records": 10114,
+  "with_both_changed": 1589
+ },
+ "corpus_summary": {
+  "command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+  "corpus_bytes": 54071086,
+  "corpus_sha256": "c0ec6e73c45ca1d329e388fb3f8d9339101cdd0d61aa180394bc52c34c35aa5f",
+  "counts": {
+   "clean_hand_edited": 5,
+   "git_clean": 9977,
+   "git_conflicted": 137,
+   "lossy_paths": 0,
+   "mainline": 8182,
+   "merge_tree_failed": 0,
+   "merges_total": 10114,
+   "multi_base": 6,
+   "no_base": 2,
+   "octopus_skipped": 0,
+   "records": 10114,
+   "with_attributes": {
+    "clean_hand_edited": 5,
+    "differ": 0,
+    "git_clean": 9977,
+    "git_conflicted": 137,
+    "merge_tree_failed": 0
+   },
+   "with_both_changed": 1589
+  },
+  "extracted_at": "2026-12-10T10:29:27Z",
+  "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+  "git_version": "git version 2.56.1",
+  "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+  "limit": 0,
+  "repo": "ember.js",
+  "resumed_records": 0,
+  "rev": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+  "source": "/home/runner/work/_temp/fleet/emberjs__ember.js/src.git",
+  "wall_seconds": 17.45,
+  "workers": 4
+ },
+ "fleet": {
+  "branch": "main",
+  "clone_mb": 102,
+  "clone_seconds": 5,
+  "collide": "done",
+  "collide_seconds": 24,
+  "commits": 30571,
+  "corpus_mb": 52,
+  "engines": "done",
+  "engines_seconds": 71,
+  "extract": "complete",
+  "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+  "extract_seconds": 20,
+  "free_gb_after_clone": 84,
+  "git_version": "git version 2.56.1",
+  "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+  "head_date": "2026-12-09T19:07:43-05:00",
+  "merges_extracted": 10114,
+  "merges_total": 10114,
+  "merges_two_parent": 10114,
+  "mode": "full",
+  "repo": "emberjs/ember.js",
+  "rev_asked": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+  "runner": "Linux 7.0.0-1020-azure x86_64 4 cpus",
+  "schema": "dibs-replay-fleet/v1",
+  "settings": {
+   "collide_secs": 1680,
+   "engine_sample": 2000,
+   "engine_secs": 720,
+   "engines": "git,mergiraf,weave,dibs",
+   "extract_secs": 3300,
+   "max_merges": 0,
+   "min_free_gb": 3,
+   "min_merges": 500,
+   "workers": 4
+  },
+  "slug": "emberjs__ember.js",
+  "status": "ok"
+ },
+ "note": "Per-unit touch counts (unit_touches) are left out here to keep the file small; the run artifact holds them.",
+ "report": {
+  "collide": {
+   "bootstrap": {
+    "block_factor": 4,
+    "block_min": 50,
+    "reps": 1000,
+    "seed": 20261210
+   },
+   "files_parsed_for_entities": 46595,
+   "files_whole_file_entity": 6013,
+   "git_conflict_windows": [
+    {
+     "collided": 50,
+     "hi": 0.010244,
+     "lo": 0.002195,
+     "n": 2,
+     "p": 0.006112,
+     "trials": 8180
+    },
+    {
+     "collided": 70,
+     "hi": 0.01439,
+     "lo": 0.003049,
+     "n": 3,
+     "p": 0.008559,
+     "trials": 8179
+    },
+    {
+     "collided": 90,
+     "hi": 0.017927,
+     "lo": 0.004268,
+     "n": 4,
+     "p": 0.011005,
+     "trials": 8178
+    },
+    {
+     "collided": 129,
+     "hi": 0.025976,
+     "lo": 0.005854,
+     "n": 6,
+     "p": 0.015778,
+     "trials": 8176
+    },
+    {
+     "collided": 164,
+     "hi": 0.032317,
+     "lo": 0.007683,
+     "n": 8,
+     "p": 0.020064,
+     "trials": 8174
+    },
+    {
+     "collided": 228,
+     "hi": 0.044634,
+     "lo": 0.011341,
+     "n": 12,
+     "p": 0.027907,
+     "trials": 8170
+    },
+    {
+     "collided": 284,
+     "hi": 0.055542,
+     "lo": 0.012939,
+     "n": 16,
+     "p": 0.034778,
+     "trials": 8166
+    },
+    {
+     "collided": 370,
+     "hi": 0.07402,
+     "lo": 0.015319,
+     "n": 24,
+     "p": 0.045354,
+     "trials": 8158
+    },
+    {
+     "collided": 438,
+     "hi": 0.084839,
+     "lo": 0.020752,
+     "n": 32,
+     "p": 0.053742,
+     "trials": 8150
+    },
+    {
+     "collided": 566,
+     "hi": 0.113251,
+     "lo": 0.023498,
+     "n": 48,
+     "p": 0.069584,
+     "trials": 8134
+    },
+    {
+     "collided": 694,
+     "hi": 0.141357,
+     "lo": 0.028198,
+     "n": 64,
+     "p": 0.085489,
+     "trials": 8118
+    }
+   ],
+   "git_conflicted_topics": 29,
+   "granularities": {
+    "file": {
+     "collisions": [
+      {
+       "collided": 1439,
+       "hi": 0.195122,
+       "lo": 0.157683,
+       "n": 2,
+       "p": 0.175917,
+       "trials": 8180
+      },
+      {
+       "collided": 2926,
+       "hi": 0.38561,
+       "lo": 0.331829,
+       "n": 3,
+       "p": 0.357745,
+       "trials": 8179
+      },
+      {
+       "collided": 4223,
+       "hi": 0.544634,
+       "lo": 0.48561,
+       "n": 4,
+       "p": 0.516385,
+       "trials": 8178
+      },
+      {
+       "collided": 6107,
+       "hi": 0.772683,
+       "lo": 0.721341,
+       "n": 6,
+       "p": 0.746942,
+       "trials": 8176
+      },
+      {
+       "collided": 7177,
+       "hi": 0.89561,
+       "lo": 0.860488,
+       "n": 8,
+       "p": 0.878028,
+       "trials": 8174
+      },
+      {
+       "collided": 7973,
+       "hi": 0.983171,
+       "lo": 0.968293,
+       "n": 12,
+       "p": 0.975887,
+       "trials": 8170
+      },
+      {
+       "collided": 8138,
+       "hi": 0.998657,
+       "lo": 0.993774,
+       "n": 16,
+       "p": 0.996571,
+       "trials": 8166
+      },
+      {
+       "collided": 8158,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 8158
+      },
+      {
+       "collided": 8150,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 8150
+      },
+      {
+       "collided": 8134,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 8134
+      },
+      {
+       "collided": 8118,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 8118
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 678.243974,
+     "footprint_sizes": {
+      "1": 2989,
+      "10": 93,
+      "102": 1,
+      "1023": 1,
+      "106": 2,
+      "108": 1,
+      "109": 4,
+      "11": 66,
+      "112": 1,
+      "116": 1,
+      "117": 1,
+      "12": 72,
+      "124": 1,
+      "125": 2,
+      "13": 55,
+      "132": 1,
+      "135": 1,
+      "136": 1,
+      "138": 1,
+      "14": 31,
+      "140": 2,
+      "141": 1,
+      "145": 1,
+      "146": 1,
+      "15": 36,
+      "153": 1,
+      "16": 36,
+      "162": 1,
+      "165": 1,
+      "166": 1,
+      "17": 40,
+      "170": 1,
+      "175": 1,
+      "18": 28,
+      "181": 1,
+      "188": 1,
+      "19": 19,
+      "192": 1,
+      "195": 1,
+      "197": 1,
+      "199": 1,
+      "2": 2262,
+      "20": 21,
+      "205": 1,
+      "207": 1,
+      "21": 21,
+      "217": 1,
+      "22": 16,
+      "23": 10,
+      "235": 1,
+      "24": 25,
+      "25": 15,
+      "254": 1,
+      "257": 1,
+      "26": 13,
+      "27": 18,
+      "28": 8,
+      "282": 1,
+      "29": 9,
+      "294": 1,
+      "3": 735,
+      "30": 8,
+      "306": 1,
+      "31": 7,
+      "32": 8,
+      "320": 1,
+      "33": 8,
+      "336": 1,
+      "337": 1,
+      "34": 7,
+      "35": 6,
+      "36": 4,
+      "37": 10,
+      "38": 2,
+      "381": 1,
+      "39": 13,
+      "399": 1,
+      "4": 449,
+      "40": 5,
+      "41": 4,
+      "42": 4,
+      "43": 6,
+      "44": 6,
+      "45": 4,
+      "46": 2,
+      "460": 1,
+      "47": 2,
+      "48": 6,
+      "49": 2,
+      "5": 300,
+      "50": 6,
+      "51": 5,
+      "52": 5,
+      "524": 1,
+      "53": 3,
+      "54": 3,
+      "548": 1,
+      "55": 4,
+      "56": 3,
+      "57": 2,
+      "579": 1,
+      "58": 2,
+      "59": 2,
+      "592": 1,
+      "6": 178,
+      "60": 7,
+      "61": 1,
+      "62": 2,
+      "629": 1,
+      "63": 3,
+      "64": 1,
+      "66": 2,
+      "67": 2,
+      "69": 2,
+      "7": 137,
+      "70": 3,
+      "71": 2,
+      "72": 3,
+      "724": 1,
+      "73": 2,
+      "74": 1,
+      "76": 4,
+      "77": 1,
+      "78": 2,
+      "79": 2,
+      "8": 132,
+      "81": 1,
+      "84": 1,
+      "85": 1,
+      "87": 1,
+      "89": 1,
+      "9": 103,
+      "91": 3,
+      "92": 2,
+      "93": 1,
+      "939": 1,
+      "95": 1,
+      "96": 1,
+      "97": 1,
+      "99": 3
+     },
+     "max_footprint": 1023,
+     "mean_footprint": 6.43051,
+     "pair_adjacent": {
+      "collided": 1439,
+      "hi": 0.195122,
+      "lo": 0.157683,
+      "n": 2,
+      "p": 0.175917,
+      "trials": 8180
+     },
+     "pair_random": {
+      "hi": 0.041853,
+      "lo": 0.040115,
+      "overlapped": 8195,
+      "p": 0.040975,
+      "pairs": 200000,
+      "seed": 20261211
+     },
+     "unit_touches_count": 7172,
+     "units": 7172
+    },
+    "function": {
+     "collisions": [
+      {
+       "collided": 1327,
+       "hi": 0.182073,
+       "lo": 0.144146,
+       "n": 2,
+       "p": 0.162225,
+       "trials": 8180
+      },
+      {
+       "collided": 2695,
+       "hi": 0.355244,
+       "lo": 0.303171,
+       "n": 3,
+       "p": 0.329502,
+       "trials": 8179
+      },
+      {
+       "collided": 3925,
+       "hi": 0.50939,
+       "lo": 0.448537,
+       "n": 4,
+       "p": 0.479946,
+       "trials": 8178
+      },
+      {
+       "collided": 5777,
+       "hi": 0.73439,
+       "lo": 0.678171,
+       "n": 6,
+       "p": 0.70658,
+       "trials": 8176
+      },
+      {
+       "collided": 6910,
+       "hi": 0.867195,
+       "lo": 0.823659,
+       "n": 8,
+       "p": 0.845363,
+       "trials": 8174
+      },
+      {
+       "collided": 7845,
+       "hi": 0.970976,
+       "lo": 0.948902,
+       "n": 12,
+       "p": 0.96022,
+       "trials": 8170
+      },
+      {
+       "collided": 8092,
+       "hi": 0.995605,
+       "lo": 0.985474,
+       "n": 16,
+       "p": 0.990938,
+       "trials": 8166
+      },
+      {
+       "collided": 8158,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 8158
+      },
+      {
+       "collided": 8150,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 8150
+      },
+      {
+       "collided": 8134,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 8134
+      },
+      {
+       "collided": 8118,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 8118
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 3585.707405,
+     "footprint_sizes": {
+      "1": 2539,
+      "10": 129,
+      "100": 3,
+      "101": 1,
+      "102": 2,
+      "103": 1,
+      "105": 3,
+      "106": 2,
+      "107": 1,
+      "108": 1,
+      "109": 3,
+      "11": 92,
+      "1105": 1,
+      "1108": 1,
+      "111": 1,
+      "112": 2,
+      "1125": 1,
+      "113": 1,
+      "114": 2,
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "1178": 1,
+      "118": 1,
+      "119": 1,
+      "12": 94,
+      "120": 3,
+      "121": 1,
+      "122": 2,
+      "123": 1,
+      "124": 2,
+      "1240": 1,
+      "125": 1,
+      "126": 2,
+      "127": 2,
+      "128": 3,
+      "129": 1,
+      "13": 67,
+      "130": 1,
+      "134": 1,
+      "1342": 1,
+      "136": 3,
+      "138": 1,
+      "139": 1,
+      "14": 70,
+      "143": 1,
+      "144": 2,
+      "145": 1,
+      "147": 1,
+      "148": 1,
+      "149": 1,
+      "1495": 1,
+      "15": 46,
+      "151": 3,
+      "152": 2,
+      "153": 2,
+      "154": 1,
+      "156": 1,
+      "157": 1,
+      "159": 1,
+      "16": 63,
+      "160": 2,
+      "162": 1,
+      "164": 1,
+      "166": 2,
+      "167": 1,
+      "169": 1,
+      "17": 53,
+      "171": 1,
+      "173": 1,
+      "174": 1,
+      "1780": 1,
+      "179": 1,
+      "18": 43,
+      "180": 2,
+      "181": 2,
+      "182": 1,
+      "184": 1,
+      "185": 1,
+      "186": 1,
+      "188": 1,
+      "19": 30,
+      "190": 1,
+      "192": 1,
+      "196": 1,
+      "2": 1908,
+      "20": 42,
+      "202": 3,
+      "205": 2,
+      "2059": 1,
+      "206": 1,
+      "207": 2,
+      "209": 1,
+      "21": 34,
+      "213": 1,
+      "22": 26,
+      "222": 1,
+      "224": 2,
+      "226": 1,
+      "228": 1,
+      "23": 29,
+      "230": 2,
+      "231": 1,
+      "236": 2,
+      "237": 1,
+      "239": 2,
+      "24": 24,
+      "244": 1,
+      "248": 1,
+      "25": 26,
+      "253": 2,
+      "258": 1,
+      "259": 1,
+      "26": 27,
+      "265": 2,
+      "27": 28,
+      "271": 1,
+      "272": 1,
+      "28": 21,
+      "283": 1,
+      "284": 2,
+      "287": 1,
+      "29": 20,
+      "294": 1,
+      "295": 1,
+      "296": 1,
+      "299": 1,
+      "3": 669,
+      "30": 20,
+      "304": 1,
+      "309": 1,
+      "31": 17,
+      "3122": 1,
+      "316": 1,
+      "32": 8,
+      "328": 1,
+      "33": 17,
+      "334": 1,
+      "338": 1,
+      "34": 16,
+      "344": 1,
+      "35": 13,
+      "356": 1,
+      "36": 9,
+      "37": 12,
+      "371": 1,
+      "377": 1,
+      "38": 14,
+      "388": 1,
+      "39": 12,
+      "4": 496,
+      "40": 5,
+      "41": 12,
+      "418": 1,
+      "42": 10,
+      "43": 6,
+      "436": 1,
+      "44": 13,
+      "45": 7,
+      "457": 1,
+      "46": 7,
+      "47": 5,
+      "477": 1,
+      "48": 6,
+      "485": 1,
+      "49": 8,
+      "5": 297,
+      "50": 9,
+      "51": 7,
+      "511": 1,
+      "52": 5,
+      "521": 1,
+      "53": 5,
+      "54": 5,
+      "5417": 1,
+      "55": 9,
+      "56": 9,
+      "57": 6,
+      "576": 1,
+      "58": 5,
+      "59": 6,
+      "6": 251,
+      "60": 4,
+      "602": 1,
+      "61": 6,
+      "618": 1,
+      "62": 2,
+      "621": 1,
+      "63": 5,
+      "64": 8,
+      "648": 1,
+      "65": 3,
+      "66": 5,
+      "67": 5,
+      "68": 1,
+      "687": 1,
+      "69": 5,
+      "7": 194,
+      "70": 4,
+      "707": 1,
+      "71": 3,
+      "7160": 1,
+      "72": 4,
+      "73": 2,
+      "74": 4,
+      "75": 1,
+      "76": 2,
+      "761": 1,
+      "77": 3,
+      "78": 1,
+      "79": 5,
+      "8": 152,
+      "80": 3,
+      "81": 3,
+      "82": 4,
+      "83": 4,
+      "84": 4,
+      "85": 2,
+      "86": 2,
+      "860": 1,
+      "87": 4,
+      "88": 3,
+      "89": 2,
+      "9": 129,
+      "90": 2,
+      "91": 1,
+      "93": 2,
+      "94": 5,
+      "95": 1,
+      "96": 2,
+      "97": 1,
+      "98": 4,
+      "99": 1
+     },
+     "max_footprint": 7160,
+     "mean_footprint": 14.505439,
+     "pair_adjacent": {
+      "collided": 1327,
+      "hi": 0.182073,
+      "lo": 0.144146,
+      "n": 2,
+      "p": 0.162225,
+      "trials": 8180
+     },
+     "pair_random": {
+      "hi": 0.038751,
+      "lo": 0.037077,
+      "overlapped": 7581,
+      "p": 0.037905,
+      "pairs": 200000,
+      "seed": 20261212
+     },
+     "unit_touches_count": 39066,
+     "units": 39066
+    }
+   },
+   "sensitivity": {
+    "dropped_topics": 80,
+    "file": [
+     {
+      "collided": 1377,
+      "hi": 0.189012,
+      "lo": 0.151852,
+      "n": 2,
+      "p": 0.17,
+      "trials": 8100
+     },
+     {
+      "collided": 2813,
+      "hi": 0.375432,
+      "lo": 0.322469,
+      "n": 3,
+      "p": 0.347327,
+      "trials": 8099
+     },
+     {
+      "collided": 4085,
+      "hi": 0.535679,
+      "lo": 0.475062,
+      "n": 4,
+      "p": 0.504446,
+      "trials": 8098
+     },
+     {
+      "collided": 5957,
+      "hi": 0.763333,
+      "lo": 0.708889,
+      "n": 6,
+      "p": 0.735795,
+      "trials": 8096
+     },
+     {
+      "collided": 7044,
+      "hi": 0.888889,
+      "lo": 0.84963,
+      "n": 8,
+      "p": 0.870274,
+      "trials": 8094
+     },
+     {
+      "collided": 7876,
+      "hi": 0.980864,
+      "lo": 0.965432,
+      "n": 12,
+      "p": 0.973548,
+      "trials": 8090
+     },
+     {
+      "collided": 8056,
+      "hi": 0.998401,
+      "lo": 0.993233,
+      "n": 16,
+      "p": 0.99629,
+      "trials": 8086
+     },
+     {
+      "collided": 8078,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 8078
+     },
+     {
+      "collided": 8070,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 8070
+     },
+     {
+      "collided": 8054,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 8054
+     },
+     {
+      "collided": 8038,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 8038
+     }
+    ],
+    "footprint_files_cutoff": 76,
+    "function": [
+     {
+      "collided": 1267,
+      "hi": 0.174691,
+      "lo": 0.138395,
+      "n": 2,
+      "p": 0.15642,
+      "trials": 8100
+     },
+     {
+      "collided": 2585,
+      "hi": 0.345679,
+      "lo": 0.294568,
+      "n": 3,
+      "p": 0.319175,
+      "trials": 8099
+     },
+     {
+      "collided": 3790,
+      "hi": 0.499506,
+      "lo": 0.438642,
+      "n": 4,
+      "p": 0.468017,
+      "trials": 8098
+     },
+     {
+      "collided": 5623,
+      "hi": 0.724815,
+      "lo": 0.664691,
+      "n": 6,
+      "p": 0.694541,
+      "trials": 8096
+     },
+     {
+      "collided": 6769,
+      "hi": 0.858272,
+      "lo": 0.811358,
+      "n": 8,
+      "p": 0.836298,
+      "trials": 8094
+     },
+     {
+      "collided": 7743,
+      "hi": 0.967901,
+      "lo": 0.945309,
+      "n": 12,
+      "p": 0.957108,
+      "trials": 8090
+     },
+     {
+      "collided": 8005,
+      "hi": 0.99471,
+      "lo": 0.984252,
+      "n": 16,
+      "p": 0.989983,
+      "trials": 8086
+     },
+     {
+      "collided": 8078,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 8078
+     },
+     {
+      "collided": 8070,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 8070
+     },
+     {
+      "collided": 8054,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 8054
+     },
+     {
+      "collided": 8038,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 8038
+     }
+    ],
+    "note": "Same curves without the 1 % of topics that change the most files. Large topics (merges of maintenance branches, imported subtrees) collide with almost everything."
+   },
+   "skipped": {
+    "empty footprint": 1
+   },
+   "span": [
+    "2011-05-22T04:06:17Z",
+    "2026-12-10T00:07:43Z"
+   ],
+   "topics": 8181,
+   "topics_mainline": 8182
+  },
+  "engines": {
+   "by_language": {
+    "javascript": {
+     "clean": {
+      "dibs": 1213,
+      "git": 1212,
+      "mergiraf": 120,
+      "weave": 93
+     },
+     "clean_ws_equal": {
+      "dibs": 1203,
+      "git": 1202,
+      "mergiraf": 100,
+      "weave": 80
+     },
+     "files": 1338
+    },
+    "none": {
+     "clean": {
+      "dibs": 968,
+      "git": 969,
+      "mergiraf": 93,
+      "weave": 66
+     },
+     "clean_ws_equal": {
+      "dibs": 961,
+      "git": 962,
+      "mergiraf": 76,
+      "weave": 63
+     },
+     "files": 1107
+    },
+    "typescript": {
+     "clean": {
+      "dibs": 327,
+      "git": 327,
+      "mergiraf": 57,
+      "weave": 37
+     },
+     "clean_ws_equal": {
+      "dibs": 327,
+      "git": 327,
+      "mergiraf": 35,
+      "weave": 27
+     },
+     "files": 452
+    }
+   },
+   "common": {
+    "git_clean_sample": {
+     "files": 139,
+     "per_engine": {
+      "dibs": {
+       "clean": 139,
+       "clean_differs": 0,
+       "clean_equal": 139,
+       "clean_no_result": 0,
+       "clean_ws_equal": 139,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 139,
+       "clean_differs": 0,
+       "clean_equal": 139,
+       "clean_no_result": 0,
+       "clean_ws_equal": 139,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 139,
+       "clean_differs": 0,
+       "clean_equal": 138,
+       "clean_no_result": 0,
+       "clean_ws_equal": 139,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 135,
+       "clean_differs": 0,
+       "clean_equal": 135,
+       "clean_no_result": 0,
+       "clean_ws_equal": 135,
+       "conflict": 4,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    },
+    "git_conflict": {
+     "files": 388,
+     "per_engine": {
+      "dibs": {
+       "clean": 2,
+       "clean_differs": 1,
+       "clean_equal": 1,
+       "clean_no_result": 0,
+       "clean_ws_equal": 1,
+       "conflict": 386,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 0,
+       "clean_differs": 0,
+       "clean_equal": 0,
+       "clean_no_result": 0,
+       "clean_ws_equal": 0,
+       "conflict": 388,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 131,
+       "clean_differs": 59,
+       "clean_equal": 63,
+       "clean_no_result": 0,
+       "clean_ws_equal": 72,
+       "conflict": 257,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 61,
+       "clean_differs": 26,
+       "clean_equal": 28,
+       "clean_no_result": 0,
+       "clean_ws_equal": 35,
+       "conflict": 327,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    }
+   },
+   "engines": [
+    "git",
+    "mergiraf",
+    "weave",
+    "dibs"
+   ],
+   "entity_overlap": {
+    "git_clean_with_overlap": 1139,
+    "git_conflict": 251,
+    "git_conflict_with_overlap": 248,
+    "git_conflict_without_overlap": 3,
+    "git_conflict_without_overlap_dibs_clean": 1,
+    "grammar_files": 1790,
+    "overlap": 1387
+   },
+   "examples": {
+    "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "31168bbac128a89e294651cf232eac76e7f56a11",
+      "path": "packages/ember-metal/lib/streams/utils.js"
+     }
+    ],
+    "dibs_conflict_git_clean": [
+     {
+      "merge": "f7c034fe8a9b0ec9ac21295d305ba59e0a5382f9",
+      "path": "packages/ember-environment/lib/index.d.ts"
+     },
+     {
+      "merge": "fe5f1fc532155b542e3f501028d7cc9885e5c27a",
+      "path": "pnpm-lock.yaml"
+     }
+    ],
+    "dibs_differs_git_matches": [],
+    "dibs_resolved_git_conflict": [
+     {
+      "merge": "8d75af125508c1e9631ec59810f503f8a4eebbfd",
+      "path": "packages/@glimmer/runtime/lib/environment.ts"
+     }
+    ],
+    "errors": []
+   },
+   "files_add_add": 3,
+   "files_replayed": 2897,
+   "files_skipped": {
+    "deleted on one side": 58,
+    "several merge bases": 11
+   },
+   "files_total": 2966,
+   "git_agrees_with_corpus": 2896,
+   "git_disagrees_with_corpus": 1,
+   "merges": {
+    "complete": 1563,
+    "complete_git_clean": 1449,
+    "complete_git_conflicted": 114,
+    "conflicted_where_git_clean": {
+     "dibs": 2,
+     "git": 1,
+     "weave": 4
+    },
+    "considered": {
+     "dibs": 1563,
+     "git": 1563,
+     "mergiraf": 94,
+     "weave": 94
+    },
+    "considered_git_conflicted": {
+     "dibs": 114,
+     "git": 114,
+     "mergiraf": 45,
+     "weave": 45
+    },
+    "merges": 1589,
+    "resolved_git_conflicted": {
+     "mergiraf": 15,
+     "weave": 4
+    },
+    "resolved_git_conflicted_ws_equal": {
+     "mergiraf": 12,
+     "weave": 3
+    }
+   },
+   "per_engine": {
+    "dibs": {
+     "calls": 2897,
+     "clean": 2508,
+     "clean_differs": 17,
+     "clean_equal": 2487,
+     "clean_with_result": 2508,
+     "clean_ws_equal": 2491,
+     "conflict": 389,
+     "error": 0,
+     "time": {
+      "calls": 2897,
+      "max_ms": 103.731,
+      "mean_ms": 6.528,
+      "median_ms": 4.444,
+      "p90_ms": 16.091,
+      "p99_ms": 45.714,
+      "total_s": 18.913
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 2,
+      "git_conflict_this_clean": 2,
+      "git_conflict_this_clean_differs": 1,
+      "git_conflict_this_clean_equal": 1,
+      "git_conflict_this_clean_ws_equal": 1,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "git": {
+     "calls": 2897,
+     "clean": 2508,
+     "clean_differs": 17,
+     "clean_equal": 2487,
+     "clean_with_result": 2508,
+     "clean_ws_equal": 2491,
+     "conflict": 389,
+     "error": 0,
+     "time": {
+      "calls": 2897,
+      "max_ms": 38.743,
+      "mean_ms": 3.102,
+      "median_ms": 2.33,
+      "p90_ms": 5.693,
+      "p99_ms": 13.585,
+      "total_s": 8.985
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 0,
+      "git_conflict_this_clean_differs": 0,
+      "git_conflict_this_clean_equal": 0,
+      "git_conflict_this_clean_ws_equal": 0,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "mergiraf": {
+     "calls": 527,
+     "clean": 270,
+     "clean_differs": 59,
+     "clean_equal": 201,
+     "clean_with_result": 270,
+     "clean_ws_equal": 211,
+     "conflict": 257,
+     "error": 0,
+     "time": {
+      "calls": 527,
+      "max_ms": 11916.446,
+      "mean_ms": 341.433,
+      "median_ms": 33.533,
+      "p90_ms": 274.779,
+      "p99_ms": 10940.808,
+      "total_s": 179.935
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 131,
+      "git_conflict_this_clean_differs": 59,
+      "git_conflict_this_clean_equal": 63,
+      "git_conflict_this_clean_ws_equal": 72,
+      "git_equal_this_clean_not_equal": 1,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "weave": {
+     "calls": 527,
+     "clean": 196,
+     "clean_differs": 26,
+     "clean_equal": 163,
+     "clean_with_result": 196,
+     "clean_ws_equal": 170,
+     "conflict": 331,
+     "error": 0,
+     "time": {
+      "calls": 527,
+      "max_ms": 1607.705,
+      "mean_ms": 53.025,
+      "median_ms": 17.375,
+      "p90_ms": 80.638,
+      "p99_ms": 975.981,
+      "total_s": 27.944
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 4,
+      "git_conflict_this_clean": 61,
+      "git_conflict_this_clean_differs": 26,
+      "git_conflict_this_clean_equal": 28,
+      "git_conflict_this_clean_ws_equal": 35,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    }
+   }
+  },
+  "plan": {
+   "clean_rate": 0.05,
+   "full_engines": [
+    "git",
+    "dibs"
+   ],
+   "seed": 20261210,
+   "subset_engines": [
+    "mergiraf",
+    "weave"
+   ],
+   "subset_files": "every file git reported as conflicted, and a seeded sample of the others"
+  },
+  "progress": {
+   "complete": true,
+   "merges_from_checkpoint": 0,
+   "merges_replayed": 1589,
+   "merges_wanted": 1589,
+   "stopped_early": false
+  },
+  "provenance": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --name ember.js --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/engines.json --checkpoint /home/runner/work/_temp/fleet/emberjs__ember.js/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720 && dibs-replay run --corpus /home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --name ember.js --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl",
+    "records": 10114,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+     "corpus_bytes": 54071086,
+     "corpus_sha256": "c0ec6e73c45ca1d329e388fb3f8d9339101cdd0d61aa180394bc52c34c35aa5f",
+     "counts": {
+      "clean_hand_edited": 5,
+      "git_clean": 9977,
+      "git_conflicted": 137,
+      "lossy_paths": 0,
+      "mainline": 8182,
+      "merge_tree_failed": 0,
+      "merges_total": 10114,
+      "multi_base": 6,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 10114,
+      "with_attributes": {
+       "clean_hand_edited": 5,
+       "differ": 0,
+       "git_clean": 9977,
+       "git_conflicted": 137,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1589
+     },
+     "extracted_at": "2026-12-10T10:29:27Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+     "repo": "ember.js"
+    }
+   },
+   "date": "2026-12-10T10:29:30Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "parts": {
+    "collide": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --name ember.js --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl",
+      "records": 10114,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+       "corpus_bytes": 54071086,
+       "corpus_sha256": "c0ec6e73c45ca1d329e388fb3f8d9339101cdd0d61aa180394bc52c34c35aa5f",
+       "counts": {
+        "clean_hand_edited": 5,
+        "git_clean": 9977,
+        "git_conflicted": 137,
+        "lossy_paths": 0,
+        "mainline": 8182,
+        "merge_tree_failed": 0,
+        "merges_total": 10114,
+        "multi_base": 6,
+        "no_base": 2,
+        "octopus_skipped": 0,
+        "records": 10114,
+        "with_attributes": {
+         "clean_hand_edited": 5,
+         "differ": 0,
+         "git_clean": 9977,
+         "git_conflicted": 137,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 1589
+       },
+       "extracted_at": "2026-12-10T10:29:27Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+       "repo": "ember.js"
+      }
+     },
+     "date": "2026-12-10T10:30:41Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {},
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 23.253,
+     "workers": 4
+    },
+    "combined_at": "2026-12-10T10:31:05Z",
+    "combined_by": "dibs-replay combine --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/report.json --engines /home/runner/work/_temp/fleet/emberjs__ember.js/result/engines.json --collide /home/runner/work/_temp/fleet/emberjs__ember.js/result/collide.json",
+    "engines": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --name ember.js --out /home/runner/work/_temp/fleet/emberjs__ember.js/result/engines.json --checkpoint /home/runner/work/_temp/fleet/emberjs__ember.js/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/emberjs__ember.js/corpus/merges.jsonl",
+      "records": 10114,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/emberjs__ember.js/src.git --out /home/runner/work/_temp/fleet/emberjs__ember.js/corpus --name ember.js --rev 561118b91b2ae1ee94f77eb8f08b9150a276eff6 --workers 4",
+       "corpus_bytes": 54071086,
+       "corpus_sha256": "c0ec6e73c45ca1d329e388fb3f8d9339101cdd0d61aa180394bc52c34c35aa5f",
+       "counts": {
+        "clean_hand_edited": 5,
+        "git_clean": 9977,
+        "git_conflicted": 137,
+        "lossy_paths": 0,
+        "mainline": 8182,
+        "merge_tree_failed": 0,
+        "merges_total": 10114,
+        "multi_base": 6,
+        "no_base": 2,
+        "octopus_skipped": 0,
+        "records": 10114,
+        "with_attributes": {
+         "clean_hand_edited": 5,
+         "differ": 0,
+         "git_clean": 9977,
+         "git_conflicted": 137,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 1589
+       },
+       "extracted_at": "2026-12-10T10:29:27Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+       "repo": "ember.js"
+      }
+     },
+     "date": "2026-12-10T10:29:30Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {
+       "dibs": "dibs-core workspace",
+       "git": "git version 2.56.1",
+       "mergiraf": "mergiraf 0.20.0",
+       "weave": "weave-driver 0.7.1"
+      },
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 71.535,
+     "workers": 4
+    }
+   },
+   "repo_head": "561118b91b2ae1ee94f77eb8f08b9150a276eff6",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 71.535,
+   "workers": 4
+  },
+  "repo": "ember.js",
+  "schema": "dibs-replay/v1",
+  "selection": {
+   "how": "uniform without replacement over records with a non-empty both list",
+   "mode": "sample",
+   "records": 10114,
+   "records_with_both": 1589,
+   "sampled": 1589,
+   "seed": 20261210
+  },
+  "synthetic": false
+ },
+ "schema": "dibs-replay-fleet-repo/v1"
+}

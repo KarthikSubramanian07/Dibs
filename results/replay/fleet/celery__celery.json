@@ -1,41 +1,1397 @@
 {
- "corpus_counts": null,
- "corpus_summary": null,
+ "corpus_counts": {
+  "clean_hand_edited": 3,
+  "first_date": "2009-04-28T11:38:11Z",
+  "git_clean": 813,
+  "git_conflicted": 159,
+  "git_failed": 0,
+  "last_date": "2022-06-29T11:34:45Z",
+  "mainline": 448,
+  "records": 972,
+  "with_both_changed": 320
+ },
+ "corpus_summary": {
+  "command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+  "corpus_bytes": 9570228,
+  "corpus_sha256": "7dddb23ad20aabbd68dad0789b6b84a03cb1443fb222738ea6a156f25fa3a798",
+  "counts": {
+   "clean_hand_edited": 3,
+   "git_clean": 813,
+   "git_conflicted": 159,
+   "lossy_paths": 0,
+   "mainline": 448,
+   "merge_tree_failed": 0,
+   "merges_total": 972,
+   "multi_base": 3,
+   "no_base": 2,
+   "octopus_skipped": 0,
+   "records": 972,
+   "with_attributes": {
+    "clean_hand_edited": 3,
+    "differ": 0,
+    "git_clean": 813,
+    "git_conflicted": 159,
+    "merge_tree_failed": 0
+   },
+   "with_both_changed": 320
+  },
+  "extracted_at": "2026-12-10T10:28:06Z",
+  "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+  "git_version": "git version 2.56.1",
+  "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+  "limit": 0,
+  "repo": "celery",
+  "resumed_records": 0,
+  "rev": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+  "source": "/home/runner/work/_temp/fleet/celery__celery/src.git",
+  "wall_seconds": 1.664,
+  "workers": 4
+ },
  "fleet": {
   "branch": "main",
-  "clone_mb": 5,
-  "clone_seconds": 1,
-  "collide": "not_run",
+  "clone_mb": 40,
+  "clone_seconds": 3,
+  "collide": "done",
+  "collide_seconds": 2,
   "commits": 13592,
-  "engines": "not_run",
-  "extract": "not_run",
+  "corpus_mb": 10,
+  "engines": "done",
+  "engines_seconds": 30,
+  "extract": "complete",
+  "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+  "extract_seconds": 10,
   "free_gb_after_clone": 87,
   "git_version": "git version 2.56.1",
   "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
   "head_date": "2026-12-09T22:18:39+06:00",
+  "merges_extracted": 972,
   "merges_total": 972,
   "merges_two_parent": 972,
-  "mode": "count",
+  "mode": "full",
   "repo": "celery/celery",
   "rev_asked": "6567f80dc103bccc23cad17de2f2e567d1f00716",
-  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466",
+  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
   "runner": "Linux 7.0.0-1018-aws x86_64 4 cpus",
   "schema": "dibs-replay-fleet/v1",
   "settings": {
-   "collide_secs": 900,
+   "collide_secs": 1680,
    "engine_sample": 2000,
-   "engine_secs": 1200,
+   "engine_secs": 720,
    "engines": "git,mergiraf,weave,dibs",
-   "extract_secs": 3000,
+   "extract_secs": 3300,
    "max_merges": 0,
    "min_free_gb": 3,
    "min_merges": 500,
    "workers": 4
   },
   "slug": "celery__celery",
-  "status": "counted"
+  "status": "ok"
  },
  "note": "Per-unit touch counts (unit_touches) are left out here to keep the file small; the run artifact holds them.",
- "report": null,
+ "report": {
+  "collide": {
+   "bootstrap": {
+    "block_factor": 4,
+    "block_min": 50,
+    "reps": 1000,
+    "seed": 20261210
+   },
+   "files_parsed_for_entities": 3077,
+   "files_whole_file_entity": 1923,
+   "git_conflict_windows": [
+    {
+     "collided": 131,
+     "hi": 0.446667,
+     "lo": 0.148889,
+     "n": 2,
+     "p": 0.293722,
+     "trials": 446
+    },
+    {
+     "collided": 166,
+     "hi": 0.537778,
+     "lo": 0.206667,
+     "n": 3,
+     "p": 0.373034,
+     "trials": 445
+    },
+    {
+     "collided": 193,
+     "hi": 0.608889,
+     "lo": 0.262222,
+     "n": 4,
+     "p": 0.434685,
+     "trials": 444
+    },
+    {
+     "collided": 235,
+     "hi": 0.708889,
+     "lo": 0.335556,
+     "n": 6,
+     "p": 0.531674,
+     "trials": 442
+    },
+    {
+     "collided": 267,
+     "hi": 0.773333,
+     "lo": 0.42,
+     "n": 8,
+     "p": 0.606818,
+     "trials": 440
+    },
+    {
+     "collided": 314,
+     "hi": 0.875556,
+     "lo": 0.526667,
+     "n": 12,
+     "p": 0.720183,
+     "trials": 436
+    },
+    {
+     "collided": 344,
+     "hi": 0.955357,
+     "lo": 0.671875,
+     "n": 16,
+     "p": 0.796296,
+     "trials": 432
+    },
+    {
+     "collided": 375,
+     "hi": 1.0,
+     "lo": 0.827083,
+     "n": 24,
+     "p": 0.884434,
+     "trials": 424
+    },
+    {
+     "collided": 387,
+     "hi": 1.0,
+     "lo": 0.90625,
+     "n": 32,
+     "p": 0.930288,
+     "trials": 416
+    },
+    {
+     "collided": 396,
+     "hi": 1.0,
+     "lo": 0.986111,
+     "n": 48,
+     "p": 0.99,
+     "trials": 400
+    },
+    {
+     "collided": 384,
+     "hi": 1.0,
+     "lo": 1.0,
+     "n": 64,
+     "p": 1.0,
+     "trials": 384
+    }
+   ],
+   "git_conflicted_topics": 82,
+   "granularities": {
+    "file": {
+     "collisions": [
+      {
+       "collided": 111,
+       "hi": 0.311111,
+       "lo": 0.164444,
+       "n": 2,
+       "p": 0.248879,
+       "trials": 446
+      },
+      {
+       "collided": 199,
+       "hi": 0.542222,
+       "lo": 0.328889,
+       "n": 3,
+       "p": 0.447191,
+       "trials": 445
+      },
+      {
+       "collided": 280,
+       "hi": 0.722222,
+       "lo": 0.52,
+       "n": 4,
+       "p": 0.630631,
+       "trials": 444
+      },
+      {
+       "collided": 373,
+       "hi": 0.9,
+       "lo": 0.766667,
+       "n": 6,
+       "p": 0.843891,
+       "trials": 442
+      },
+      {
+       "collided": 415,
+       "hi": 0.973333,
+       "lo": 0.891111,
+       "n": 8,
+       "p": 0.943182,
+       "trials": 440
+      },
+      {
+       "collided": 431,
+       "hi": 1.0,
+       "lo": 0.964444,
+       "n": 12,
+       "p": 0.988532,
+       "trials": 436
+      },
+      {
+       "collided": 431,
+       "hi": 1.0,
+       "lo": 0.993304,
+       "n": 16,
+       "p": 0.997685,
+       "trials": 432
+      },
+      {
+       "collided": 424,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 424
+      },
+      {
+       "collided": 416,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 416
+      },
+      {
+       "collided": 400,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 400
+      },
+      {
+       "collided": 384,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 384
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 395.319418,
+     "footprint_sizes": {
+      "1": 213,
+      "10": 2,
+      "11": 6,
+      "116": 1,
+      "12": 6,
+      "13": 5,
+      "138": 1,
+      "14": 2,
+      "142": 1,
+      "15": 5,
+      "16": 3,
+      "160": 1,
+      "165": 1,
+      "17": 1,
+      "18": 3,
+      "19": 3,
+      "2": 74,
+      "21": 1,
+      "22": 2,
+      "227": 1,
+      "23": 1,
+      "235": 1,
+      "24": 1,
+      "25": 1,
+      "274": 1,
+      "28": 1,
+      "299": 1,
+      "3": 22,
+      "31": 1,
+      "321": 1,
+      "326": 1,
+      "36": 2,
+      "39": 1,
+      "4": 26,
+      "403": 1,
+      "41": 3,
+      "42": 1,
+      "43": 1,
+      "46": 1,
+      "47": 1,
+      "5": 10,
+      "53": 1,
+      "6": 14,
+      "63": 1,
+      "7": 6,
+      "72": 1,
+      "8": 10,
+      "9": 2,
+      "91": 1
+     },
+     "max_footprint": 403,
+     "mean_footprint": 11.185682,
+     "pair_adjacent": {
+      "collided": 111,
+      "hi": 0.311111,
+      "lo": 0.164444,
+      "n": 2,
+      "p": 0.248879,
+      "trials": 446
+     },
+     "pair_random": {
+      "hi": 0.128813,
+      "lo": 0.125891,
+      "overlapped": 25469,
+      "p": 0.127345,
+      "pairs": 200000,
+      "seed": 20261211
+     },
+     "unit_touches_count": 1473,
+     "units": 1473
+    },
+    "function": {
+     "collisions": [
+      {
+       "collided": 96,
+       "hi": 0.266667,
+       "lo": 0.142222,
+       "n": 2,
+       "p": 0.215247,
+       "trials": 446
+      },
+      {
+       "collided": 180,
+       "hi": 0.495556,
+       "lo": 0.291111,
+       "n": 3,
+       "p": 0.404494,
+       "trials": 445
+      },
+      {
+       "collided": 262,
+       "hi": 0.691111,
+       "lo": 0.466667,
+       "n": 4,
+       "p": 0.59009,
+       "trials": 444
+      },
+      {
+       "collided": 360,
+       "hi": 0.877778,
+       "lo": 0.722222,
+       "n": 6,
+       "p": 0.81448,
+       "trials": 442
+      },
+      {
+       "collided": 407,
+       "hi": 0.957778,
+       "lo": 0.864444,
+       "n": 8,
+       "p": 0.925,
+       "trials": 440
+      },
+      {
+       "collided": 431,
+       "hi": 1.0,
+       "lo": 0.964444,
+       "n": 12,
+       "p": 0.988532,
+       "trials": 436
+      },
+      {
+       "collided": 431,
+       "hi": 1.0,
+       "lo": 0.993304,
+       "n": 16,
+       "p": 0.997685,
+       "trials": 432
+      },
+      {
+       "collided": 424,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 424
+      },
+      {
+       "collided": 416,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 416
+      },
+      {
+       "collided": 400,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 400
+      },
+      {
+       "collided": 384,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 384
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 6182.312226,
+     "footprint_sizes": {
+      "1": 191,
+      "10": 3,
+      "11": 4,
+      "115": 1,
+      "1181": 1,
+      "119": 1,
+      "12": 4,
+      "127": 1,
+      "13": 4,
+      "134": 1,
+      "14": 2,
+      "1485": 1,
+      "15": 3,
+      "16": 4,
+      "17": 5,
+      "1762": 1,
+      "18": 1,
+      "1808": 1,
+      "19": 1,
+      "1983": 1,
+      "2": 55,
+      "20": 2,
+      "21": 1,
+      "22": 6,
+      "223": 1,
+      "229": 1,
+      "230": 1,
+      "24": 2,
+      "25": 1,
+      "26": 2,
+      "27": 3,
+      "28": 3,
+      "29": 1,
+      "3": 20,
+      "30": 1,
+      "31": 2,
+      "32": 1,
+      "33": 2,
+      "37": 3,
+      "38": 2,
+      "39": 2,
+      "4": 18,
+      "40": 1,
+      "41": 1,
+      "42": 2,
+      "43": 2,
+      "4325": 1,
+      "44": 1,
+      "48": 1,
+      "485": 1,
+      "49": 1,
+      "495": 1,
+      "5": 10,
+      "52": 2,
+      "55": 1,
+      "58": 1,
+      "59": 3,
+      "6": 19,
+      "64": 1,
+      "646": 1,
+      "66": 1,
+      "67": 1,
+      "7": 17,
+      "729": 1,
+      "74": 2,
+      "76": 1,
+      "79": 1,
+      "8": 6,
+      "811": 1,
+      "821": 1,
+      "9": 3,
+      "90": 1
+     },
+     "max_footprint": 4325,
+     "mean_footprint": 47.595078,
+     "pair_adjacent": {
+      "collided": 96,
+      "hi": 0.266667,
+      "lo": 0.142222,
+      "n": 2,
+      "p": 0.215247,
+      "trials": 446
+     },
+     "pair_random": {
+      "hi": 0.098506,
+      "lo": 0.095909,
+      "overlapped": 19440,
+      "p": 0.0972,
+      "pairs": 200000,
+      "seed": 20261212
+     },
+     "unit_touches_count": 13517,
+     "units": 13517
+    }
+   },
+   "sensitivity": {
+    "dropped_topics": 4,
+    "file": [
+     {
+      "collided": 105,
+      "hi": 0.304444,
+      "lo": 0.155556,
+      "n": 2,
+      "p": 0.237557,
+      "trials": 442
+     },
+     {
+      "collided": 192,
+      "hi": 0.533333,
+      "lo": 0.315556,
+      "n": 3,
+      "p": 0.435374,
+      "trials": 441
+     },
+     {
+      "collided": 272,
+      "hi": 0.717778,
+      "lo": 0.497778,
+      "n": 4,
+      "p": 0.618182,
+      "trials": 440
+     },
+     {
+      "collided": 364,
+      "hi": 0.895556,
+      "lo": 0.74,
+      "n": 6,
+      "p": 0.83105,
+      "trials": 438
+     },
+     {
+      "collided": 404,
+      "hi": 0.964444,
+      "lo": 0.868889,
+      "n": 8,
+      "p": 0.926606,
+      "trials": 436
+     },
+     {
+      "collided": 424,
+      "hi": 1.0,
+      "lo": 0.951111,
+      "n": 12,
+      "p": 0.981481,
+      "trials": 432
+     },
+     {
+      "collided": 427,
+      "hi": 1.0,
+      "lo": 0.993304,
+      "n": 16,
+      "p": 0.997664,
+      "trials": 428
+     },
+     {
+      "collided": 420,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 420
+     },
+     {
+      "collided": 412,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 412
+     },
+     {
+      "collided": 396,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 396
+     },
+     {
+      "collided": 380,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 380
+     }
+    ],
+    "footprint_files_cutoff": 274,
+    "function": [
+     {
+      "collided": 91,
+      "hi": 0.255556,
+      "lo": 0.135556,
+      "n": 2,
+      "p": 0.205882,
+      "trials": 442
+     },
+     {
+      "collided": 173,
+      "hi": 0.491111,
+      "lo": 0.28,
+      "n": 3,
+      "p": 0.39229,
+      "trials": 441
+     },
+     {
+      "collided": 254,
+      "hi": 0.686667,
+      "lo": 0.448889,
+      "n": 4,
+      "p": 0.577273,
+      "trials": 440
+     },
+     {
+      "collided": 351,
+      "hi": 0.873333,
+      "lo": 0.7,
+      "n": 6,
+      "p": 0.80137,
+      "trials": 438
+     },
+     {
+      "collided": 396,
+      "hi": 0.953333,
+      "lo": 0.842222,
+      "n": 8,
+      "p": 0.908257,
+      "trials": 436
+     },
+     {
+      "collided": 422,
+      "hi": 1.0,
+      "lo": 0.942222,
+      "n": 12,
+      "p": 0.976852,
+      "trials": 432
+     },
+     {
+      "collided": 426,
+      "hi": 1.0,
+      "lo": 0.988839,
+      "n": 16,
+      "p": 0.995327,
+      "trials": 428
+     },
+     {
+      "collided": 420,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 420
+     },
+     {
+      "collided": 412,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 412
+     },
+     {
+      "collided": 396,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 396
+     },
+     {
+      "collided": 380,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 380
+     }
+    ],
+    "note": "Same curves without the 1 % of topics that change the most files. Large topics (merges of maintenance branches, imported subtrees) collide with almost everything."
+   },
+   "skipped": {
+    "empty footprint": 1
+   },
+   "span": [
+    "2009-04-28T11:38:11Z",
+    "2022-06-29T11:34:45Z"
+   ],
+   "topics": 447,
+   "topics_mainline": 448
+  },
+  "engines": {
+   "by_language": {
+    "none": {
+     "clean": {
+      "dibs": 225,
+      "git": 225,
+      "mergiraf": 13,
+      "weave": 26
+     },
+     "clean_ws_equal": {
+      "dibs": 223,
+      "git": 223,
+      "mergiraf": 10,
+      "weave": 23
+     },
+     "files": 412
+    },
+    "python": {
+     "clean": {
+      "dibs": 683,
+      "git": 659,
+      "mergiraf": 233,
+      "weave": 143
+     },
+     "clean_ws_equal": {
+      "dibs": 656,
+      "git": 644,
+      "mergiraf": 159,
+      "weave": 114
+     },
+     "files": 1194
+    }
+   },
+   "common": {
+    "git_clean_sample": {
+     "files": 42,
+     "per_engine": {
+      "dibs": {
+       "clean": 42,
+       "clean_differs": 1,
+       "clean_equal": 41,
+       "clean_no_result": 0,
+       "clean_ws_equal": 41,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 42,
+       "clean_differs": 1,
+       "clean_equal": 41,
+       "clean_no_result": 0,
+       "clean_ws_equal": 41,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 42,
+       "clean_differs": 1,
+       "clean_equal": 41,
+       "clean_no_result": 0,
+       "clean_ws_equal": 41,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 41,
+       "clean_differs": 1,
+       "clean_equal": 40,
+       "clean_no_result": 0,
+       "clean_ws_equal": 40,
+       "conflict": 1,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    },
+    "git_conflict": {
+     "files": 722,
+     "per_engine": {
+      "dibs": {
+       "clean": 25,
+       "clean_differs": 8,
+       "clean_equal": 13,
+       "clean_no_result": 0,
+       "clean_ws_equal": 17,
+       "conflict": 697,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 0,
+       "clean_differs": 0,
+       "clean_equal": 0,
+       "clean_no_result": 0,
+       "clean_ws_equal": 0,
+       "conflict": 722,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 204,
+       "clean_differs": 76,
+       "clean_equal": 96,
+       "clean_no_result": 0,
+       "clean_ws_equal": 128,
+       "conflict": 518,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 128,
+       "clean_differs": 31,
+       "clean_equal": 81,
+       "clean_no_result": 0,
+       "clean_ws_equal": 97,
+       "conflict": 594,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    }
+   },
+   "engines": [
+    "git",
+    "mergiraf",
+    "weave",
+    "dibs"
+   ],
+   "entity_overlap": {
+    "git_clean_with_overlap": 350,
+    "git_conflict": 535,
+    "git_conflict_with_overlap": 523,
+    "git_conflict_without_overlap": 12,
+    "git_conflict_without_overlap_dibs_clean": 9,
+    "grammar_files": 1194,
+    "overlap": 873
+   },
+   "examples": {
+    "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "041e245d9a0df676de9a008d67fabf31281520f6",
+      "path": "celery/__init__.py"
+     },
+     {
+      "merge": "644a5b399b9de6e117f48c16603a360e69b19e73",
+      "path": "celery/tests/test_events_state.py"
+     },
+     {
+      "merge": "ab8c68b322be8db1c37a411435c45a4a05163bda",
+      "path": "celery/loaders/base.py"
+     },
+     {
+      "merge": "ed0c010dcd7e665b8a5fcf948dd06e5af3c92198",
+      "path": "setup.py"
+     },
+     {
+      "merge": "5bc6e57c8333282453095938df43f26489e0479f",
+      "path": "celery/utils/timeutils.py"
+     },
+     {
+      "merge": "7983fc03cc50a16c0478a3bbb637405fc741258f",
+      "path": "celery/app/utils.py"
+     },
+     {
+      "merge": "c58f15461fc75e396da869d418983de0c1459f68",
+      "path": "celery/local.py"
+     },
+     {
+      "merge": "0dfc2f5096346b83fb93079606049b07cbfcb0bc",
+      "path": "celery/worker/__init__.py"
+     }
+    ],
+    "dibs_conflict_git_clean": [
+     {
+      "merge": "8b3b609a06da725fed2d934f58b429cce865dfee",
+      "path": "celery/utils/threads.py"
+     }
+    ],
+    "dibs_differs_git_matches": [
+     {
+      "merge": "9478d11f9fa9230a312136141c1a7210a7770c81",
+      "path": "celery/decorators.py"
+     },
+     {
+      "merge": "483faa02a2b510c53ff6924338fd860933ee74d5",
+      "path": "celery/tests/bin/test_celeryd.py"
+     },
+     {
+      "merge": "2be0657fb2b0cc899d9739953ec6e698d6c04a74",
+      "path": "celery/app/base.py"
+     },
+     {
+      "merge": "e75cc3b00e89bd0bd463dd7ca18c7bdeba988ea8",
+      "path": "celery/events/state.py"
+     },
+     {
+      "merge": "4e3d7a9aa3f20d7288729b5716401175fa4002f0",
+      "path": "celery/platforms.py"
+     }
+    ],
+    "dibs_resolved_git_conflict": [
+     {
+      "merge": "74170ee7340d93d40c394438d5a1403ef0b9e0d2",
+      "path": "celery/bin/celeryd.py"
+     },
+     {
+      "merge": "200101a8f2f8c0e4621c00633bca7ba6b3b7d3cd",
+      "path": "celery/messaging.py"
+     },
+     {
+      "merge": "6517f5dd6a507215e90589dff16fdfb334a1015f",
+      "path": "celery/tests/test_backends/test_base.py"
+     },
+     {
+      "merge": "644a5b399b9de6e117f48c16603a360e69b19e73",
+      "path": "celery/loaders/default.py"
+     },
+     {
+      "merge": "644a5b399b9de6e117f48c16603a360e69b19e73",
+      "path": "celery/result.py"
+     },
+     {
+      "merge": "c4d723dfcb96b82c8c7edcaf754d0814dd3e2c30",
+      "path": "celery/tests/test_task.py"
+     },
+     {
+      "merge": "ded23cadcf7ae0e3a3fc384408a742afb77326c1",
+      "path": "celery/worker/__init__.py"
+     },
+     {
+      "merge": "877b420ee2d5546bd1bfc13e53a2281017e3e00a",
+      "path": "celery/tests/bin/test_celeryd.py"
+     },
+     {
+      "merge": "5807229c84d6c901276a015d6146fbd84ba50390",
+      "path": "celery/worker/consumer.py"
+     },
+     {
+      "merge": "9aed0ebf276cb64a5773b868fb95f513c24a0fa7",
+      "path": "celery/contrib/batches.py"
+     },
+     {
+      "merge": "2734c1ef70ec970f342cc2ed772e81641888d1b7",
+      "path": "celery/backends/base.py"
+     },
+     {
+      "merge": "f564efe4cebc6bdd84f5d7136beca626496016e1",
+      "path": "celery/app/control.py"
+     },
+     {
+      "merge": "bbf2f26adcb7e064e84a67c3f77d52da2ab72ba0",
+      "path": "celery/__init__.py"
+     },
+     {
+      "merge": "c58f15461fc75e396da869d418983de0c1459f68",
+      "path": "celery/backends/base.py"
+     },
+     {
+      "merge": "c58f15461fc75e396da869d418983de0c1459f68",
+      "path": "celery/worker/consumer.py"
+     },
+     {
+      "merge": "b30434042cd0a2439d7cca171f9f18c7e1647c6e",
+      "path": "celery/events/__init__.py"
+     },
+     {
+      "merge": "3872f500c3980edca7f10104979bea9db1aaec6d",
+      "path": "t/unit/utils/test_dispatcher.py"
+     }
+    ],
+    "errors": []
+   },
+   "files_add_add": 14,
+   "files_replayed": 1606,
+   "files_skipped": {
+    "deleted on one side": 64,
+    "several merge bases": 3
+   },
+   "files_total": 1673,
+   "git_agrees_with_corpus": 1606,
+   "git_disagrees_with_corpus": 0,
+   "merges": {
+    "complete": 283,
+    "complete_git_clean": 156,
+    "complete_git_conflicted": 127,
+    "conflicted_where_git_clean": {
+     "dibs": 1
+    },
+    "considered": {
+     "dibs": 283,
+     "git": 283,
+     "mergiraf": 45,
+     "weave": 45
+    },
+    "considered_git_conflicted": {
+     "dibs": 127,
+     "git": 127,
+     "mergiraf": 41,
+     "weave": 41
+    },
+    "merges": 320,
+    "resolved_git_conflicted": {
+     "dibs": 3,
+     "mergiraf": 10,
+     "weave": 6
+    },
+    "resolved_git_conflicted_ws_equal": {
+     "dibs": 3,
+     "mergiraf": 5,
+     "weave": 4
+    }
+   },
+   "per_engine": {
+    "dibs": {
+     "calls": 1606,
+     "clean": 908,
+     "clean_differs": 29,
+     "clean_equal": 868,
+     "clean_with_result": 908,
+     "clean_ws_equal": 879,
+     "conflict": 698,
+     "error": 0,
+     "time": {
+      "calls": 1606,
+      "max_ms": 34.857,
+      "mean_ms": 5.215,
+      "median_ms": 3.84,
+      "p90_ms": 11.736,
+      "p99_ms": 23.069,
+      "total_s": 8.375
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 1,
+      "git_conflict_this_clean": 25,
+      "git_conflict_this_clean_differs": 8,
+      "git_conflict_this_clean_equal": 13,
+      "git_conflict_this_clean_ws_equal": 17,
+      "git_equal_this_clean_not_equal": 5,
+      "git_ws_equal_this_clean_ws_differs": 5
+     }
+    },
+    "git": {
+     "calls": 1606,
+     "clean": 884,
+     "clean_differs": 17,
+     "clean_equal": 860,
+     "clean_with_result": 884,
+     "clean_ws_equal": 867,
+     "conflict": 722,
+     "error": 0,
+     "time": {
+      "calls": 1606,
+      "max_ms": 4.773,
+      "mean_ms": 1.425,
+      "median_ms": 1.28,
+      "p90_ms": 1.932,
+      "p99_ms": 3.587,
+      "total_s": 2.289
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 0,
+      "git_conflict_this_clean_differs": 0,
+      "git_conflict_this_clean_equal": 0,
+      "git_conflict_this_clean_ws_equal": 0,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "mergiraf": {
+     "calls": 764,
+     "clean": 246,
+     "clean_differs": 77,
+     "clean_equal": 137,
+     "clean_with_result": 246,
+     "clean_ws_equal": 169,
+     "conflict": 518,
+     "error": 0,
+     "time": {
+      "calls": 764,
+      "max_ms": 493.929,
+      "mean_ms": 93.905,
+      "median_ms": 84.575,
+      "p90_ms": 212.394,
+      "p99_ms": 408.743,
+      "total_s": 71.744
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 204,
+      "git_conflict_this_clean_differs": 76,
+      "git_conflict_this_clean_equal": 96,
+      "git_conflict_this_clean_ws_equal": 128,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "weave": {
+     "calls": 764,
+     "clean": 169,
+     "clean_differs": 32,
+     "clean_equal": 121,
+     "clean_with_result": 169,
+     "clean_ws_equal": 137,
+     "conflict": 595,
+     "error": 0,
+     "time": {
+      "calls": 764,
+      "max_ms": 235.846,
+      "mean_ms": 33.701,
+      "median_ms": 22.184,
+      "p90_ms": 80.707,
+      "p99_ms": 152.917,
+      "total_s": 25.747
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 1,
+      "git_conflict_this_clean": 128,
+      "git_conflict_this_clean_differs": 31,
+      "git_conflict_this_clean_equal": 81,
+      "git_conflict_this_clean_ws_equal": 97,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    }
+   }
+  },
+  "plan": {
+   "clean_rate": 0.05,
+   "full_engines": [
+    "git",
+    "dibs"
+   ],
+   "seed": 20261210,
+   "subset_engines": [
+    "mergiraf",
+    "weave"
+   ],
+   "subset_files": "every file git reported as conflicted, and a seeded sample of the others"
+  },
+  "progress": {
+   "complete": true,
+   "merges_from_checkpoint": 0,
+   "merges_replayed": 320,
+   "merges_wanted": 320,
+   "stopped_early": false
+  },
+  "provenance": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/celery__celery/src.git --name celery --out /home/runner/work/_temp/fleet/celery__celery/result/engines.json --checkpoint /home/runner/work/_temp/fleet/celery__celery/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720 && dibs-replay run --corpus /home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/celery__celery/src.git --name celery --out /home/runner/work/_temp/fleet/celery__celery/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl",
+    "records": 972,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+     "corpus_bytes": 9570228,
+     "corpus_sha256": "7dddb23ad20aabbd68dad0789b6b84a03cb1443fb222738ea6a156f25fa3a798",
+     "counts": {
+      "clean_hand_edited": 3,
+      "git_clean": 813,
+      "git_conflicted": 159,
+      "lossy_paths": 0,
+      "mainline": 448,
+      "merge_tree_failed": 0,
+      "merges_total": 972,
+      "multi_base": 3,
+      "no_base": 2,
+      "octopus_skipped": 0,
+      "records": 972,
+      "with_attributes": {
+       "clean_hand_edited": 3,
+       "differ": 0,
+       "git_clean": 813,
+       "git_conflicted": 159,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 320
+     },
+     "extracted_at": "2026-12-10T10:28:06Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+     "repo": "celery"
+    }
+   },
+   "date": "2026-12-10T10:28:15Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "parts": {
+    "collide": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/celery__celery/src.git --name celery --out /home/runner/work/_temp/fleet/celery__celery/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl",
+      "records": 972,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+       "corpus_bytes": 9570228,
+       "corpus_sha256": "7dddb23ad20aabbd68dad0789b6b84a03cb1443fb222738ea6a156f25fa3a798",
+       "counts": {
+        "clean_hand_edited": 3,
+        "git_clean": 813,
+        "git_conflicted": 159,
+        "lossy_paths": 0,
+        "mainline": 448,
+        "merge_tree_failed": 0,
+        "merges_total": 972,
+        "multi_base": 3,
+        "no_base": 2,
+        "octopus_skipped": 0,
+        "records": 972,
+        "with_attributes": {
+         "clean_hand_edited": 3,
+         "differ": 0,
+         "git_clean": 813,
+         "git_conflicted": 159,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 320
+       },
+       "extracted_at": "2026-12-10T10:28:06Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+       "repo": "celery"
+      }
+     },
+     "date": "2026-12-10T10:28:45Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {},
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 2.55,
+     "workers": 4
+    },
+    "combined_at": "2026-12-10T10:28:47Z",
+    "combined_by": "dibs-replay combine --out /home/runner/work/_temp/fleet/celery__celery/result/report.json --engines /home/runner/work/_temp/fleet/celery__celery/result/engines.json --collide /home/runner/work/_temp/fleet/celery__celery/result/collide.json",
+    "engines": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/celery__celery/src.git --name celery --out /home/runner/work/_temp/fleet/celery__celery/result/engines.json --checkpoint /home/runner/work/_temp/fleet/celery__celery/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/celery__celery/corpus/merges.jsonl",
+      "records": 972,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/celery__celery/src.git --out /home/runner/work/_temp/fleet/celery__celery/corpus --name celery --rev 6567f80dc103bccc23cad17de2f2e567d1f00716 --workers 4",
+       "corpus_bytes": 9570228,
+       "corpus_sha256": "7dddb23ad20aabbd68dad0789b6b84a03cb1443fb222738ea6a156f25fa3a798",
+       "counts": {
+        "clean_hand_edited": 3,
+        "git_clean": 813,
+        "git_conflicted": 159,
+        "lossy_paths": 0,
+        "mainline": 448,
+        "merge_tree_failed": 0,
+        "merges_total": 972,
+        "multi_base": 3,
+        "no_base": 2,
+        "octopus_skipped": 0,
+        "records": 972,
+        "with_attributes": {
+         "clean_hand_edited": 3,
+         "differ": 0,
+         "git_clean": 813,
+         "git_conflicted": 159,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 320
+       },
+       "extracted_at": "2026-12-10T10:28:06Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+       "repo": "celery"
+      }
+     },
+     "date": "2026-12-10T10:28:15Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {
+       "dibs": "dibs-core workspace",
+       "git": "git version 2.56.1",
+       "mergiraf": "mergiraf 0.20.0",
+       "weave": "weave-driver 0.7.1"
+      },
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 29.808,
+     "workers": 4
+    }
+   },
+   "repo_head": "6567f80dc103bccc23cad17de2f2e567d1f00716",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 29.808,
+   "workers": 4
+  },
+  "repo": "celery",
+  "schema": "dibs-replay/v1",
+  "selection": {
+   "how": "uniform without replacement over records with a non-empty both list",
+   "mode": "sample",
+   "records": 972,
+   "records_with_both": 320,
+   "sampled": 320,
+   "seed": 20261210
+  },
+  "synthetic": false
+ },
  "schema": "dibs-replay-fleet-repo/v1"
 }

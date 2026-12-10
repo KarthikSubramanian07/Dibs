@@ -4,14 +4,14 @@ Merges of public repositories replayed on GitHub Actions runners by `.github/wor
 
 ## Totals
 
-- Repositories in the list: 211; replayed: 19; dropped: 125; failed or unfinished: 1.
-- Two-parent merges in the histories of the replayed repositories: 256,616.
-- Merges extracted and given git's verdict: 256,616 (15,743 conflicted under git, 6.13%).
-- Merges replayed through the engines (seeded samples, not every merge): 27,819, holding 16,306 files that git reported as conflicted.
-- git: on git-conflicted files, clean on 2, of which 2 match what the maintainer committed (whitespace ignored) and 0 differ from it.
-- mergiraf: on git-conflicted files, clean on 4,323, of which 2,738 match what the maintainer committed (whitespace ignored) and 1,585 differ from it.
-- weave: on git-conflicted files, clean on 2,286, of which 1,625 match what the maintainer committed (whitespace ignored) and 661 differ from it.
-- dibs: on git-conflicted files, clean on 468, of which 326 match what the maintainer committed (whitespace ignored) and 142 differ from it.
+- Repositories in the list: 236; replayed: 104; dropped: 127; failed or unfinished: 1.
+- Two-parent merges in the histories of the replayed repositories: 893,729.
+- Merges extracted and given git's verdict: 893,729 (46,650 conflicted under git, 5.22%).
+- Merges replayed through the engines (seeded samples, not every merge): 107,412, holding 50,284 files that git reported as conflicted.
+- git: on git-conflicted files, clean on 12, of which 12 match what the maintainer committed (whitespace ignored) and 0 differ from it.
+- mergiraf: on git-conflicted files, clean on 13,939, of which 8,640 match what the maintainer committed (whitespace ignored) and 5,294 differ from it.
+- weave: on git-conflicted files, clean on 8,731, of which 6,157 match what the maintainer committed (whitespace ignored) and 2,567 differ from it.
+- dibs: on git-conflicted files, clean on 1,785, of which 1,166 match what the maintainer committed (whitespace ignored) and 618 differ from it.
 
 ## Headcount
 
@@ -19,24 +19,109 @@ How many agents a codebase holds before a collision is more likely than not (50%
 
 | Repository | Mainline merges used | Pair overlap, file | Headcount 50% / 10%, file | Pair overlap, function | Headcount 50% / 10%, function | History |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| kubernetes/kubernetes | 43,851 | 2.9% | 7 / 3 | 2.1% | 8 / 3 | sample |
+| kubernetes/kubernetes | 58,856 | 3.0% | 7 / 3 | 2.3% | 8 / 3 | whole |
+| ansible/ansible | 5,057 | 4.8% | 5 (5 to 6) / 2 | 3.6% | 6 (6 to 7) / 2 (2 to 3) | whole |
+| cockroachdb/cockroach | 33,386 | 5.4% | 5 / 2 | 3.3% | 6 (6 to 7) / 3 (2 to 3) | whole |
 | django/django | 557 | 5.9% | 5 (4 to 6) / 2 (2 to 3) | 4.0% | 6 (5 to 8) / 2 (2 to 3) | whole |
+| godotengine/godot | 39,906 | 4.0% | 6 / 2 | 3.9% | 6 / 2 | whole |
 | matplotlib/matplotlib | 12,749 | 8.3% | 4 / 2 | 3.8% | 6 / 2 (2 to 3) | whole |
+| scipy/scipy | 6,750 | 6.1% | 5 / 2 | 3.5% | 6 (6 to 7) / 2 (2 to 3) | whole |
+| tensorflow/tensorflow | 11,273 | 4.1% | 6 (5 to 7) / 2 (2 to 3) | 3.7% | 6 (6 to 7) / 2 (2 to 3) | whole |
+| duckdb/duckdb | 10,944 | 6.7% | 5 (4 to 5) / 2 | 6.6% | 5 (4 to 5) / 2 | whole |
+| hashicorp/terraform | 6,661 | 8.3% | 4 / 2 | 6.4% | 5 (4 to 5) / 2 | whole |
+| ipython/ipython | 5,991 | 8.8% | 4 / 2 | 5.8% | 5 / 2 | whole |
+| libgit2/libgit2 | 2,676 | 10.1% | 4 (3 to 4) / 1 (1 to 2) | 6.3% | 5 (4 to 5) / 2 | whole |
+| microsoft/vscode | 10,259 | 9.0% | 4 / 2 | 6.6% | 5 (4 to 5) / 2 | whole |
 | moby/moby | 20,733 | 7.6% | 4 / 2 | 5.9% | 5 / 2 | whole |
+| numba/numba | 3,958 | 11.3% | 3 (3 to 4) / 1 (1 to 2) | 6.5% | 5 (4 to 5) / 2 | whole |
 | numpy/numpy | 10,011 | 8.5% | 4 / 2 | 5.7% | 5 / 2 | whole |
+| rust-lang/rust | 15,220 | 9.3% | 4 / 2 | 5.2% | 5 / 2 | sample |
 | sympy/sympy | 9,467 | 8.5% | 4 / 2 | 4.7% | 5 (5 to 6) / 2 | whole |
+| systemd/systemd | 10,956 | 9.9% | 4 / 2 (1 to 2) | 6.3% | 5 (4 to 5) / 2 | whole |
+| xbmc/xbmc | 18,790 | 5.8% | 5 / 2 | 5.7% | 5 / 2 | whole |
+| bitcoin/bitcoin | 17,198 | 7.3% | 4 (4 to 5) / 2 | 7.0% | 4 (4 to 5) / 2 | whole |
 | containerd/containerd | 6,432 | 10.4% | 4 (3 to 4) / 1 (1 to 2) | 9.0% | 4 / 2 (1 to 2) | whole |
+| dask/dask | 694 | 25.0% | 2 (2 to 3) / 1 | 10.1% | 4 (3 to 4) / 1 (1 to 2) | whole |
+| electron/electron | 3,490 | 10.4% | 4 (3 to 4) / 1 (1 to 2) | 10.3% | 4 (3 to 4) / 1 (1 to 2) | whole |
+| eslint/eslint | 2,052 | 11.0% | 3 (3 to 4) / 1 (1 to 2) | 10.3% | 4 (3 to 4) / 1 (1 to 2) | whole |
 | etcd-io/etcd | 9,313 | 10.9% | 3 (3 to 4) / 1 (1 to 2) | 8.3% | 4 / 2 | whole |
 | facebook/react | 2,403 | 10.1% | 4 (3 to 4) / 1 (1 to 2) | 9.3% | 4 (3 to 4) / 2 (1 to 2) | whole |
+| FreeRDP/FreeRDP | 5,402 | 14.3% | 3 / 1 | 10.8% | 4 (3 to 4) / 1 (1 to 2) | whole |
 | git/git | 15,888 | 9.2% | 4 / 2 | 6.7% | 4 (4 to 5) / 2 | whole |
+| hashicorp/consul | 2,585 | 11.7% | 3 (3 to 4) / 1 | 9.2% | 4 / 2 (1 to 2) | whole |
+| hashicorp/vault | 2,480 | 11.1% | 3 (3 to 4) / 1 (1 to 2) | 9.8% | 4 (3 to 4) / 2 (1 to 2) | whole |
+| helm/helm | 3,596 | 12.0% | 3 (3 to 4) / 1 (1 to 2) | 10.0% | 4 (3 to 4) / 1 (1 to 2) | whole |
+| kubernetes/test-infra | 30,290 | 10.9% | 4 (3 to 4) / 1 | 10.5% | 4 (3 to 4) / 1 (1 to 2) | whole |
+| mrdoob/three.js | 7,723 | 9.6% | 4 (3 to 4) / 2 (1 to 2) | 9.3% | 4 / 2 (1 to 2) | whole |
+| qemu/qemu | 8,254 | 12.8% | 3 / 1 | 9.3% | 4 / 2 (1 to 2) | whole |
 | redis/redis | 1,049 | 18.5% | 3 (2 to 3) / 1 | 7.8% | 4 (4 to 5) / 2 | whole |
 | rust-lang/cargo | 7,479 | 13.4% | 3 / 1 | 9.4% | 4 / 2 (1 to 2) | whole |
+| scrapy/scrapy | 1,677 | 11.6% | 3 (3 to 4) / 1 (1 to 2) | 9.5% | 4 (3 to 4) / 2 (1 to 2) | whole |
+| supabase/supabase | 4,439 | 8.9% | 4 / 2 (1 to 2) | 8.6% | 4 / 2 | whole |
+| valkey-io/valkey | 1,049 | 18.2% | 3 (2 to 3) / 1 | 7.6% | 4 (4 to 5) / 2 | whole |
+| vitessio/vitess | 6,064 | 11.1% | 3 (3 to 4) / 1 (1 to 2) | 8.2% | 4 / 2 | whole |
+| apache/airflow | 1,031 | 22.4% | 2 (2 to 3) / 1 | 11.6% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| astropy/astropy | 8,969 | 17.3% | 3 / 1 | 15.3% | 3 / 1 | whole |
+| babel/babel | 854 | 14.4% | 3 (3 to 4) / 1 (1 to 2) | 13.1% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| chartjs/Chart.js | 306 | 19.7% | 3 (2 to 3) / 1 | 19.7% | 3 (2 to 3) / 1 | whole |
+| cli/cli | 2,556 | 16.4% | 3 / 1 | 13.0% | 3 (3 to 4) / 1 | whole |
+| docker/cli | 3,648 | 15.7% | 3 / 1 | 14.2% | 3 / 1 | whole |
+| docker/compose | 1,516 | 23.1% | 2 (2 to 3) / 1 | 17.5% | 3 / 1 | whole |
+| emberjs/ember.js | 8,182 | 17.6% | 3 / 1 | 16.2% | 3 / 1 | whole |
+| ethereum/go-ethereum | 1,775 | 18.1% | 3 (2 to 3) / 1 | 13.5% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| facebook/react-native | 562 | 13.5% | 3 (3 to 4) / 1 | 13.5% | 3 (3 to 4) / 1 | whole |
+| grafana/grafana | 2,246 | 12.2% | 3 (3 to 4) / 1 (1 to 2) | 11.4% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| grpc/grpc-go | 544 | 32.6% | 2 / 1 | 18.0% | 3 (2 to 3) / 1 | whole |
+| huggingface/transformers | 396 | 20.5% | 3 (2 to 3) / 1 | 13.2% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| hyperium/hyper | 514 | 27.7% | 2 / 1 | 16.4% | 3 / 1 | whole |
+| jupyterlab/jupyterlab | 3,555 | 13.2% | 3 (3 to 4) / 1 | 11.7% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| Leaflet/Leaflet | 778 | 14.3% | 3 (3 to 4) / 1 | 14.3% | 3 (3 to 4) / 1 | whole |
+| meilisearch/meilisearch | 1,840 | 22.7% | 2 (2 to 3) / 1 | 18.9% | 3 (2 to 3) / 1 | whole |
+| moby/buildkit | 3,785 | 14.8% | 3 / 1 | 12.0% | 3 (3 to 4) / 1 | whole |
+| mozilla/pdf.js | 9,724 | 18.7% | 3 / 1 | 13.9% | 3 / 1 | whole |
+| mruby/mruby | 5,015 | 15.8% | 3 / 1 | 11.4% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| mui/material-ui | 1,651 | 12.7% | 3 (3 to 4) / 1 (1 to 2) | 11.5% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| neovim/neovim | 5,915 | 19.8% | 3 (2 to 3) / 1 | 14.5% | 3 / 1 | whole |
+| obsproject/obs-studio | 1,720 | 12.0% | 3 (3 to 4) / 1 (1 to 2) | 11.6% | 3 (3 to 4) / 1 (1 to 2) | whole |
+| pingcap/tidb | 686 | 26.1% | 2 / 1 | 19.7% | 3 (2 to 3) / 1 | whole |
+| prometheus/prometheus | 4,168 | 16.0% | 3 / 1 | 13.0% | 3 (3 to 4) / 1 | whole |
+| psf/requests | 1,104 | 27.0% | 2 / 1 | 17.1% | 3 / 1 | whole |
+| pypa/pip | 3,658 | 18.0% | 3 / 1 | 13.1% | 3 / 1 | whole |
+| pytest-dev/pytest | 3,358 | 19.0% | 3 (2 to 3) / 1 | 15.6% | 3 / 1 | whole |
+| pytorch/pytorch | 322 | 17.8% | 3 (2 to 4) / 1 (1 to 2) | 17.4% | 3 (2 to 4) / 1 (1 to 2) | whole |
+| rayon-rs/rayon | 543 | 25.6% | 2 / 1 | 17.5% | 3 / 1 | whole |
 | rust-lang/rust-analyzer | 12,229 | 15.9% | 3 / 1 | 11.6% | 3 (3 to 4) / 1 | whole |
+| rust-lang/rustfmt | 1,467 | 29.9% | 2 / 1 | 15.8% | 3 / 1 | whole |
+| scikit-learn/scikit-learn | 1,325 | 14.0% | 3 (3 to 4) / 1 (1 to 2) | 12.2% | 3 (3 to 5) / 1 (1 to 2) | whole |
+| servo/servo | 15,057 | 15.7% | 3 / 1 | 12.4% | 3 / 1 | whole |
 | storybookjs/storybook | 7,835 | 20.2% | 3 (2 to 3) / 1 | 19.7% | 3 (2 to 3) / 1 | whole |
 | strapi/strapi | 3,880 | 16.1% | 3 / 1 | 15.8% | 3 / 1 | whole |
+| sveltejs/svelte | 933 | 25.2% | 2 (2 to 3) / 1 | 20.2% | 3 (2 to 3) / 1 | whole |
+| syncthing/syncthing | 725 | 22.5% | 2 (2 to 3) / 1 | 15.8% | 3 / 1 | whole |
+| TryGhost/Ghost | 2,871 | 20.8% | 2 (2 to 3) / 1 | 20.6% | 3 (2 to 3) / 1 | whole |
+| zed-industries/zed | 2,614 | 26.0% | 2 / 1 | 16.9% | 3 / 1 | whole |
+| atom/atom | 3,739 | 23.2% | 2 (2 to 3) / 1 | 22.9% | 2 (2 to 3) / 1 | whole |
+| bokeh/bokeh | 2,109 | 29.2% | 2 (2 to 3) / 1 | 27.3% | 2 (2 to 3) / 1 | whole |
+| celery/celery | 448 | 24.9% | 2 (2 to 3) / 1 | 21.5% | 2 (2 to 3) / 1 | whole |
+| home-assistant/core | 1,368 | 31.2% | 2 (2 to 3) / 1 | 29.8% | 2 (2 to 3) / 1 | whole |
+| mermaid-js/mermaid | 1,142 | 26.2% | 2 / 1 | 25.3% | 2 / 1 | whole |
+| meteor/meteor | 671 | 38.3% | 2 (1 to 2) / 1 | 38.2% | 2 (1 to 2) / 1 | whole |
 | microsoft/TypeScript | 4,619 | 24.4% | 2 / 1 | 24.0% | 2 / 1 | whole |
+| minio/minio | 1,240 | 41.2% | 2 / 1 | 34.3% | 2 / 1 | whole |
+| nestjs/nest | 6,507 | 47.0% | 2 / 1 | 46.8% | 2 / 1 | whole |
+| nushell/nushell | 587 | 37.2% | 2 / 1 | 30.2% | 2 (2 to 3) / 1 | whole |
+| openlayers/openlayers | 9,360 | 26.2% | 2 / 1 | 25.5% | 2 / 1 | whole |
+| pallets/flask | 1,029 | 31.6% | 2 / 1 | 27.4% | 2 / 1 | whole |
 | pandas-dev/pandas | 3,089 | 39.9% | 2 / 1 | 34.3% | 2 / 1 | whole |
+| php/php-src | 13,416 | 26.0% | 2 / 1 | 24.4% | 2 / 1 | whole |
 | python/cpython | 8,827 | 24.0% | 2 / 1 | 22.1% | 2 / 1 | whole |
+| remix-run/react-router | 648 | 31.2% | 2 (2 to 3) / 1 | 30.0% | 2 (2 to 3) / 1 | whole |
+| serde-rs/serde | 755 | 32.8% | 2 / 1 | 22.7% | 2 (2 to 3) / 1 | whole |
+| socketio/socket.io | 216 | 35.8% | 2 / 1 | 28.8% | 2 (2 to 3) / 1 | whole |
+| tailwindlabs/tailwindcss | 579 | 46.9% | 2 (1 to 2) / 1 | 46.9% | 2 (1 to 2) / 1 | whole |
+| tmux/tmux | 2,159 | 39.7% | 2 / 1 | 30.5% | 2 / 1 | whole |
+| webpack/webpack | 3,938 | 28.3% | 2 / 1 | 25.5% | 2 / 1 | whole |
+| n8n-io/n8n | 406 | 52.7% | 1 (1 to 2) / 1 | 52.2% | 1 (1 to 2) / 1 | whole |
 | sqlite/sqlite | 1,320 | 100.0% | 1 / 1 | 100.0% | 1 / 1 | whole |
 
 ## Per repository
@@ -45,103 +130,125 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | alacritty/alacritty | dropped: 39 two-parent merges, fewer than 500 | 39 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | angular/angular | dropped: 4 two-parent merges, fewer than 500 | 4 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| ansible/ansible | counted | 5,428 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| ansible/ansible | ok | 5,428 | 5,428 | 129 (2.38%) | 995 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | anthropics/claude-code | dropped: 145 two-parent merges, fewer than 500 | 145 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| apache/airflow | counted | 1,116 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| apache/airflow | ok | 1,116 | 1,116 | 26 (2.33%) | 232 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | apache/arrow | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | argoproj/argo-cd | dropped: 78 two-parent merges, fewer than 500 | 78 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | astral-sh/ruff | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | astral-sh/uv | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| astropy/astropy | ok | 9,270 | 9,270 | 51 (0.55%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| atom/atom | ok | 4,813 | 4,813 | 425 (8.83%) | 1,501 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | axios/axios | dropped: 205 two-parent merges, fewer than 500 | 205 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| babel/babel | counted | 1,396 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| babel/babel | ok | 1,396 | 1,396 | 113 (8.09%) | 286 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | bevyengine/bevy | dropped: 44 two-parent merges, fewer than 500 | 44 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| bitcoin/bitcoin | counted | 17,411 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| bitcoin/bitcoin | ok | 17,411 | 17,411 | 125 (0.72%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| bokeh/bokeh | ok | 3,322 | 3,322 | 364 (10.96%) | 864 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | BurntSushi/ripgrep | dropped: 62 two-parent merges, fewer than 500 | 62 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | caddyserver/caddy | dropped: 18 two-parent merges, fewer than 500 | 18 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| celery/celery | counted | 972 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| chartjs/Chart.js | counted | 592 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| cli/cli | counted | 3,412 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| celery/celery | ok | 972 | 972 | 159 (16.36%) | 320 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| chartjs/Chart.js | ok | 592 | 592 | 30 (5.07%) | 124 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| cilium/cilium | dropped: 171 two-parent merges, fewer than 500 | 171 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| cli/cli | ok | 3,412 | 3,412 | 219 (6.42%) | 753 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | ClickHouse/ClickHouse | counted | 107,884 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| cockroachdb/cockroach | counted | 33,972 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| cockroachdb/cockroach | ok | 33,972 | 33,972 | 66 (0.19%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | containerd/containerd | ok | 7,344 | 7,344 | 8 (0.11%) | 1,129 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | curl/curl | dropped: 24 two-parent merges, fewer than 500 | 24 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | d3/d3 | counted | 688 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| dask/dask | ok | 767 | 767 | 22 (2.87%) | 168 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | denoland/deno | dropped: 6 two-parent merges, fewer than 500 | 6 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | discordjs/discord.js | dropped: 216 two-parent merges, fewer than 500 | 216 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | django/django | ok | 591 | 591 | 16 (2.71%) | 81 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| docker/compose | counted | 1,535 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| duckdb/duckdb | counted | 25,097 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| electron/electron | counted | 4,048 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| eslint/eslint | counted | 2,109 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| docker/cli | ok | 4,038 | 4,038 | 0 (0.0%) | 621 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| docker/compose | ok | 1,535 | 1,535 | 6 (0.39%) | 212 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| duckdb/duckdb | ok | 25,099 | 25,099 | 2,872 (11.44%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| electron/electron | ok | 4,048 | 4,048 | 74 (1.83%) | 536 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| emberjs/ember.js | ok | 10,114 | 10,114 | 137 (1.35%) | 1,589 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| eslint/eslint | ok | 2,109 | 2,109 | 12 (0.57%) | 250 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | etcd-io/etcd | ok | 9,490 | 9,490 | 47 (0.5%) | 981 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| ethereum/go-ethereum | counted | 2,782 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| ethereum/go-ethereum | ok | 2,782 | 2,782 | 137 (4.92%) | 499 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | excalidraw/excalidraw | dropped: 37 two-parent merges, fewer than 500 | 37 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | expressjs/express | dropped: 485 two-parent merges, fewer than 500 | 485 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | facebook/react | ok | 2,605 | 2,605 | 33 (1.27%) | 365 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| facebook/react-native | counted | 625 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| facebook/react-native | ok | 625 | 625 | 10 (1.6%) | 72 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | fastapi/fastapi | dropped: 13 two-parent merges, fewer than 500 | 13 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| FreeRDP/FreeRDP | ok | 6,216 | 6,216 | 133 (2.14%) | 824 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | gin-gonic/gin | dropped: 216 two-parent merges, fewer than 500 | 216 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | git/git | ok | 21,544 | 21,544 | 2,726 (12.65%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| godotengine/godot | counted | 40,863 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| godotengine/godot | ok | 40,863 | 40,863 | 43 (0.11%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | gohugoio/hugo | dropped: 237 two-parent merges, fewer than 500 | 237 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | golang/go | dropped: 331 two-parent merges, fewer than 500 | 331 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| grafana/grafana | counted | 4,360 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| hashicorp/consul | counted | 2,828 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| hashicorp/terraform | counted | 7,104 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| hashicorp/vault | counted | 2,716 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| grafana/grafana | ok | 4,360 | 4,360 | 455 (10.44%) | 1,130 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| grpc/grpc-go | ok | 656 | 656 | 18 (2.74%) | 108 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| hashicorp/consul | ok | 2,828 | 2,828 | 91 (3.22%) | 524 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| hashicorp/terraform | ok | 7,104 | 7,104 | 118 (1.66%) | 1,001 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| hashicorp/vault | ok | 2,716 | 2,716 | 53 (1.95%) | 186 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | helix-editor/helix | dropped: 73 two-parent merges, fewer than 500 | 73 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| helm/helm | counted | 3,881 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| home-assistant/core | counted | 2,417 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| huggingface/transformers | counted | 521 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| hyperium/hyper | counted | 517 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| ipython/ipython | counted | 6,533 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| helm/helm | ok | 3,881 | 3,881 | 90 (2.32%) | 721 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| home-assistant/core | ok | 2,417 | 2,417 | 384 (15.89%) | 628 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| huggingface/transformers | ok | 521 | 521 | 58 (11.13%) | 189 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| hyperium/hyper | ok | 517 | 517 | 0 (0.0%) | 48 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| ipython/ipython | ok | 6,533 | 6,533 | 94 (1.44%) | 1,096 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | istio/istio | dropped: 282 two-parent merges, fewer than 500 | 282 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | jestjs/jest | dropped: 259 two-parent merges, fewer than 500 | 259 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | jqlang/jq | dropped: 89 two-parent merges, fewer than 500 | 89 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | jquery/jquery | dropped: 250 two-parent merges, fewer than 500 | 250 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| kubernetes/kubernetes | ok | 59,098 | 59,098 | 75 (0.13%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
+| jupyterlab/jupyterlab | ok | 4,701 | 4,701 | 167 (3.55%) | 793 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| kubernetes/kubernetes | ok | 59,098 | 59,098 | 75 (0.13%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| kubernetes/test-infra | ok | 30,602 | 30,602 | 50 (0.16%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | langchain-ai/langchain | dropped: 114 two-parent merges, fewer than 500 | 114 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| Leaflet/Leaflet | ok | 1,502 | 1,502 | 76 (5.06%) | 286 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| libgit2/libgit2 | ok | 3,987 | 3,987 | 65 (1.63%) | 635 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | libuv/libuv | dropped: 101 two-parent merges, fewer than 500 | 101 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | matplotlib/matplotlib | ok | 17,519 | 17,519 | 418 (2.39%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| meilisearch/meilisearch | counted | 3,073 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| mermaid-js/mermaid | counted | 6,808 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| meilisearch/meilisearch | ok | 3,073 | 3,073 | 88 (2.86%) | 501 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| mermaid-js/mermaid | ok | 6,808 | 6,808 | 1,078 (15.83%) | 856 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| meteor/meteor | ok | 7,389 | 7,389 | 1,054 (14.26%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | microsoft/playwright | dropped: 1 two-parent merges, fewer than 500 | 1 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | microsoft/TypeScript | ok | 7,798 | 7,798 | 1,124 (14.41%) | 947 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| microsoft/vscode | counted | 18,490 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| minio/minio | counted | 1,251 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| microsoft/vscode | ok | 18,490 | 18,490 | 1,628 (8.8%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| minio/minio | ok | 1,251 | 1,251 | 9 (0.72%) | 37 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| moby/buildkit | ok | 3,833 | 3,833 | 5 (0.13%) | 632 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | moby/moby | ok | 23,617 | 23,617 | 163 (0.69%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
+| mozilla/pdf.js | ok | 10,286 | 10,286 | 148 (1.44%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | mpv-player/mpv | dropped: 299 two-parent merges, fewer than 500 | 299 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| mrdoob/three.js | counted | 9,182 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| mui/material-ui | counted | 2,188 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| n8n-io/n8n | counted | 853 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| neovim/neovim | counted | 6,014 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| nestjs/nest | counted | 9,276 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| mrdoob/three.js | ok | 9,182 | 9,182 | 455 (4.96%) | 1,653 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| mruby/mruby | ok | 5,655 | 5,655 | 117 (2.07%) | 807 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| mui/material-ui | ok | 2,188 | 2,188 | 74 (3.38%) | 402 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| n8n-io/n8n | ok | 853 | 853 | 96 (11.25%) | 278 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| neovim/neovim | ok | 6,014 | 6,014 | 59 (0.98%) | 1,151 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| nestjs/nest | ok | 9,276 | 9,276 | 218 (2.35%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | nodejs/node | dropped: 349 two-parent merges, fewer than 500 | 349 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
+| numba/numba | ok | 5,601 | 5,601 | 612 (10.93%) | 1,905 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | numpy/numpy | ok | 10,359 | 10,359 | 142 (1.37%) | 1,921 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| nushell/nushell | counted | 866 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| nushell/nushell | ok | 866 | 866 | 40 (4.62%) | 145 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | nuxt/nuxt | dropped: 437 two-parent merges, fewer than 500 | 437 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| obsproject/obs-studio | counted | 1,727 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| obsproject/obs-studio | ok | 1,727 | 1,727 | 5 (0.29%) | 281 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | openai/codex | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| openlayers/openlayers | ok | 9,779 | 9,779 | 55 (0.56%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | oven-sh/bun | dropped: 56 two-parent merges, fewer than 500 | 56 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| pallets/flask | counted | 1,734 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| pallets/flask | ok | 1,734 | 1,734 | 129 (7.44%) | 343 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | pandas-dev/pandas | ok | 3,172 | 3,172 | 118 (3.72%) | 1,006 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| php/php-src | counted | 31,893 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| pingcap/tidb | counted | 968 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| php/php-src | ok | 31,893 | 31,893 | 11,275 (35.35%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| pingcap/tidb | ok | 968 | 968 | 95 (9.81%) | 269 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | postgres/postgres | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | prettier/prettier | dropped: 243 two-parent merges, fewer than 500 | 243 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | prisma/prisma | dropped: 187 two-parent merges, fewer than 500 | 187 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| prometheus/prometheus | counted | 5,370 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| psf/requests | counted | 1,612 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| prometheus/prometheus | ok | 5,370 | 5,370 | 247 (4.6%) | 1,315 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| psf/requests | ok | 1,612 | 1,612 | 52 (3.23%) | 303 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | puppeteer/puppeteer | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | pydantic/pydantic | dropped: 22 two-parent merges, fewer than 500 | 22 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| pypa/pip | counted | 4,294 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| pypa/pip | ok | 4,294 | 4,294 | 204 (4.75%) | 980 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| pytest-dev/pytest | ok | 4,652 | 4,652 | 182 (3.91%) | 952 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | python-poetry/poetry | dropped: 131 two-parent merges, fewer than 500 | 131 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | python/cpython | ok | 12,432 | 12,432 | 3,162 (25.43%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| pytorch/pytorch | counted | 626 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| qemu/qemu | counted | 8,387 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| pytorch/pytorch | ok | 626 | 626 | 61 (9.74%) | 414 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| qemu/qemu | ok | 8,387 | 8,387 | 141 (1.68%) | 1,929 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| radareorg/radare2 | dropped: 87 two-parent merges, fewer than 500 | 87 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | ray-project/ray | dropped: 112 two-parent merges, fewer than 500 | 112 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| rayon-rs/rayon | ok | 553 | 553 | 5 (0.9%) | 87 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | redis/redis | ok | 1,445 | 1,445 | 61 (4.22%) | 531 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
-| remix-run/react-router | counted | 1,111 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| remix-run/react-router | ok | 1,111 | 1,111 | 123 (11.07%) | 326 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | replit/abcd-amasad | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429) |
 | replit/alcor | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429) |
 | replit/amuse | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429) |
@@ -219,41 +326,44 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | replit/upm | dropped: 12 two-parent merges, fewer than 500 | 12 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429) |
 | replit/ztoc-rs | dropped: 4 two-parent merges, fewer than 500 | 4 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429) |
 | rust-lang/cargo | ok | 7,737 | 7,737 | 56 (0.72%) | 1,189 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| rust-lang/rust | counted | 111,453 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| rust-lang/rust | ok | 111,453 | 111,453 | 1,253 (1.12%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | rust-lang/rust-analyzer | ok | 17,597 | 17,597 | 51 (0.29%) | 1,805 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| scikit-learn/scikit-learn | counted | 2,968 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| scipy/scipy | counted | 7,206 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| scrapy/scrapy | counted | 2,123 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| serde-rs/serde | counted | 827 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| servo/servo | counted | 15,148 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| rust-lang/rustfmt | ok | 1,692 | 1,692 | 36 (2.13%) | 384 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| scikit-learn/scikit-learn | ok | 2,968 | 2,968 | 264 (8.89%) | 821 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| scipy/scipy | ok | 7,206 | 7,206 | 204 (2.83%) | 1,316 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| scrapy/scrapy | ok | 2,123 | 2,123 | 197 (9.28%) | 534 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| serde-rs/serde | ok | 827 | 827 | 37 (4.47%) | 145 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| servo/servo | ok | 15,148 | 15,148 | 36 (0.24%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| socketio/socket.io | ok | 1,164 | 1,164 | 80 (6.87%) | 306 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | sqlite/sqlite | ok | 2,428 | 2,428 | 1,864 (76.77%) | 1,864 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | starship/starship | dropped: 0 two-parent merges, fewer than 500 | 0 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | storybookjs/storybook | ok | 27,594 | 27,594 | 3,362 (12.18%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | strapi/strapi | ok | 11,833 | 11,833 | 1,281 (10.83%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | streamlit/streamlit | dropped: 471 two-parent merges, fewer than 500 | 471 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| supabase/supabase | counted | 6,966 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| sveltejs/svelte | counted | 1,547 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| supabase/supabase | ok | 6,966 | 6,966 | 602 (8.64%) | 1,373 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| sveltejs/svelte | ok | 1,547 | 1,547 | 105 (6.79%) | 310 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | sympy/sympy | ok | 12,413 | 12,413 | 1,036 (8.35%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| syncthing/syncthing | counted | 809 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| systemd/systemd | counted | 10,978 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| tailwindlabs/tailwindcss | counted | 801 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| syncthing/syncthing | ok | 809 | 809 | 33 (4.08%) | 144 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| systemd/systemd | ok | 10,978 | 10,978 | 39 (0.36%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| tailwindlabs/tailwindcss | ok | 801 | 801 | 39 (4.87%) | 234 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | tauri-apps/tauri | dropped: 57 two-parent merges, fewer than 500 | 57 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| tensorflow/tensorflow | counted | 14,538 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| tmux/tmux | counted | 2,519 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| tensorflow/tensorflow | ok | 14,538 | 14,538 | 1,367 (9.4%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| tmux/tmux | ok | 2,519 | 2,519 | 213 (8.46%) | 1,847 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | tokio-rs/tokio | dropped: 202 two-parent merges, fewer than 500 | 202 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938) |
 | torvalds/linux | counted | 111,297 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | traefik/traefik | counted | 1,082 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| TryGhost/Ghost | counted | 4,055 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| valkey-io/valkey | counted | 1,435 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| TryGhost/Ghost | ok | 4,055 | 4,055 | 84 (2.07%) | 865 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| valkey-io/valkey | ok | 1,435 | 1,435 | 59 (4.11%) | 527 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | vercel/next.js | dropped: 227 two-parent merges, fewer than 500 | 227 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | vercel/turborepo | dropped: 293 two-parent merges, fewer than 500 | 293 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | vim/vim | dropped: 6 two-parent merges, fewer than 500 | 6 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
 | vitejs/vite | dropped: 70 two-parent merges, fewer than 500 | 70 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| vitessio/vitess | counted | 7,927 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| vitessio/vitess | ok | 7,927 | 7,927 | 445 (5.61%) | 1,483 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | vuejs/core | dropped: 35 two-parent merges, fewer than 500 | 35 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| webpack/webpack | counted | 5,116 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| webpack/webpack | ok | 5,116 | 5,116 | 333 (6.51%) | 1,599 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | withastro/astro | dropped: 219 two-parent merges, fewer than 500 | 219 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
-| zed-industries/zed | counted | 3,172 |  |  |  | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466) |
+| xbmc/xbmc | ok | 18,973 | 18,973 | 28 (0.15%) | 2,000 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| zed-industries/zed | ok | 3,172 | 3,172 | 326 (10.28%) | 948 | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 
 ## Engines on the files git reported as conflicted
 
@@ -261,49 +371,219 @@ Clean means the engine produced a file with no conflict. Matches means equal to 
 
 | Repository | Files | git clean / matches / differs | mergiraf clean / matches / differs | weave clean / matches / differs | dibs clean / matches / differs |
 | --- | ---: | --- | --- | --- | --- |
+| ansible/ansible | 154 | 0 / 0 / 0 | 26 / 16 / 10 | 21 / 14 / 7 | 7 / 3 / 4 |
+| apache/airflow | 29 | 0 / 0 / 0 | 12 / 5 / 7 | 13 / 9 / 4 | 4 / 3 / 1 |
+| astropy/astropy | 71 | 0 / 0 / 0 | 18 / 10 / 8 | 16 / 13 / 3 | 8 / 7 / 1 |
+| atom/atom | 595 | 0 / 0 / 0 | 96 / 54 / 42 | 36 / 29 / 7 | 4 / 2 / 2 |
+| babel/babel | 375 | 0 / 0 / 0 | 100 / 72 / 27 | 53 / 37 / 14 | 1 / 1 / 0 |
+| bitcoin/bitcoin | 102 | 0 / 0 / 0 | 17 / 14 / 3 | 23 / 13 / 10 | 0 / 0 / 0 |
+| bokeh/bokeh | 631 | 0 / 0 / 0 | 181 / 93 / 88 | 131 / 82 / 49 | 48 / 27 / 21 |
+| celery/celery | 722 | 0 / 0 / 0 | 204 / 128 / 76 | 128 / 97 / 31 | 25 / 17 / 8 |
+| chartjs/Chart.js | 54 | 0 / 0 / 0 | 20 / 11 / 9 | 5 / 2 / 3 | 1 / 0 / 1 |
+| cli/cli | 330 | 0 / 0 / 0 | 164 / 97 / 67 | 79 / 51 / 28 | 23 / 16 / 7 |
+| cockroachdb/cockroach | 80 | 0 / 0 / 0 | 30 / 22 / 8 | 11 / 8 / 3 | 5 / 4 / 1 |
 | containerd/containerd | 9 | 0 / 0 / 0 | 3 / 2 / 1 | 3 / 2 / 1 | 1 / 1 / 0 |
+| dask/dask | 33 | 0 / 0 / 0 | 11 / 8 / 3 | 15 / 7 / 8 | 9 / 7 / 2 |
 | django/django | 42 | 0 / 0 / 0 | 30 / 22 / 8 | 19 / 15 / 4 | 14 / 9 / 5 |
+| docker/cli |  | absent | absent | absent | absent |
+| docker/compose | 12 | 0 / 0 / 0 | 6 / 1 / 5 | 4 / 4 / 0 | 1 / 0 / 1 |
+| duckdb/duckdb | 1,392 | 0 / 0 / 0 | 447 / 278 / 169 | 209 / 137 / 72 | 9 / 4 / 5 |
+| electron/electron | 100 | 0 / 0 / 0 | 33 / 17 / 16 | 9 / 4 / 5 | 0 / 0 / 0 |
+| emberjs/ember.js | 388 | 0 / 0 / 0 | 131 / 72 / 59 | 61 / 35 / 26 | 2 / 1 / 1 |
+| eslint/eslint | 14 | 0 / 0 / 0 | 11 / 7 / 4 | 6 / 4 / 2 | 0 / 0 / 0 |
 | etcd-io/etcd | 106 | 0 / 0 / 0 | 38 / 21 / 17 | 27 / 18 / 9 | 5 / 4 / 1 |
+| ethereum/go-ethereum | 178 | 0 / 0 / 0 | 66 / 32 / 34 | 33 / 15 / 18 | 10 / 7 / 3 |
 | facebook/react | 48 | 0 / 0 / 0 | 8 / 7 / 1 | 6 / 4 / 2 | 0 / 0 / 0 |
+| facebook/react-native | 51 | 0 / 0 / 0 | 3 / 2 / 1 | 8 / 7 / 1 | 0 / 0 / 0 |
+| FreeRDP/FreeRDP | 249 | 0 / 0 / 0 | 83 / 42 / 41 | 49 / 33 / 16 | 13 / 6 / 7 |
 | git/git | 446 | 0 / 0 / 0 | 129 / 104 / 25 | 52 / 32 / 20 | 29 / 23 / 6 |
+| godotengine/godot | 10 | 0 / 0 / 0 | 5 / 1 / 4 | 6 / 2 / 4 | 0 / 0 / 0 |
+| grafana/grafana | 786 | 0 / 0 / 0 | 284 / 160 / 124 | 184 / 109 / 74 | 17 / 12 / 5 |
+| grpc/grpc-go | 40 | 0 / 0 / 0 | 15 / 10 / 5 | 2 / 0 / 2 | 2 / 2 / 0 |
+| hashicorp/consul | 152 | 0 / 0 / 0 | 51 / 20 / 31 | 23 / 12 / 11 | 4 / 2 / 2 |
+| hashicorp/terraform | 145 | 0 / 0 / 0 | 54 / 24 / 30 | 37 / 24 / 13 | 14 / 7 / 7 |
+| hashicorp/vault | 106 | 0 / 0 / 0 | 30 / 17 / 13 | 17 / 7 / 10 | 1 / 1 / 0 |
+| helm/helm | 182 | 0 / 0 / 0 | 93 / 62 / 31 | 73 / 50 / 23 | 8 / 4 / 4 |
+| home-assistant/core | 5,144 | 0 / 0 / 0 | 1175 / 937 / 238 | 1401 / 1243 / 158 | 373 / 222 / 151 |
+| huggingface/transformers | 112 | 0 / 0 / 0 | 35 / 20 / 15 | 18 / 13 / 5 | 3 / 3 / 0 |
+| hyperium/hyper |  | absent | absent | absent | absent |
+| ipython/ipython | 175 | 1 / 1 / 0 | 59 / 30 / 28 | 44 / 31 / 13 | 14 / 11 / 3 |
+| jupyterlab/jupyterlab | 381 | 0 / 0 / 0 | 143 / 88 / 55 | 74 / 53 / 21 | 4 / 2 / 2 |
 | kubernetes/kubernetes | 17 | 0 / 0 / 0 | 5 / 4 / 1 | 1 / 1 / 0 | 1 / 1 / 0 |
+| kubernetes/test-infra | 45 | 0 / 0 / 0 | 9 / 5 / 4 | 12 / 12 / 0 | 11 / 11 / 0 |
+| Leaflet/Leaflet | 99 | 0 / 0 / 0 | 47 / 23 / 24 | 22 / 14 / 8 | 0 / 0 / 0 |
+| libgit2/libgit2 | 102 | 0 / 0 / 0 | 28 / 14 / 14 | 27 / 13 / 14 | 14 / 8 / 6 |
 | matplotlib/matplotlib | 703 | 0 / 0 / 0 | 166 / 125 / 41 | 248 / 216 / 32 | 77 / 68 / 9 |
+| meilisearch/meilisearch | 197 | 0 / 0 / 0 | 54 / 28 / 26 | 40 / 20 / 20 | 6 / 4 / 2 |
+| mermaid-js/mermaid | 832 | 2 / 2 / 0 | 206 / 107 / 99 | 146 / 81 / 65 | 13 / 9 / 4 |
+| meteor/meteor | 2,903 | 0 / 0 / 0 | 461 / 296 / 165 | 217 / 149 / 68 | 19 / 15 / 4 |
 | microsoft/TypeScript | 984 | 0 / 0 / 0 | 281 / 159 / 122 | 182 / 103 / 79 | 4 / 4 / 0 |
+| microsoft/vscode | 951 | 0 / 0 / 0 | 468 / 270 / 198 | 332 / 179 / 153 | 24 / 16 / 8 |
+| minio/minio | 10 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| moby/buildkit | 7 | 0 / 0 / 0 | 1 / 1 / 0 | 1 / 1 / 0 | 0 / 0 / 0 |
 | moby/moby | 103 | 0 / 0 / 0 | 45 / 29 / 16 | 26 / 14 / 12 | 9 / 7 / 2 |
+| mozilla/pdf.js | 174 | 0 / 0 / 0 | 47 / 20 / 27 | 15 / 10 / 5 | 3 / 2 / 1 |
+| mrdoob/three.js | 780 | 0 / 0 / 0 | 299 / 181 / 117 | 120 / 90 / 29 | 17 / 13 / 4 |
+| mruby/mruby | 162 | 0 / 0 / 0 | 33 / 17 / 16 | 25 / 14 / 11 | 7 / 6 / 1 |
+| mui/material-ui | 930 | 0 / 0 / 0 | 225 / 185 / 40 | 144 / 131 / 13 | 8 / 7 / 1 |
+| n8n-io/n8n | 195 | 0 / 0 / 0 | 50 / 31 / 19 | 30 / 19 / 11 | 1 / 1 / 0 |
+| neovim/neovim | 86 | 0 / 0 / 0 | 13 / 6 / 7 | 6 / 3 / 3 | 0 / 0 / 0 |
+| nestjs/nest | 477 | 0 / 0 / 0 | 184 / 65 / 119 | 47 / 20 / 27 | 6 / 0 / 6 |
+| numba/numba | 901 | 0 / 0 / 0 | 384 / 222 / 162 | 287 / 167 / 120 | 155 / 100 / 55 |
 | numpy/numpy | 182 | 0 / 0 / 0 | 43 / 23 / 20 | 30 / 18 / 12 | 12 / 8 / 4 |
+| nushell/nushell | 304 | 0 / 0 / 0 | 75 / 39 / 36 | 68 / 17 / 51 | 4 / 2 / 2 |
+| obsproject/obs-studio | 9 | 0 / 0 / 0 | 1 / 1 / 0 | 1 / 1 / 0 | 0 / 0 / 0 |
+| openlayers/openlayers | 108 | 0 / 0 / 0 | 22 / 10 / 12 | 6 / 3 / 3 | 0 / 0 / 0 |
+| pallets/flask | 250 | 0 / 0 / 0 | 33 / 22 / 11 | 28 / 21 / 7 | 7 / 4 / 3 |
 | pandas-dev/pandas | 177 | 0 / 0 / 0 | 48 / 27 / 21 | 38 / 24 / 14 | 16 / 8 / 8 |
+| php/php-src | 1,842 | 7 / 7 / 0 | 231 / 159 / 72 | 167 / 136 / 31 | 35 / 18 / 17 |
+| pingcap/tidb | 139 | 0 / 0 / 0 | 53 / 33 / 20 | 38 / 25 / 13 | 10 / 7 / 3 |
+| prometheus/prometheus | 685 | 0 / 0 / 0 | 218 / 137 / 81 | 155 / 82 / 73 | 35 / 19 / 16 |
+| psf/requests | 72 | 0 / 0 / 0 | 22 / 5 / 17 | 16 / 6 / 10 | 4 / 3 / 1 |
+| pypa/pip | 301 | 0 / 0 / 0 | 91 / 62 / 29 | 67 / 51 / 16 | 14 / 10 / 4 |
+| pytest-dev/pytest | 304 | 0 / 0 / 0 | 83 / 62 / 21 | 64 / 50 / 13 | 26 / 21 / 5 |
 | python/cpython | 2,225 | 2 / 2 / 0 | 571 / 370 / 201 | 397 / 363 / 34 | 86 / 64 / 22 |
+| pytorch/pytorch | 46 | 0 / 0 / 0 | 4 / 2 / 2 | 7 / 4 / 3 | 0 / 0 / 0 |
+| qemu/qemu | 167 | 0 / 0 / 0 | 46 / 35 / 11 | 37 / 26 / 11 | 13 / 12 / 1 |
+| rayon-rs/rayon | 8 | 0 / 0 / 0 | 4 / 2 / 2 | 3 / 3 / 0 | 0 / 0 / 0 |
 | redis/redis | 96 | 0 / 0 / 0 | 15 / 12 / 3 | 9 / 4 / 5 | 10 / 6 / 4 |
+| remix-run/react-router | 321 | 0 / 0 / 0 | 132 / 92 / 40 | 98 / 76 / 22 | 4 / 4 / 0 |
 | rust-lang/cargo | 103 | 0 / 0 / 0 | 48 / 31 / 17 | 21 / 8 / 13 | 6 / 5 / 1 |
+| rust-lang/rust | 358 | 0 / 0 / 0 | 68 / 39 / 29 | 97 / 79 / 18 | 6 / 5 / 1 |
 | rust-lang/rust-analyzer | 102 | 0 / 0 / 0 | 41 / 21 / 20 | 20 / 14 / 6 | 2 / 1 / 1 |
+| rust-lang/rustfmt | 149 | 0 / 0 / 0 | 51 / 33 / 18 | 52 / 45 / 7 | 9 / 9 / 0 |
+| scikit-learn/scikit-learn | 396 | 0 / 0 / 0 | 126 / 62 / 64 | 76 / 50 / 26 | 23 / 17 / 6 |
+| scipy/scipy | 340 | 0 / 0 / 0 | 106 / 51 / 55 | 91 / 44 / 47 | 34 / 20 / 14 |
+| scrapy/scrapy | 360 | 0 / 0 / 0 | 146 / 83 / 63 | 105 / 72 / 33 | 24 / 14 / 10 |
+| serde-rs/serde | 79 | 0 / 0 / 0 | 10 / 7 / 3 | 3 / 1 / 2 | 0 / 0 / 0 |
+| servo/servo | 103 | 0 / 0 / 0 | 5 / 3 / 2 | 7 / 3 / 4 | 2 / 2 / 0 |
+| socketio/socket.io | 97 | 0 / 0 / 0 | 40 / 19 / 21 | 14 / 10 / 4 | 1 / 1 / 0 |
 | sqlite/sqlite | 4,050 | 0 / 0 / 0 | 63 / 45 / 18 | 30 / 22 / 8 | 17 / 10 / 7 |
 | storybookjs/storybook | 2,916 | 0 / 0 / 0 | 1335 / 812 / 523 | 474 / 326 / 148 | 19 / 11 / 8 |
 | strapi/strapi | 3,079 | 0 / 0 / 0 | 1110 / 763 / 347 | 424 / 276 / 148 | 18 / 12 / 6 |
+| supabase/supabase | 969 | 0 / 0 / 0 | 346 / 145 / 201 | 179 / 89 / 90 | 5 / 4 / 1 |
+| sveltejs/svelte | 156 | 0 / 0 / 0 | 82 / 43 / 39 | 35 / 28 / 7 | 6 / 6 / 0 |
 | sympy/sympy | 918 | 0 / 0 / 0 | 344 / 161 / 183 | 279 / 165 / 114 | 142 / 84 / 58 |
+| syncthing/syncthing | 60 | 0 / 0 / 0 | 19 / 7 / 12 | 12 / 4 / 8 | 1 / 1 / 0 |
+| systemd/systemd | 46 | 0 / 0 / 0 | 13 / 10 / 3 | 9 / 3 / 6 | 2 / 1 / 1 |
+| tailwindlabs/tailwindcss | 43 | 0 / 0 / 0 | 14 / 6 / 8 | 6 / 3 / 3 | 0 / 0 / 0 |
+| tensorflow/tensorflow | 1,145 | 0 / 0 / 0 | 386 / 242 / 144 | 231 / 182 / 49 | 21 / 18 / 3 |
+| tmux/tmux | 395 | 0 / 0 / 0 | 77 / 45 / 32 | 64 / 34 / 30 | 5 / 3 / 2 |
+| TryGhost/Ghost | 198 | 0 / 0 / 0 | 46 / 32 / 14 | 41 / 29 / 12 | 2 / 2 / 0 |
+| valkey-io/valkey | 92 | 0 / 0 / 0 | 15 / 12 / 3 | 8 / 4 / 4 | 10 / 6 / 4 |
+| vitessio/vitess | 823 | 0 / 0 / 0 | 307 / 174 / 132 | 169 / 109 / 60 | 69 / 34 / 35 |
+| webpack/webpack | 1,130 | 0 / 0 / 0 | 267 / 192 / 74 | 118 / 96 / 20 | 28 / 21 / 6 |
+| xbmc/xbmc | 37 | 0 / 0 / 0 | 16 / 14 / 2 | 15 / 14 / 1 | 0 / 0 / 0 |
+| zed-industries/zed | 802 | 0 / 0 / 0 | 349 / 201 / 148 | 98 / 64 / 34 | 23 / 13 / 10 |
 
 Whole merges: of the sampled merges that git reported as conflicted, how many each engine merged with every conflicted file clean. Each engine is counted only over the merges where it ran on every file (mergiraf and weave skip most files git merged cleanly), so the denominators differ.
 
 | Repository | git resolved / considered | mergiraf resolved / considered | weave resolved / considered | dibs resolved / considered |
 | --- | --- | --- | --- | --- |
+| ansible/ansible | 0 / 113 | 7 / 73 | 9 / 73 | 2 / 113 |
+| apache/airflow | 0 / 24 | 6 / 9 | 4 / 9 | 4 / 24 |
+| astropy/astropy | 0 / 47 | 7 / 28 | 4 / 28 | 5 / 47 |
+| atom/atom | 0 / 379 | 22 / 173 | 12 / 173 | 0 / 379 |
+| babel/babel | 0 / 89 | 3 / 32 | 1 / 32 | 0 / 89 |
+| bitcoin/bitcoin | 0 / 15 | 1 / 4 | 2 / 4 | 0 / 15 |
+| bokeh/bokeh | 0 / 289 | 35 / 128 | 19 / 128 | 22 / 289 |
+| celery/celery | 0 / 127 | 10 / 41 | 6 / 41 | 3 / 127 |
+| chartjs/Chart.js | 0 / 27 | 8 / 15 | 1 / 15 | 1 / 27 |
+| cli/cli | 0 / 208 | 45 / 93 | 27 / 93 | 15 / 208 |
+| cockroachdb/cockroach | 0 / 20 | 4 / 9 | 1 / 9 | 2 / 20 |
 | containerd/containerd | 0 / 8 | 3 / 7 | 2 / 7 | 1 / 8 |
+| dask/dask | 0 / 22 | 2 / 7 | 1 / 7 | 7 / 22 |
 | django/django | 0 / 16 | absent | absent | 2 / 16 |
+| docker/cli | absent | absent | absent | absent |
+| docker/compose | 0 / 5 | 0 / 1 | 0 / 1 | 0 / 5 |
+| duckdb/duckdb | 0 / 573 | 39 / 142 | 15 / 142 | 7 / 573 |
+| electron/electron | 0 / 60 | 8 / 29 | 2 / 29 | 0 / 60 |
+| emberjs/ember.js | 0 / 114 | 15 / 45 | 4 / 45 | 0 / 114 |
+| eslint/eslint | 0 / 10 | 7 / 7 | 5 / 7 | 0 / 10 |
 | etcd-io/etcd | 0 / 44 | 9 / 23 | 6 / 23 | 1 / 44 |
+| ethereum/go-ethereum | 0 / 94 | 13 / 44 | 5 / 44 | 7 / 94 |
 | facebook/react | 0 / 29 | 3 / 18 | 1 / 18 | 0 / 29 |
+| facebook/react-native | 0 / 7 | 1 / 4 | 1 / 4 | 0 / 7 |
+| FreeRDP/FreeRDP | 0 / 115 | 19 / 47 | 11 / 47 | 3 / 115 |
 | git/git | 0 / 254 | 18 / 78 | 6 / 78 | 15 / 254 |
+| godotengine/godot | 0 / 8 | 0 / 3 | 2 / 3 | 0 / 8 |
+| grafana/grafana | 0 / 368 | 52 / 162 | 33 / 162 | 5 / 368 |
+| grpc/grpc-go | 0 / 18 | 2 / 7 | 1 / 7 | 1 / 18 |
+| hashicorp/consul | 0 / 75 | 11 / 33 | 5 / 33 | 1 / 75 |
+| hashicorp/terraform | 0 / 113 | 14 / 69 | 16 / 69 | 13 / 113 |
+| hashicorp/vault | 0 / 47 | 8 / 28 | 4 / 28 | 0 / 47 |
+| helm/helm | 0 / 81 | 12 / 27 | 4 / 27 | 5 / 81 |
+| home-assistant/core | 0 / 327 | 12 / 70 | 15 / 70 | 17 / 327 |
+| huggingface/transformers | 0 / 50 | 6 / 17 | 2 / 17 | 0 / 50 |
+| hyperium/hyper | absent | absent | absent | absent |
+| ipython/ipython | 0 / 77 | 12 / 44 | 8 / 44 | 6 / 77 |
+| jupyterlab/jupyterlab | 0 / 146 | 16 / 62 | 9 / 62 | 2 / 146 |
 | kubernetes/kubernetes | 0 / 4 | 2 / 2 | 0 / 2 | 1 / 4 |
+| kubernetes/test-infra | 0 / 23 | 6 / 16 | 2 / 16 | 5 / 23 |
+| Leaflet/Leaflet | 0 / 69 | 17 / 32 | 10 / 32 | 0 / 69 |
+| libgit2/libgit2 | 0 / 54 | 5 / 22 | 8 / 22 | 7 / 54 |
 | matplotlib/matplotlib | 0 / 161 | 8 / 35 | 6 / 35 | 10 / 161 |
+| meilisearch/meilisearch | 0 / 71 | 4 / 19 | 3 / 19 | 3 / 71 |
+| mermaid-js/mermaid | 0 / 305 | 21 / 112 | 16 / 112 | 5 / 305 |
+| meteor/meteor | 0 / 851 | 94 / 393 | 36 / 393 | 7 / 851 |
 | microsoft/TypeScript | 0 / 273 | 20 / 51 | 10 / 51 | 2 / 273 |
+| microsoft/vscode | 0 / 519 | 63 / 162 | 40 / 162 | 5 / 519 |
+| minio/minio | 0 / 6 | 0 / 1 | 0 / 1 | 0 / 6 |
+| moby/buildkit | 0 / 5 | 0 / 3 | 1 / 3 | 0 / 5 |
 | moby/moby | 0 / 56 | 9 / 25 | 8 / 25 | 5 / 56 |
+| mozilla/pdf.js | 0 / 129 | 14 / 63 | 6 / 63 | 3 / 129 |
+| mrdoob/three.js | 0 / 408 | 81 / 207 | 42 / 207 | 8 / 408 |
+| mruby/mruby | 0 / 115 | 12 / 53 | 7 / 53 | 5 / 115 |
+| mui/material-ui | 0 / 57 | 9 / 30 | 7 / 30 | 2 / 57 |
+| n8n-io/n8n | 0 / 85 | 15 / 43 | 6 / 43 | 0 / 85 |
+| neovim/neovim | 0 / 55 | 0 / 14 | 1 / 14 | 0 / 55 |
+| nestjs/nest | 0 / 95 | 12 / 30 | 5 / 30 | 0 / 95 |
+| numba/numba | 0 / 568 | 52 / 162 | 42 / 162 | 89 / 568 |
 | numpy/numpy | 0 / 129 | 11 / 47 | 5 / 47 | 3 / 129 |
+| nushell/nushell | 0 / 37 | 6 / 13 | 2 / 13 | 2 / 37 |
+| obsproject/obs-studio | 0 / 5 | 0 / 5 | 1 / 5 | 0 / 5 |
+| openlayers/openlayers | 0 / 39 | 4 / 21 | 1 / 21 | 0 / 39 |
+| pallets/flask | 0 / 111 | 2 / 42 | 4 / 42 | 3 / 111 |
 | pandas-dev/pandas | 0 / 113 | 3 / 42 | 4 / 42 | 6 / 113 |
+| php/php-src | 0 / 984 | 41 / 536 | 24 / 536 | 14 / 984 |
+| pingcap/tidb | 0 / 92 | 10 / 16 | 7 / 16 | 5 / 92 |
+| prometheus/prometheus | 0 / 214 | 9 / 45 | 8 / 45 | 12 / 214 |
+| psf/requests | 0 / 48 | 6 / 23 | 3 / 23 | 2 / 48 |
+| pypa/pip | 0 / 178 | 10 / 75 | 8 / 75 | 4 / 178 |
+| pytest-dev/pytest | 0 / 159 | 6 / 54 | 6 / 54 | 13 / 159 |
 | python/cpython | 0 / 764 | 71 / 326 | 22 / 326 | 40 / 764 |
+| pytorch/pytorch | 0 / 17 | 0 / 12 | 0 / 12 | 0 / 17 |
+| qemu/qemu | 0 / 130 | 6 / 33 | 2 / 33 | 9 / 130 |
+| rayon-rs/rayon | 0 / 4 | 0 / 1 | 1 / 1 | 0 / 4 |
 | redis/redis | 0 / 53 | 6 / 19 | 1 / 19 | 6 / 53 |
+| remix-run/react-router | 0 / 90 | 7 / 31 | 3 / 31 | 2 / 90 |
 | rust-lang/cargo | 0 / 50 | 7 / 18 | 3 / 18 | 1 / 50 |
+| rust-lang/rust | 0 / 49 | 5 / 13 | 4 / 13 | 2 / 49 |
 | rust-lang/rust-analyzer | 0 / 43 | 4 / 11 | 2 / 11 | 0 / 43 |
+| rust-lang/rustfmt | 0 / 31 | 3 / 7 | 0 / 7 | 0 / 31 |
+| scikit-learn/scikit-learn | 0 / 233 | 37 / 115 | 20 / 115 | 11 / 233 |
+| scipy/scipy | 0 / 177 | 13 / 59 | 8 / 59 | 19 / 177 |
+| scrapy/scrapy | 0 / 195 | 26 / 69 | 14 / 69 | 13 / 195 |
+| serde-rs/serde | 0 / 36 | 2 / 20 | 2 / 20 | 0 / 36 |
+| servo/servo | 0 / 16 | 2 / 11 | 2 / 11 | 2 / 16 |
+| socketio/socket.io | 0 / 75 | 14 / 38 | 2 / 38 | 0 / 75 |
 | sqlite/sqlite | 0 / 1853 | 0 / 971 | 0 / 971 | 0 / 1853 |
 | storybookjs/storybook | 0 / 688 | 85 / 272 | 42 / 272 | 7 / 688 |
 | strapi/strapi | 0 / 686 | 86 / 261 | 41 / 261 | 5 / 686 |
+| supabase/supabase | 0 / 449 | 72 / 272 | 31 / 272 | 1 / 449 |
+| sveltejs/svelte | 0 / 84 | 13 / 41 | 5 / 41 | 2 / 84 |
 | sympy/sympy | 0 / 505 | 67 / 211 | 49 / 211 | 86 / 505 |
+| syncthing/syncthing | 0 / 30 | 2 / 11 | 2 / 11 | 1 / 30 |
+| systemd/systemd | 0 / 31 | 2 / 12 | 2 / 12 | 1 / 31 |
+| tailwindlabs/tailwindcss | 0 / 27 | 3 / 14 | 2 / 14 | 0 / 27 |
+| tensorflow/tensorflow | 0 / 440 | 60 / 157 | 24 / 157 | 10 / 440 |
+| tmux/tmux | 0 / 155 | 6 / 31 | 4 / 31 | 2 / 155 |
+| TryGhost/Ghost | 0 / 61 | 2 / 24 | 2 / 24 | 0 / 61 |
+| valkey-io/valkey | 0 / 51 | 6 / 18 | 1 / 18 | 6 / 51 |
+| vitessio/vitess | 0 / 405 | 40 / 107 | 17 / 107 | 26 / 405 |
+| webpack/webpack | 0 / 282 | 28 / 108 | 11 / 108 | 7 / 282 |
+| xbmc/xbmc | 0 / 12 | 1 / 2 | 0 / 2 | 0 / 12 |
+| zed-industries/zed | 0 / 281 | 20 / 55 | 1 / 55 | 4 / 281 |
 
 ## Collision probability by team size
 
@@ -311,34 +591,119 @@ Probability that among n topics merged next to each other on the mainline, two t
 
 | Repository | Topics | file n=2 | file n=8 | function n=2 | function n=8 |
 | --- | ---: | --- | --- | --- | --- |
+| ansible/ansible | 5,057 | 4.8% [4.0, 5.6] | 54.2% [50.0, 58.4] | 3.6% [3.0, 4.2] | 45.6% [41.7, 49.7] |
+| apache/airflow | 1,031 | 22.4% [17.6, 27.3] | 96.9% [95.1, 99.0] | 11.6% [8.0, 15.0] | 82.0% [75.9, 89.0] |
+| astropy/astropy | 8,968 | 17.3% [15.7, 19.0] | 87.8% [85.7, 89.8] | 15.3% [13.6, 17.0] | 82.4% [79.6, 85.0] |
+| atom/atom | 3,733 | 23.2% [20.1, 26.2] | 94.4% [92.5, 96.1] | 22.9% [19.8, 25.8] | 93.9% [91.8, 95.7] |
+| babel/babel | 853 | 14.4% [9.9, 18.9] | 83.8% [76.4, 89.3] | 13.1% [8.7, 17.6] | 81.3% [72.5, 87.6] |
+| bitcoin/bitcoin | 17,197 | 7.3% [6.6, 7.8] | 71.8% [69.8, 73.6] | 7.0% [6.3, 7.5] | 69.5% [67.4, 71.4] |
+| bokeh/bokeh | 2,107 | 29.2% [19.3, 38.2] | 89.1% [85.1, 92.7] | 27.3% [17.0, 36.3] | 84.6% [80.0, 88.8] |
+| celery/celery | 447 | 24.9% [16.4, 31.1] | 94.3% [89.1, 97.3] | 21.5% [14.2, 26.7] | 92.5% [86.4, 95.8] |
+| chartjs/Chart.js | 306 | 19.7% [13.1, 22.9] | 96.3% [93.3, 98.3] | 19.7% [13.1, 22.9] | 96.3% [93.3, 98.3] |
+| cli/cli | 2,555 | 16.4% [13.8, 18.7] | 89.9% [86.9, 92.2] | 13.0% [10.7, 15.1] | 84.4% [80.9, 87.3] |
+| cockroachdb/cockroach | 33,381 | 5.4% [5.0, 5.8] | 60.8% [58.9, 62.5] | 3.3% [3.0, 3.6] | 47.8% [46.1, 49.5] |
 | containerd/containerd | 6,432 | 10.4% [9.2, 11.6] | 80.5% [77.6, 83.2] | 9.0% [8.0, 10.1] | 76.7% [73.4, 79.8] |
+| dask/dask | 692 | 25.0% [20.4, 28.0] | 99.9% [99.4, 100.0] | 10.1% [6.7, 11.7] | 79.6% [72.4, 85.1] |
 | django/django | 557 | 5.9% [3.3, 9.2] | 50.9% [40.0, 63.6] | 4.0% [2.0, 6.3] | 43.5% [32.5, 56.5] |
+| docker/cli | 3,648 | 15.7% [14.1, 17.4] | 89.6% [87.3, 91.5] | 14.2% [12.8, 16.0] | 86.8% [84.1, 89.2] |
+| docker/compose | 1,516 | 23.1% [19.5, 26.1] | 97.3% [95.7, 98.6] | 17.5% [13.8, 20.5] | 93.1% [89.7, 95.7] |
+| duckdb/duckdb | 10,943 | 6.7% [5.6, 7.5] | 63.1% [60.3, 65.8] | 6.6% [5.5, 7.4] | 62.5% [59.6, 65.2] |
+| electron/electron | 3,490 | 10.4% [8.3, 11.8] | 77.5% [73.5, 80.7] | 10.3% [8.3, 11.7] | 76.9% [72.8, 80.2] |
+| emberjs/ember.js | 8,181 | 17.6% [15.8, 19.5] | 87.8% [86.0, 89.6] | 16.2% [14.4, 18.2] | 84.5% [82.4, 86.7] |
+| eslint/eslint | 2,052 | 11.0% [8.4, 13.4] | 79.1% [74.2, 83.3] | 10.3% [7.7, 12.6] | 77.5% [72.8, 81.8] |
 | etcd-io/etcd | 9,313 | 10.9% [9.8, 11.9] | 81.7% [79.4, 83.8] | 8.3% [7.4, 9.2] | 73.9% [71.3, 76.3] |
+| ethereum/go-ethereum | 1,768 | 18.1% [13.5, 21.7] | 87.5% [82.6, 91.8] | 13.5% [9.2, 16.7] | 76.7% [69.8, 82.8] |
 | facebook/react | 2,403 | 10.1% [7.6, 12.8] | 71.2% [65.9, 75.5] | 9.3% [6.9, 11.8] | 67.8% [62.1, 72.0] |
+| facebook/react-native | 562 | 13.5% [10.2, 15.0] | 92.1% [87.7, 96.3] | 13.5% [10.2, 15.0] | 91.7% [87.3, 96.0] |
+| FreeRDP/FreeRDP | 5,401 | 14.3% [12.6, 15.9] | 87.1% [84.8, 89.2] | 10.8% [9.2, 12.2] | 78.3% [75.2, 80.9] |
 | git/git | 15,885 | 9.2% [8.5, 9.9] | 67.8% [65.8, 69.8] | 6.7% [6.1, 7.3] | 55.1% [52.9, 57.4] |
-| kubernetes/kubernetes | 43,848 | 2.9% [2.7, 3.1] | 41.5% [40.2, 42.9] | 2.1% [1.9, 2.3] | 32.6% [31.3, 34.0] |
+| godotengine/godot | 39,906 | 4.0% [3.8, 4.3] | 45.9% [44.4, 47.3] | 3.9% [3.7, 4.2] | 45.5% [44.1, 46.9] |
+| grafana/grafana | 2,241 | 12.2% [8.6, 15.6] | 74.6% [68.4, 79.8] | 11.4% [7.7, 14.8] | 68.6% [61.4, 74.5] |
+| grpc/grpc-go | 544 | 32.6% [26.7, 36.9] | 98.9% [96.7, 100.0] | 18.0% [13.3, 21.3] | 91.4% [80.5, 98.7] |
+| hashicorp/consul | 2,585 | 11.7% [10.1, 13.4] | 81.7% [78.2, 85.3] | 9.2% [7.8, 10.7] | 74.7% [70.4, 78.8] |
+| hashicorp/terraform | 6,660 | 8.3% [7.2, 9.0] | 68.8% [65.0, 71.7] | 6.4% [5.6, 7.0] | 60.0% [56.1, 63.2] |
+| hashicorp/vault | 2,473 | 11.1% [9.3, 13.2] | 79.2% [75.3, 82.8] | 9.8% [8.0, 11.8] | 74.0% [69.8, 77.9] |
+| helm/helm | 3,596 | 12.0% [10.0, 13.8] | 83.8% [79.7, 87.1] | 10.0% [8.3, 11.6] | 76.9% [72.0, 81.2] |
+| home-assistant/core | 1,362 | 31.2% [19.9, 40.7] | 94.0% [90.4, 96.6] | 29.8% [18.3, 39.3] | 91.7% [87.6, 94.8] |
+| huggingface/transformers | 396 | 20.5% [15.0, 25.8] | 97.9% [96.2, 99.8] | 13.2% [8.0, 17.2] | 90.0% [83.2, 94.8] |
+| hyperium/hyper | 514 | 27.7% [21.8, 34.0] | 99.2% [97.3, 100.0] | 16.4% [11.8, 19.3] | 97.0% [94.5, 98.7] |
+| ipython/ipython | 5,990 | 8.8% [7.7, 10.0] | 73.3% [69.8, 76.5] | 5.8% [4.9, 6.6] | 59.0% [55.4, 62.3] |
+| jupyterlab/jupyterlab | 3,555 | 13.2% [10.8, 15.6] | 84.6% [81.9, 87.4] | 11.7% [9.1, 13.8] | 80.9% [77.8, 84.3] |
+| kubernetes/kubernetes | 58,853 | 3.0% [2.8, 3.2] | 42.6% [41.3, 43.8] | 2.3% [2.1, 2.4] | 33.9% [32.7, 35.0] |
+| kubernetes/test-infra | 30,289 | 10.9% [10.3, 11.4] | 81.9% [80.8, 83.0] | 10.5% [9.9, 11.0] | 80.5% [79.3, 81.7] |
+| Leaflet/Leaflet | 777 | 14.3% [10.5, 17.9] | 86.4% [79.6, 91.6] | 14.3% [10.5, 17.9] | 86.0% [79.2, 91.4] |
+| libgit2/libgit2 | 2,676 | 10.1% [8.6, 11.6] | 81.4% [78.3, 85.3] | 6.3% [5.1, 7.8] | 65.1% [61.5, 70.1] |
 | matplotlib/matplotlib | 12,749 | 8.3% [7.6, 8.9] | 74.9% [73.1, 76.8] | 3.8% [3.2, 4.3] | 47.7% [45.0, 50.2] |
+| meilisearch/meilisearch | 1,840 | 22.7% [19.7, 25.1] | 97.4% [95.2, 99.0] | 18.9% [16.3, 21.1] | 95.8% [93.2, 97.7] |
+| mermaid-js/mermaid | 1,140 | 26.2% [21.6, 31.5] | 94.7% [91.0, 97.6] | 25.3% [20.8, 30.5] | 94.3% [90.1, 97.2] |
+| meteor/meteor | 664 | 38.3% [25.1, 54.0] | 94.7% [91.6, 96.9] | 38.2% [25.1, 53.7] | 94.7% [91.6, 96.9] |
 | microsoft/TypeScript | 4,619 | 24.4% [22.3, 26.6] | 95.9% [94.4, 97.6] | 24.0% [21.9, 26.1] | 95.8% [94.1, 97.5] |
+| microsoft/vscode | 10,257 | 9.0% [8.3, 10.0] | 75.2% [73.1, 76.9] | 6.6% [6.0, 7.3] | 65.5% [63.0, 67.6] |
+| minio/minio | 1,240 | 41.2% [37.4, 44.9] | 99.8% [99.6, 100.0] | 34.3% [30.6, 37.4] | 99.5% [99.1, 99.8] |
+| moby/buildkit | 3,785 | 14.8% [13.1, 16.3] | 91.3% [89.3, 93.4] | 12.0% [10.4, 13.3] | 86.4% [83.9, 88.8] |
 | moby/moby | 20,733 | 7.6% [7.0, 8.2] | 70.4% [68.4, 72.2] | 5.9% [5.3, 6.3] | 59.7% [57.5, 61.8] |
+| mozilla/pdf.js | 9,723 | 18.7% [17.1, 20.0] | 94.9% [93.8, 95.9] | 13.9% [12.7, 14.7] | 89.5% [87.9, 90.9] |
+| mrdoob/three.js | 7,721 | 9.6% [7.8, 11.1] | 68.4% [65.5, 71.0] | 9.3% [7.6, 10.8] | 66.8% [63.8, 69.5] |
+| mruby/mruby | 5,014 | 15.8% [14.0, 17.3] | 90.3% [88.0, 92.3] | 11.4% [9.8, 12.9] | 80.0% [77.0, 82.7] |
+| mui/material-ui | 1,648 | 12.7% [9.7, 15.3] | 81.8% [76.5, 85.8] | 11.5% [8.7, 13.8] | 79.5% [73.5, 83.5] |
+| n8n-io/n8n | 405 | 52.7% [27.8, 74.7] | 88.4% [72.5, 99.0] | 52.2% [26.7, 74.4] | 86.7% [68.8, 99.0] |
+| neovim/neovim | 5,914 | 19.8% [17.8, 21.6] | 94.8% [93.5, 95.8] | 14.5% [12.7, 16.2] | 88.6% [86.7, 90.5] |
+| nestjs/nest | 6,505 | 47.0% [44.5, 49.7] | 95.5% [93.2, 97.2] | 46.8% [44.2, 49.4] | 95.2% [92.9, 97.0] |
+| numba/numba | 3,958 | 11.3% [9.7, 12.9] | 83.9% [81.0, 86.8] | 6.5% [5.1, 7.8] | 66.5% [62.3, 70.7] |
 | numpy/numpy | 10,010 | 8.5% [7.6, 9.3] | 72.6% [70.3, 74.8] | 5.7% [4.9, 6.3] | 57.8% [55.0, 60.2] |
+| nushell/nushell | 587 | 37.2% [26.2, 46.0] | 95.9% [88.0, 100.0] | 30.2% [20.3, 37.8] | 95.3% [87.5, 99.5] |
+| obsproject/obs-studio | 1,720 | 12.0% [9.0, 13.4] | 79.3% [73.7, 83.4] | 11.6% [8.9, 13.1] | 77.2% [71.4, 81.7] |
+| openlayers/openlayers | 9,360 | 26.2% [23.9, 28.5] | 92.2% [90.8, 93.8] | 25.5% [23.2, 27.8] | 90.8% [89.3, 92.5] |
+| pallets/flask | 1,029 | 31.6% [24.7, 38.0] | 94.5% [90.4, 97.5] | 27.4% [21.0, 34.3] | 92.2% [87.2, 95.9] |
 | pandas-dev/pandas | 3,089 | 39.9% [37.0, 42.8] | 99.3% [98.7, 99.6] | 34.3% [31.4, 37.6] | 97.7% [96.5, 98.7] |
+| php/php-src | 12,668 | 26.0% [24.7, 27.5] | 94.8% [93.9, 95.7] | 24.4% [23.1, 25.9] | 93.1% [91.9, 94.2] |
+| pingcap/tidb | 686 | 26.1% [23.0, 31.1] | 97.9% [96.1, 99.4] | 19.7% [16.6, 24.6] | 94.3% [91.9, 98.0] |
+| prometheus/prometheus | 4,166 | 16.0% [13.7, 18.0] | 88.6% [86.3, 90.9] | 13.0% [10.7, 15.0] | 79.2% [75.4, 82.5] |
+| psf/requests | 1,103 | 27.0% [21.2, 30.1] | 98.5% [97.2, 99.5] | 17.1% [11.4, 19.2] | 86.8% [81.7, 90.1] |
+| pypa/pip | 3,654 | 18.0% [15.8, 19.8] | 92.4% [90.4, 94.1] | 13.1% [11.3, 14.5] | 83.4% [80.3, 86.1] |
+| pytest-dev/pytest | 3,357 | 19.0% [16.1, 21.3] | 94.4% [93.0, 95.7] | 15.6% [12.9, 18.0] | 88.4% [85.9, 90.6] |
 | python/cpython | 8,712 | 24.0% [22.7, 25.3] | 93.8% [92.5, 94.9] | 22.1% [20.9, 23.4] | 92.3% [90.9, 93.5] |
+| pytorch/pytorch | 322 | 17.8% [9.4, 22.6] | 93.0% [88.3, 97.1] | 17.4% [9.4, 22.6] | 91.4% [85.4, 96.3] |
+| qemu/qemu | 8,254 | 12.8% [11.8, 13.9] | 86.5% [84.5, 88.7] | 9.3% [8.5, 10.2] | 78.1% [75.7, 80.6] |
+| rayon-rs/rayon | 543 | 25.6% [22.0, 28.4] | 99.6% [99.3, 100.0] | 17.5% [13.5, 20.0] | 97.0% [95.1, 99.1] |
 | redis/redis | 1,049 | 18.5% [13.9, 21.4] | 93.3% [89.7, 95.9] | 7.8% [4.9, 9.7] | 57.6% [48.9, 63.6] |
+| remix-run/react-router | 648 | 31.2% [15.4, 44.0] | 94.1% [89.7, 97.2] | 30.0% [14.6, 43.2] | 93.1% [88.6, 96.3] |
 | rust-lang/cargo | 7,478 | 13.4% [12.2, 14.4] | 89.4% [87.7, 91.0] | 9.4% [8.3, 10.3] | 78.8% [76.4, 81.0] |
+| rust-lang/rust | 15,220 | 9.3% [8.6, 10.0] | 78.9% [77.2, 80.5] | 5.2% [4.7, 5.7] | 62.2% [59.9, 64.3] |
 | rust-lang/rust-analyzer | 12,212 | 15.9% [14.8, 16.9] | 89.2% [87.8, 90.6] | 11.6% [10.5, 12.5] | 78.7% [76.5, 80.8] |
+| rust-lang/rustfmt | 1,467 | 29.9% [24.9, 35.9] | 97.5% [95.3, 99.2] | 15.8% [12.5, 19.9] | 90.5% [87.1, 94.1] |
+| scikit-learn/scikit-learn | 1,325 | 14.0% [7.6, 19.9] | 73.8% [66.0, 80.7] | 12.2% [6.1, 18.2] | 65.3% [56.1, 73.2] |
+| scipy/scipy | 6,745 | 6.1% [5.4, 6.7] | 64.6% [61.7, 67.1] | 3.5% [3.0, 4.0] | 46.0% [42.9, 48.8] |
+| scrapy/scrapy | 1,677 | 11.6% [8.5, 13.6] | 76.7% [69.8, 82.2] | 9.5% [6.9, 11.2] | 70.7% [64.5, 76.2] |
+| serde-rs/serde | 755 | 32.8% [27.4, 37.9] | 99.6% [99.1, 100.0] | 22.7% [17.6, 27.3] | 96.5% [93.9, 98.5] |
+| servo/servo | 15,057 | 15.7% [14.4, 17.0] | 93.3% [92.4, 94.2] | 12.4% [11.3, 13.7] | 87.1% [85.8, 88.4] |
+| socketio/socket.io | 216 | 35.8% [28.4, 44.8] | 99.5% [99.5, 100.0] | 28.8% [19.2, 38.0] | 99.5% [99.5, 100.0] |
 | sqlite/sqlite | 1,316 | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] | 100.0% [100.0, 100.0] |
 | storybookjs/storybook | 7,830 | 20.2% [16.9, 23.9] | 82.8% [80.1, 85.6] | 19.7% [16.4, 23.4] | 81.2% [78.5, 84.1] |
 | strapi/strapi | 3,878 | 16.1% [13.1, 18.8] | 82.3% [78.3, 85.6] | 15.8% [12.7, 18.5] | 81.5% [77.4, 84.9] |
+| supabase/supabase | 4,432 | 8.9% [7.3, 10.2] | 65.2% [61.1, 68.9] | 8.6% [7.0, 10.0] | 63.1% [58.5, 66.8] |
+| sveltejs/svelte | 933 | 25.2% [20.3, 28.7] | 96.7% [94.4, 98.5] | 20.2% [14.8, 24.1] | 93.1% [88.6, 96.3] |
 | sympy/sympy | 9,461 | 8.5% [7.6, 9.2] | 78.1% [75.6, 80.5] | 4.7% [4.0, 5.4] | 54.9% [51.4, 58.4] |
+| syncthing/syncthing | 724 | 22.5% [19.1, 25.1] | 96.4% [94.3, 98.5] | 15.8% [12.4, 17.5] | 91.5% [85.7, 95.7] |
+| systemd/systemd | 10,956 | 9.9% [9.3, 10.6] | 84.2% [82.5, 85.8] | 6.3% [5.8, 6.8] | 70.9% [68.7, 73.0] |
+| tailwindlabs/tailwindcss | 579 | 46.9% [36.5, 59.2] | 99.7% [98.8, 100.0] | 46.9% [36.5, 59.2] | 99.7% [98.8, 100.0] |
+| tensorflow/tensorflow | 11,247 | 4.1% [3.1, 4.9] | 37.0% [33.4, 40.7] | 3.7% [2.8, 4.4] | 33.7% [30.2, 37.4] |
+| tmux/tmux | 2,152 | 39.7% [36.2, 43.0] | 99.5% [98.9, 99.9] | 30.5% [27.3, 33.2] | 97.4% [95.7, 98.6] |
+| TryGhost/Ghost | 2,871 | 20.8% [14.8, 26.6] | 88.5% [85.7, 91.3] | 20.6% [14.4, 26.3] | 87.8% [84.8, 90.6] |
+| valkey-io/valkey | 1,049 | 18.2% [13.9, 21.4] | 93.3% [89.7, 95.9] | 7.6% [4.9, 9.7] | 57.6% [48.9, 63.6] |
+| vitessio/vitess | 6,058 | 11.1% [10.0, 12.4] | 83.1% [80.3, 85.5] | 8.2% [7.2, 9.2] | 74.3% [70.9, 77.2] |
+| webpack/webpack | 3,938 | 28.3% [24.2, 32.4] | 91.2% [87.5, 94.5] | 25.5% [21.4, 29.5] | 89.4% [85.5, 92.9] |
+| xbmc/xbmc | 18,789 | 5.8% [5.4, 6.2] | 61.6% [59.7, 63.4] | 5.7% [5.3, 6.1] | 61.0% [59.1, 62.8] |
+| zed-industries/zed | 2,614 | 26.0% [22.8, 29.1] | 98.4% [97.5, 99.2] | 16.9% [14.3, 19.3] | 91.7% [88.8, 94.4] |
 
 Spread across repositories (not pooled: each repository is its own population):
 
 | Grain | n | min | median | max | repositories |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| file | 2 | 2.9% | 10.9% | 100.0% | 19 |
-| file | 8 | 41.5% | 81.7% | 100.0% | 19 |
-| function | 2 | 2.1% | 9.0% | 100.0% | 19 |
-| function | 8 | 32.6% | 73.9% | 100.0% | 19 |
+| file | 2 | 3.0% | 16.0% | 100.0% | 104 |
+| file | 8 | 37.0% | 88.9% | 100.0% | 104 |
+| function | 2 | 2.3% | 13.0% | 100.0% | 104 |
+| function | 8 | 33.7% | 81.4% | 100.0% | 104 |
 
 ## Limits
 

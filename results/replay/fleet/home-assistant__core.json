@@ -1,41 +1,2079 @@
 {
- "corpus_counts": null,
- "corpus_summary": null,
+ "corpus_counts": {
+  "clean_hand_edited": 2,
+  "first_date": "2013-09-28T18:09:45Z",
+  "git_clean": 2033,
+  "git_conflicted": 384,
+  "git_failed": 0,
+  "last_date": "2026-11-24T12:50:54Z",
+  "mainline": 1368,
+  "records": 2417,
+  "with_both_changed": 628
+ },
+ "corpus_summary": {
+  "command": "corpus extract --repo /home/runner/work/_temp/fleet/home-assistant__core/src.git --out /home/runner/work/_temp/fleet/home-assistant__core/corpus --name core --rev 33dbfef6fbb4f6f4a0cd17802a85c601ff52013a --workers 4",
+  "corpus_bytes": 155368044,
+  "corpus_sha256": "c825830814e2af83e1b0bf324a725a5ddec6a764c491b941c5c5f0645e3a64c4",
+  "counts": {
+   "clean_hand_edited": 2,
+   "git_clean": 2033,
+   "git_conflicted": 384,
+   "lossy_paths": 0,
+   "mainline": 1368,
+   "merge_tree_failed": 0,
+   "merges_total": 2417,
+   "multi_base": 16,
+   "no_base": 0,
+   "octopus_skipped": 0,
+   "records": 2417,
+   "with_attributes": {
+    "clean_hand_edited": 2,
+    "differ": 0,
+    "git_clean": 2033,
+    "git_conflicted": 384,
+    "merge_tree_failed": 0
+   },
+   "with_both_changed": 628
+  },
+  "extracted_at": "2026-12-10T10:26:52Z",
+  "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+  "git_version": "git version 2.56.1",
+  "head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+  "limit": 0,
+  "repo": "core",
+  "resumed_records": 0,
+  "rev": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+  "source": "/home/runner/work/_temp/fleet/home-assistant__core/src.git",
+  "wall_seconds": 19.105,
+  "workers": 4
+ },
  "fleet": {
   "branch": "dev",
-  "clone_mb": 83,
-  "clone_seconds": 4,
-  "collide": "not_run",
+  "clone_mb": 972,
+  "clone_seconds": 55,
+  "collide": "done",
+  "collide_seconds": 42,
   "commits": 128074,
-  "engines": "not_run",
-  "extract": "not_run",
-  "free_gb_after_clone": 84,
+  "corpus_mb": 149,
+  "engines": "done",
+  "engines_seconds": 535,
+  "extract": "complete",
+  "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/home-assistant__core/src.git --out /home/runner/work/_temp/fleet/home-assistant__core/corpus --name core --rev 33dbfef6fbb4f6f4a0cd17802a85c601ff52013a --workers 4",
+  "extract_seconds": 20,
+  "free_gb_after_clone": 83,
   "git_version": "git version 2.56.1",
   "head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
   "head_date": "2026-12-10T10:26:52+01:00",
+  "merges_extracted": 2417,
   "merges_total": 2417,
   "merges_two_parent": 2417,
-  "mode": "count",
+  "mode": "full",
   "repo": "home-assistant/core",
   "rev_asked": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
-  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466",
+  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
   "runner": "Linux 7.0.0-1020-azure x86_64 4 cpus",
   "schema": "dibs-replay-fleet/v1",
   "settings": {
-   "collide_secs": 900,
+   "collide_secs": 1680,
    "engine_sample": 2000,
-   "engine_secs": 1200,
+   "engine_secs": 720,
    "engines": "git,mergiraf,weave,dibs",
-   "extract_secs": 3000,
+   "extract_secs": 3300,
    "max_merges": 0,
    "min_free_gb": 3,
    "min_merges": 500,
    "workers": 4
   },
   "slug": "home-assistant__core",
-  "status": "counted"
+  "status": "ok"
  },
  "note": "Per-unit touch counts (unit_touches) are left out here to keep the file small; the run artifact holds them.",
- "report": null,
+ "report": {
+  "collide": {
+   "bootstrap": {
+    "block_factor": 4,
+    "block_min": 50,
+    "reps": 1000,
+    "seed": 20261210
+   },
+   "files_parsed_for_entities": 29230,
+   "files_whole_file_entity": 18310,
+   "git_conflict_windows": [
+    {
+     "collided": 385,
+     "hi": 0.396429,
+     "lo": 0.153571,
+     "n": 2,
+     "p": 0.28288,
+     "trials": 1361
+    },
+    {
+     "collided": 445,
+     "hi": 0.452857,
+     "lo": 0.201429,
+     "n": 3,
+     "p": 0.327206,
+     "trials": 1360
+    },
+    {
+     "collided": 495,
+     "hi": 0.49,
+     "lo": 0.227857,
+     "n": 4,
+     "p": 0.364238,
+     "trials": 1359
+    },
+    {
+     "collided": 575,
+     "hi": 0.554286,
+     "lo": 0.285714,
+     "n": 6,
+     "p": 0.423729,
+     "trials": 1357
+    },
+    {
+     "collided": 643,
+     "hi": 0.596429,
+     "lo": 0.330714,
+     "n": 8,
+     "p": 0.474539,
+     "trials": 1355
+    },
+    {
+     "collided": 743,
+     "hi": 0.682857,
+     "lo": 0.4,
+     "n": 12,
+     "p": 0.549963,
+     "trials": 1351
+    },
+    {
+     "collided": 809,
+     "hi": 0.757102,
+     "lo": 0.447443,
+     "n": 16,
+     "p": 0.600594,
+     "trials": 1347
+    },
+    {
+     "collided": 902,
+     "hi": 0.820685,
+     "lo": 0.508929,
+     "n": 24,
+     "p": 0.673637,
+     "trials": 1339
+    },
+    {
+     "collided": 971,
+     "hi": 0.865057,
+     "lo": 0.580256,
+     "n": 32,
+     "p": 0.729527,
+     "trials": 1331
+    },
+    {
+     "collided": 1094,
+     "hi": 0.93006,
+     "lo": 0.707589,
+     "n": 48,
+     "p": 0.831939,
+     "trials": 1315
+    },
+    {
+     "collided": 1181,
+     "hi": 0.970703,
+     "lo": 0.839193,
+     "n": 64,
+     "p": 0.909161,
+     "trials": 1299
+    }
+   ],
+   "git_conflicted_topics": 299,
+   "granularities": {
+    "file": {
+     "collisions": [
+      {
+       "collided": 425,
+       "hi": 0.407143,
+       "lo": 0.199286,
+       "n": 2,
+       "p": 0.31227,
+       "trials": 1361
+      },
+      {
+       "collided": 662,
+       "hi": 0.567857,
+       "lo": 0.389286,
+       "n": 3,
+       "p": 0.486765,
+       "trials": 1360
+      },
+      {
+       "collided": 880,
+       "hi": 0.711429,
+       "lo": 0.557857,
+       "n": 4,
+       "p": 0.647535,
+       "trials": 1359
+      },
+      {
+       "collided": 1147,
+       "hi": 0.884286,
+       "lo": 0.79,
+       "n": 6,
+       "p": 0.845247,
+       "trials": 1357
+      },
+      {
+       "collided": 1274,
+       "hi": 0.966429,
+       "lo": 0.903571,
+       "n": 8,
+       "p": 0.940221,
+       "trials": 1355
+      },
+      {
+       "collided": 1343,
+       "hi": 1.0,
+       "lo": 0.984286,
+       "n": 12,
+       "p": 0.994078,
+       "trials": 1351
+      },
+      {
+       "collided": 1347,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 16,
+       "p": 1.0,
+       "trials": 1347
+      },
+      {
+       "collided": 1339,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 1339
+      },
+      {
+       "collided": 1331,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 1331
+      },
+      {
+       "collided": 1315,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 1315
+      },
+      {
+       "collided": 1299,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 1299
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 2736.047204,
+     "footprint_sizes": {
+      "1": 372,
+      "10": 11,
+      "101": 1,
+      "104": 1,
+      "106": 2,
+      "107": 1,
+      "108": 1,
+      "11": 9,
+      "110": 2,
+      "111": 1,
+      "112": 1,
+      "116": 1,
+      "118": 1,
+      "12": 6,
+      "120": 1,
+      "123": 1,
+      "124": 1,
+      "13": 11,
+      "130": 1,
+      "1309": 1,
+      "133": 1,
+      "134": 1,
+      "135": 2,
+      "138": 1,
+      "14": 10,
+      "146": 2,
+      "149": 1,
+      "15": 6,
+      "151": 2,
+      "152": 3,
+      "153": 3,
+      "157": 2,
+      "158": 1,
+      "159": 1,
+      "16": 8,
+      "160": 1,
+      "163": 2,
+      "169": 1,
+      "17": 4,
+      "170": 2,
+      "172": 1,
+      "173": 1,
+      "174": 1,
+      "175": 1,
+      "1750": 1,
+      "177": 1,
+      "179": 2,
+      "18": 6,
+      "180": 1,
+      "182": 1,
+      "185": 3,
+      "187": 1,
+      "189": 1,
+      "19": 7,
+      "193": 1,
+      "196": 1,
+      "197": 1,
+      "2": 317,
+      "20": 8,
+      "200": 1,
+      "201": 1,
+      "204": 2,
+      "209": 1,
+      "21": 5,
+      "214": 1,
+      "215": 1,
+      "2174": 1,
+      "219": 1,
+      "22": 7,
+      "220": 1,
+      "223": 1,
+      "23": 4,
+      "231": 1,
+      "234": 1,
+      "235": 1,
+      "236": 1,
+      "239": 1,
+      "24": 1,
+      "244": 1,
+      "25": 5,
+      "251": 1,
+      "255": 2,
+      "256": 1,
+      "258": 1,
+      "26": 3,
+      "260": 1,
+      "261": 1,
+      "263": 1,
+      "266": 1,
+      "268": 1,
+      "2689": 1,
+      "269": 1,
+      "27": 5,
+      "28": 2,
+      "280": 1,
+      "281": 1,
+      "285": 1,
+      "29": 2,
+      "291": 1,
+      "298": 1,
+      "3": 149,
+      "30": 2,
+      "303": 1,
+      "31": 5,
+      "312": 1,
+      "32": 3,
+      "320": 1,
+      "322": 1,
+      "33": 1,
+      "336": 1,
+      "337": 1,
+      "34": 2,
+      "343": 2,
+      "345": 1,
+      "35": 5,
+      "353": 1,
+      "356": 1,
+      "357": 1,
+      "36": 3,
+      "37": 5,
+      "38": 2,
+      "386": 1,
+      "39": 2,
+      "391": 1,
+      "394": 1,
+      "4": 64,
+      "40": 3,
+      "410": 1,
+      "42": 3,
+      "426": 1,
+      "428": 1,
+      "43": 1,
+      "430": 1,
+      "433": 1,
+      "449": 1,
+      "45": 1,
+      "473": 1,
+      "480": 1,
+      "49": 1,
+      "5": 38,
+      "50": 4,
+      "51": 2,
+      "514": 1,
+      "54": 4,
+      "540": 1,
+      "55": 1,
+      "554": 1,
+      "56": 1,
+      "57": 2,
+      "578": 1,
+      "58": 2,
+      "59": 2,
+      "6": 29,
+      "60": 1,
+      "61": 1,
+      "614": 1,
+      "63": 2,
+      "65": 2,
+      "68": 2,
+      "69": 1,
+      "7": 33,
+      "700": 1,
+      "72": 1,
+      "73": 1,
+      "74": 1,
+      "76": 1,
+      "78": 2,
+      "8": 16,
+      "81": 2,
+      "83": 1,
+      "84": 2,
+      "876": 1,
+      "9": 17,
+      "91": 1,
+      "93": 2,
+      "940": 1,
+      "97": 1
+     },
+     "max_footprint": 2689,
+     "mean_footprint": 34.904552,
+     "pair_adjacent": {
+      "collided": 425,
+      "hi": 0.407143,
+      "lo": 0.199286,
+      "n": 2,
+      "p": 0.31227,
+      "trials": 1361
+     },
+     "pair_random": {
+      "hi": 0.190576,
+      "lo": 0.187146,
+      "overlapped": 37771,
+      "p": 0.188855,
+      "pairs": 200000,
+      "seed": 20261211
+     },
+     "unit_touches_count": 20234,
+     "units": 20234
+    },
+    "function": {
+     "collisions": [
+      {
+       "collided": 405,
+       "hi": 0.392857,
+       "lo": 0.182857,
+       "n": 2,
+       "p": 0.297575,
+       "trials": 1361
+      },
+      {
+       "collided": 619,
+       "hi": 0.538571,
+       "lo": 0.353571,
+       "n": 3,
+       "p": 0.455147,
+       "trials": 1360
+      },
+      {
+       "collided": 824,
+       "hi": 0.675,
+       "lo": 0.512857,
+       "n": 4,
+       "p": 0.606328,
+       "trials": 1359
+      },
+      {
+       "collided": 1093,
+       "hi": 0.854286,
+       "lo": 0.745,
+       "n": 6,
+       "p": 0.805453,
+       "trials": 1357
+      },
+      {
+       "collided": 1243,
+       "hi": 0.947857,
+       "lo": 0.875714,
+       "n": 8,
+       "p": 0.917343,
+       "trials": 1355
+      },
+      {
+       "collided": 1334,
+       "hi": 0.998571,
+       "lo": 0.971429,
+       "n": 12,
+       "p": 0.987417,
+       "trials": 1351
+      },
+      {
+       "collided": 1343,
+       "hi": 1.0,
+       "lo": 0.992898,
+       "n": 16,
+       "p": 0.99703,
+       "trials": 1347
+      },
+      {
+       "collided": 1339,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 24,
+       "p": 1.0,
+       "trials": 1339
+      },
+      {
+       "collided": 1331,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 1331
+      },
+      {
+       "collided": 1315,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 1315
+      },
+      {
+       "collided": 1299,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 1299
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 27057.447529,
+     "footprint_sizes": {
+      "1": 187,
+      "10": 27,
+      "100": 1,
+      "101": 1,
+      "1019": 1,
+      "102": 3,
+      "1022": 1,
+      "103": 1,
+      "1054": 1,
+      "1069": 1,
+      "108": 2,
+      "11": 23,
+      "1102": 1,
+      "111": 3,
+      "113": 1,
+      "115": 1,
+      "1156": 1,
+      "116": 1,
+      "1160": 1,
+      "1164": 1,
+      "117": 1,
+      "12": 25,
+      "120": 1,
+      "1216": 1,
+      "123": 1,
+      "125": 1,
+      "1255": 1,
+      "127": 1,
+      "129": 1,
+      "1297": 1,
+      "13": 31,
+      "130": 2,
+      "131": 1,
+      "133": 1,
+      "134": 1,
+      "136": 2,
+      "137": 1,
+      "139": 1,
+      "14": 24,
+      "140": 1,
+      "142": 1,
+      "145": 1,
+      "148": 1,
+      "149": 1,
+      "15": 22,
+      "150": 1,
+      "1527": 1,
+      "153": 1,
+      "1555": 1,
+      "159": 1,
+      "16": 25,
+      "162": 1,
+      "1640": 1,
+      "165": 2,
+      "1651": 1,
+      "167": 1,
+      "168": 1,
+      "17": 16,
+      "172": 1,
+      "173": 1,
+      "174": 1,
+      "176": 1,
+      "18": 17,
+      "1803": 1,
+      "1804": 1,
+      "181": 1,
+      "185": 1,
+      "188": 1,
+      "189": 1,
+      "19": 12,
+      "193": 1,
+      "195": 1,
+      "197": 1,
+      "2": 166,
+      "20": 13,
+      "201": 1,
+      "204": 1,
+      "2078": 1,
+      "208": 1,
+      "209": 1,
+      "21": 6,
+      "210": 1,
+      "212": 1,
+      "214": 2,
+      "215": 1,
+      "22": 6,
+      "220": 1,
+      "221": 1,
+      "229": 1,
+      "23": 13,
+      "235": 1,
+      "237": 1,
+      "24": 8,
+      "242": 1,
+      "243": 1,
+      "246": 1,
+      "25": 6,
+      "253": 1,
+      "26": 6,
+      "261": 1,
+      "2615": 1,
+      "263": 3,
+      "267": 1,
+      "268": 1,
+      "27": 5,
+      "270": 1,
+      "279": 1,
+      "28": 9,
+      "281": 1,
+      "283": 2,
+      "284": 1,
+      "286": 1,
+      "29": 10,
+      "29333": 1,
+      "297": 1,
+      "298": 1,
+      "299": 1,
+      "3": 82,
+      "30": 6,
+      "301": 1,
+      "31": 12,
+      "311": 1,
+      "312": 1,
+      "316": 2,
+      "317": 1,
+      "32": 4,
+      "322": 1,
+      "323": 1,
+      "324": 1,
+      "329": 1,
+      "33": 6,
+      "330": 1,
+      "335": 3,
+      "336": 1,
+      "338": 1,
+      "34": 3,
+      "344": 1,
+      "35": 4,
+      "351": 2,
+      "353": 1,
+      "357": 1,
+      "36": 8,
+      "361": 1,
+      "366": 1,
+      "37": 5,
+      "373": 1,
+      "375": 1,
+      "38": 5,
+      "382": 1,
+      "39": 3,
+      "394": 1,
+      "4": 68,
+      "40": 4,
+      "400": 1,
+      "407": 2,
+      "41": 2,
+      "415": 1,
+      "418": 1,
+      "42": 2,
+      "420": 1,
+      "426": 1,
+      "43": 4,
+      "434": 1,
+      "437": 1,
+      "438": 2,
+      "44": 5,
+      "442": 1,
+      "447": 1,
+      "449": 1,
+      "45": 1,
+      "46": 1,
+      "462": 1,
+      "467": 1,
+      "47": 5,
+      "471": 2,
+      "48": 6,
+      "49": 4,
+      "493": 1,
+      "498": 1,
+      "499": 1,
+      "5": 45,
+      "50": 5,
+      "501": 1,
+      "518": 1,
+      "519": 1,
+      "52": 4,
+      "520": 1,
+      "53": 2,
+      "530": 1,
+      "54": 3,
+      "543": 1,
+      "544": 1,
+      "548": 1,
+      "55": 3,
+      "558": 1,
+      "56": 3,
+      "568": 1,
+      "57": 2,
+      "577": 1,
+      "579": 1,
+      "582": 1,
+      "59": 2,
+      "595": 1,
+      "596": 1,
+      "597": 1,
+      "6": 40,
+      "60": 1,
+      "604": 1,
+      "608": 1,
+      "61": 1,
+      "611": 1,
+      "618": 1,
+      "62": 5,
+      "622": 1,
+      "627": 1,
+      "63": 3,
+      "64": 3,
+      "645": 1,
+      "65": 2,
+      "653": 1,
+      "656": 1,
+      "66": 2,
+      "67": 1,
+      "679": 1,
+      "68": 4,
+      "688": 1,
+      "690": 1,
+      "698": 1,
+      "7": 39,
+      "70": 4,
+      "71": 1,
+      "716": 1,
+      "724": 1,
+      "727": 1,
+      "73": 1,
+      "733": 1,
+      "734": 1,
+      "74": 2,
+      "75": 1,
+      "757": 1,
+      "76": 4,
+      "762": 1,
+      "77": 3,
+      "78": 1,
+      "79": 1,
+      "8": 27,
+      "80": 2,
+      "81": 4,
+      "814": 1,
+      "82": 2,
+      "84": 2,
+      "85": 1,
+      "86": 1,
+      "87": 1,
+      "870": 1,
+      "88": 1,
+      "893": 1,
+      "8943": 1,
+      "9": 24,
+      "90": 1,
+      "912": 1,
+      "913": 1,
+      "925": 1,
+      "926": 1,
+      "939": 1,
+      "94": 1,
+      "944": 1,
+      "95": 1,
+      "96": 2,
+      "98": 2,
+      "985": 1,
+      "99": 2,
+      "999": 1
+     },
+     "max_footprint": 29333,
+     "mean_footprint": 109.599853,
+     "pair_adjacent": {
+      "collided": 405,
+      "hi": 0.392857,
+      "lo": 0.182857,
+      "n": 2,
+      "p": 0.297575,
+      "trials": 1361
+     },
+     "pair_random": {
+      "hi": 0.166362,
+      "lo": 0.163111,
+      "overlapped": 32946,
+      "p": 0.16473,
+      "pairs": 200000,
+      "seed": 20261212
+     },
+     "unit_touches_count": 108683,
+     "units": 108683
+    }
+   },
+   "sensitivity": {
+    "dropped_topics": 13,
+    "file": [
+     {
+      "collided": 412,
+      "hi": 0.397778,
+      "lo": 0.193333,
+      "n": 2,
+      "p": 0.305638,
+      "trials": 1348
+     },
+     {
+      "collided": 649,
+      "hi": 0.562222,
+      "lo": 0.385926,
+      "n": 3,
+      "p": 0.481811,
+      "trials": 1347
+     },
+     {
+      "collided": 867,
+      "hi": 0.711111,
+      "lo": 0.555556,
+      "n": 4,
+      "p": 0.644131,
+      "trials": 1346
+     },
+     {
+      "collided": 1134,
+      "hi": 0.883704,
+      "lo": 0.788889,
+      "n": 6,
+      "p": 0.84375,
+      "trials": 1344
+     },
+     {
+      "collided": 1261,
+      "hi": 0.963704,
+      "lo": 0.902222,
+      "n": 8,
+      "p": 0.939642,
+      "trials": 1342
+     },
+     {
+      "collided": 1330,
+      "hi": 1.0,
+      "lo": 0.984444,
+      "n": 12,
+      "p": 0.994021,
+      "trials": 1338
+     },
+     {
+      "collided": 1334,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 16,
+      "p": 1.0,
+      "trials": 1334
+     },
+     {
+      "collided": 1326,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 1326
+     },
+     {
+      "collided": 1318,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 1318
+     },
+     {
+      "collided": 1302,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 1302
+     },
+     {
+      "collided": 1286,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 1286
+     }
+    ],
+    "footprint_files_cutoff": 473,
+    "function": [
+     {
+      "collided": 392,
+      "hi": 0.386667,
+      "lo": 0.177037,
+      "n": 2,
+      "p": 0.290801,
+      "trials": 1348
+     },
+     {
+      "collided": 606,
+      "hi": 0.531852,
+      "lo": 0.347407,
+      "n": 3,
+      "p": 0.449889,
+      "trials": 1347
+     },
+     {
+      "collided": 811,
+      "hi": 0.671852,
+      "lo": 0.514074,
+      "n": 4,
+      "p": 0.602526,
+      "trials": 1346
+     },
+     {
+      "collided": 1080,
+      "hi": 0.858519,
+      "lo": 0.742222,
+      "n": 6,
+      "p": 0.803571,
+      "trials": 1344
+     },
+     {
+      "collided": 1230,
+      "hi": 0.943704,
+      "lo": 0.873333,
+      "n": 8,
+      "p": 0.916542,
+      "trials": 1342
+     },
+     {
+      "collided": 1321,
+      "hi": 0.999259,
+      "lo": 0.97037,
+      "n": 12,
+      "p": 0.987294,
+      "trials": 1338
+     },
+     {
+      "collided": 1330,
+      "hi": 1.0,
+      "lo": 0.99256,
+      "n": 16,
+      "p": 0.997001,
+      "trials": 1334
+     },
+     {
+      "collided": 1326,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 24,
+      "p": 1.0,
+      "trials": 1326
+     },
+     {
+      "collided": 1318,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 1318
+     },
+     {
+      "collided": 1302,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 1302
+     },
+     {
+      "collided": 1286,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 1286
+     }
+    ],
+    "note": "Same curves without the 1 % of topics that change the most files. Large topics (merges of maintenance branches, imported subtrees) collide with almost everything."
+   },
+   "skipped": {
+    "empty footprint": 6
+   },
+   "span": [
+    "2013-09-28T18:09:45Z",
+    "2026-11-24T12:50:54Z"
+   ],
+   "topics": 1362,
+   "topics_mainline": 1368
+  },
+  "engines": {
+   "by_language": {
+    "javascript": {
+     "clean": {},
+     "clean_ws_equal": {},
+     "files": 8
+    },
+    "none": {
+     "clean": {
+      "dibs": 1778,
+      "git": 1781,
+      "mergiraf": 543,
+      "weave": 634
+     },
+     "clean_ws_equal": {
+      "dibs": 1739,
+      "git": 1743,
+      "mergiraf": 473,
+      "weave": 594
+     },
+     "files": 4012
+    },
+    "python": {
+     "clean": {
+      "dibs": 5291,
+      "git": 4951,
+      "mergiraf": 948,
+      "weave": 1081
+     },
+     "clean_ws_equal": {
+      "dibs": 5049,
+      "git": 4808,
+      "mergiraf": 758,
+      "weave": 954
+     },
+     "files": 7896
+    }
+   },
+   "common": {
+    "git_clean_sample": {
+     "files": 318,
+     "per_engine": {
+      "dibs": {
+       "clean": 317,
+       "clean_differs": 11,
+       "clean_equal": 305,
+       "clean_no_result": 0,
+       "clean_ws_equal": 306,
+       "conflict": 1,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 317,
+       "clean_differs": 13,
+       "clean_equal": 304,
+       "clean_no_result": 0,
+       "clean_ws_equal": 304,
+       "conflict": 1,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 316,
+       "clean_differs": 22,
+       "clean_equal": 293,
+       "clean_no_result": 0,
+       "clean_ws_equal": 294,
+       "conflict": 2,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 314,
+       "clean_differs": 9,
+       "clean_equal": 305,
+       "clean_no_result": 0,
+       "clean_ws_equal": 305,
+       "conflict": 4,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    },
+    "git_conflict": {
+     "files": 5144,
+     "per_engine": {
+      "dibs": {
+       "clean": 373,
+       "clean_differs": 151,
+       "clean_equal": 138,
+       "clean_no_result": 0,
+       "clean_ws_equal": 222,
+       "conflict": 4771,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 0,
+       "clean_differs": 0,
+       "clean_equal": 0,
+       "clean_no_result": 0,
+       "clean_ws_equal": 0,
+       "conflict": 5144,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 1175,
+       "clean_differs": 238,
+       "clean_equal": 909,
+       "clean_no_result": 0,
+       "clean_ws_equal": 937,
+       "conflict": 3969,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 1401,
+       "clean_differs": 158,
+       "clean_equal": 1229,
+       "clean_no_result": 0,
+       "clean_ws_equal": 1243,
+       "conflict": 3743,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    }
+   },
+   "engines": [
+    "git",
+    "mergiraf",
+    "weave",
+    "dibs"
+   ],
+   "entity_overlap": {
+    "git_clean_with_overlap": 4831,
+    "git_conflict": 2953,
+    "git_conflict_with_overlap": 2822,
+    "git_conflict_without_overlap": 131,
+    "git_conflict_without_overlap_dibs_clean": 130,
+    "grammar_files": 7904,
+    "overlap": 7653
+   },
+   "examples": {
+    "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "b6fd282143b4f386019f2789dd71fbe333a11bc0",
+      "path": "homeassistant/components/media_player/cast.py"
+     },
+     {
+      "merge": "964a1f9aefc87c3b026dd5515f35e8dcd811f173",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "185ae50e24e9df3033bad33b0e261000784183cb",
+      "path": "tests/components/device_tracker/test_owntracks.py"
+     },
+     {
+      "merge": "519f400175fcd682930a91e1f6e37b388711c5b9",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "8d0731e9fcca872d5d07458bf9689a911d4e37d6",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "a7ae456a0661ad95c503ec90f9ec47b4517f93cc",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "0b7f8731201968bd432e5841db984fcd5af69d0d",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "dbb052531172d87d46adf2a6f80714271659065e",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "66a63b983ebabd21f2cf314619a45a9561127a9e",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "de999d8439803e111863f20e8a6aacaa10dc9557",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "ceff9981bec774767c08dc97e45ed4148c076571",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "0c7f8e910e60f02fc1b1249dd4964dcbdf9e4621",
+      "path": "homeassistant/components/telegram_bot/__init__.py"
+     },
+     {
+      "merge": "e40f72e7731137d8dfec73cc97161f3cdc8d8fa1",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "2b94857ffd917ea1bba5b19040e6952a65c879db",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "fe7dca5144ca41653e9581e4806ed54611b7e2b7",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "fc7ffba9ae880a1fcfd4fae9e879793da181d00c",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "313a9e3984a1fc0a3527c8781677600ea4da6e9b",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "c1b5772f0f34ec1f15d2c2fe43809c039331e706",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "5ad715507b937538e38cbca9453c1f5b67b1b5f1",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "f0fe8cb2fe64225417bfbf61ee70ff2bf6fad4bc",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "abbc6a25879469b8e236198cbe8868453fb45488",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "681dc72a15107badfc0dbe8e96fbc8c485e0c341",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "74010fc2df91bddb9ad0d428876bd5e1ed1e4ed0",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "7d8ca2010ba597bae6f09389cf72492da07d9693",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "a08e5efe53b3d99fba3c6d46f37e1a8572a39278",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "e55f7ebf813904e0853c5b3829e319b70581090c",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "bf8376ddcbb66a476f5bf40e26260fada0def71a",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "f101f6b7cb8654d0d7d69729b5c86910dff68621",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "ee31f890492bda96ca24dea3fdfc4c29c4adeacb",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "7bc2362e33f86d41769d753d1701a53ae60224d5",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "57979faa9c1d4ffc7865ae9fc2cf8cc4ba8bb839",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "874225dd67d0c9eaf662f066d6ea110862f19558",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "7e91c0dc83ae6a9e479cf1fd21bc6b02af3a7c4e",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "2d870a29c45722cb468df3c052fb4de0faab84b8",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "2fff0324f87c1c8edc2582708bbaf1a9db5241a6",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "2926989ec388cf87fc42c1319df24f1101a68494",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "3c8c6688be1ce1f49b6a5ac3975492badf969a5b",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "bd352b99507fd95159ca6b60e47d47da13c67dd1",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "7e39e140865509ae477cb31aa2752f259fd51512",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "fb7343ecd2393f470979294de5a13f7607eb47c1",
+      "path": "homeassistant/const.py"
+     }
+    ],
+    "dibs_conflict_git_clean": [
+     {
+      "merge": "85489010bc8d228459bef83c658cf6057a5c904e",
+      "path": "tests/components/automation/test_init.py"
+     },
+     {
+      "merge": "53f882818161b4c713b4287e6a496c016b634aff",
+      "path": "script/gen_requirements_all.py"
+     },
+     {
+      "merge": "7e39e140865509ae477cb31aa2752f259fd51512",
+      "path": "tests/components/deconz/test_config_flow.py"
+     },
+     {
+      "merge": "f5c7d23b0fcc338e0072c6075eaffe855f1fd067",
+      "path": "tests/conftest.py"
+     },
+     {
+      "merge": "ede39454a26ed14143e9dd6cb5e66287d2e15dfd",
+      "path": "tests/components/dsmr/test_sensor.py"
+     },
+     {
+      "merge": "e52a303e9306fd69c8b8731f9da45b5801dc0c02",
+      "path": "tests/components/xiaomi_aqara/test_config_flow.py"
+     },
+     {
+      "merge": "ded8297d27bcfcf07175a03a4d4e0bc411778acc",
+      "path": "homeassistant/components/light/__init__.py"
+     },
+     {
+      "merge": "ded8297d27bcfcf07175a03a4d4e0bc411778acc",
+      "path": "tests/components/roomba/test_config_flow.py"
+     },
+     {
+      "merge": "6a2d6e204679011fecc609f84f416c0ae2ba8df1",
+      "path": "homeassistant/components/fritz/common.py"
+     },
+     {
+      "merge": "198b66440936eda5aec4eaf61af7023992fc2d36",
+      "path": "tests/components/samsungtv/test_config_flow.py"
+     },
+     {
+      "merge": "25ce7f951a8cac7f67e612af72631afe0cf9f727",
+      "path": "homeassistant/components/solarlog/const.py"
+     },
+     {
+      "merge": "25ce7f951a8cac7f67e612af72631afe0cf9f727",
+      "path": "tests/components/zwave_js/test_sensor.py"
+     },
+     {
+      "merge": "79928fadfec1153d2bdad243ff10b6265d4b7e73",
+      "path": "tests/components/flux_led/test_config_flow.py"
+     },
+     {
+      "merge": "79928fadfec1153d2bdad243ff10b6265d4b7e73",
+      "path": "tests/components/shelly/test_device_trigger.py"
+     },
+     {
+      "merge": "f412dd4b8d2ce9ae3bfed3446dfb9473b0662fcb",
+      "path": "tests/components/mqtt/test_init.py"
+     },
+     {
+      "merge": "c777e8592cdd1957da85f6d41b7a283add834cff",
+      "path": "homeassistant/components/automation/__init__.py"
+     },
+     {
+      "merge": "c777e8592cdd1957da85f6d41b7a283add834cff",
+      "path": "homeassistant/components/script/__init__.py"
+     },
+     {
+      "merge": "1d43e6bf86725533871a732b805de9e72018743a",
+      "path": "tests/components/recorder/test_init.py"
+     },
+     {
+      "merge": "b8207d712475e9821f35f22a17f24450b7dbedc9",
+      "path": "tests/components/otbr/test_config_flow.py"
+     },
+     {
+      "merge": "da78dbb61fb5251ac685463e2bfc662d807920ca",
+      "path": "tests/components/camera/conftest.py"
+     },
+     {
+      "merge": "09cbc35b4699681e933289346ea9d180fd31e5d1",
+      "path": "homeassistant/components/mqtt/mixins.py"
+     },
+     {
+      "merge": "92970117316851d6ee5a53521656fe99c9592b4f",
+      "path": "tests/components/elevenlabs/test_tts.py"
+     },
+     {
+      "merge": "b8d252273d1f7dd8570c06a630213131871abd31",
+      "path": "homeassistant/components/bryant_evolution/config_flow.py"
+     },
+     {
+      "merge": "b8d252273d1f7dd8570c06a630213131871abd31",
+      "path": "homeassistant/components/lcn/config_flow.py"
+     },
+     {
+      "merge": "9bb98eb5143fb5115b91343f4fde8817e50f4942",
+      "path": "tests/components/matter/snapshots/test_sensor.ambr"
+     },
+     {
+      "merge": "991301e79e60db4b11874bcafeaa3ce357923167",
+      "path": "tests/components/tessie/snapshots/test_sensor.ambr"
+     },
+     {
+      "merge": "41031b1cad2cad14ad6fc5461c6991fdfd1a326b",
+      "path": "tests/components/smartthings/snapshots/test_sensor.ambr"
+     },
+     {
+      "merge": "d4d3b8a82dc0c211d1be7f1db88f1f7ca43ee7ef",
+      "path": "tests/components/duco/snapshots/test_sensor.ambr"
+     },
+     {
+      "merge": "c0ed2b0726a2813bb798ededa868981a3250f4bd",
+      "path": "tests/components/cloud/test_init.py"
+     },
+     {
+      "merge": "c0ed2b0726a2813bb798ededa868981a3250f4bd",
+      "path": "tests/components/matter/snapshots/test_sensor.ambr"
+     },
+     {
+      "merge": "d40f18cc477d3bd0c39dfdec331c0096f7dcdddd",
+      "path": "homeassistant/components/braviatv/__init__.py"
+     },
+     {
+      "merge": "d40f18cc477d3bd0c39dfdec331c0096f7dcdddd",
+      "path": "tests/components/apple_tv/test_config_flow.py"
+     },
+     {
+      "merge": "d40f18cc477d3bd0c39dfdec331c0096f7dcdddd",
+      "path": "tests/components/auth/test_indieauth.py"
+     },
+     {
+      "merge": "d40f18cc477d3bd0c39dfdec331c0096f7dcdddd",
+      "path": "tests/components/onvif/test_config_flow.py"
+     },
+     {
+      "merge": "112e3548608f89297987c46bbfbca9666737e5b1",
+      "path": "tests/components/evohome/test_services.py"
+     },
+     {
+      "merge": "112e3548608f89297987c46bbfbca9666737e5b1",
+      "path": "tests/components/music_assistant/snapshots/test_media_player.ambr"
+     }
+    ],
+    "dibs_differs_git_matches": [
+     {
+      "merge": "a7be26cd956c869677c0c2b3855fac43a8e1aaa4",
+      "path": "tests/components/homekit_controller/snapshots/test_init.ambr"
+     }
+    ],
+    "dibs_resolved_git_conflict": [
+     {
+      "merge": "86e4fb9655933135d83a01ba875e914bbec798f7",
+      "path": "homeassistant/const.py"
+     },
+     {
+      "merge": "60dd2d441d3d45d2929307e0d0b36abdb45b8e1d",
+      "path": "homeassistant/helpers/service.py"
+     },
+     {
+      "merge": "67b0365f621357ffd0ca66eb39800159fdccf479",
+      "path": "tests/components/test_recorder.py"
+     },
+     {
+      "merge": "1f1ac02457124d456f4b0251f3ec888e31474e97",
+      "path": "homeassistant/components/light/limitlessled.py"
+     },
+     {
+      "merge": "22e2262f8e4558dad6fa5dfd15e8b32ab5fcb5d9",
+      "path": "homeassistant/util/yaml.py"
+     },
+     {
+      "merge": "22e2262f8e4558dad6fa5dfd15e8b32ab5fcb5d9",
+      "path": "tests/util/test_yaml.py"
+     },
+     {
+      "merge": "53f882818161b4c713b4287e6a496c016b634aff",
+      "path": "homeassistant/components/vera.py"
+     },
+     {
+      "merge": "01896786fb50c7e491a225a457fa09f0bbb6a626",
+      "path": "homeassistant/components/frontend/__init__.py"
+     },
+     {
+      "merge": "9ee123f5ce930eb5d63c6609737cc9abd629e9ec",
+      "path": "homeassistant/components/climate/sensibo.py"
+     },
+     {
+      "merge": "bf8376ddcbb66a476f5bf40e26260fada0def71a",
+      "path": "homeassistant/components/homekit/const.py"
+     },
+     {
+      "merge": "57979faa9c1d4ffc7865ae9fc2cf8cc4ba8bb839",
+      "path": "tests/components/auth/test_init.py"
+     },
+     {
+      "merge": "7e91c0dc83ae6a9e479cf1fd21bc6b02af3a7c4e",
+      "path": "homeassistant/components/logbook.py"
+     },
+     {
+      "merge": "2fff0324f87c1c8edc2582708bbaf1a9db5241a6",
+      "path": "tests/components/test_api.py"
+     },
+     {
+      "merge": "3c8c6688be1ce1f49b6a5ac3975492badf969a5b",
+      "path": "homeassistant/components/ambient_station/const.py"
+     },
+     {
+      "merge": "3c8c6688be1ce1f49b6a5ac3975492badf969a5b",
+      "path": "homeassistant/components/upnp/__init__.py"
+     },
+     {
+      "merge": "ce5efcdb263e6e90b9df61f806814db21cd4f371",
+      "path": "homeassistant/components/toon/const.py"
+     },
+     {
+      "merge": "ce5efcdb263e6e90b9df61f806814db21cd4f371",
+      "path": "homeassistant/helpers/service.py"
+     },
+     {
+      "merge": "7e39e140865509ae477cb31aa2752f259fd51512",
+      "path": "homeassistant/components/deconz/const.py"
+     },
+     {
+      "merge": "5961fbb7100f60606a078ac0305a02a5b27bd4dd",
+      "path": "homeassistant/components/http/cors.py"
+     },
+     {
+      "merge": "baa750a3c733b8225f603a2ee2b929bd5f21d7b7",
+      "path": "homeassistant/components/ecobee/binary_sensor.py"
+     },
+     {
+      "merge": "baa750a3c733b8225f603a2ee2b929bd5f21d7b7",
+      "path": "homeassistant/components/ecobee/sensor.py"
+     },
+     {
+      "merge": "b27dc5bd39c577653ac7b3ec8edb40f4191d7b0a",
+      "path": "homeassistant/components/plex/server.py"
+     },
+     {
+      "merge": "8f390d099ab534315181337caabccc8c570bc730",
+      "path": "homeassistant/components/abode/const.py"
+     },
+     {
+      "merge": "6885167fccfc9303e1c21e1528c8cd91ac7974ac",
+      "path": "homeassistant/components/comfoconnect/__init__.py"
+     },
+     {
+      "merge": "b42134bbceca4b53d2f16ef9698e9e227940e38e",
+      "path": "homeassistant/components/http/__init__.py"
+     },
+     {
+      "merge": "970fe3f3da4eecbd17521f2bbfe9743c20684669",
+      "path": "homeassistant/components/tplink/light.py"
+     },
+     {
+      "merge": "970fe3f3da4eecbd17521f2bbfe9743c20684669",
+      "path": "homeassistant/components/zha/entity.py"
+     },
+     {
+      "merge": "b9f74f3d2560ad1cd935aed54cf792393390ee06",
+      "path": "homeassistant/components/powerwall/const.py"
+     },
+     {
+      "merge": "5cf93e3639d57eb3cafb59edb2eb7027083279d4",
+      "path": "tests/components/homekit/test_homekit.py"
+     },
+     {
+      "merge": "bb8e4db47b5500ab759c0d052c9a970918750919",
+      "path": "tests/helpers/test_event.py"
+     },
+     {
+      "merge": "5cb5a508a8df282165217934ac4fad01156719f6",
+      "path": "tests/components/onboarding/test_views.py"
+     },
+     {
+      "merge": "767c94f9c3a653a252e3b0d94041bd95280f66cb",
+      "path": "tests/helpers/test_script.py"
+     },
+     {
+      "merge": "b04837e901658e4d6e197adfd07a1ae0e64d574e",
+      "path": "homeassistant/components/tasmota/const.py"
+     },
+     {
+      "merge": "1a44a8a7141d4bb6ff32797fb97a2a8aea5f0e7b",
+      "path": "homeassistant/components/shelly/const.py"
+     },
+     {
+      "merge": "c8ad06e58a072b0035bd430204a6c1fe397b834a",
+      "path": "tests/util/test_init.py"
+     },
+     {
+      "merge": "8f19d041e4b334b9291b3b7d216fca7c3d0c6408",
+      "path": "tests/components/zwave_js/test_light.py"
+     },
+     {
+      "merge": "3acacf435a2719af2767e3ee440a20a61b583c44",
+      "path": "homeassistant/components/mqtt/device_trigger.py"
+     },
+     {
+      "merge": "3acacf435a2719af2767e3ee440a20a61b583c44",
+      "path": "homeassistant/components/xiaomi_miio/const.py"
+     },
+     {
+      "merge": "3acacf435a2719af2767e3ee440a20a61b583c44",
+      "path": "homeassistant/components/xiaomi_miio/sensor.py"
+     },
+     {
+      "merge": "3acacf435a2719af2767e3ee440a20a61b583c44",
+      "path": "tests/components/zwave_js/common.py"
+     }
+    ],
+    "errors": []
+   },
+   "files_add_add": 442,
+   "files_replayed": 11916,
+   "files_skipped": {
+    "binary": 47,
+    "deleted on one side": 67,
+    "several merge bases": 63,
+    "symbolic link or submodule": 9
+   },
+   "files_total": 12102,
+   "git_agrees_with_corpus": 11876,
+   "git_disagrees_with_corpus": 40,
+   "merges": {
+    "complete": 568,
+    "complete_git_clean": 241,
+    "complete_git_conflicted": 327,
+    "conflicted_where_git_clean": {
+     "dibs": 2,
+     "git": 1,
+     "weave": 1
+    },
+    "considered": {
+     "dibs": 568,
+     "git": 568,
+     "mergiraf": 80,
+     "weave": 80
+    },
+    "considered_git_conflicted": {
+     "dibs": 327,
+     "git": 327,
+     "mergiraf": 70,
+     "weave": 70
+    },
+    "merges": 628,
+    "resolved_git_conflicted": {
+     "dibs": 17,
+     "mergiraf": 12,
+     "weave": 15
+    },
+    "resolved_git_conflicted_ws_equal": {
+     "dibs": 2,
+     "mergiraf": 4,
+     "weave": 3
+    }
+   },
+   "per_engine": {
+    "dibs": {
+     "calls": 11916,
+     "clean": 7069,
+     "clean_differs": 281,
+     "clean_equal": 6687,
+     "clean_with_result": 7069,
+     "clean_ws_equal": 6788,
+     "conflict": 4847,
+     "error": 0,
+     "time": {
+      "calls": 11916,
+      "max_ms": 472.022,
+      "mean_ms": 12.284,
+      "median_ms": 5.569,
+      "p90_ms": 31.224,
+      "p99_ms": 101.167,
+      "total_s": 146.38
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 36,
+      "git_conflict_this_clean": 373,
+      "git_conflict_this_clean_differs": 151,
+      "git_conflict_this_clean_equal": 138,
+      "git_conflict_this_clean_ws_equal": 222,
+      "git_equal_this_clean_not_equal": 2,
+      "git_ws_equal_this_clean_ws_differs": 1
+     }
+    },
+    "git": {
+     "calls": 11916,
+     "clean": 6732,
+     "clean_differs": 181,
+     "clean_equal": 6546,
+     "clean_with_result": 6732,
+     "clean_ws_equal": 6551,
+     "conflict": 5184,
+     "error": 0,
+     "time": {
+      "calls": 11916,
+      "max_ms": 44.978,
+      "mean_ms": 2.785,
+      "median_ms": 2.448,
+      "p90_ms": 3.945,
+      "p99_ms": 7.244,
+      "total_s": 33.19
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 0,
+      "git_conflict_this_clean_differs": 0,
+      "git_conflict_this_clean_equal": 0,
+      "git_conflict_this_clean_ws_equal": 0,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "mergiraf": {
+     "calls": 5462,
+     "clean": 1491,
+     "clean_differs": 260,
+     "clean_equal": 1202,
+     "clean_with_result": 1491,
+     "clean_ws_equal": 1231,
+     "conflict": 3971,
+     "error": 0,
+     "time": {
+      "calls": 5462,
+      "max_ms": 11868.252,
+      "mean_ms": 254.237,
+      "median_ms": 139.027,
+      "p90_ms": 528.668,
+      "p99_ms": 1593.198,
+      "total_s": 1388.644
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 2,
+      "git_conflict_this_clean": 1176,
+      "git_conflict_this_clean_differs": 239,
+      "git_conflict_this_clean_equal": 909,
+      "git_conflict_this_clean_ws_equal": 937,
+      "git_equal_this_clean_not_equal": 14,
+      "git_ws_equal_this_clean_ws_differs": 13
+     }
+    },
+    "weave": {
+     "calls": 5462,
+     "clean": 1715,
+     "clean_differs": 167,
+     "clean_equal": 1534,
+     "clean_with_result": 1715,
+     "clean_ws_equal": 1548,
+     "conflict": 3747,
+     "error": 0,
+     "time": {
+      "calls": 5462,
+      "max_ms": 5256.125,
+      "mean_ms": 54.171,
+      "median_ms": 20.467,
+      "p90_ms": 133.268,
+      "p99_ms": 465.618,
+      "total_s": 295.882
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 4,
+      "git_conflict_this_clean": 1402,
+      "git_conflict_this_clean_differs": 159,
+      "git_conflict_this_clean_equal": 1229,
+      "git_conflict_this_clean_ws_equal": 1243,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    }
+   }
+  },
+  "plan": {
+   "clean_rate": 0.05,
+   "full_engines": [
+    "git",
+    "dibs"
+   ],
+   "seed": 20261210,
+   "subset_engines": [
+    "mergiraf",
+    "weave"
+   ],
+   "subset_files": "every file git reported as conflicted, and a seeded sample of the others"
+  },
+  "progress": {
+   "complete": true,
+   "merges_from_checkpoint": 0,
+   "merges_replayed": 628,
+   "merges_wanted": 628,
+   "stopped_early": false
+  },
+  "provenance": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/home-assistant__core/src.git --name core --out /home/runner/work/_temp/fleet/home-assistant__core/result/engines.json --checkpoint /home/runner/work/_temp/fleet/home-assistant__core/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720 && dibs-replay run --corpus /home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/home-assistant__core/src.git --name core --out /home/runner/work/_temp/fleet/home-assistant__core/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl",
+    "records": 2417,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/home-assistant__core/src.git --out /home/runner/work/_temp/fleet/home-assistant__core/corpus --name core --rev 33dbfef6fbb4f6f4a0cd17802a85c601ff52013a --workers 4",
+     "corpus_bytes": 155368044,
+     "corpus_sha256": "c825830814e2af83e1b0bf324a725a5ddec6a764c491b941c5c5f0645e3a64c4",
+     "counts": {
+      "clean_hand_edited": 2,
+      "git_clean": 2033,
+      "git_conflicted": 384,
+      "lossy_paths": 0,
+      "mainline": 1368,
+      "merge_tree_failed": 0,
+      "merges_total": 2417,
+      "multi_base": 16,
+      "no_base": 0,
+      "octopus_skipped": 0,
+      "records": 2417,
+      "with_attributes": {
+       "clean_hand_edited": 2,
+       "differ": 0,
+       "git_clean": 2033,
+       "git_conflicted": 384,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 628
+     },
+     "extracted_at": "2026-12-10T10:26:52Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+     "repo": "core"
+    }
+   },
+   "date": "2026-12-10T10:26:53Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "parts": {
+    "collide": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/home-assistant__core/src.git --name core --out /home/runner/work/_temp/fleet/home-assistant__core/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl",
+      "records": 2417,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/home-assistant__core/src.git --out /home/runner/work/_temp/fleet/home-assistant__core/corpus --name core --rev 33dbfef6fbb4f6f4a0cd17802a85c601ff52013a --workers 4",
+       "corpus_bytes": 155368044,
+       "corpus_sha256": "c825830814e2af83e1b0bf324a725a5ddec6a764c491b941c5c5f0645e3a64c4",
+       "counts": {
+        "clean_hand_edited": 2,
+        "git_clean": 2033,
+        "git_conflicted": 384,
+        "lossy_paths": 0,
+        "mainline": 1368,
+        "merge_tree_failed": 0,
+        "merges_total": 2417,
+        "multi_base": 16,
+        "no_base": 0,
+        "octopus_skipped": 0,
+        "records": 2417,
+        "with_attributes": {
+         "clean_hand_edited": 2,
+         "differ": 0,
+         "git_clean": 2033,
+         "git_conflicted": 384,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 628
+       },
+       "extracted_at": "2026-12-10T10:26:52Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+       "repo": "core"
+      }
+     },
+     "date": "2026-12-10T10:35:48Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {},
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 41.169,
+     "workers": 4
+    },
+    "combined_at": "2026-12-10T10:36:30Z",
+    "combined_by": "dibs-replay combine --out /home/runner/work/_temp/fleet/home-assistant__core/result/report.json --engines /home/runner/work/_temp/fleet/home-assistant__core/result/engines.json --collide /home/runner/work/_temp/fleet/home-assistant__core/result/collide.json",
+    "engines": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/home-assistant__core/src.git --name core --out /home/runner/work/_temp/fleet/home-assistant__core/result/engines.json --checkpoint /home/runner/work/_temp/fleet/home-assistant__core/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/home-assistant__core/corpus/merges.jsonl",
+      "records": 2417,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/home-assistant__core/src.git --out /home/runner/work/_temp/fleet/home-assistant__core/corpus --name core --rev 33dbfef6fbb4f6f4a0cd17802a85c601ff52013a --workers 4",
+       "corpus_bytes": 155368044,
+       "corpus_sha256": "c825830814e2af83e1b0bf324a725a5ddec6a764c491b941c5c5f0645e3a64c4",
+       "counts": {
+        "clean_hand_edited": 2,
+        "git_clean": 2033,
+        "git_conflicted": 384,
+        "lossy_paths": 0,
+        "mainline": 1368,
+        "merge_tree_failed": 0,
+        "merges_total": 2417,
+        "multi_base": 16,
+        "no_base": 0,
+        "octopus_skipped": 0,
+        "records": 2417,
+        "with_attributes": {
+         "clean_hand_edited": 2,
+         "differ": 0,
+         "git_clean": 2033,
+         "git_conflicted": 384,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 628
+       },
+       "extracted_at": "2026-12-10T10:26:52Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+       "repo": "core"
+      }
+     },
+     "date": "2026-12-10T10:26:53Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {
+       "dibs": "dibs-core workspace",
+       "git": "git version 2.56.1",
+       "mergiraf": "mergiraf 0.20.0",
+       "weave": "weave-driver 0.7.1"
+      },
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 535.604,
+     "workers": 4
+    }
+   },
+   "repo_head": "33dbfef6fbb4f6f4a0cd17802a85c601ff52013a",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 535.604,
+   "workers": 4
+  },
+  "repo": "core",
+  "schema": "dibs-replay/v1",
+  "selection": {
+   "how": "uniform without replacement over records with a non-empty both list",
+   "mode": "sample",
+   "records": 2417,
+   "records_with_both": 628,
+   "sampled": 628,
+   "seed": 20261210
+  },
+  "synthetic": false
+ },
  "schema": "dibs-replay-fleet-repo/v1"
 }
