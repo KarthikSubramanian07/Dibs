@@ -6,6 +6,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { sync } from './scripts/sync-results.ts';
+import { siteUrlFrom } from './src/origin.ts';
 
 // The app is served by the coordinator daemon at the site root, next to the
 // /v1 API, so asset URLs are absolute. Set DIBS_URL to the address of a
@@ -13,7 +14,7 @@ import { sync } from './scripts/sync-results.ts';
 // app sees the static /v1/healthz file and shows recorded runs, exactly as it
 // does on a static host.
 /** Public address of the site, used for canonical links and social cards. Set SITE_URL when deploying elsewhere. */
-const SITE_URL = (process.env.SITE_URL ?? 'https://dibs.pages.dev').replace(/\/$/, '');
+const SITE_URL = siteUrlFrom(process.env.SITE_URL);
 
 const RESULTS_DIR = new URL('./public/data/results/', import.meta.url);
 const RESULTS_INDEX = 'data/results/index.json';
@@ -84,6 +85,8 @@ export default defineConfig({
     },
   ],
   base: '/',
+  // The app links to the same public address the pages name as canonical.
+  define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE_URL) },
   server: {
     port: 5173,
     ...(process.env.DIBS_URL ? { proxy: { '/v1': { target: process.env.DIBS_URL, changeOrigin: true } } } : {}),

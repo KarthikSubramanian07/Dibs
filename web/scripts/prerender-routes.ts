@@ -13,9 +13,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { siteUrlFrom } from '../src/origin.ts';
 import { ALIASES, ROUTES, type RouteInfo } from '../src/routes.ts';
 
-export const DEFAULT_SITE_URL = 'https://dibs.pages.dev';
 
 function attribute(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -60,7 +60,7 @@ export function notFoundPage(shell: string): string {
 
 if (import.meta.main) {
   const dist = process.argv[2] ?? 'dist';
-  const siteUrl = (process.env['SITE_URL'] ?? DEFAULT_SITE_URL).replace(/\/$/, '');
+  const siteUrl = siteUrlFrom(process.env['SITE_URL']);
   const shell = readFileSync(join(dist, 'index.html'), 'utf8');
   for (const route of ROUTES) {
     if (route.path === '/') continue;
