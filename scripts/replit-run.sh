@@ -38,7 +38,7 @@ has_house() {
   [ -n "$simon" ] || return 1
   local t=()
   if command -v timeout >/dev/null 2>&1; then t=(timeout 5); elif command -v gtimeout >/dev/null 2>&1; then t=(gtimeout 5); fi
-  "${t[@]}" "$simon" house -h 2>&1 </dev/null | grep -qE -- '-{1,2}port\b'
+  ${t[@]+"${t[@]}"} "$simon" house -h 2>&1 </dev/null | grep -qE -- '-{1,2}port\b'
 }
 
 if has_house; then
@@ -50,4 +50,4 @@ fi
 
 say "simon house is not available; serving $web as static files on port $port"
 command -v node >/dev/null 2>&1 || { say "error: node not found for the static fallback"; exit 1; }
-exec node web/scripts/serve-static.ts "$web" --port "$port"
+exec node scripts/serve-dist.mjs "$web" "$port"
