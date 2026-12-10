@@ -96,8 +96,12 @@ interface HouseInfo {
 let houseProbe: Promise<HouseInfo | null> | undefined;
 
 function fetchHouse(): Promise<HouseInfo | null> {
-  houseProbe ??= call('GET', '/v1/house', undefined)
-    .then(({ status, data }) => {
+  // Health says which mode Simon runs in; only a house Simon has /v1/house, so a plain one is never asked.
+  houseProbe ??= call('GET', '/v1/healthz', undefined)
+    .then(({ data }) => (data['mode'] === 'house' ? call('GET', '/v1/house', undefined) : null))
+    .then((reply) => {
+      if (!reply) return null;
+      const { status, data } = reply;
       if (status !== 200 || data['mode'] !== 'house') return null;
       const limits = (typeof data['limits'] === 'object' && data['limits'] !== null ? data['limits'] : {}) as Record<string, unknown>;
       return {
