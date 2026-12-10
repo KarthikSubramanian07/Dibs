@@ -1175,7 +1175,7 @@
   {
    "all_merges": true,
    "both_changed_files": 170539,
-   "coverage": "every merge with a both-changed file",
+   "coverage": "every merge with a both-changed file of the extracted history (the oldest 98,310 of 107,884 two-parent merges; extraction stopped on its time budget)",
    "engines_on_git_clean_sample": {
     "files": 6814,
     "per_engine": {
@@ -13424,6 +13424,9 @@
   ]
  },
  "repos_every_merge": 113,
+ "repos_partial_history": {
+  "ClickHouse/ClickHouse": "every merge with a both-changed file of the extracted history (the oldest 98,310 of 107,884 two-parent merges; extraction stopped on its time budget)"
+ },
  "repos_sampled": [],
  "reproduce": [
   "gh workflow run replay-fleet.yml -f repos=file:experiments/replay/fleet/wave4.txt -f stages=engines -f engine_sample=0 -f tools_ref=ebd91532e35ba978038c558948580d1092ca32a2 -f extract_minutes=55 -f engine_minutes=150 -f job_minutes=240",

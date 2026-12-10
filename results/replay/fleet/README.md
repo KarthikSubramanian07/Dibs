@@ -147,7 +147,7 @@ How many agents a codebase holds before a collision is more likely than not (50%
 | celery/celery | ok | 972 | 972 | 159 (16.36%) | 320 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | chartjs/Chart.js | ok | 592 | 592 | 30 (5.07%) | 124 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | cli/cli | ok | 3,412 | 3,412 | 219 (6.42%) | 753 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
-| ClickHouse/ClickHouse | ok | 107,884 | 98,310 (oldest, partial) | 12,466 (12.68%) | 43,300 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
+| ClickHouse/ClickHouse | ok | 107,884 | 98,310 (oldest, partial) | 12,466 (12.68%) | 43,300 | every merge of the extracted history (the oldest 98,310 of 107,884 two-parent merges; extraction stopped on its time budget) | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | cockroachdb/cockroach | ok | 33,972 | 33,972 | 66 (0.19%) | 6,572 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | containerd/containerd | ok | 7,344 | 7,344 | 8 (0.11%) | 1,129 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
 | d3/d3 | ok | 688 | 688 | 340 (49.42%) | 378 | every merge | [run](https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511) |
@@ -632,6 +632,8 @@ Spread across repositories (not pooled: each repository is its own population):
 Across 113 open-source repositories and 347,960 real merges where both sides changed the same file, git could not merge 173,595 files. Of the 77,114 of those in a language dibs parses, 73,931 (95.9%) had both sides change the same function or other named entity: a claim on that entity would have shown the overlap before either side wrote code. The cost: of 287,353 same-entity overlaps, git merged 213,422 (74.3%) cleanly anyway, work a claim would have held up for nothing.
 
 Pooled over 113 repositories (every merge; 113 repositories replayed over every merge).
+
+ClickHouse/ClickHouse: every merge with a both-changed file of the extracted history (the oldest 98,310 of 107,884 two-parent merges; extraction stopped on its time budget).
 
 | | Count |
 | --- | ---: |
