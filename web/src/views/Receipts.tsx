@@ -101,6 +101,11 @@ function applyDraft(receipt: Receipt, draft: Draft): Receipt {
   };
 }
 
+/** A believable forgery: the cost cut to one cent, or raised when it was already that low. */
+function forgedDollars(receipt: Receipt): string {
+  return receipt.cost.micro_usd > 20_000 ? '0.01' : '9.99';
+}
+
 function recompute(verifier: ReceiptVerifier, json: string): { canonical: string; hash: string } | null {
   try {
     return { canonical: verifier.canonicalForm(json), hash: verifier.hashReceipt(json) };
@@ -139,27 +144,14 @@ function Forge({ receipt, color, pubkey, verifier, simulated }: ForgeProps) {
         <p className="forge__lede">
           Change anything on receipt {receipt.seq}. Its hash and signature were made from the original, so the verifier notices.
         </p>
-        <div className="forge__fields">
-          <label>
-            <span>What it was for</span>
-            <input type="text" value={draft.intent} onChange={(event) => set({ intent: event.target.value })} spellCheck={false} />
-          </label>
-          <label>
-            <span>Who did it</span>
-            <input type="text" value={draft.agent} onChange={(event) => set({ agent: event.target.value })} spellCheck={false} />
-          </label>
-          <label>
-            <span>What it cost, in dollars</span>
-            <input type="number" min={0} step={0.01} value={draft.dollars} onChange={(event) => set({ dollars: event.target.value })} inputMode="decimal" />
-          </label>
-          <label className="forge__toggle">
-            <input type="checkbox" checked={draft.passed} onChange={(event) => set({ passed: event.target.checked })} />
-            <span>The check passed</span>
-          </label>
+        <div className="forge__quick">
+          <button type="button" className="button button--solid" onClick={() => set({ dollars: forgedDollars(receipt) })}>
+            Forge the cost
+          </button>
+          <button type="button" className="button" onClick={() => setDraft(draftOf(receipt))} disabled={!changed}>
+            Put it back
+          </button>
         </div>
-        <button type="button" className="button" onClick={() => setDraft(draftOf(receipt))} disabled={!changed}>
-          Put it back
-        </button>
 
         <div className={`forge__verdict forge__verdict--${check.status}`} role="status" aria-live="polite">
           {verdict === null ? (
@@ -188,6 +180,25 @@ function Forge({ receipt, color, pubkey, verifier, simulated }: ForgeProps) {
               </ul>
             </>
           )}
+        </div>
+
+        <div className="forge__fields">
+          <label>
+            <span>What it was for</span>
+            <input type="text" value={draft.intent} onChange={(event) => set({ intent: event.target.value })} spellCheck={false} />
+          </label>
+          <label>
+            <span>Who did it</span>
+            <input type="text" value={draft.agent} onChange={(event) => set({ agent: event.target.value })} spellCheck={false} />
+          </label>
+          <label>
+            <span>What it cost, in dollars</span>
+            <input type="number" min={0} step={0.01} value={draft.dollars} onChange={(event) => set({ dollars: event.target.value })} inputMode="decimal" />
+          </label>
+          <label className="forge__toggle">
+            <input type="checkbox" checked={draft.passed} onChange={(event) => set({ passed: event.target.checked })} />
+            <span>The check passed</span>
+          </label>
         </div>
 
         {recomputed && (
