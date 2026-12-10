@@ -385,6 +385,113 @@ function PredictionView({ data, file }: { data: JsonObject; file: MeasuredFile }
   );
 }
 
+const ARMS: Array<[string, string]> = [
+  ['none', 'Plain Git'],
+  ['claims', 'Claims only'],
+  ['gate', 'Gate only'],
+  ['both', 'Claims and gate'],
+  ['all arms', 'Every arm'],
+];
+
+/** The preregistered prediction for the team experiment: what it expects, measure by measure, before any run. */
+function PreregView({ data, file }: { data: JsonObject; file: MeasuredFile }) {
+  const recorded = typeof data['recorded_at'] === 'string' ? data['recorded_at'].replace('T', ' ').replace(/:\d\dZ$/, ' UTC') : null;
+  const experiment = isObject(data['experiment']) ? data['experiment'] : {};
+  const sizes = Array.isArray(experiment['team_sizes']) ? experiment['team_sizes'].join(' and ') : null;
+  const predictions = (Array.isArray(data['predictions']) ? data['predictions'] : []).filter(isObject);
+  const howToRead = typeof data['how_to_read'] === 'string' ? data['how_to_read'] : null;
+  return (
+    <>
+      <p className="measured__prediction">Prediction, not a measurement</p>
+      <p className="measured__text">
+        Written down{recorded ? ` at ${recorded}` : ''}, before the team experiment ran: what the model expects from plain Git, claims alone, the
+        gate alone, and both{sizes ? `, with teams of ${sizes} agents` : ''}. {howToRead}
+      </p>
+      {predictions.length > 0 && (
+        <details className="measured__details">
+          <summary>What it predicts ({predictions.length} measures)</summary>
+          <div className="measured__predictions">
+            {predictions.map((item) => {
+              const metric = typeof item['metric'] === 'string' ? item['metric'] : '';
+              const expected = isObject(item['prediction']) ? item['prediction'] : {};
+              return (
+                <div key={metric}>
+                  <h4>{metric.charAt(0).toUpperCase() + metric.slice(1)}</h4>
+                  {typeof item['definition'] === 'string' && <p className="measured__notes">{item['definition']}.</p>}
+                  <dl>
+                    {ARMS.filter(([key]) => typeof expected[key] === 'string').map(([key, label]) => (
+                      <div key={key}>
+                        <dt>{label}</dt>
+                        <dd>{String(expected[key])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
+const pct = (value: unknown) => (typeof value === 'number' ? `${(value * 100).toFixed(1)}%` : '');
+
+/** How many agents a repository holds before two likely share a file or a function, from its measured pair overlap. */
+function CapacityView({ data, file }: { data: JsonObject; file: MeasuredFile }) {
+  const repos = (Array.isArray(data['repositories']) ? data['repositories'] : []).filter(isObject);
+  const rows = repos.flatMap((repo) => {
+    const grains = isObject(repo['grains']) ? repo['grains'] : {};
+    return (['file', 'function'] as const).flatMap((grain) => {
+      const g = isObject(grains[grain]) ? grains[grain] : null;
+      const head = g && isObject(g['headline']) ? g['headline'] : null;
+      const cap = head && isObject(head['capacity']) ? head['capacity'] : null;
+      const at = (key: string) => (cap && isObject(cap[key]) ? cap[key]['agents'] : null);
+      if (!head) return [];
+      return [{ key: `${String(repo['repo'])}-${grain}`, repo: String(repo['repo']), grain, q: head['q'], half: at('50%'), tenth: at('10%') }];
+    });
+  });
+  return (
+    <>
+      <p className="measured__prediction">Derived from measured overlap, not a measured team</p>
+      <p className="measured__text">
+        From how often two changes next to each other in a real history touched the same file or function, the largest team whose chance that any
+        two agents share one stays at or under a half, or a tenth. It counts shared units, not failed merges.
+      </p>
+      {rows.length > 0 && (
+        <div className="measured__scroll">
+          <table className="measured__table">
+            <caption>Agents a repository holds</caption>
+            <thead>
+              <tr>
+                <th scope="col">Repository</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Two changes share one</th>
+                <th scope="col">At even odds</th>
+                <th scope="col">At one in ten</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key}>
+                  <td>{row.repo}</td>
+                  <td>{row.grain}</td>
+                  <td className="num">{pct(row.q)}</td>
+                  <td className="num">{typeof row.half === 'number' ? row.half : ''}</td>
+                  <td className="num">{typeof row.tenth === 'number' ? row.tenth : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
 function ModelFile({ data, file }: { data: Json; file: MeasuredFile }) {
   if (isSummary(data)) return <ModelSummaryView data={data} file={file} />;
   if (isFits(data)) {
@@ -398,6 +505,8 @@ function ModelFile({ data, file }: { data: Json; file: MeasuredFile }) {
     );
   }
   if (isObject(data) && typeof data['label'] === 'string' && 'question' in data) return <PredictionView data={data} file={file} />;
+  if (isObject(data) && data['schema'] === 'dibs-model/prereg/v1') return <PreregView data={data} file={file} />;
+  if (isObject(data) && data['schema'] === 'dibs-model/capacity/v1') return <CapacityView data={data} file={file} />;
   return <FactSheet data={data} file={file} />;
 }
 
@@ -435,7 +544,10 @@ function TlaView({ data, file }: { data: JsonObject & { configurations: Json[] }
           ? `All ${rows.length} configurations did what they must: ${passing} hold every property, and ${rows.length - passing} broken variants are caught with a counterexample.`
           : `${missed.length} of ${rows.length} configurations did not do what they must: ${missed.map((row) => row.configuration).join(', ')}.`}
       </p>
-      {typeof data['note'] === 'string' && <p className="measured__text">{data['note']}</p>}
+      {typeof data['note'] === 'string' && (
+        // The file points at its own key; the page shows that key as the notes below.
+        <p className="measured__text">{data['note'].replace('(see run_notes)', '(see how it was run, below)')}</p>
+      )}
       <div className="measured__scroll">
         <table className="measured__table">
           <thead>
@@ -622,7 +734,7 @@ function FleetView({ data, file }: { data: Json; file: MeasuredFile }) {
           .map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd className="num">{formatCount(value)}</dd>
+              <dd className="num">{formatExact(value)}</dd>
             </div>
           ))}
       </dl>

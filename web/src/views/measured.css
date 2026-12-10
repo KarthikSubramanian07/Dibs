@@ -21,8 +21,9 @@
   min-width: 0;
 }
 
-/* The history replay carries two wide tables; it takes the whole row. */
-.measured__card[aria-labelledby='measured-replay']:not(.is-empty) {
+/* The history replay and the model check carry wide tables; each takes the whole row. */
+.measured__card[aria-labelledby='measured-replay']:not(.is-empty),
+.measured__card[aria-labelledby='measured-tla']:not(.is-empty) {
   grid-column: 1 / -1;
 }
 
@@ -375,4 +376,33 @@
 .measured__verdict.is-loss {
   border-left-color: var(--bad);
   background: var(--bad-soft);
+}
+
+/* A preregistered prediction, measure by measure. */
+.measured__predictions {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.measured__predictions h4 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.measured__predictions dl {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+}
+
+.measured__predictions dl > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.measured__predictions dt {
+  color: var(--ink-3);
 }
