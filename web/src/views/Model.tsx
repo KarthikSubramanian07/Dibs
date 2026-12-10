@@ -292,7 +292,7 @@ function FrontierSection({ fits }: { fits: FrontierFits }) {
   return (
     <div className="model__frontier">
       <p className="model__note">
-        {fits.curves.length} curves, {tasks} tasks by {models} models, published in{' '}
+        {fits.curves.length} curves, {tasks} {tasks === 1 ? 'task' : 'tasks'} by {models} {models === 1 ? 'model' : 'models'}, published in{' '}
         {source?.url ? <a href={source.url}>{source.title ?? 'the source'}</a> : (source?.title ?? 'the source')}
         {source?.publisher ? ` (${source.publisher}${source.published ? `, ${source.published}` : ''})` : ''}. {source?.quantity} Pick one in
         the list under the sliders to draw it. These are someone else's measurements; the fits are this project's.

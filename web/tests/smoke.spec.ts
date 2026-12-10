@@ -276,7 +276,20 @@ test('results draw the collision curves and the conflict outcomes from their fil
   await expect(page.locator('.viz__tip')).toContainText('Same function');
 });
 
+/** Answers the measured-results index with the given files, whatever results/ held at build time. */
+async function serveMeasured(page: Page, files: Record<string, unknown>): Promise<void> {
+  await page.route('**/data/measured/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/data\/measured\//, '');
+    if (path === 'index.json') {
+      const listed = Object.keys(files).map((name) => ({ path: name, bytes: 1, sha256: '0'.repeat(64), modified: '2026-12-10T00:00:00.000Z' }));
+      return route.fulfill({ json: { synced_at: '2026-12-10T00:00:00.000Z', files: listed } });
+    }
+    return path in files ? route.fulfill({ json: files[path] }) : route.fulfill({ status: 404, body: '' });
+  });
+}
+
 test('the model responds to its sliders and draws published points when it has them', async ({ page }) => {
+  await serveMeasured(page, {});
   await page.goto('/model');
   await expect(page.getByText('No published points have been added yet.')).toBeVisible();
   const best = page.locator('.model__readout dd').first();
@@ -291,6 +304,33 @@ test('the model responds to its sliders and draws published points when it has t
   await expect(page.locator('.viz__dot')).toHaveCount(7);
   await page.getByRole('button', { name: 'Fixture fit B' }).click();
   await expect(page.locator('.slider output').first()).toHaveText('22%');
+});
+
+test('the model draws a published curve from the fits file and sets the sliders to its fit', async ({ page }) => {
+  const curve = (task: string, speedup: number[], sigma: number, kappa: number) => ({
+    curve: `${task}/m`,
+    task,
+    model: 'Model M',
+    agents: [1, 8, 16, 32],
+    speedup,
+    laws: { usl: { single: speedup[0], sigma, kappa, intervals: { kappa: { lo: 0, hi: 0.01, verdict: 'upper bound only', estimate: kappa } } } },
+  });
+  await serveMeasured(page, {
+    'model/fits.json': {
+      schema: 'dibs-model/frontier-fits/v1',
+      note: 'Fixture fits.',
+      provenance: { command: 'make fits', data: { source: { title: 'A fixture source', publisher: 'Nobody' } } },
+      curves: [curve('alpha', [2, 8, 9, 9.5], 0.12, 0.0014), curve('beta', [1, 1.1, 1.2, 1.2], 0.8, 0)],
+      held_out: { target: 32, train_sizes: [1, 8, 16], summary: { usl: { rmse_log: 0.2, median_abs_pct: 6, worst_abs_pct: 40 }, carry_forward: { rmse_log: 0.1, median_abs_pct: 4, worst_abs_pct: 60 } } },
+    },
+  });
+  await page.goto('/model');
+  await expect(page.getByText('2 curves, 2 tasks by 1 model,')).toBeVisible();
+  await expect(page.locator('.heldout__verdict')).toContainText('No law beats repeating the 16-agent value');
+  await page.getByLabel('Draw a published curve').selectOption('alpha/m');
+  await expect(page.locator('.viz__dot')).toHaveCount(4);
+  await expect(page.locator('.slider output').first()).toHaveText('12%');
+  await expect(page.locator('.model__fitnote')).toContainText('upper bound only');
 });
 
 test('the theme switch changes the theme and remembers it', async ({ page }) => {
