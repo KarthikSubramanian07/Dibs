@@ -15,6 +15,10 @@ The predictions these cells test were committed before any cell ran:
 `results/model/prereg.json` (recorded 2026-12-10T09:38:19Z). The
 comparison is `vs_prereg.json` in this directory.
 
+Everything down to [Run 2](#run-2) is run 1, kept as it was written. Run 2,
+on the fixed product and a reworked harness, is at the end, with what
+changed between the two runs and why.
+
 ## What was run
 
 | | |
@@ -385,3 +389,258 @@ Home and repository paths and the machine owner's Git identity are
 replaced with `~`, `$REPO`, `$GIT_USER` and `$GIT_EMAIL` in every file.
 Every trace passed `simon check-trace` (Exclusive, Claimed and Green on the
 dibs arms); the result is stored in each row as `check_trace`.
+
+# Run 2
+
+Run 2 repeats the experiment on the fixed product with a reworked harness.
+Everything above this heading is run 1, as it was written. Run 2's
+predictions were committed and pushed before its first cell
+(`prereg_run2.json`, recorded 2026-12-10T11:56:15Z, commit `faf664b`), and
+one change made after its first cell is recorded in
+`prereg_run2_amendment1.json` (2026-12-10T12:22:44Z, commit `c7a24cb`),
+before any cell that counts.
+
+## What run 2 ran
+
+| | |
+|---|---|
+| Model | Sonnet, through headless Claude Code 2.1.341 on the owner's subscription plan (no API key), `--effort high` |
+| Budget | 12 minutes per agent |
+| Build | every cell: harness commit `c7a24cb` (harness version 3), `dibs` sha256 `fa4ed8191304a543...`, `simon` sha256 `3d3e9c542a08d6bc...`, both built from the sources at `faf664b`, which include every product fix listed below. Each row's `build` field records it, and the scorer calls the run invalid if the cells disagree |
+| Cells so far | N=8, seeds 1 and 2, all four arms. Seed 3 at N=8 and the N=4 blocks are running in the pre-registered order; `run2/summary.json` is rewritten after each cell |
+| Order | the pre-registered rotation (seed 1: none, claims, gate, both; seed 2: claims, gate, both, none). In seed 1, gate ran after both, because its first attempt was lost to a full disk (below) |
+| Where | one laptop (8 cores, 8 GB RAM), one cell at a time, with other jobs running |
+| Final check | `check.sh` (full) on the final trunk of each cell |
+| Speed | `bench.sh` on the final trunk, 3 pairs, against the lab baseline, with an A/A noise floor |
+
+Each cell was run, exported and scored with
+
+```
+cd experiments/collide/harness
+uv run --no-project python -m collide run --arm <arm> --agents 8 --model sonnet --budget-min 12 \
+  --seed <seed> --lab ../../../runs/lab --out ../../../runs/collide --dibs <dibs> --simon <simon> \
+  --bench-runs 3 --run-id r2-<arm>-n8-sonnet-s<seed>
+uv run --no-project python -m collide.export --dest ../../../results/collide/run2 --simon <simon> \
+  ../../../runs/collide/r2-<arm>-n8-sonnet-s<seed>
+uv run --no-project python -m collide.run2 --dir ../../../results/collide/run2 \
+  --prereg ../../../results/collide/prereg_run2.json
+```
+
+Dollars are list prices times the exact token counts of each turn (from
+Claude Code's partial-message usage events), for every agent; the plan was
+not billed per token. Wasted spend is counted per landing: the spend after
+an agent's last successful landing (tail), plus the spend from each failed
+landing attempt to that agent's next success (redo), with overlaps counted
+once (`experiments/collide/harness/collide/ledger.py`). Blocked share is
+the time agents spent waiting for a claim, over the agents' total budget
+(8 x 720 s).
+
+## Run 2 results at N=8
+
+### Each cell
+
+| seed | arm | landed | failed landings | spent | wasted: tail + redo | wasted share | $ per landed change | cell wall time | agent wall time, mean (min to max) | blocked | speedup (bench verdict) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | none | 27 | 10 merge conflicts | $3.17 | $0.71 + $0.89 | 50.8% | $0.117 | 662 s | 384 s (285 to 660) | 0 s | 1.012 (no difference) |
+| 1 | claims | 28 | 0 | $3.70 | $0.76 + $0.00 | 20.4% | $0.132 | 512 s | 423 s (316 to 510) | 520 s (9.0%) | 0.996 (no difference) |
+| 1 | gate | 26 | 14 stale | $3.67 | $1.01 + $0.69 | 46.2% | $0.141 | 607 s | 433 s (198 to 605) | 0 s | 1.042 (faster) |
+| 1 | both | 22 | 0 | $3.36 | $0.59 + $0.00 | 17.5% | $0.153 | 495 s | 406 s (287 to 493) | 336 s (5.8%) | 0.984 (no difference) |
+| 2 | none | 22 | 11 merge conflicts, 1 unfinished merge | $3.92 | $1.03 + $1.09 | 54.0% | $0.178 | 443 s | 378 s (295 to 441) | 0 s | 1.006 (no difference) |
+| 2 | claims | 24 | 0 | $3.88 | $0.96 + $0.00 | 24.7% | $0.162 | 467 s | 341 s (254 to 466) | 158 s (2.7%) | 0.941 (slower) |
+| 2 | gate | 16 | 13 stale, 1 check failed | $3.51 | $1.02 + $0.86 | 53.5% | $0.219 | 461 s | 411 s (381 to 460) | 0 s | 0.943 (no difference) |
+| 2 | both | 23 | 2 unclaimed | $3.41 | $0.77 + $0.05 | 23.9% | $0.148 | 484 s | 369 s (269 to 482) | 275 s (4.8%) | 1.023 (no difference) |
+
+Every agent in every cell landed at least one change, every final trunk
+passed the full check, no trunk broke, and every trace passed
+`simon check-trace`.
+
+### Per arm, mean over the two seeds (range)
+
+| arm | wasted share | landed | collisions (conflicts + stale) | $ per landed change | spent | cell wall time | blocked share |
+|---|---|---|---|---|---|---|---|
+| none | **52%** (51 to 54) | 24.5 (22 to 27) | 10.5 (10 to 11) | $0.148 | $3.54 | 552 s (443 to 662) | 0% |
+| claims | **23%** (20 to 25) | 26 (24 to 28) | 0 | $0.147 | $3.79 | 490 s (467 to 512) | 5.9% (2.7 to 9.0) |
+| gate | **50%** (46 to 54) | 21 (16 to 26) | 13.5 (13 to 14) | $0.180 | $3.59 | 534 s (461 to 607) | 0% |
+| both | **21%** (18 to 24) | 22.5 (22 to 23) | 0 | $0.150 | $3.39 | 489 s (484 to 495) | 5.3% (4.8 to 5.8) |
+
+### Reading run 2
+
+- **Claims cut wasted spend by more than half at N=8.** none 52% against
+  claims 23%, and gate 50% against both 21%, with no overlap between the
+  two seeds' ranges. The whole difference is redo: the arms without claims
+  lost $0.69 to $1.09 per cell to collisions (merge conflicts in `none`,
+  stale rejections in `gate`), and the arms with claims had no collisions
+  at all.
+- **Agents used claims directly this time.** Every agent in the `claims`
+  and `both` cells ran `dibs call` (1 to 8 times each, 34 to 45 per cell,
+  often with `--wait`), Simon denied 13 to 20 requests per cell, and the
+  edit hook never had to stop an edit. In run 1 no `dibs call` by an agent
+  succeeded.
+- **Claims cost no landings and no time here.** claims landed 26 against
+  none's 24.5, both 22.5 against gate's 21. The cells with claims finished
+  sooner on the wall clock (about 490 s against 534 and 552 s), and agents
+  spent 3% to 9% of their budget waiting for a claim.
+- **The gate alone does not cut waste.** It keeps the trunk green, but an
+  overlap that would have been a merge conflict becomes a stale rejection
+  that the agent syncs and redoes, so `gate` wastes as much as `none`.
+- **Cost per landed change is a tie between claims and none.** $0.147
+  against $0.148: the claims arm spent a little more in all ($3.79 against
+  $3.54) and landed a little more, so P3's direction check holds by a
+  twentieth of a cent. both against gate is a clearer $0.150 against
+  $0.180, most of it gate's 16-landing seed 2.
+- **Every arm keeps a tail.** $0.68 to $1.01 per cell is spend after an
+  agent's last landing: agents that the Stop hook let go after two idle
+  nudges, or that ran out of budget with nothing ready. That is 20% to 28%
+  of spend in every arm, so no arm gets near zero waste.
+- **Speed.** Two of eight benches left the noise floor, in opposite
+  directions (gate seed 1 faster, 1.042; claims seed 2 slower, 0.941). The
+  others showed no difference. The agents made small changes to hot
+  functions, and this bench cannot rank the arms.
+
+## Run 2 against its pre-registration
+
+The verdict rule asks whether, with the run-1 defects fixed, claims cut
+the spend wasted per landed change: "supported" needs P2 and P3 to hold
+for both pairs at N=8 with at least two cells per arm, and no
+counts-against rule of P1 to P4 to fire. With two seeds at N=8 the scorer
+gives **supported**.
+
+| prediction | at N=8, two seeds | verdict |
+|---|---|---|
+| P1 fewer collisions with claims | claims 0 against none 10.5; both 0 against gate 13.5 (clear: ranges do not overlap) | inconclusive until N=4 runs |
+| P2 lower wasted share with claims | claims 23% against none 52%; both 21% against gate 50% (clear) | inconclusive until N=4 runs |
+| P3 lower cost per landed change with claims | claims $0.147 against none $0.148 (held by $0.0005); both $0.150 against gate $0.180 (held) | held |
+| P4 no fewer landings with claims | claims 26 against 24.5; both 22.5 against 21 | held |
+| P5 at least 1.5 landings per agent at N=4 | N=4 not run yet; at N=8 every arm averaged 2.0 to 3.5 | inconclusive |
+| P6 no broken trunk in the gated arms | 0 in gate and both | held |
+| P7 blocked share at most 0.20 | claims 5.9%, both 5.3% | held |
+
+The full checks, values and rules are in `run2/vs_prereg.json`; the
+summary with means and ranges is `run2/summary.json`.
+
+## Run 2: cells set aside
+
+- **`pilot-r2v1-none-n8-sonnet-s1-stophook-loop`** (in `pilots/cells/`).
+  The first run-2 cell, on harness version 2. The Stop hook sent agents
+  that had nothing left to do back to work again and again (180 nudges,
+  up to 35 for one agent) until Claude Code's own limit ended them, and the
+  idle turns showed up as 2.24 of the cell's 2.67 wasted dollars. The hook
+  now lets an agent stop after two nudges in a row with no landing attempt
+  of its own (amendment 1). Replayed on this cell's times, that rule would
+  have kept 23 of its 26 landings with 32 nudges.
+- **`r2-claims-n8-sonnet-s1` on harness version 2**: stopped by hand once
+  the loop was understood; never exported.
+- **`r2-gate-n8-sonnet-s1`, first attempt**: the laptop's disk filled
+  (other jobs and this cell's eight built worktrees, about 770 MB each)
+  about two minutes into the budget, the agents' transcripts could not be
+  written and the harness died. It was never exported, and gate seed 1 was
+  rerun after both. The runner now waits for 15 GB free before a cell.
+
+## Run 2 limits
+
+- **Two seeds.** The arms' ranges do not overlap on wasted share, but two
+  cells per arm is still a small sample; seed 3 is running.
+- **N=4 has not run under run 2** yet, so P1, P2 and P5 cannot be judged
+  at N=4.
+- **Agents still stop before the budget.** The Stop hook lets an agent go
+  after two idle nudges, and most agents stopped 5 to 8 minutes into 12
+  (198 to 660 s over all 64 agents). The cells measure the work agents chose to do, not a full 12
+  minutes of it.
+- **The task is narrow**, as in run 1: most agents went to the same few
+  functions in `xdiff/`.
+- **Memory.** The gate seed-1 rerun reached macOS's critical memory
+  pressure (level 4) with 5 GB of swap; no agent was stopped for it and its
+  final check passed.
+- **Spend is an estimate**: list prices times token counts, not an invoice.
+
+## What changed between run 1 and run 2, and why
+
+Run 2 is not an independent replication of run 1. Its product and harness
+changes were made after reading run 1's results and every transcript of the
+`claims` and `both` cells, and its predictions
+(`prereg_run2.json`) were committed before any run-2 cell ran. Run 1's
+sections above are kept as they were written.
+
+### What the run-1 transcripts showed
+
+- **`dibs call` never worked for an agent.** Every `dibs call` and
+  `dibs map` an agent ran failed with "cannot reach simon ... response too
+  big": the full map of the lab is about 55 MB of JSON and the client read
+  answers into a 10 MB string. Agents got claims only through the edit
+  hook's auto-claim, one edit at a time, after they had already decided
+  what to change.
+- **Grants named a stale trunk.** The plain merges of the arms without a
+  gate moved the cell trunk behind simon's back. simon never noticed, so a
+  claim was granted on a trunk several landings old, and a granted agent
+  edited an old copy of the function (run 1, `claims` N=4: a1 took
+  `xdl_hash_record_with_whitespace` after a0 landed it, and conflicted).
+- **A denial gave nothing to do next.** The hook after a shell command said
+  only "undo"; the edit hook's suggestions were header macros and types in
+  other files. Denied agents that had edited anyway reverted their work and
+  stopped (run 1, `both` N=4 a1; `claims` N=8 a1 and a6).
+- **Agents stopped early.** The prompt asked for "one or two correct
+  improvements" and the harness merged each branch when the agent
+  stopped; agents stopped after one change, 42 to 154 s into 720 s. A cell
+  measured one change per agent, not the cost of working together.
+- **The "plain Git" arms were not plain.** The lab's `trunk.git` carries
+  `* merge=dibs` in `info/attributes`, and its config points that driver at
+  the dibs entity merge. Every worktree shares both, so the harness's plain
+  `git merge` in run 1's `none` and `claims` arms went through the entity
+  merge too. Run 1's `none` and `claims` conflict counts are entity-merge
+  conflicts, not line-merge conflicts. Replaying those merges with Git's
+  line merge gives the same conflict count in every run-1 cell
+  (`line_merge_replay.json`), so this changed none of run 1's conflict
+  counts.
+
+### Product changes (all on `main` before run 2)
+
+| commit | change |
+|---|---|
+| `7440276` | dibs reads answers of any size (up to 1 GB) and asks simon for only the map entries it needs (`name=`, `held=`) |
+| `7aa1dc0` | simon follows a trunk that moved outside the gate before it grants a claim or answers the map, and logs `trunk.moved` |
+| `9554fa6` | a denial ranks free functions in the same file first, then the same directory |
+| `c3a7735` | a grant is tied to the trunk: `dibs call` names granted functions that changed on the trunk since the worktree last met it and syncs first; the edit hook refuses an edit to an old copy; denials say exactly what to run next; `dibs call --wait` queues; `dibs land` syncs after landing |
+| `91f7f9b` | `docs/PROTOCOL.md` states the grant, denial, wait and map rules |
+
+### Harness changes (HARNESS_VERSION 3)
+
+- One task text for every arm: work in rounds (change, check, `land`,
+  next) for the whole budget. Only the short coordination section differs
+  by arm, and `none` has none.
+- Every arm has `land` and `sync`. With a gate they are `dibs land` and
+  `dibs sync`. Without one, `land` merges the branch into the trunk with
+  Git's line merge, runs the quick check on the merged trunk and reverts it
+  if the check fails (the change goes back to the agent as uncommitted
+  edits); `sync` is a line-merge `git merge` (`none`) or `dibs sync`
+  (`claims`). In `claims` a landing gives back the agent's claims, as the
+  gate does.
+- Plain merges force `git merge-file` over the lab's dibs attribute.
+- A Stop hook sends an agent that ends its turn with more than a minute
+  left back to work, in the same words in every arm. It lets the agent stop
+  once two nudges in a row have brought no landing attempt from it. That
+  cap came after the first run-2 cell (harness version 2), where agents
+  with nothing left to do were nudged up to 35 times each and the idle
+  turns counted as wasted spend; the cell is kept as a pilot and the change
+  is recorded in `prereg_run2_amendment1.json`, committed before the cells
+  that count.
+- At the budget an agent is stopped and nothing more is landed for it. A
+  landing already under way finishes; one still waiting in line is
+  dropped, as in simon's gate.
+- Cost is list prices times exact token counts from Claude Code's
+  partial-message usage events, for every agent (a stopped agent never
+  writes the reported total, and the per-turn counts in the plain stream
+  undercount output about sevenfold).
+- Wasted spend is counted per landing: the spend after an agent's last
+  successful landing, plus the spend from each failed landing attempt to
+  that agent's next success. Run 1 counted an agent's whole spend as wasted
+  when nothing of its reached the trunk.
+
+### What comparing the two runs can and cannot say
+
+Run 2 changed the product, the task text, how changes reach the trunk, how
+long agents work and how waste is counted, all at once. Its numbers
+therefore cannot be set beside run 1's to measure any one fix: run 1's
+none N=8 wasted 54.8% by the old rule and run 2's none N=8 wasted 52% by
+the new one, and the two figures count different things. What run 2 can
+say is how the four arms compare with each other on the fixed product,
+under one harness and one build, which is what its pre-registration asks.
