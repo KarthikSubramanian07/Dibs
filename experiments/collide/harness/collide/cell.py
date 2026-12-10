@@ -1,6 +1,6 @@
 """Run one cell: one arm, N agents, one model, one time budget, one seed.
 
-Run 2 (HARNESS_VERSION 2). Every agent works in rounds for the whole budget
+Run 2 (HARNESS_VERSION 3; version 2 ran only the set-aside pilot cell). Every agent works in rounds for the whole budget
 and has the same two commands, `land` and `sync`; what is behind them is
 the arm:
 
@@ -19,8 +19,9 @@ the arm:
 - both:   claims with the hooks, and `dibs land` through the gate.
 
 A Stop hook (collide/stophook.py) sends an agent that ends its turn with
-more than a minute left back to work, with the same words in every arm. At
-the budget the agent is stopped; nothing is landed for it afterwards.
+more than a minute left back to work, with the same words in every arm,
+until two nudges in a row bring no landing attempt from it. At the budget
+the agent is stopped; nothing is landed for it afterwards.
 
 Each cell gets its own trunk branch `cell/<run-id>` in the lab, started at
 the lab baseline, so cells never see each other's work. Spend is accounted
@@ -47,14 +48,14 @@ from pathlib import Path
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from collide import events, gitops, ledger, prices, prompt
+from collide import events, gitops, ledger, prices, prompt, stophook
 from collide.stream import Meter, keep_on_disk
 
 ARMS = ("none", "claims", "gate", "both")
 # PROTOCOL section 8: the ablation each arm is, in simon's words.
 ABLATION = {"none": "no-claims,no-gate", "claims": "no-gate", "gate": "no-claims", "both": "none"}
 HERE = Path(__file__).resolve().parent
-HARNESS_VERSION = 2
+HARNESS_VERSION = 3
 # Requests that had nothing to land are not landing attempts.
 NOT_ATTEMPTS = {"nothing_to_land", "error", "out_of_time"}
 REPO = HERE.parents[3]
@@ -365,6 +366,12 @@ class Cell:
                     "COLLIDE_TRUNK": f"refs/heads/{self.trunk_branch}"})
         if getattr(self, "land_server", None):
             env["COLLIDE_URL"] = self.land_server.url
+        # What the Stop hook counts attempts in, and where it keeps its count.
+        logs = [self.out / "harness-events.jsonl"]
+        if self.uses_simon:
+            logs.append(self.out / "simon-data" / "events.jsonl")
+        env["COLLIDE_EVENTS"] = os.pathsep.join(str(p) for p in logs)
+        env["COLLIDE_STOP_STATE"] = str(self.out / "agents" / a.name / "stophook-state.json")
         # Agents must not attach to the Claude Code session that started the
         # harness (its session id, messaging socket and so on), and must run
         # on the signed-in plan, never on an API key from the environment.
@@ -377,6 +384,16 @@ class Cell:
 
     def hook_command(self) -> str:
         return f"{shlex.quote(str(self.cfg.dibs))} hook pre-edit --auto-claim" if self.claims_on else ""
+
+    def stop_released(self, a: Agent) -> float | None:
+        """Seconds into its run at which the Stop hook let this agent stop
+        early (two idle nudges in a row), or None."""
+        try:
+            state = json.loads((self.out / "agents" / a.name / "stophook-state.json").read_text())
+        except (OSError, ValueError):
+            return None
+        t = state.get("released_at")
+        return round(t - a.started, 1) if isinstance(t, (int, float)) else None
 
     def stop_hook_command(self) -> str:
         return f"python3 -I {shlex.quote(str(HERE / 'stophook.py'))}"
@@ -809,6 +826,7 @@ class Cell:
                 "hook": {"edit_denials": c.denials, "stale_stops": c.stale_stops, "old_copy_blocks": c.old_copy_blocks,
                          "undo_asks": c.undo_asks},
                 "stop_hook_blocks": c.stop_blocks,
+                "stop_hook_released": self.stop_released(a),
                 "end_state": a.outcome, "is_error": c.is_error, "result_text": (c.result_text or "")[:500],
             })
         landed = sum(p["landings"] for p in per_agent)
@@ -838,6 +856,7 @@ class Cell:
             "blocked_ms_simon": sum((e.get("data") or {}).get("blocked_ms", 0) for e in by_type.get("claim.granted", [])),
             "hook_totals": {k: sum(p["hook"][k] for p in per_agent) for k in ("edit_denials", "stale_stops", "old_copy_blocks", "undo_asks")},
             "stop_hook_blocks": sum(p["stop_hook_blocks"] for p in per_agent),
+            "agents_released_by_stop_hook": sum(1 for p in per_agent if p["stop_hook_released"] is not None),
             "tokens": tot,
             "micro_usd_spent": spent,
             "micro_usd_wasted": wasted,
@@ -897,6 +916,9 @@ class Cell:
                        "text": prompt.build(cfg.arm, cfg.agents, max(1, cfg.budget_s // 60), str(cfg.lab_scripts))},
             "hook": self.hook_command() or None,
             "stop_hook": self.stop_hook_command() if cfg.stop_hook else None,
+            "stop_hook_rule": (f"nudge while more than {stophook.GRACE_S} s are left; let the agent stop after "
+                               f"{stophook.MAX_IDLE_NUDGES} nudges in a row with no landing attempt of its own"
+                               if cfg.stop_hook else None),
             "commands": {name: (self.bin / name).read_text() for name in ("land", "sync")} if getattr(self, "bin", None) else None,
             "plain_merge": f"merge.dibs.driver={gitops.LINE_MERGE_DRIVER}" if not self.gate_on else None,
             "prices": {"source": prices.PRICE_SOURCE, "assumptions": prices.ASSUMPTIONS,

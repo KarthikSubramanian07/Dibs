@@ -58,8 +58,20 @@ METRICS = {
 }
 
 
+# Only cells run with this harness count (results/collide/prereg_run2_amendment1.json).
+HARNESS_VERSION = 3
+
+
+def left_out_why(r: dict) -> str | None:
+    if r.get("aborted") or r.get("excluded"):
+        return r.get("aborted") or r.get("excluded")
+    if r.get("harness_version") != HARNESS_VERSION:
+        return f"harness version {r.get('harness_version')}, not {HARNESS_VERSION}"
+    return None
+
+
 def usable(r: dict) -> bool:
-    return not r.get("simulated") and not r.get("aborted") and not r.get("excluded")
+    return not r.get("simulated") and left_out_why(r) is None
 
 
 def stats(vals: list) -> dict | None:
@@ -73,7 +85,7 @@ def stats(vals: list) -> dict | None:
 class Table:
     def __init__(self, rows: list[dict]):
         self.rows = [r for r in rows if usable(r)]
-        self.left_out = [{"run_id": r["run_id"], "why": r.get("aborted") or r.get("excluded")}
+        self.left_out = [{"run_id": r["run_id"], "why": left_out_why(r)}
                          for r in rows if not r.get("simulated") and not usable(r)]
         self.ns = sorted({r["agents"] for r in self.rows})
 
@@ -251,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         "verdict_rule": prereg["verdict_rule"],
         "prereg": "results/collide/prereg_run2.json",
         "prereg_recorded_at": prereg["recorded_at"],
+        "amendments": ["results/collide/prereg_run2_amendment1.json"],
+        "harness_version": HARNESS_VERSION,
         "team_sizes_run": t.ns,
         "cells_used": [r["run_id"] for r in t.rows],
         "cells_left_out": t.left_out,

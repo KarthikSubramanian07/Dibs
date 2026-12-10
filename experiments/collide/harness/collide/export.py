@@ -90,6 +90,7 @@ def cell_row(summary: dict, meta: dict, traces: dict) -> dict:
         "micro_usd_per_landed_change": summary.get("micro_usd_per_landed_change"),
         "hook_totals": summary.get("hook_totals"),
         "stop_hook_blocks": summary.get("stop_hook_blocks"),
+        "agents_released_by_stop_hook": summary.get("agents_released_by_stop_hook"),
         "trunk_moved_outside_gate": summary.get("trunk_moved_outside_gate"),
         "agent_wall_ms": [a.get("wall_ms") for a in summary.get("agents_detail", [])],
         "trunk_broken": summary.get("trunk_broken", 0),

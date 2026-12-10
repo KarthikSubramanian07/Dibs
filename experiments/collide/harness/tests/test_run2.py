@@ -9,9 +9,11 @@ Run with: uv run --no-project python -m unittest discover -s tests
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -77,6 +79,68 @@ class StopHookTest(unittest.TestCase):
 
     def test_same_words_as_the_prompt_module(self):
         self.assertEqual(stophook.KEEP_GOING, prompt.KEEP_GOING)
+
+    def test_same_non_attempts_as_the_cell(self):
+        from collide import cell
+        self.assertEqual(stophook.NOT_ATTEMPTS, set(cell.NOT_ATTEMPTS))
+
+    def test_lets_go_after_two_idle_nudges_in_a_row(self):
+        st, d, t = {}, 1000.0, 0.0
+        out, st = stophook.step(st, 0, d, t)  # first stop: always nudged
+        self.assertIsNotNone(out)
+        out, st = stophook.step(st, 0, d, t)  # no attempt since: idle 1, nudged again
+        self.assertIsNotNone(out)
+        self.assertEqual(st["idle"], 1)
+        out, st = stophook.step(st, 0, d, t)  # idle 2: let go
+        self.assertIsNone(out)
+        self.assertIn("released_at", st)
+
+    def test_an_attempt_resets_the_idle_count(self):
+        st, d, t = {}, 1000.0, 0.0
+        _, st = stophook.step(st, 0, d, t)
+        _, st = stophook.step(st, 0, d, t)
+        out, st = stophook.step(st, 1, d, t)  # attempted since the last nudge
+        self.assertIsNotNone(out)
+        self.assertEqual((st["idle"], st["nudges"], st["attempts"]), (0, 3, 1))
+        out, st = stophook.step(st, 1, d, t)
+        self.assertIsNotNone(out)
+        out, st = stophook.step(st, 1, d, t)
+        self.assertIsNone(out)
+
+    def test_near_the_end_no_nudge_and_no_state_change(self):
+        st = {"nudges": 1, "attempts": 0, "idle": 0}
+        out, new = stophook.step(st, 0, 100.0, 50.0)
+        self.assertIsNone(out)
+        self.assertIs(new, st)
+
+    def test_counts_this_agents_attempts_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            h, s = Path(d) / "h.jsonl", Path(d) / "s.jsonl"
+            h.write_text("\n".join(json.dumps(e) for e in [
+                {"type": "land.plain", "agent": "a0", "data": {"landed": True, "reason": "landed"}},
+                {"type": "land.plain", "agent": "a0", "data": {"landed": False, "reason": "merge_conflict"}},
+                {"type": "land.plain", "agent": "a0", "data": {"landed": False, "reason": "nothing_to_land"}},
+                {"type": "land.plain", "agent": "a1", "data": {"landed": True, "reason": "landed"}},
+            ]) + "\n{\"type\": \"land.pl")  # a line still being written
+            s.write_text("\n".join(json.dumps(e) for e in [
+                {"type": "land.landed", "agent": "a0", "data": {}},
+                {"type": "land.rejected", "agent": "a0", "data": {"reason": "stale"}},
+                {"type": "land.submitted", "agent": "a0", "data": {}},
+            ]) + "\n")
+            self.assertEqual(stophook.count_attempts([str(h), str(s), str(Path(d) / "missing")], "a0"), 4)
+
+    def test_the_script_keeps_its_count_between_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {"PATH": os.environ.get("PATH", ""), "COLLIDE_AGENT": "a0",
+                   "COLLIDE_DEADLINE": str(int(time.time()) + 600),
+                   "COLLIDE_EVENTS": str(Path(d) / "events.jsonl"),
+                   "COLLIDE_STOP_STATE": str(Path(d) / "state.json")}
+            script = str(Path(stophook.__file__))
+            outs = [subprocess.run([sys.executable, "-I", script], input="{}", text=True, env=env,
+                                   capture_output=True, check=True).stdout for _ in range(3)]
+            self.assertEqual([bool(o.strip()) for o in outs], [True, True, False])
+            self.assertEqual(json.loads(outs[0])["decision"], "block")
+            self.assertEqual(json.loads((Path(d) / "state.json").read_text())["idle"], 2)
 
 
 class PromptTest(unittest.TestCase):
@@ -213,6 +277,7 @@ class Run2ScoringTest(unittest.TestCase):
             for arm in ARMS:
                 for seed in (1, 2):
                     out.append({"run_id": f"{arm}-n{n}-s{seed}", "arm": arm, "agents": n, "seed": seed, "budget_s": 720,
+                                "harness_version": 3,
                                 "landed_changes": 2 * n, "landings_per_agent": 2.0, "failed_attempts": 1,
                                 "failed_by_reason": {"merge_conflict": 2 if arm in ("none", "gate") else 0},
                                 "trunk_broken": 0, "micro_usd_spent": 1_000_000, "wasted_share": waste[arm],
@@ -233,3 +298,11 @@ class Run2ScoringTest(unittest.TestCase):
         rows = [r for r in self.rows({a: 0.1 for a in ARMS}, {a: 1 for a in ARMS}) if r["seed"] == 1 or r["agents"] == 4]
         t = run2.Table(rows)
         self.assertEqual(run2.verdict(t, run2.evaluate(t))[0], "inconclusive")
+
+    def test_cells_from_another_harness_are_left_out(self):
+        from collide import run2
+        rows = self.rows({a: 0.1 for a in ARMS}, {a: 1 for a in ARMS})
+        rows[0] = {**rows[0], "harness_version": 2}
+        t = run2.Table(rows)
+        self.assertNotIn(rows[0]["run_id"], [r["run_id"] for r in t.rows])
+        self.assertEqual(t.left_out, [{"run_id": rows[0]["run_id"], "why": "harness version 2, not 3"}])

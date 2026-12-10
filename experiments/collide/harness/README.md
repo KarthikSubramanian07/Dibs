@@ -33,7 +33,10 @@ public instruction of Replit's OptimizationBench task
 `git-history-change-summary` (tag `optimbench-v1.0.0`). A Stop hook
 ([collide/stophook.py](collide/stophook.py)) sends an agent that ends its
 turn with more than a minute left back to work, in the same words in every
-arm. At the budget the agent is stopped; nothing more is landed for it.
+arm. It lets an agent stop once two nudges in a row have brought no landing
+attempt from it, counted in the same event logs the ledger reads; without
+that cap the first run-2 cell nudged agents with nothing left to do up to 35
+times each. At the budget the agent is stopped; nothing more is landed for it.
 
 The lab's `trunk.git` sends every file to the dibs entity merge through
 `info/attributes`, and every worktree shares that. Plain merges therefore
@@ -144,7 +147,7 @@ uv run --no-project python -m unittest discover -s tests
    |
    |-- N x claude -p --output-format stream-json --include-partial-messages ...
    |      |                                       or the scripted fake agent
-   |      |  Stop hook: back to work while > 60 s left           (every arm)
+   |      |  Stop hook: back to work while > 60 s left, until 2 idle nudges (every arm)
    |      |  PreToolUse hook: dibs hook pre-edit --auto-claim    (claims, both)
    |      |  PostToolUse hook on Bash: dibs hook post-command    (claims, both)
    |      |  land, sync on PATH: dibs land / dibs sync           (gate, both)
