@@ -130,7 +130,7 @@ set_fact clone_mb "$(du -sm "$src" | cut -f1)"
 set_fact free_gb_after_clone $(free_gb)
 
 head=$(git --git-dir="$src" rev-parse --verify "$rev^{commit}") || {
-  set_fact status failed; set_fact reason "revision $rev not found"; exit 1; }
+  set_fact status failed; set_fact reason "revision $rev not found (an empty repository has none)"; exit 1; }
 set_fact head $head
 set_fact head_date "$(git --git-dir="$src" log -1 --format=%cI "$head")"
 set_fact branch "$(git --git-dir="$src" symbolic-ref --short HEAD 2>/dev/null)"

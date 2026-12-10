@@ -253,7 +253,12 @@ jobs:
           else
             head=$(git ls-remote "https://github.com/$REPO" "${REV:-HEAD}" | head -1 | cut -f1)
           fi
-          [ -n "$head" ] || { echo "::error::cannot resolve ${REV:-HEAD} of $REPO"; exit 1; }
+          if [ -z "$head" ]; then
+            # An empty repository or an unknown revision: run-repo.sh records
+            # the failure and its reason in fleet.json.
+            echo "::warning::cannot resolve ${REV:-HEAD} of $REPO"
+            head="${REV:-HEAD}"
+          fi
           echo "head=$head" >> "$GITHUB_OUTPUT"
           echo "HEAD_PIN=$head" >> "$GITHUB_ENV"
           echo "$REPO at $head"
