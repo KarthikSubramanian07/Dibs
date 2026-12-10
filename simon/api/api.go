@@ -51,6 +51,9 @@ type Options struct {
 	// Logger receives one line for every request the server itself failed
 	// on. Nil means none.
 	Logger *slog.Logger
+	// MCP serves /mcp, the Model Context Protocol endpoint. Nil answers
+	// 501, which is what house mode does: visitors do not land commits.
+	MCP http.Handler
 	// Version and Commit identify the build in /v1/healthz. Mode is
 	// "standard" or "house".
 	Version string
@@ -139,6 +142,18 @@ func (s *Server) Close() {
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/mcp" && !strings.HasPrefix(r.URL.Path, "/v1/") {
 		s.static(w, r)
+		return
+	}
+	if r.URL.Path == "/mcp" && s.opts.MCP != nil {
+		// The tools sweep and authenticate on their own. A GET is a
+		// stream that stays open; it ends with the server, like the event
+		// streams, so that a graceful shutdown does not wait for it.
+		if r.Method == http.MethodGet {
+			ctx, cancel := s.untilClosed(r)
+			defer cancel()
+			r = r.WithContext(ctx)
+		}
+		s.opts.MCP.ServeHTTP(w, r)
 		return
 	}
 	// Leases are judged against the clock on every request. A host that

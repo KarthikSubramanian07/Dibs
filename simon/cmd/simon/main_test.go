@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
 	"github.com/KarthikSubramanian07/Dibs/simon/internal/testrepo"
 	"github.com/KarthikSubramanian07/Dibs/simon/internal/testrig"
 	"github.com/KarthikSubramanian07/Dibs/simon/receipt"
@@ -347,4 +349,25 @@ func TestHealthzAndStructuredLogs(t *testing.T) {
 	if _, err := newLogger(io.Discard, "xml", "info"); err == nil {
 		t.Fatal("an unknown log format was accepted")
 	}
+}
+
+// An open MCP session, with its GET stream, must not hold up a graceful
+// shutdown.
+func TestShutdownWithAnOpenMCPSession(t *testing.T) {
+	repo := testrepo.New(t, nil)
+	writeStub(t)
+	d := start(t, "--repo", repo.Dir, "--check", "true", "--merge-driver", "git")
+	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "v0"}, nil)
+	session, err := client.Connect(context.Background(), &mcp.StreamableClientTransport{Endpoint: d.url + "/mcp"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "dibs_map", Arguments: map[string]any{}})
+	if err != nil || res.IsError {
+		t.Fatalf("dibs_map: %v %+v", err, res)
+	}
+	// Give the client time to open its GET stream.
+	time.Sleep(200 * time.Millisecond)
+	d.shutdown()
 }

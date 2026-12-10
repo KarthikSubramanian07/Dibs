@@ -203,9 +203,13 @@ All of section 9, as JSON. A few shapes that the protocol leaves open:
   of each receipt. `?format=jsonl` gives the ledger file form.
 - **`GET /v1/map`** carries `seq`, the newest event the chart reflects, so a
   client can load the chart and then follow the stream from there.
-- **`POST /mcp`** answers 501. The seam is in place: every operation is a
-  method of `coord.Coordinator`, and the HTTP handlers are a thin layer over
-  them. The MCP endpoint will be a second thin layer.
+- **`/mcp`** is the Model Context Protocol endpoint, streamable HTTP, built
+  on the official Go SDK. Its tools are `dibs_map`, `dibs_call`,
+  `dibs_release`, `dibs_who` and `dibs_land`, each a thin layer over the
+  same `coord.Coordinator` method as the HTTP route. Join with
+  `POST /v1/agents` and send the token as the `Authorization` header of the
+  MCP connection. A denial or a rejection is a result with its reason, not a
+  tool error. House mode leaves it off (501).
 
 Times are UTC with milliseconds. In events and responses `trunk` is always a
 commit, and `branch` is the name of the branch.
@@ -228,7 +232,8 @@ in use for suggestions and heads-ups. Claims and the gate do not depend on it.
 | `gitx` | Running Git with a clean environment. |
 | `gate` | The gate: turnstile, footprint, freshness, merge in a scratch worktree, check, advance. |
 | `coord` | The coordinator: one Go method per operation, no transport. |
-| `api` | HTTP handlers, bearer tokens, server-sent events, the static web app. |
+| `api` | HTTP handlers, bearer tokens, server-sent events, the static web app, request logs. |
+| `mcpapi` | The MCP tools over streamable HTTP. |
 | `stats` | Blocked time, gate queue wait and check time, folded from events. |
 | `house` | House mode: the sandbox, the scripted bots, recorded runs, house rules. |
 | `cmd/simon` | Flags, files, signals, `check-trace`, `house`. |

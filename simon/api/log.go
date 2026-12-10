@@ -30,6 +30,14 @@ func (r *recorder) Write(p []byte) (int, error) {
 
 func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
+// Flush passes a flush through, for handlers that look for http.Flusher
+// instead of using http.ResponseController.
+func (r *recorder) Flush() {
+	if f, ok := r.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
 // Logged wraps a handler with one structured log line per request: method,
 // path, status and duration. Requests that change state are logged at info
 // level, reads at debug level, and server errors at error level. The bearer

@@ -24,6 +24,7 @@ import (
 	"github.com/KarthikSubramanian07/Dibs/simon/events"
 	"github.com/KarthikSubramanian07/Dibs/simon/gate"
 	"github.com/KarthikSubramanian07/Dibs/simon/gitx"
+	"github.com/KarthikSubramanian07/Dibs/simon/mcpapi"
 	"github.com/KarthikSubramanian07/Dibs/simon/receipt"
 )
 
@@ -236,6 +237,7 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 	handler := api.New(c, api.Options{
 		Events: log, Static: s.static, Logger: logger,
 		Version: version, Commit: buildCommit(), Mode: "standard",
+		MCP: mcpapi.Handler(c, version),
 	})
 	server := &http.Server{
 		Handler: api.Logged(handler, logger),

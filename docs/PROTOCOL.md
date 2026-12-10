@@ -274,7 +274,7 @@ bearer token they got when they joined.
 | `GET /v1/healthz` | Liveness: `{ok, trunk, seq, receipts, config, version, commit, mode, started, uptime_ms}`. `config` holds `branch`, `check`, `lease_ms`, `claims_required`, `check_required`, `ablation`, `budget_micro_usd`. |
 | `GET /v1/budget` | `{budget_micro_usd, spent_micro_usd, remaining_micro_usd, exhausted, by_agent}`. Spent is the sum of each agent's newest cumulative `micro_usd`; a lower report than the one before counts as a restarted harness and adds to the old total. |
 | `GET /v1/stats` | Blocked time per agent, queue wait and check time per landing (section 9.1). |
-| `POST /mcp` | Model Context Protocol endpoint with the same operations as tools. |
+| `POST /mcp` | Model Context Protocol endpoint (streamable HTTP; also `GET` and `DELETE` for the session) with the same operations as tools: `dibs_map {path?}`, `dibs_call {entities, intent, wait?}`, `dibs_release {entities}`, `dibs_who {entity}`, `dibs_land {commit, keep?}`. Tools that act as an agent need `Authorization: Bearer <token>` on the connection. A denial or a rejection is a normal result (`granted: false` with `reason`, holders and suggestions; `landed: false` with `rejection`), not a tool error. House mode answers 501. |
 
 ### 9.1 Run statistics
 
