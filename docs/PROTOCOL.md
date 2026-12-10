@@ -109,16 +109,41 @@ A claim is `(agent, entity, intent, lease)`.
 - A claim request names one or more entities and is all or nothing.
 - If the request is denied, the response says who holds each contested
   entity, their stated intent, when the lease runs out, and up to five
-  unclaimed entities nearby in the coupling graph. The agent is told where
-  it can work instead.
+  unclaimed entities nearby, best first: functions and methods before
+  types, macros and variables; then the same file as a contested entity,
+  then the same directory, then the rest; within each of those, nearest in
+  the coupling graph first. The agent is told where it can work instead,
+  and the command line prints the two commands to run next: claim the
+  first free entity, or wait in line for the contested ones.
 - A request may set `wait: true` to join a first-in, first-out queue for the
-  contested entities.
+  contested entities. With `wait_ms` simon holds the request open up to
+  that long (at most half a lease) and answers 200 if the claim comes
+  through: when the holder lands, releases, or its lease runs out.
 - When a claim is granted, the response carries a heads-up list: other
   agents who hold dibs on entities coupled to the granted ones. Those agents
   get a `claim.headsup` event too.
 - When a claim is granted, the response carries the trunk commit and each
-  entity's current `body_hash`. The agent must be working from that version
-  (run `dibs sync` if not).
+  entity's current `body_hash`. The agent must be working from that version.
+  Before answering, simon reads the trunk branch, and if it moved without
+  the gate (a push, a plain merge) it rebuilds its index from the new tip
+  and records `trunk.moved`. A grant therefore always names the trunk as
+  it is.
+- **A grant is tied to the trunk.** An entity is *behind* in a worktree when
+  its text at the merge base of the worktree's `HEAD` and the granted trunk
+  differs from its text on that trunk: another agent landed a change to it
+  after the worktree last met the trunk. Editing it then edits an old copy,
+  which later conflicts or is rejected as `stale`. So:
+  - `dibs call` brings the worktree up to the granted trunk (`dibs sync`,
+    with the entity merge, keeping uncommitted work) when a granted entity
+    is behind, and says so. `--no-sync` only reports it.
+  - The edit hook denies an edit to an entity that is behind, even when the
+    agent holds it, and says to run `dibs sync` and redo the edit on the
+    new text. The post-command hook says the same about a shell change made
+    on an old copy.
+  - `dibs land` brings the worktree up to the trunk it just made, so the
+    next change starts current.
+  The gate's freshness rule (section 5, step 2) stays: it is the check
+  that catches what got past the hooks.
 
 ## 5. Landing
 
@@ -246,6 +271,7 @@ absent for every other event.
 | `land.submitted` | commit, footprint, `queue_wait_ms` |
 | `land.rejected` | reason: `unclaimed`, `stale`, `merge_conflict`, `check_failed`; `queue_wait_ms`, `gate_ms`, `check_ms` when the check ran |
 | `land.landed` | trunk_after, receipt seq, `queue_wait_ms`, `check_ms`, `gate_ms` |
+| `trunk.moved` | `trunk_before`, `trunk`: the trunk branch moved without the gate and simon rebuilt its index from it |
 | `merge.conflict`, `merge.clean` | used by the plain Git arm of experiments |
 | `trunk.broken`, `trunk.green` | used by the plain Git arm of experiments |
 | `receipt.issued` | the receipt |
@@ -261,7 +287,7 @@ bearer token they got when they joined.
 | --- | --- |
 | `POST /v1/agents` | Join. Body `{name, model}`. Returns `{agent, token, color}`. |
 | `DELETE /v1/agents/{agent}` | Leave. Releases all claims. |
-| `GET /v1/map` | The map: entities, holders, coupling edges, trunk. Optional `?path=` prefix. |
+| `GET /v1/map` | The map: entities, holders, coupling edges, trunk. Optional `?path=` prefix, `?name=` (entities with this name, or a qualified name ending in `.name`), `?held=1` (only held entities). With `name` or `held`, edges are those between listed entities. On a large repository the whole map is tens of megabytes; the command line asks for the part it needs. |
 | `GET /v1/who?entity=` | Holder of one entity. |
 | `POST /v1/claims` | Body `{entities, intent, wait}`. 200 granted, 409 denied (with `reason`, holders and suggestions), 202 queued. Once a run budget is spent every claim is denied with `reason: "budget_exhausted"`; claims already held stay and can still land. |
 | `DELETE /v1/claims` | Body `{entities}`. Release. |
@@ -362,12 +388,13 @@ Agent commands. They read `DIBS_URL`, `DIBS_AGENT` and `DIBS_TOKEN`.
 | --- | --- |
 | `dibs join NAME` | Register and print the environment to export. |
 | `dibs map [PATH]` | Who holds what. |
-| `dibs call ENTITY... -m INTENT [--wait]` | Call dibs. |
+| `dibs call ENTITY... -m INTENT [--wait [SECONDS]] [--no-sync]` | Call dibs (`dibs claim` is the same command). A denial lists who holds what, the lease left, free entities nearby and the commands to run next. `--wait` gets in line and waits up to SECONDS (default 60) to be granted, printing how long it waited. A grant on an entity that is behind brings the worktree up to the trunk unless `--no-sync`. |
 | `dibs release ENTITY...` | Give it back. |
 | `dibs who ENTITY` | Who has it. |
 | `dibs sync` | Bring the worktree up to the trunk. |
-| `dibs land [-m MESSAGE] [--keep]` | Commit if needed and land through the gate. |
-| `dibs hook pre-edit` | Editor hook: reads a tool call on stdin and blocks edits to entities the agent has no dibs on. |
+| `dibs land [-m MESSAGE] [--keep] [--no-sync]` | Commit if needed and land through the gate; after a landing, bring the worktree up to the new trunk unless `--no-sync`. |
+| `dibs hook pre-edit` | Editor hook: reads a tool call on stdin and blocks edits to entities the agent has no dibs on, and edits to entities that are behind the trunk (section 4). A denial says what to do next: the free entity to take, or the `--wait` command. |
+| `dibs hook post-command` | Shell hook: checks what a command changed in the worktree, the same way. A change to an entity another agent holds can be kept by waiting in line for it (then `dibs sync`) or undone. |
 
 Entity arguments accept a full id, or a short form `name` or `path:name`
 when it is unambiguous.
