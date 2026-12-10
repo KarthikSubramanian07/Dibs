@@ -437,10 +437,9 @@
   }
 }
 
-/* The presenter's own blocks: a heavy ink outline, so the audience can follow one agent. */
+/* The presenter's own blocks are drawn in the accent, the one colour no other agent uses. */
 .mech__fn.is-mine {
-  outline: 2.5px solid var(--ink);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--accent);
 }
 
 .mech__agents li.is-me {
@@ -451,8 +450,8 @@
 .mech__you {
   padding: 0 0.4rem;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: #ffffff;
   font-family: var(--font-text);
   font-size: 0.7em;
   font-weight: 600;

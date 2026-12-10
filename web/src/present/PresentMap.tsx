@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Ticket, type TicketCheck } from '../chart/Ticket';
-import { AgentTag } from '../components/AgentTag';
+import { AgentTag, YOU } from '../components/AgentTag';
 import { type LoadedRun, useRun } from '../data/load';
 import { api } from '../playback/api';
 import { call } from '../playback/http';
@@ -490,8 +490,9 @@ function SandboxNote() {
   );
 }
 
-function colorFrom(state: ViewState) {
-  return (agent: string) => state.agents[agent]?.color ?? 0;
+/** Agent colours by name, with the agent the sequence acts as in the accent. */
+function colorFrom(state: ViewState, me: string | null) {
+  return (agent: string) => (agent === me ? YOU : (state.agents[agent]?.color ?? 0));
 }
 
 function LivePresent({ live }: { live: Live & { state: ViewState } }) {
@@ -512,7 +513,7 @@ function LivePresent({ live }: { live: Live & { state: ViewState } }) {
         <SandboxNote />
         <Mechanism state={live.state} now={now} effectMs={EFFECT_REAL_MS * 1.5} side={false} me={sequence.me} />
       </div>
-      <Guide sequence={sequence} colorOf={colorFrom(live.state)} pubkey={live.pubkey} verifier={verifier} recorded={false} />
+      <Guide sequence={sequence} colorOf={colorFrom(live.state, sequence.me)} pubkey={live.pubkey} verifier={verifier} recorded={false} />
     </div>
   );
 }
@@ -537,7 +538,7 @@ function RecordedPresent({ run }: { run: LoadedRun }) {
         <SandboxNote />
         <Mechanism state={state} now={now} effectMs={effectMs} side={false} me={sequence.me} meLabel="following" />
       </div>
-      <Guide sequence={sequence} colorOf={colorFrom(timeline.final)} pubkey={meta.pubkey ?? null} verifier={verifier} recorded />
+      <Guide sequence={sequence} colorOf={colorFrom(timeline.final, sequence.me)} pubkey={meta.pubkey ?? null} verifier={verifier} recorded />
     </div>
   );
 }

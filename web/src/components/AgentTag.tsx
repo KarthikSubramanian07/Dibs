@@ -3,13 +3,18 @@ import type { CSSProperties } from 'react';
 /** Number of colors in the agent palette. */
 export const AGENT_COLORS = 8;
 
-/** CSS color of an agent by its color index. */
+/** The color index of the agent the visitor is, or follows: drawn in the accent, never in an agent color. */
+export const YOU = -1;
+
+/** CSS color of an agent by its color index, or the accent for `YOU`. */
 export function agentColor(index: number): string {
+  if (index === YOU) return 'var(--accent)';
   return `var(--agent-${((index % AGENT_COLORS) + AGENT_COLORS) % AGENT_COLORS})`;
 }
 
 /** Color for text set on top of the agent's color. */
 export function onAgentColor(index: number): string {
+  if (index === YOU) return '#ffffff';
   return `var(--on-agent-${((index % AGENT_COLORS) + AGENT_COLORS) % AGENT_COLORS})`;
 }
 

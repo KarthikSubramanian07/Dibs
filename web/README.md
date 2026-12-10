@@ -215,17 +215,22 @@ in Bricolage Grotesque 700 with its letters untouched, tracked so no two
 letters touch at any size used.
 
 Each agent gets one of eight colors, assigned in order of first appearance
-and never reused for anything else. The set was found by search and measured,
-not picked by eye, with blue hues left out so no agent can be mistaken for
-the accent, and the red of a refusal left out too. `node scripts/palette.ts` measures it, and
-`scripts/palette.test.ts` fails the build if it drifts. Distances are OKLab
-times 100, smallest over all 28 pairs:
+and never reused for anything else. The first three, which the house bots
+wear, are calm and dark enough for white labels: teal, terracotta and plum,
+told apart under color blindness by their lightness. The agent you are, or
+the one a presentation follows, is drawn in the accent instead, the one blue
+no other agent may use. The other five were found by search around those
+three, with blue hues and the red of a refusal left out. `node
+scripts/palette.ts` measures the set, and `scripts/palette.test.ts` fails the
+build if it drifts. Distances are OKLab times 100, smallest over all 28 pairs:
 
 | Theme | Normal vision | Protanopia | Deuteranopia | Nearest agent to the accent | Weakest label on an agent color |
 | --- | --- | --- | --- | --- | --- |
-| Light | 14.4 | 12.3 | 12.4 | 24.0 | 4.81 to 1 |
-| Dark | 15.2 | 13.0 | 13.0 | 24.2 | 4.63 to 1 |
+| Light | 13.7 | 11.4 | 11.4 | 25.7 | 4.60 to 1 |
+| Dark | 11.0 | 9.0 | 9.0 | 28.2 | 4.52 to 1 |
 
+The dark set gives up a little separation (the floors there are 10.5 and 8.5
+against 13 and 11 in light) to keep the house colors calm and free of blue.
 Color is never the only signal. Held blocks carry the holder's name, the
 plain Git chart hatches blocks that two agents edited, and every chart has a
 table of its numbers.

@@ -8,6 +8,8 @@
 
 import { memo } from 'react';
 
+import { YOU, agentColor, onAgentColor } from '../../components/AgentTag';
+
 import { PASS_STAGES, type PassStage, stageResults } from '../../state/selectors';
 import { describe, shortName } from '../../state/describe';
 import type { Landing, ViewState } from '../../state/reducer';
@@ -20,10 +22,10 @@ const STAGE_LABEL: Record<PassStage, string> = {
   check: 'Check passes',
 };
 
-function agentStyle(state: ViewState, agent: string | undefined): React.CSSProperties | undefined {
+function agentStyle(state: ViewState, agent: string | undefined, me: string | null | undefined): React.CSSProperties | undefined {
   if (!agent) return undefined;
-  const color = (state.agents[agent]?.color ?? 0) % 8;
-  return { '--who': `var(--agent-${color})`, '--on-who': `var(--on-agent-${color})` } as React.CSSProperties;
+  const color = agent === me ? YOU : (state.agents[agent]?.color ?? 0);
+  return { '--who': agentColor(color), '--on-who': onAgentColor(color) } as React.CSSProperties;
 }
 
 function lastLine(state: ViewState): string {
@@ -52,13 +54,13 @@ function rows(state: ViewState): FileRow[] {
   return out;
 }
 
-function Gate({ state, landing }: { state: ViewState; landing: Landing | undefined }) {
+function Gate({ state, landing, me }: { state: ViewState; landing: Landing | undefined; me: string | null }) {
   const stages = landing ? stageResults(landing) : null;
   return (
     <section className="mech__gate" aria-label="The gate">
       <p className="label">The gate</p>
       {landing ? (
-        <div key={landing.id} className={`mech__landing mech__landing--${landing.status}`} style={agentStyle(state, landing.agent)}>
+        <div key={landing.id} className={`mech__landing mech__landing--${landing.status}`} style={agentStyle(state, landing.agent, me)}>
           <p className="mech__who">
             <i aria-hidden="true" />
             {landing.agent}
@@ -79,13 +81,13 @@ function Gate({ state, landing }: { state: ViewState; landing: Landing | undefin
   );
 }
 
-function ReceiptCard({ state }: { state: ViewState }) {
+function ReceiptCard({ state, me }: { state: ViewState; me: string | null }) {
   const receipt = state.receipts.at(-1);
   return (
     <section className="mech__receipt" aria-label="The newest receipt">
       <p className="label">Receipt</p>
       {receipt ? (
-        <div key={receipt.seq} className="mech__ticket" style={agentStyle(state, receipt.agent)}>
+        <div key={receipt.seq} className="mech__ticket" style={agentStyle(state, receipt.agent, me)}>
           <p className="mech__ticket-head">
             <b className="num">No. {receipt.seq}</b>
             <span className={receipt.check.passed ? 'mech__pass' : 'mech__fail'}>{receipt.check.passed ? 'check passed' : 'check failed'}</span>
@@ -136,7 +138,7 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
       <div className="mech__map">
         <ul className="mech__agents" aria-label="Agents">
           {present.map((name) => (
-            <li key={name} style={agentStyle(state, name)} className={name === me ? 'is-me' : undefined}>
+            <li key={name} style={agentStyle(state, name, me)} className={name === me ? 'is-me' : undefined}>
               <i aria-hidden="true" />
               {name}
               {name === me && <span className="mech__you">{meLabel}</span>}
@@ -157,11 +159,11 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
                   .filter(Boolean)
                   .join(' ');
                 return (
-                  <li key={entity.id} className={classes} style={{ flexGrow: entity.lines, ...agentStyle(state, claim?.agent) }}>
+                  <li key={entity.id} className={classes} style={{ flexGrow: entity.lines, ...agentStyle(state, claim?.agent, me) }}>
                     <span className="mech__name">{entity.name}</span>
                     <span className="mech__holder">{claim ? claim.agent : 'free'}</span>
                     {wanted && (
-                      <span className="mech__refusal" style={agentStyle(state, wanted)}>
+                      <span className="mech__refusal" style={agentStyle(state, wanted, me)}>
                         {wanted} refused
                       </span>
                     )}
@@ -174,8 +176,8 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
       </div>
       {side && (
         <div className="mech__side">
-          <Gate state={state} landing={landing} />
-          <ReceiptCard state={state} />
+          <Gate state={state} landing={landing} me={me} />
+          <ReceiptCard state={state} me={me} />
         </div>
       )}
       <p className="mech__now" aria-live="off">
