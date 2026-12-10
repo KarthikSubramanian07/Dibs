@@ -105,5 +105,5 @@
     "simon_sha256": null
   },
   "dir": "cells/r2-none-n8-sonnet-s3",
-  "excluded": "7 of 8 agents were ended together by a SIGTERM from outside the harness at 06:29:39 PT, 254 s into the 720 s budget (exit 143; one agent's running `land` got SIGKILL); the harness sent no signal then. The pre-registered exclusion rule names memory aborts, usage limits and API errors; this is left out as the same kind of failure outside the arm, and none N=8 is rerun with the next unused seed (4). With this cell counted, none N=8 averages 48% wasted and the verdict is still supported."
+  "excluded": "At 06:29:39 PT, 254 s into the 720 s budget, agent a2 ran `pkill -f check.sh`. That sent SIGTERM to every process whose command line contains check.sh: the other agents' Claude Code processes (their prompt, passed on the command line, names check.sh), so 7 of 8 agents ended with exit 143 and one running `land` was killed. Agents share one process table, so one agent could stop the others; that is a gap in the harness's isolation, not an outcome of coordination. The pre-registered exclusion rule names memory aborts, usage limits and API errors only; this cell is left out by the same reasoning, as a judgement made after the fact, and none N=8 was rerun with the next unused seed (4). Counted anyway, none N=8 averages 48% wasted over four cells and the verdict is the same."
 }

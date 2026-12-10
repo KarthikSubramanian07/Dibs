@@ -1,0 +1,107 @@
+{
+  "run_id": "r2-none-n4-sonnet-s3",
+  "arm": "none",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 3,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 414257,
+  "aborted": null,
+  "harness_version": 3,
+  "conflicts": 3,
+  "rejected_landings": 4,
+  "rejected_by_reason": {
+    "merge_conflict": 3,
+    "check_failed": 1
+  },
+  "failed_attempts": 4,
+  "failed_by_reason": {
+    "merge_conflict": 3,
+    "check_failed": 1
+  },
+  "landings_per_agent": 2.5,
+  "agents_with_unlanded_work_at_end": 2,
+  "micro_usd_wasted_tail": 306956,
+  "micro_usd_wasted_redo": 386410,
+  "micro_usd_per_landed_change": 162750,
+  "hook_totals": {
+    "edit_denials": 0,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 9,
+  "agents_released_by_stop_hook": 1,
+  "trunk_moved_outside_gate": 0,
+  "agent_wall_ms": [
+    223364,
+    223360,
+    413272,
+    223352
+  ],
+  "trunk_broken": 1,
+  "landed_changes": 10,
+  "agents_with_work_on_trunk": 4,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 272,
+    "output_tokens": 52816,
+    "cache_read_tokens": 5886989,
+    "cache_write_tokens": 204037
+  },
+  "tokens_total": 6144114,
+  "tokens_wasted": {},
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 1627495,
+  "micro_usd_wasted": 693366,
+  "wasted_share": 0.426,
+  "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+  "cost_sources": [
+    "estimated"
+  ],
+  "final_trunk": "3875177fe9c5ed618c484a4e11783194891c6fab",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 0.9901,
+  "speedup_ci95": [
+    0.978,
+    1.0192
+  ],
+  "noise_floor": 0.9995,
+  "noise_floor_ci95": [
+    0.9723,
+    1.0236
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 3,
+  "machine_busy": false,
+  "memory": {
+    "max_pressure": 1,
+    "max_swap_used_mb": 1785.81,
+    "samples": 80
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 164 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed (skipped: claims were not required), green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "build": {
+    "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+    "repo_dirty": false,
+    "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+    "simon_sha256": null
+  },
+  "dir": "cells/r2-none-n4-sonnet-s3",
+  "excluded": "At 11:11:02 PT, 223 s into the 720 s budget, agent a2 ran `pkill -f check.sh`. It killed the harness's own landing check for a3 (so a3's landing was recorded as check_failed) and the Claude Code processes of a0, a1 and a3 (exit 143), whose prompt on the command line names check.sh. Left out for the same reason as r2-none-n8-sonnet-s3, and none N=4 is rerun with the next unused seed (4)."
+}

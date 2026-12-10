@@ -1,0 +1,109 @@
+{
+  "run_id": "r2-gate-n4-sonnet-s3",
+  "arm": "gate",
+  "agents": 4,
+  "model": "sonnet",
+  "seed": 3,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 401917,
+  "aborted": null,
+  "harness_version": 3,
+  "conflicts": 0,
+  "rejected_landings": 4,
+  "rejected_by_reason": {
+    "stale": 4
+  },
+  "failed_attempts": 4,
+  "failed_by_reason": {
+    "stale": 4
+  },
+  "landings_per_agent": 2.75,
+  "agents_with_unlanded_work_at_end": 0,
+  "micro_usd_wasted_tail": 417982,
+  "micro_usd_wasted_redo": 569466,
+  "micro_usd_per_landed_change": 169725,
+  "hook_totals": {
+    "edit_denials": 0,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 17,
+  "agents_released_by_stop_hook": 4,
+  "trunk_moved_outside_gate": 0,
+  "agent_wall_ms": [
+    389826,
+    401029,
+    259058,
+    328615
+  ],
+  "trunk_broken": 0,
+  "landed_changes": 11,
+  "agents_with_work_on_trunk": 4,
+  "claim_denials": 0,
+  "edits_blocked": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "tokens": {
+    "input_tokens": 288,
+    "output_tokens": 59758,
+    "cache_read_tokens": 6814942,
+    "cache_write_tokens": 234928
+  },
+  "tokens_total": 7109916,
+  "tokens_wasted": {},
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 1866971,
+  "micro_usd_wasted": 987448,
+  "wasted_share": 0.5289,
+  "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+  "cost_sources": [
+    "estimated"
+  ],
+  "final_trunk": "9a80ef92ec56168b9575ce3046fb1918bdb1cfff",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 1.0162,
+  "speedup_ci95": [
+    0.9979,
+    1.059
+  ],
+  "noise_floor": 0.9936,
+  "noise_floor_ci95": [
+    0.9701,
+    1.0393
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 3,
+  "machine_busy": false,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2410.38,
+    "samples": 79
+  },
+  "agent_errors": [],
+  "killed_at_budget": [],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 159 events, 1 runs, 11 landed, 4 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 159 events, 1 runs, 11 landed, 4 rejected; checked exclusive, claimed (skipped: claims were not required), green"
+    }
+  },
+  "claude_version": "2.1.341 (Claude Code)",
+  "build": {
+    "repo_commit": "c7a24cb75a96c1156632fc8e19ad87218fce379a",
+    "repo_dirty": false,
+    "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+    "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
+  },
+  "dir": "cells/r2-gate-n4-sonnet-s3"
+}
