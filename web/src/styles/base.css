@@ -472,15 +472,36 @@ svg {
   }
 }
 
-/* On a phone the links scroll sideways; the fade says there is more. */
+/* On a phone the links get a row of their own under the wordmark, and
+ * scroll sideways only if a narrower screen still cannot fit them. */
 @media (max-width: 40rem) {
+  :root {
+    --bar: 6rem;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 0;
+  }
+
+  .topbar__brand,
+  .topbar__tools {
+    height: 3.5rem;
+  }
+
   .topbar__nav {
-    padding-right: 1.25rem;
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--gutter));
+    height: 2.5rem;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 calc(var(--gutter) - 0.45rem);
+    border-top: 1px solid var(--rule);
   }
 
   .topbar__link {
-    padding: 0 0.55rem;
+    padding: 0 0.45rem;
+    font-size: 0.8125rem;
   }
 
   .topbar__source {

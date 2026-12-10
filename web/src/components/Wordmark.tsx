@@ -14,7 +14,7 @@ interface WordmarkProps {
 
 export function Wordmark({ className, large = false }: WordmarkProps) {
   return (
-    <span className={['wordmark', large ? 'wordmark--large' : '', className ?? ''].filter(Boolean).join(' ')} role="img" aria-label="DIBS">
+    <span className={['wordmark', large ? 'wordmark--large' : '', className ?? ''].filter(Boolean).join(' ')} role="img" aria-label="dibs">
       <span aria-hidden="true">dibs</span>
     </span>
   );

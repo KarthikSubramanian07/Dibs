@@ -56,7 +56,7 @@ export function Shell({ current, children }: ShellProps) {
         Skip to content
       </a>
       <header className="topbar">
-        <Link to="/" className="topbar__brand" aria-label="DIBS home">
+        <Link to="/" className="topbar__brand" aria-label="dibs home">
           <Wordmark />
         </Link>
         <nav className="topbar__nav" aria-label="Main" ref={nav}>

@@ -25,7 +25,7 @@ export function App() {
   useEffect(() => {
     const info = route ?? ROUTES[0];
     if (!info) return;
-    document.title = route ? info.title : 'Not found | DIBS';
+    document.title = route ? info.title : 'Not found | dibs';
     document.querySelector('meta[name="description"]')?.setAttribute('content', info.description);
   }, [route]);
 

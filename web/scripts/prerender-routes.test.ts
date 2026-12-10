@@ -35,7 +35,7 @@ describe('the page written for each route', () => {
 
   it('keeps the not found page out of search indexes', () => {
     const html = notFoundPage(shell);
-    expect(html).toContain('<title>Not found | DIBS</title>');
+    expect(html).toContain('<title>Not found | dibs</title>');
     expect(html).toContain('<meta name="robots" content="noindex" />');
     expect(html).not.toContain('rel="canonical"');
   });

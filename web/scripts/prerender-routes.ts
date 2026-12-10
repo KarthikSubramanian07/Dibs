@@ -54,7 +54,7 @@ export function robots(siteUrl: string): string {
 /** The shell for addresses that are not a page. The app shows its own "not found" view. */
 export function notFoundPage(shell: string): string {
   return shell
-    .replace(/<title>[^<]*<\/title>/, '<title>Not found | DIBS</title>')
+    .replace(/<title>[^<]*<\/title>/, '<title>Not found | dibs</title>')
     .replace(/\s*<link rel="canonical"[^>]*>/, '\n    <meta name="robots" content="noindex" />');
 }
 

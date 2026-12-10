@@ -73,7 +73,7 @@ test('an unknown address answers 404 with a way home', async ({ page }) => {
 test('the home page leads with the published bill, replays the real mechanism and states the three rules', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/');
-  await expect(page.getByRole('img', { name: 'DIBS' }).first()).toBeVisible();
+  await expect(page.getByRole('img', { name: 'dibs' }).first()).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/One agent: \$5\.25\.\s*Thirty-two agents: \$202\.75\.\s*Same answer\./);
   const hero = page.locator('.hero');
   for (const text of ['1.269x', '1.287x']) await expect(hero.getByText(text, { exact: true })).toBeVisible();
