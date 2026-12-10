@@ -27,10 +27,10 @@ Three guarantees:
 | footprint | The set of entities a change touches. |
 | trunk | The single branch that is always green. |
 | land | To put a change on the trunk through the gate. |
-| the pass | The gate. Named after the counter in a kitchen where every plate is checked before it leaves. |
+| the gate | The only way onto the trunk. It merges a change onto the current trunk and runs the check on the result. |
 | receipt | The signed record of one landing. |
-| seating chart | The live map of entities and who holds them. |
-| `maitred` | The coordinator daemon. It holds the reservations. |
+| the map | The live view of entities and who holds them. |
+| `maitred` | The coordinator daemon, named for the person who holds the reservations. |
 | `dibs` | The command line tool and the core library. |
 
 ## 2. Entities
@@ -170,7 +170,7 @@ A three-way merge that works on entities instead of lines.
 
 The entity merge is deliberately conservative. Its job is to make the
 "no conflict if footprints are disjoint" promise true. Behavioral conflicts
-between entities are the job of the check in the pass.
+between entities are the job of the check in the gate.
 
 ## 7. Receipts
 
@@ -215,7 +215,7 @@ also runs in the browser as WebAssembly) must agree on the vectors in
 
 Cost numbers are reported by the agent harness from the model's own usage
 counters and attributed to the next receipt by that agent. `rejected_before`
-counts landings by this agent that the pass rejected since its last receipt.
+counts landings by this agent that the gate rejected since its last receipt.
 
 ## 8. Events
 
@@ -256,7 +256,7 @@ bearer token they got when they joined.
 | --- | --- |
 | `POST /v1/agents` | Join. Body `{name, model}`. Returns `{agent, token, color}`. |
 | `DELETE /v1/agents/{agent}` | Leave. Releases all claims. |
-| `GET /v1/map` | Seating chart: entities, holders, coupling edges, trunk. Optional `?path=` prefix. |
+| `GET /v1/map` | The map: entities, holders, coupling edges, trunk. Optional `?path=` prefix. |
 | `GET /v1/who?entity=` | Holder of one entity. |
 | `POST /v1/claims` | Body `{entities, intent, wait}`. 200 granted, 409 denied (with holders and suggestions), 202 queued. |
 | `DELETE /v1/claims` | Body `{entities}`. Release. |
@@ -293,7 +293,7 @@ Agent commands. They read `DIBS_URL`, `DIBS_AGENT` and `DIBS_TOKEN`.
 | `dibs release ENTITY...` | Give it back. |
 | `dibs who ENTITY` | Who has it. |
 | `dibs sync` | Bring the worktree up to the trunk. |
-| `dibs land [-m MESSAGE] [--keep]` | Commit if needed and land through the pass. |
+| `dibs land [-m MESSAGE] [--keep]` | Commit if needed and land through the gate. |
 | `dibs hook pre-edit` | Editor hook: reads a tool call on stdin and blocks edits to entities the agent has no dibs on. |
 
 Entity arguments accept a full id, or a short form `name` or `path:name`

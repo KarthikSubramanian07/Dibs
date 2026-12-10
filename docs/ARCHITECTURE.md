@@ -10,7 +10,7 @@ place, joined by the contract in [PROTOCOL.md](PROTOCOL.md).
   +-------------------------------+        +----------------------------+
   | maitred (Go)                  |  exec  | dibs (Rust)                |
   | claims and leases             +------->| entity index (tree-sitter) |
-  | the pass: merge, check, land  |        | footprints                 |
+  | the gate: merge, check, land  |        | footprints                 |
   | receipts (signs)              |        | entity merge               |
   | event stream (SSE), MCP       |        | receipt verifier           |
   +---------------+---------------+        +-------------+--------------+
@@ -18,7 +18,7 @@ place, joined by the contract in [PROTOCOL.md](PROTOCOL.md).
                   v                                      v compiled to wasm
   +----------------------------------------------------------------------+
   | web (TypeScript)                                                     |
-  | seating chart, run replays, receipts ledger, results, the model      |
+  | the map, run replays, receipts ledger, results, the model            |
   +----------------------------------------------------------------------+
 ```
 
