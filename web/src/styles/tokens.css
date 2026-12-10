@@ -1,7 +1,7 @@
 /*
  * Design tokens.
  *
- * White, near-black, one grey and one accent. The accent is an orange-red and
+ * White, near-black, one grey and one accent. The accent is a strong blue and
  * it means one thing on the map: dibs, a function that is claimed. Elsewhere
  * it marks the one number or action that matters on a screen, and the full
  * bleed bands. The dark theme is the same system inverted.
@@ -50,8 +50,10 @@
   --seat: #e9e9e6;
   --seat-edge: #d6d6d2;
 
-  --accent: #f03a0e;
+  --accent: #1f3bff;
   --on-accent: #ffffff;
+  /* The accent as text or a thin line on the page. The same color in the light theme. */
+  --accent-ink: var(--accent);
   /* Claimed. The same color as the accent, by design. */
   --dibs: var(--accent);
   --on-dibs: var(--on-accent);
@@ -61,14 +63,14 @@
   --good-soft: #e6f2ec;
   --bad-soft: #f8e7e5;
 
-  --agent-0: #1d537b;
-  --agent-1: #41b8a0;
-  --agent-2: #6549ca;
-  --agent-3: #2a8d3b;
-  --agent-4: #a3b5fe;
-  --agent-5: #b2bf29;
-  --agent-6: #737bb6;
-  --agent-7: #27580b;
+  --agent-0: #056b7b;
+  --agent-1: #84c099;
+  --agent-2: #5b5901;
+  --agent-3: #ac64d5;
+  --agent-4: #1ec1fa;
+  --agent-5: #9c7d01;
+  --agent-6: #079c84;
+  --agent-7: #ea9c04;
   --on-agent-0: #ffffff;
   --on-agent-1: #111111;
   --on-agent-2: #ffffff;
@@ -76,7 +78,7 @@
   --on-agent-4: #111111;
   --on-agent-5: #111111;
   --on-agent-6: #111111;
-  --on-agent-7: #ffffff;
+  --on-agent-7: #111111;
 
   /* Chart series. Lines also differ by dash and carry a label. */
   --series-0: #111111;
@@ -106,6 +108,9 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  /* The accent lifted toward white so text and thin lines in it read on the dark page: 4.6 to 1. */
+  --accent-ink: color-mix(in oklab, var(--accent) 80%, #ffffff);
+
   --paper: #0c0c0c;
   --surface: #151514;
   --ticket: #151514;
@@ -129,14 +134,14 @@
   --series-1: var(--accent);
   --series-2: var(--ink-3);
 
-  --agent-0: #9bb5f7;
-  --agent-1: #37ebbf;
-  --agent-2: #7f73fd;
-  --agent-3: #57895f;
-  --agent-4: #be77af;
-  --agent-5: #cadd39;
-  --agent-6: #baa018;
-  --agent-7: #9b3da1;
+  --agent-0: #02bb9e;
+  --agent-1: #37869f;
+  --agent-2: #967642;
+  --agent-3: #ac7df9;
+  --agent-4: #1df4ba;
+  --agent-5: #a7a702;
+  --agent-6: #71cbfb;
+  --agent-7: #e4d522;
   --on-agent-0: #0c0c0c;
   --on-agent-1: #0c0c0c;
   --on-agent-2: #0c0c0c;
@@ -144,5 +149,5 @@
   --on-agent-4: #0c0c0c;
   --on-agent-5: #0c0c0c;
   --on-agent-6: #0c0c0c;
-  --on-agent-7: #ffffff;
+  --on-agent-7: #0c0c0c;
 }

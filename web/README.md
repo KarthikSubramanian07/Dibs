@@ -197,12 +197,15 @@ that could disagree with the real one would be worse than none.
 
 ## Design
 
-White, near black, one grey and one accent, `#F03A0E`. The accent is a single
+White, near black, one grey and one accent, `#1F3BFF`. The accent is a single
 token, `--accent` in `src/styles/tokens.css`, and the brand assets read it
-from there. It marks the one thing to look at: the second line of the
-headline, the published numbers, the try-it button. Accent on white is 3.95
-to 1, so it is used for large type and solid fills, never for small text. The
-dark theme is the same system inverted.
+from there. It marks the one thing to look at: the last line of the headline,
+the band with the three rules, the try-it button, and on the map a function
+someone has called dibs on. White on the accent is 6.71 to 1. On the dark page
+the accent itself is only 2.91 to 1, so text and thin lines in the accent use
+`--accent-ink`, the same blue lifted toward white in the dark theme (4.64 to
+1); fills behind white text keep the accent. The dark theme is otherwise the
+same system inverted.
 
 Type is self-hosted and open licensed (SIL OFL, licenses in `public/fonts/`):
 Bricolage Grotesque for the wordmark, headlines and big numbers, Inter for
@@ -212,15 +215,15 @@ letters touch at any size used.
 
 Each agent gets one of eight colors, assigned in order of first appearance
 and never reused for anything else. The set was found by search and measured,
-not picked by eye, with orange and red hues left out so no agent can be
-mistaken for the accent. `node scripts/palette.ts` measures it, and
+not picked by eye, with blue hues left out so no agent can be mistaken for
+the accent, and the red of a refusal left out too. `node scripts/palette.ts` measures it, and
 `scripts/palette.test.ts` fails the build if it drifts. Distances are OKLab
 times 100, smallest over all 28 pairs:
 
-| Theme | Normal vision | Protanopia | Deuteranopia | Nearest agent to the accent | Grey label on paper |
+| Theme | Normal vision | Protanopia | Deuteranopia | Nearest agent to the accent | Weakest label on an agent color |
 | --- | --- | --- | --- | --- | --- |
-| Light | 13.7 | 13.1 | 12.7 | 27.6 | 4.47 to 1 |
-| Dark | 15.0 | 12.1 | 11.2 | 19.3 | 4.80 to 1 |
+| Light | 14.4 | 12.3 | 12.4 | 24.0 | 4.81 to 1 |
+| Dark | 15.2 | 13.0 | 13.0 | 24.2 | 4.63 to 1 |
 
 Color is never the only signal. Held blocks carry the holder's name, the
 plain Git chart hatches blocks that two agents edited, and every chart has a

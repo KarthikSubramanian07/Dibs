@@ -48,13 +48,13 @@ function card(display: string, text: string): string {
   html, body { margin: 0; }
   body { width: 1200px; height: 630px; background: #ffffff; color: ${INK}; overflow: hidden; box-sizing: border-box; padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Inter', sans-serif; }
   .mark { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 52px; line-height: 1; letter-spacing: -0.01em; }
-  h1 { margin: 0; font-family: 'Bricolage Grotesque'; font-weight: 650; font-size: 104px; line-height: 0.95; letter-spacing: -0.045em; }
+  h1 { margin: 0; font-family: 'Bricolage Grotesque'; font-weight: 650; font-size: 84px; line-height: 0.98; letter-spacing: -0.045em; }
   h1 span { color: ${ACCENT}; }
   .foot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 22px; border-top: 1px solid ${RULE}; font-size: 24px; color: ${GREY}; }
 </style></head><body>
   <div class="mark">dibs</div>
-  <h1>It is not the model.<br><span>It is the protocol.</span></h1>
-  <div class="foot"><span>Version control for teams of AI agents</span><span>Claims, a gate, signed receipts</span></div>
+  <h1>One agent: $5.25.<br>Thirty-two agents: $202.75.<br><span>Same answer.</span></h1>
+  <div class="foot"><span>Multiplayer for agents</span><span>Published by Replit Frontier, 2026-11-19</span></div>
 </body></html>`;
 }
 
