@@ -48,7 +48,8 @@ type Options struct {
 	// that are not files get index.html, so client-side routes work.
 	// Empty means no web app.
 	Static string
-	// Logger receives one line per failed request. Nil means none.
+	// Logger receives one line for every request the server itself failed
+	// on. Nil means none.
 	Logger *slog.Logger
 }
 
@@ -189,7 +190,9 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, status int, code, 
 	for k, v := range details {
 		body[k] = v
 	}
-	if s.opts.Logger != nil && status >= 500 {
+	// 501 is an honest answer about a route that is not built, not a
+	// failure of the server.
+	if s.opts.Logger != nil && status >= 500 && status != http.StatusNotImplemented {
 		s.opts.Logger.Error("request failed", "method", r.Method, "path", r.URL.Path, "status", status, "error", message)
 	}
 	reply(w, status, map[string]any{"error": body})

@@ -285,7 +285,7 @@ func (c *Coordinator) Join(name, model string) (Joined, error) {
 		c.mu.Unlock()
 		return Joined{}, &Error{Code: AgentExists, Message: fmt.Sprintf("an agent named %q has already joined", name)}
 	}
-	agent := &Agent{Name: name, Model: model, Color: c.joined, Joined: c.now()}
+	agent := &Agent{Name: name, Model: model, Color: c.joined, Joined: c.now().UTC().Truncate(time.Millisecond)}
 	c.joined++
 	c.agents[name] = agent
 	// Only a hash of the token is kept. A dump of the process memory or

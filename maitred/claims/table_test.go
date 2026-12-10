@@ -487,6 +487,28 @@ func TestDecideRecordsTheVerdictBeforeTheNextChange(t *testing.T) {
 	}
 }
 
+// The daemon's clock is local time with nanoseconds. What the table shows
+// is UTC to the millisecond, like the timestamps of events.
+func TestShownTimesAreUTCMilliseconds(t *testing.T) {
+	at := time.Date(2026, 12, 10, 0, 12, 52, 373_181_500, time.FixedZone("west", -8*3600))
+	tab := New(lease, func() time.Time { return at }, nil)
+	want := time.Date(2026, 12, 10, 8, 12, 52, 373_000_000, time.UTC)
+
+	shown := map[string]time.Time{}
+	granted := mustGrant(t, tab, "ann", fA).Claims[0]
+	shown["Claim.Granted"], shown["Claim.Expires"] = granted.Granted, granted.Expires.Add(-lease)
+	queued := tab.Request("bob", []string{fA}, "", true)
+	shown["Blocker.Expires"] = queued.Blockers[0].Expires.Add(-lease)
+	shown["Blocker.Expires of a waiter"] = tab.Request("cy", []string{fA}, "", false).Blockers[1].Expires.Add(-lease)
+	shown["Waiting.Since"] = tab.Queue()[0].Since
+	shown["Snapshot"] = tab.Snapshot()[0].Granted
+	for name, got := range shown {
+		if got.Location() != time.UTC || !got.Equal(want) {
+			t.Errorf("%s is %s, want %s", name, got.Format(time.RFC3339Nano), want.Format(time.RFC3339Nano))
+		}
+	}
+}
+
 func testGraph() *coupling.Graph {
 	ent := func(path, name string, at int) core.Entity {
 		return core.Entity{ID: path + "#fn:" + name, Path: path, Kind: "fn", Name: name, StartByte: at}

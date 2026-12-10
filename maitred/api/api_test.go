@@ -133,7 +133,10 @@ func TestClaimStatuses(t *testing.T) {
 	if a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["lease_ms"] != float64(testrig.Lease.Milliseconds()) || a.Body["headsup"] == nil {
 		t.Fatalf("granted: %s", a.Raw)
 	}
-	if _, err := time.Parse(time.RFC3339, str(a.Body["expires"])); err != nil {
+	// Times are UTC to the millisecond, like the timestamps of events.
+	if expires := str(a.Body["expires"]); !strings.HasSuffix(expires, "Z") || len(expires) > len("2026-12-10T08:02:00.000Z") {
+		t.Fatalf("expires is %q", expires)
+	} else if _, err := time.Parse(time.RFC3339, expires); err != nil {
 		t.Fatalf("expires: %v", err)
 	}
 

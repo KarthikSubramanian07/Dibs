@@ -222,7 +222,7 @@ func (t *Table) Request(agent string, entities []string, intent string, wait boo
 		return Result{Outcome: Denied, Blockers: blockers, Suggestions: t.suggest(agent, blockers)}
 	}
 	if own < 0 {
-		t.queue = append(t.queue, &waiter{agent: agent, entities: entities, intent: intent, since: now, done: make(chan struct{})})
+		t.queue = append(t.queue, &waiter{agent: agent, entities: entities, intent: intent, since: stamp(now), done: make(chan struct{})})
 		own = len(t.queue) - 1
 		t.seen[agent] = now
 		t.observe(Transition{Kind: QueuedKind, Agent: agent, Entities: entities, Intent: intent})
@@ -472,7 +472,7 @@ func (t *Table) grant(agent string, entities []string, intent string, now time.T
 			c.Intent = intent
 			continue
 		}
-		c := &Claim{Agent: agent, Entity: id, Intent: intent, Granted: now}
+		c := &Claim{Agent: agent, Entity: id, Intent: intent, Granted: stamp(now)}
 		t.claims[id] = c
 		index(t.byPath, entity.Path(id), id, c)
 		index(t.byAgent, agent, id, c)
@@ -542,7 +542,7 @@ func (t *Table) blockers(agent string, entities []string, ahead int) []Blocker {
 			}
 			for _, wanted := range w.entities {
 				if entity.Conflict(id, wanted) {
-					b := Blocker{Entity: id, Agent: w.agent, Intent: w.intent, Queued: true, Expires: t.seen[w.agent].Add(t.lease)}
+					b := Blocker{Entity: id, Agent: w.agent, Intent: w.intent, Queued: true, Expires: t.expires(w.agent)}
 					if wanted != id {
 						b.Via = wanted
 					}
@@ -634,8 +634,16 @@ func (t *Table) suggest(agent string, blockers []Blocker) []string {
 	return t.graph.Nearby(unique(contested), MaxSuggestions, free)
 }
 
+// expires is when the agent's lease runs out, for showing to people and
+// programs. The table itself compares the unrounded times it keeps in seen.
 func (t *Table) expires(agent string) time.Time {
-	return t.seen[agent].Add(t.lease)
+	return stamp(t.seen[agent].Add(t.lease))
+}
+
+// stamp puts a time in the form the API shows: UTC, to the millisecond, the
+// same as the timestamps of events.
+func stamp(at time.Time) time.Time {
+	return at.UTC().Truncate(time.Millisecond)
 }
 
 func (t *Table) export(c *Claim) Claim {
