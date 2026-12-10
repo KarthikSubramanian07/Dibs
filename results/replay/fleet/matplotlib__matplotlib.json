@@ -1,0 +1,1839 @@
+{
+ "corpus_counts": {
+  "clean_hand_edited": 20,
+  "first_date": "2007-09-10T17:45:15Z",
+  "git_clean": 17101,
+  "git_conflicted": 418,
+  "git_failed": 0,
+  "last_date": "2026-12-08T23:45:22Z",
+  "mainline": 12749,
+  "records": 17519,
+  "with_both_changed": 3947
+ },
+ "corpus_summary": {
+  "command": "corpus extract --repo /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus --name matplotlib --rev 1510f6d5450c2f7666dd9264112fa76b95899d0f --workers 4",
+  "corpus_bytes": 244075989,
+  "corpus_sha256": "bee4bbd5a09a13a43b8c72a3ba9e6101bc63ac8998aeb9674854b7a45f5f9fb2",
+  "counts": {
+   "clean_hand_edited": 20,
+   "git_clean": 17101,
+   "git_conflicted": 418,
+   "lossy_paths": 0,
+   "mainline": 12749,
+   "merge_tree_failed": 0,
+   "merges_total": 17520,
+   "multi_base": 7,
+   "no_base": 0,
+   "octopus_skipped": 1,
+   "records": 17519,
+   "with_attributes": {
+    "clean_hand_edited": 20,
+    "differ": 1,
+    "git_clean": 17101,
+    "git_conflicted": 418,
+    "merge_tree_failed": 0
+   },
+   "with_both_changed": 3947
+  },
+  "extracted_at": "2026-12-10T10:15:12Z",
+  "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+  "git_version": "git version 2.56.1",
+  "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+  "limit": 0,
+  "repo": "matplotlib",
+  "resumed_records": 0,
+  "rev": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+  "source": "/home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git",
+  "wall_seconds": 35.973,
+  "workers": 4
+ },
+ "fleet": {
+  "branch": "main",
+  "clone_mb": 493,
+  "clone_seconds": 13,
+  "collide": "done",
+  "collide_seconds": 98,
+  "commits": 55747,
+  "corpus_mb": 233,
+  "engines": "done",
+  "engines_seconds": 196,
+  "extract": "complete",
+  "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus --name matplotlib --rev 1510f6d5450c2f7666dd9264112fa76b95899d0f --workers 4",
+  "extract_seconds": 40,
+  "free_gb_after_clone": 84,
+  "git_version": "git version 2.56.1",
+  "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+  "head_date": "2026-12-09T08:37:09-05:00",
+  "merges_extracted": 17519,
+  "merges_total": 17520,
+  "merges_two_parent": 17519,
+  "mode": "full",
+  "repo": "matplotlib/matplotlib",
+  "rev_asked": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+  "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+  "runner": "Linux 7.0.0-1020-azure x86_64 4 cpus",
+  "schema": "dibs-replay-fleet/v1",
+  "settings": {
+   "collide_secs": 1680,
+   "engine_sample": 2000,
+   "engine_secs": 720,
+   "engines": "git,mergiraf,weave,dibs",
+   "extract_secs": 3300,
+   "max_merges": 0,
+   "min_free_gb": 3,
+   "min_merges": 500,
+   "workers": 4
+  },
+  "slug": "matplotlib__matplotlib",
+  "status": "ok"
+ },
+ "note": "Per-unit touch counts (unit_touches) are left out here to keep the file small; the run artifact holds them.",
+ "report": {
+  "collide": {
+   "bootstrap": {
+    "block_factor": 4,
+    "block_min": 50,
+    "reps": 1000,
+    "seed": 20261210
+   },
+   "files_parsed_for_entities": 41770,
+   "files_whole_file_entity": 35935,
+   "git_conflict_windows": [
+    {
+     "collided": 440,
+     "hi": 0.041725,
+     "lo": 0.025569,
+     "n": 2,
+     "p": 0.034515,
+     "trials": 12748
+    },
+    {
+     "collided": 622,
+     "hi": 0.058824,
+     "lo": 0.037098,
+     "n": 3,
+     "p": 0.048796,
+     "trials": 12747
+    },
+    {
+     "collided": 799,
+     "hi": 0.076157,
+     "lo": 0.048471,
+     "n": 4,
+     "p": 0.062686,
+     "trials": 12746
+    },
+    {
+     "collided": 1131,
+     "hi": 0.107843,
+     "lo": 0.067608,
+     "n": 6,
+     "p": 0.088748,
+     "trials": 12744
+    },
+    {
+     "collided": 1430,
+     "hi": 0.135922,
+     "lo": 0.086275,
+     "n": 8,
+     "p": 0.112227,
+     "trials": 12742
+    },
+    {
+     "collided": 1935,
+     "hi": 0.183686,
+     "lo": 0.118196,
+     "n": 12,
+     "p": 0.151908,
+     "trials": 12738
+    },
+    {
+     "collided": 2316,
+     "hi": 0.222519,
+     "lo": 0.145022,
+     "n": 16,
+     "p": 0.181875,
+     "trials": 12734
+    },
+    {
+     "collided": 2864,
+     "hi": 0.281172,
+     "lo": 0.164082,
+     "n": 24,
+     "p": 0.225051,
+     "trials": 12726
+    },
+    {
+     "collided": 3230,
+     "hi": 0.317969,
+     "lo": 0.185625,
+     "n": 32,
+     "p": 0.253971,
+     "trials": 12718
+    },
+    {
+     "collided": 3714,
+     "hi": 0.378809,
+     "lo": 0.203747,
+     "n": 48,
+     "p": 0.292395,
+     "trials": 12702
+    },
+    {
+     "collided": 4086,
+     "hi": 0.424063,
+     "lo": 0.209141,
+     "n": 64,
+     "p": 0.322087,
+     "trials": 12686
+    }
+   ],
+   "git_conflicted_topics": 235,
+   "granularities": {
+    "file": {
+     "collisions": [
+      {
+       "collided": 1061,
+       "hi": 0.089176,
+       "lo": 0.075922,
+       "n": 2,
+       "p": 0.083229,
+       "trials": 12748
+      },
+      {
+       "collided": 2582,
+       "hi": 0.21498,
+       "lo": 0.18902,
+       "n": 3,
+       "p": 0.202557,
+       "trials": 12747
+      },
+      {
+       "collided": 4260,
+       "hi": 0.352863,
+       "lo": 0.316471,
+       "n": 4,
+       "p": 0.334223,
+       "trials": 12746
+      },
+      {
+       "collided": 7272,
+       "hi": 0.590902,
+       "lo": 0.548941,
+       "n": 6,
+       "p": 0.570621,
+       "trials": 12744
+      },
+      {
+       "collided": 9543,
+       "hi": 0.767529,
+       "lo": 0.73051,
+       "n": 8,
+       "p": 0.748941,
+       "trials": 12742
+      },
+      {
+       "collided": 11841,
+       "hi": 0.940706,
+       "lo": 0.917255,
+       "n": 12,
+       "p": 0.929581,
+       "trials": 12738
+      },
+      {
+       "collided": 12508,
+       "hi": 0.988065,
+       "lo": 0.977151,
+       "n": 16,
+       "p": 0.982252,
+       "trials": 12734
+      },
+      {
+       "collided": 12719,
+       "hi": 1.0,
+       "lo": 0.998355,
+       "n": 24,
+       "p": 0.99945,
+       "trials": 12726
+      },
+      {
+       "collided": 12718,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 32,
+       "p": 1.0,
+       "trials": 12718
+      },
+      {
+       "collided": 12702,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 12702
+      },
+      {
+       "collided": 12686,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 12686
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 770.951934,
+     "footprint_sizes": {
+      "1": 5593,
+      "10": 115,
+      "105": 1,
+      "106": 1,
+      "11": 87,
+      "110": 1,
+      "111": 1,
+      "112": 1,
+      "113": 1,
+      "1144": 1,
+      "118": 1,
+      "12": 76,
+      "121": 1,
+      "122": 1,
+      "124": 1,
+      "1258": 1,
+      "13": 69,
+      "130": 2,
+      "131": 1,
+      "135": 1,
+      "138": 2,
+      "14": 52,
+      "140": 1,
+      "141": 1,
+      "142": 1,
+      "143": 1,
+      "15": 44,
+      "150": 1,
+      "151": 1,
+      "153": 1,
+      "154": 1,
+      "1547": 1,
+      "1583": 1,
+      "16": 35,
+      "17": 46,
+      "170": 1,
+      "175": 1,
+      "177": 1,
+      "18": 27,
+      "180": 1,
+      "181": 1,
+      "185": 1,
+      "19": 27,
+      "195": 1,
+      "1955": 1,
+      "2": 2699,
+      "20": 31,
+      "203": 1,
+      "206": 1,
+      "207": 1,
+      "21": 32,
+      "2127": 1,
+      "22": 25,
+      "224": 1,
+      "229": 1,
+      "23": 27,
+      "230": 1,
+      "239": 1,
+      "24": 20,
+      "25": 12,
+      "26": 18,
+      "27": 12,
+      "272": 1,
+      "277": 1,
+      "28": 13,
+      "282": 1,
+      "29": 14,
+      "3": 1302,
+      "30": 14,
+      "31": 10,
+      "32": 10,
+      "320": 1,
+      "322": 1,
+      "33": 6,
+      "34": 10,
+      "35": 4,
+      "36": 11,
+      "369": 1,
+      "37": 17,
+      "38": 10,
+      "380": 1,
+      "381": 1,
+      "388": 1,
+      "39": 7,
+      "4": 698,
+      "40": 4,
+      "400": 1,
+      "41": 9,
+      "42": 2,
+      "43": 5,
+      "436": 1,
+      "44": 2,
+      "45": 9,
+      "450": 1,
+      "459": 1,
+      "46": 3,
+      "47": 7,
+      "48": 6,
+      "485": 1,
+      "49": 8,
+      "5": 457,
+      "50": 4,
+      "51": 3,
+      "52": 2,
+      "53": 4,
+      "537": 1,
+      "54": 5,
+      "55": 2,
+      "56": 5,
+      "57": 3,
+      "58": 3,
+      "6": 330,
+      "60": 4,
+      "61": 4,
+      "62": 4,
+      "63": 4,
+      "64": 2,
+      "646": 1,
+      "65": 2,
+      "650": 1,
+      "655": 1,
+      "66": 1,
+      "670": 1,
+      "678": 1,
+      "68": 4,
+      "69": 6,
+      "7": 241,
+      "70": 7,
+      "72": 1,
+      "75": 3,
+      "77": 2,
+      "78": 1,
+      "79": 1,
+      "799": 1,
+      "8": 172,
+      "80": 2,
+      "81": 1,
+      "82": 2,
+      "83": 5,
+      "85": 2,
+      "86": 1,
+      "87": 1,
+      "89": 1,
+      "9": 157,
+      "91": 2,
+      "94": 2,
+      "97": 1,
+      "978": 1,
+      "99": 1
+     },
+     "max_footprint": 2127,
+     "mean_footprint": 6.094988,
+     "pair_adjacent": {
+      "collided": 1061,
+      "hi": 0.089176,
+      "lo": 0.075922,
+      "n": 2,
+      "p": 0.083229,
+      "trials": 12748
+     },
+     "pair_random": {
+      "hi": 0.039145,
+      "lo": 0.037463,
+      "overlapped": 7659,
+      "p": 0.038295,
+      "pairs": 200000,
+      "seed": 20261211
+     },
+     "unit_touches_count": 10939,
+     "units": 10939
+    },
+    "function": {
+     "collisions": [
+      {
+       "collided": 490,
+       "hi": 0.043137,
+       "lo": 0.032471,
+       "n": 2,
+       "p": 0.038437,
+       "trials": 12748
+      },
+      {
+       "collided": 1226,
+       "hi": 0.104784,
+       "lo": 0.085255,
+       "n": 3,
+       "p": 0.096179,
+       "trials": 12747
+      },
+      {
+       "collided": 2128,
+       "hi": 0.181804,
+       "lo": 0.150431,
+       "n": 4,
+       "p": 0.166954,
+       "trials": 12746
+      },
+      {
+       "collided": 4110,
+       "hi": 0.343451,
+       "lo": 0.299765,
+       "n": 6,
+       "p": 0.322505,
+       "trials": 12744
+      },
+      {
+       "collided": 6074,
+       "hi": 0.502275,
+       "lo": 0.449725,
+       "n": 8,
+       "p": 0.476691,
+       "trials": 12742
+      },
+      {
+       "collided": 9048,
+       "hi": 0.734902,
+       "lo": 0.684627,
+       "n": 12,
+       "p": 0.710316,
+       "trials": 12738
+      },
+      {
+       "collided": 10881,
+       "hi": 0.874607,
+       "lo": 0.83472,
+       "n": 16,
+       "p": 0.854484,
+       "trials": 12734
+      },
+      {
+       "collided": 12399,
+       "hi": 0.983866,
+       "lo": 0.963424,
+       "n": 24,
+       "p": 0.974305,
+       "trials": 12726
+      },
+      {
+       "collided": 12679,
+       "hi": 0.998984,
+       "lo": 0.994141,
+       "n": 32,
+       "p": 0.996933,
+       "trials": 12718
+      },
+      {
+       "collided": 12702,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 48,
+       "p": 1.0,
+       "trials": 12702
+      },
+      {
+       "collided": 12686,
+       "hi": 1.0,
+       "lo": 1.0,
+       "n": 64,
+       "p": 1.0,
+       "trials": 12686
+      }
+     ],
+     "confidence": 0.95,
+     "effective_units": 18057.836931,
+     "footprint_sizes": {
+      "1": 3835,
+      "10": 227,
+      "100": 1,
+      "1003": 1,
+      "101": 3,
+      "1010": 1,
+      "102": 4,
+      "103": 3,
+      "104": 2,
+      "105": 2,
+      "106": 3,
+      "107": 4,
+      "108": 1,
+      "109": 2,
+      "11": 177,
+      "110": 1,
+      "111": 2,
+      "112": 2,
+      "113": 5,
+      "114": 3,
+      "115": 1,
+      "1152": 1,
+      "116": 2,
+      "117": 5,
+      "118": 3,
+      "12": 165,
+      "120": 4,
+      "121": 3,
+      "122": 4,
+      "123": 2,
+      "1233": 1,
+      "124": 2,
+      "125": 3,
+      "1260": 1,
+      "127": 2,
+      "1278": 1,
+      "128": 2,
+      "129": 1,
+      "13": 156,
+      "130": 1,
+      "131": 3,
+      "132": 1,
+      "133": 2,
+      "134": 1,
+      "136": 2,
+      "137": 1,
+      "138": 2,
+      "139": 1,
+      "14": 129,
+      "140": 2,
+      "141": 2,
+      "143": 1,
+      "144": 1,
+      "145": 1,
+      "146": 2,
+      "148": 1,
+      "149": 3,
+      "15": 93,
+      "150": 2,
+      "152": 2,
+      "154": 2,
+      "155": 1,
+      "156": 1,
+      "157": 1,
+      "1578": 1,
+      "16": 79,
+      "160": 1,
+      "161": 2,
+      "162": 3,
+      "163": 1,
+      "164": 2,
+      "167": 2,
+      "168": 1,
+      "1687": 1,
+      "169": 2,
+      "1697": 1,
+      "17": 99,
+      "170": 1,
+      "171": 1,
+      "172": 1,
+      "175": 3,
+      "18": 86,
+      "180": 2,
+      "181": 2,
+      "182": 2,
+      "186": 1,
+      "187": 1,
+      "189": 1,
+      "19": 74,
+      "191": 1,
+      "193": 2,
+      "194": 2,
+      "2": 1948,
+      "20": 62,
+      "2018": 1,
+      "202": 1,
+      "208": 1,
+      "209": 1,
+      "21": 61,
+      "210": 1,
+      "214": 2,
+      "22": 57,
+      "224": 1,
+      "225": 1,
+      "23": 45,
+      "231": 1,
+      "232": 1,
+      "238": 1,
+      "24": 55,
+      "244": 1,
+      "2450": 1,
+      "2465": 1,
+      "248": 1,
+      "25": 37,
+      "250": 1,
+      "256": 1,
+      "258": 1,
+      "2581": 1,
+      "26": 38,
+      "264": 2,
+      "269": 2,
+      "2699": 1,
+      "27": 52,
+      "28": 35,
+      "284": 1,
+      "288": 1,
+      "29": 37,
+      "290": 1,
+      "295": 1,
+      "3": 1276,
+      "30": 36,
+      "3008": 1,
+      "308": 1,
+      "31": 35,
+      "314": 1,
+      "32": 32,
+      "322": 1,
+      "323": 1,
+      "324": 1,
+      "329": 3,
+      "33": 20,
+      "337": 1,
+      "339": 1,
+      "34": 17,
+      "343": 1,
+      "35": 28,
+      "36": 29,
+      "365": 1,
+      "366": 1,
+      "37": 17,
+      "374": 1,
+      "377": 1,
+      "38": 26,
+      "381": 1,
+      "386": 1,
+      "3883": 1,
+      "389": 1,
+      "39": 22,
+      "392": 1,
+      "395": 1,
+      "4": 820,
+      "40": 17,
+      "400": 1,
+      "401": 1,
+      "41": 13,
+      "412": 1,
+      "419": 1,
+      "42": 12,
+      "423": 1,
+      "424": 1,
+      "43": 15,
+      "437": 1,
+      "4383": 1,
+      "44": 17,
+      "45": 13,
+      "458": 1,
+      "46": 14,
+      "460": 1,
+      "462": 1,
+      "47": 8,
+      "472": 1,
+      "477": 1,
+      "48": 13,
+      "49": 11,
+      "496": 1,
+      "5": 596,
+      "50": 19,
+      "501": 1,
+      "51": 9,
+      "52": 8,
+      "527": 1,
+      "53": 7,
+      "530": 1,
+      "532": 1,
+      "537": 2,
+      "54": 15,
+      "542": 1,
+      "5430": 1,
+      "544": 1,
+      "55": 12,
+      "554": 1,
+      "56": 11,
+      "569": 1,
+      "57": 11,
+      "58": 4,
+      "59": 5,
+      "591": 1,
+      "6": 483,
+      "60": 9,
+      "61": 16,
+      "62": 6,
+      "63": 5,
+      "64": 5,
+      "640": 1,
+      "646": 1,
+      "647": 1,
+      "65": 6,
+      "66": 7,
+      "67": 1,
+      "673": 1,
+      "68": 8,
+      "69": 7,
+      "695": 1,
+      "7": 417,
+      "70": 5,
+      "704": 1,
+      "71": 6,
+      "72": 7,
+      "73": 3,
+      "732": 1,
+      "74": 7,
+      "75": 5,
+      "76": 9,
+      "761": 1,
+      "77": 4,
+      "78": 5,
+      "79": 5,
+      "8": 351,
+      "80": 7,
+      "81": 6,
+      "82": 5,
+      "83": 6,
+      "84": 7,
+      "85": 8,
+      "86": 7,
+      "87": 4,
+      "88": 5,
+      "89": 5,
+      "9": 306,
+      "90": 5,
+      "91": 6,
+      "93": 2,
+      "94": 4,
+      "9458": 1,
+      "95": 5,
+      "96": 2,
+      "97": 2,
+      "978": 1,
+      "98": 3,
+      "99": 4
+     },
+     "max_footprint": 9458,
+     "mean_footprint": 15.351714,
+     "pair_adjacent": {
+      "collided": 490,
+      "hi": 0.043137,
+      "lo": 0.032471,
+      "n": 2,
+      "p": 0.038437,
+      "trials": 12748
+     },
+     "pair_random": {
+      "hi": 0.008282,
+      "lo": 0.007507,
+      "overlapped": 1577,
+      "p": 0.007885,
+      "pairs": 200000,
+      "seed": 20261212
+     },
+     "unit_touches_count": 67748,
+     "units": 67748
+    }
+   },
+   "sensitivity": {
+    "dropped_topics": 125,
+    "file": [
+     {
+      "collided": 1001,
+      "hi": 0.084585,
+      "lo": 0.072174,
+      "n": 2,
+      "p": 0.0793,
+      "trials": 12623
+     },
+     {
+      "collided": 2472,
+      "hi": 0.207984,
+      "lo": 0.182292,
+      "n": 3,
+      "p": 0.195849,
+      "trials": 12622
+     },
+     {
+      "collided": 4095,
+      "hi": 0.341186,
+      "lo": 0.30751,
+      "n": 4,
+      "p": 0.324459,
+      "trials": 12621
+     },
+     {
+      "collided": 7074,
+      "hi": 0.580316,
+      "lo": 0.541186,
+      "n": 6,
+      "p": 0.560583,
+      "trials": 12619
+     },
+     {
+      "collided": 9347,
+      "hi": 0.759289,
+      "lo": 0.720158,
+      "n": 8,
+      "p": 0.740826,
+      "trials": 12617
+     },
+     {
+      "collided": 11679,
+      "hi": 0.93747,
+      "lo": 0.91415,
+      "n": 12,
+      "p": 0.925949,
+      "trials": 12613
+     },
+     {
+      "collided": 12371,
+      "hi": 0.987295,
+      "lo": 0.975852,
+      "n": 16,
+      "p": 0.981125,
+      "trials": 12609
+     },
+     {
+      "collided": 12594,
+      "hi": 1.0,
+      "lo": 0.998343,
+      "n": 24,
+      "p": 0.999444,
+      "trials": 12601
+     },
+     {
+      "collided": 12593,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 32,
+      "p": 1.0,
+      "trials": 12593
+     },
+     {
+      "collided": 12577,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 12577
+     },
+     {
+      "collided": 12561,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 12561
+     }
+    ],
+    "footprint_files_cutoff": 61,
+    "function": [
+     {
+      "collided": 447,
+      "hi": 0.039921,
+      "lo": 0.029881,
+      "n": 2,
+      "p": 0.035412,
+      "trials": 12623
+     },
+     {
+      "collided": 1145,
+      "hi": 0.099368,
+      "lo": 0.080316,
+      "n": 3,
+      "p": 0.090715,
+      "trials": 12622
+     },
+     {
+      "collided": 1989,
+      "hi": 0.170356,
+      "lo": 0.14253,
+      "n": 4,
+      "p": 0.157594,
+      "trials": 12621
+     },
+     {
+      "collided": 3872,
+      "hi": 0.32664,
+      "lo": 0.287431,
+      "n": 6,
+      "p": 0.306839,
+      "trials": 12619
+     },
+     {
+      "collided": 5802,
+      "hi": 0.48332,
+      "lo": 0.434308,
+      "n": 8,
+      "p": 0.459856,
+      "trials": 12617
+     },
+     {
+      "collided": 8790,
+      "hi": 0.721502,
+      "lo": 0.670751,
+      "n": 12,
+      "p": 0.6969,
+      "trials": 12613
+     },
+     {
+      "collided": 10661,
+      "hi": 0.865451,
+      "lo": 0.824968,
+      "n": 16,
+      "p": 0.845507,
+      "trials": 12609
+     },
+     {
+      "collided": 12241,
+      "hi": 0.981218,
+      "lo": 0.960069,
+      "n": 24,
+      "p": 0.971431,
+      "trials": 12601
+     },
+     {
+      "collided": 12544,
+      "hi": 0.998501,
+      "lo": 0.992424,
+      "n": 32,
+      "p": 0.996109,
+      "trials": 12593
+     },
+     {
+      "collided": 12577,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 48,
+      "p": 1.0,
+      "trials": 12577
+     },
+     {
+      "collided": 12561,
+      "hi": 1.0,
+      "lo": 1.0,
+      "n": 64,
+      "p": 1.0,
+      "trials": 12561
+     }
+    ],
+    "note": "Same curves without the 1 % of topics that change the most files. Large topics (merges of maintenance branches, imported subtrees) collide with almost everything."
+   },
+   "skipped": {},
+   "span": [
+    "2008-12-17T21:15:30Z",
+    "2026-12-08T23:45:22Z"
+   ],
+   "topics": 12749,
+   "topics_mainline": 12749
+  },
+  "engines": {
+   "by_language": {
+    "c": {
+     "clean": {
+      "dibs": 12,
+      "git": 12,
+      "mergiraf": 3,
+      "weave": 3
+     },
+     "clean_ws_equal": {
+      "dibs": 12,
+      "git": 12,
+      "mergiraf": 2,
+      "weave": 3
+     },
+     "files": 17
+    },
+    "javascript": {
+     "clean": {
+      "dibs": 9,
+      "git": 9
+     },
+     "clean_ws_equal": {
+      "dibs": 9,
+      "git": 9
+     },
+     "files": 9
+    },
+    "none": {
+     "clean": {
+      "dibs": 614,
+      "git": 613,
+      "mergiraf": 71,
+      "weave": 94
+     },
+     "clean_ws_equal": {
+      "dibs": 611,
+      "git": 610,
+      "mergiraf": 61,
+      "weave": 89
+     },
+     "files": 848
+    },
+    "python": {
+     "clean": {
+      "dibs": 4347,
+      "git": 4278,
+      "mergiraf": 346,
+      "weave": 403
+     },
+     "clean_ws_equal": {
+      "dibs": 4318,
+      "git": 4259,
+      "mergiraf": 302,
+      "weave": 375
+     },
+     "files": 4753
+    }
+   },
+   "common": {
+    "git_clean_sample": {
+     "files": 254,
+     "per_engine": {
+      "dibs": {
+       "clean": 254,
+       "clean_differs": 1,
+       "clean_equal": 253,
+       "clean_no_result": 0,
+       "clean_ws_equal": 253,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 254,
+       "clean_differs": 0,
+       "clean_equal": 254,
+       "clean_no_result": 0,
+       "clean_ws_equal": 254,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 254,
+       "clean_differs": 14,
+       "clean_equal": 238,
+       "clean_no_result": 0,
+       "clean_ws_equal": 240,
+       "conflict": 0,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 252,
+       "clean_differs": 1,
+       "clean_equal": 250,
+       "clean_no_result": 0,
+       "clean_ws_equal": 251,
+       "conflict": 2,
+       "error": 0,
+       "timeout": 0
+      }
+     }
+    },
+    "git_conflict": {
+     "files": 703,
+     "per_engine": {
+      "dibs": {
+       "clean": 77,
+       "clean_differs": 9,
+       "clean_equal": 32,
+       "clean_no_result": 0,
+       "clean_ws_equal": 68,
+       "conflict": 626,
+       "error": 0,
+       "timeout": 0
+      },
+      "git": {
+       "clean": 0,
+       "clean_differs": 0,
+       "clean_equal": 0,
+       "clean_no_result": 0,
+       "clean_ws_equal": 0,
+       "conflict": 703,
+       "error": 0,
+       "timeout": 0
+      },
+      "mergiraf": {
+       "clean": 166,
+       "clean_differs": 41,
+       "clean_equal": 98,
+       "clean_no_result": 0,
+       "clean_ws_equal": 125,
+       "conflict": 537,
+       "error": 0,
+       "timeout": 0
+      },
+      "weave": {
+       "clean": 248,
+       "clean_differs": 32,
+       "clean_equal": 192,
+       "clean_no_result": 0,
+       "clean_ws_equal": 216,
+       "conflict": 452,
+       "error": 3,
+       "timeout": 0
+      }
+     }
+    }
+   },
+   "engines": [
+    "git",
+    "mergiraf",
+    "weave",
+    "dibs"
+   ],
+   "entity_overlap": {
+    "git_clean_with_overlap": 1861,
+    "git_conflict": 480,
+    "git_conflict_with_overlap": 450,
+    "git_conflict_without_overlap": 30,
+    "git_conflict_without_overlap_dibs_clean": 22,
+    "grammar_files": 4779,
+    "overlap": 2311
+   },
+   "examples": {
+    "dibs_clean_differs_git_conflict": [
+     {
+      "merge": "9648c4809b1a38b9a53a66e7b419850a958441c4",
+      "path": "examples/pylab_examples/scatter_star_poly.py"
+     },
+     {
+      "merge": "b177aafb9a9f0e095a8114cac4b1a039041a0d8e",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "0fa00ef106dbee0902471754fb2feeb20892ac30",
+      "path": "lib/matplotlib/tests/test_transforms.py"
+     },
+     {
+      "merge": "b5300622ac29b10c06bf3fd209f063b1248073ba",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "5fd10aec492e1ebd500be294e425f61124d1535b",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "5976e68a45275f99aa7d32d2a7dce339901b52f3",
+      "path": "lib/matplotlib/axes/_base.py"
+     },
+     {
+      "merge": "57e480950238db21b6560dfcac61666ce991a9c7",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "2b93161aa3821bde64d88e5c24d52560c3b8941d",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "f9d992b70f53ff40bbe7d373c7af9ee7d9e9afaa",
+      "path": "lib/matplotlib/tests/test_offsetbox.py"
+     }
+    ],
+    "dibs_conflict_git_clean": [
+     {
+      "merge": "0b6033d65ee952a7ad1ea312871880f59efce09a",
+      "path": "lib/matplotlib/backends/backend_cairo.py"
+     },
+     {
+      "merge": "e489005475922ea18c7554a77b6e5335b7147899",
+      "path": "lib/matplotlib/pyplot.py"
+     },
+     {
+      "merge": "963faed6fb19ce0034766c4e8dcac36f84900f53",
+      "path": "examples/units/bar_demo2.py"
+     },
+     {
+      "merge": "2ccb9394ef8c98661e1169b109f1297ab1e6b647",
+      "path": "lib/matplotlib/units.py"
+     },
+     {
+      "merge": "2ccb9394ef8c98661e1169b109f1297ab1e6b647",
+      "path": "setup.py"
+     },
+     {
+      "merge": "fe02c3b2c26ce322157a0df2ea2e1c7bc2c6b6cc",
+      "path": "lib/matplotlib/animation.py"
+     },
+     {
+      "merge": "f91ad62c2df680ba2c3e7aba3ab274185d6c0ef8",
+      "path": "lib/matplotlib/figure.py"
+     }
+    ],
+    "dibs_differs_git_matches": [
+     {
+      "merge": "b4c9ced65c22a8dfc7695e67481ba25f040305ee",
+      "path": "lib/matplotlib/backends/qt4_editor/formlayout.py"
+     },
+     {
+      "merge": "06d014469fc5c79504a1b40e7d45bc33acc00773",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "9a63e51fb798b751d53cc524fadb4542a2691e32",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     }
+    ],
+    "dibs_resolved_git_conflict": [
+     {
+      "merge": "154ece6820876920f44a34dfcc77305d6e0d40e4",
+      "path": "lib/matplotlib/axis.py"
+     },
+     {
+      "merge": "76665d059523cf0b89695570dc311ce8b50d4a4b",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "a4e2037fb23296ce89100397b05b39c3d92645b7",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "69e1649732e19161ded6d64bc3aa64da3abdf1ed",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "6cda361856409fb73a7580626573a24f9a174aca",
+      "path": "lib/matplotlib/tests/test_legend.py"
+     },
+     {
+      "merge": "49d66d9da58f1ad7ddc0fed4851c012ed3967012",
+      "path": "lib/matplotlib/backends/backend_wxagg.py"
+     },
+     {
+      "merge": "d3169046508a40a36c50660e91a4e5c2e9948b85",
+      "path": "lib/matplotlib/quiver.py"
+     },
+     {
+      "merge": "60eace21d5b4119b3b926a8e1858debb0ddf5354",
+      "path": "lib/matplotlib/axes/_base.py"
+     },
+     {
+      "merge": "b5300622ac29b10c06bf3fd209f063b1248073ba",
+      "path": "lib/matplotlib/figure.py"
+     },
+     {
+      "merge": "6d42e0a8af19a3d89b4ba88e2005cff99343207f",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "6d42e0a8af19a3d89b4ba88e2005cff99343207f",
+      "path": "lib/mpl_toolkits/tests/test_axes_grid1.py"
+     },
+     {
+      "merge": "b32900d581586df904bf67ba9fb5c1618ecc198d",
+      "path": "lib/matplotlib/tests/test_quiver.py"
+     },
+     {
+      "merge": "b1186508dc62d9c3761992b8c2de05e966d5d781",
+      "path": "lib/matplotlib/tests/test_quiver.py"
+     },
+     {
+      "merge": "ee1a98cfa9d0092ec3a4f8f85972315c9eaee600",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "8aa029f8e12c7b625c463b94963b2447e7281922",
+      "path": "lib/matplotlib/tests/test_colors.py"
+     },
+     {
+      "merge": "5976e68a45275f99aa7d32d2a7dce339901b52f3",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "9cabdc6f4fcd075685975dc3318ec427bcae5cbd",
+      "path": "lib/matplotlib/tests/test_ticker.py"
+     },
+     {
+      "merge": "9cabdc6f4fcd075685975dc3318ec427bcae5cbd",
+      "path": "lib/matplotlib/ticker.py"
+     },
+     {
+      "merge": "fe720e20e131c5da440dcfd3dda80ea916e5e63d",
+      "path": "lib/matplotlib/tests/test_agg.py"
+     },
+     {
+      "merge": "d527799f5e2d1ec5da528e12af168f675ef6a066",
+      "path": "lib/matplotlib/tests/test_subplots.py"
+     },
+     {
+      "merge": "398f37e40df6707a4256b1fc1c092ac51b468585",
+      "path": "lib/matplotlib/backends/backend_qt5.py"
+     },
+     {
+      "merge": "ed8138e6c0b03b93d60c83562596908231aee658",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "939a67048077426d00953b0bb398aa2c5521a3e8",
+      "path": "lib/matplotlib/tests/test_quiver.py"
+     },
+     {
+      "merge": "3612616811c407fb69cd05e952eddecb682fdbcd",
+      "path": "lib/matplotlib/tests/test_colorbar.py"
+     },
+     {
+      "merge": "d7879bcb68aea28ff8fc47ba42b27dc15feff4a0",
+      "path": "lib/matplotlib/backends/backend_qt5.py"
+     },
+     {
+      "merge": "c6e551535479632024c9ed0281ca67c001f21e80",
+      "path": "examples/pie_and_polar_charts/polar_bar_demo.py"
+     },
+     {
+      "merge": "c6e551535479632024c9ed0281ca67c001f21e80",
+      "path": "examples/pie_and_polar_charts/polar_scatter_demo.py"
+     },
+     {
+      "merge": "c6e551535479632024c9ed0281ca67c001f21e80",
+      "path": "lib/matplotlib/tests/test_cbook.py"
+     },
+     {
+      "merge": "fcace6cd9e31ca9bf8228f2f74dc11780936fd3d",
+      "path": "lib/matplotlib/tests/test_image.py"
+     },
+     {
+      "merge": "413421da2127b6af7c0cff17252dd4353a3665d8",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "963faed6fb19ce0034766c4e8dcac36f84900f53",
+      "path": "lib/matplotlib/tests/test_legend.py"
+     },
+     {
+      "merge": "4dc870a359ff0cdb3dc452ca94156aa022bb76ac",
+      "path": "lib/matplotlib/backends/backend_wx.py"
+     },
+     {
+      "merge": "82cf8d07ad92d74633362f173633f7c1733ea4e1",
+      "path": "lib/matplotlib/backends/backend_pgf.py"
+     },
+     {
+      "merge": "a2a145f05dea4b8b5ab43eb2a6abdf29af65c37e",
+      "path": "lib/matplotlib/tests/test_backend_bases.py"
+     },
+     {
+      "merge": "ab6f821983941e51fd591413f296d49e03af4ff1",
+      "path": "lib/matplotlib/tests/test_figure.py"
+     },
+     {
+      "merge": "ab6f821983941e51fd591413f296d49e03af4ff1",
+      "path": "lib/matplotlib/tests/test_tightlayout.py"
+     },
+     {
+      "merge": "20ed033e5ae799a2a4dde0e78f122e93936eb050",
+      "path": "setupext.py"
+     },
+     {
+      "merge": "6b1383a7f8b8a6dd9e9b35451eac44ab1866fd32",
+      "path": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "merge": "6b1383a7f8b8a6dd9e9b35451eac44ab1866fd32",
+      "path": "lib/matplotlib/tests/test_cbook.py"
+     },
+     {
+      "merge": "2ccb9394ef8c98661e1169b109f1297ab1e6b647",
+      "path": "lib/matplotlib/tests/test_backend_svg.py"
+     }
+    ],
+    "errors": [
+     {
+      "merge": "154ece6820876920f44a34dfcc77305d6e0d40e4",
+      "note": "weave error",
+      "path": "lib/matplotlib/backends/backend_pdf.py"
+     },
+     {
+      "merge": "0b6033d65ee952a7ad1ea312871880f59efce09a",
+      "note": "weave error",
+      "path": "lib/matplotlib/backends/backend_pdf.py"
+     },
+     {
+      "merge": "bbf9bddf15f1eb149726f5b47e4f8808aa3096bc",
+      "note": "weave error",
+      "path": "lib/matplotlib/backends/backend_pdf.py"
+     }
+    ]
+   },
+   "files_add_add": 31,
+   "files_replayed": 5627,
+   "files_skipped": {
+    "binary": 357,
+    "deleted on one side": 274,
+    "several merge bases": 81
+   },
+   "files_total": 6339,
+   "git_agrees_with_corpus": 5615,
+   "git_disagrees_with_corpus": 12,
+   "merges": {
+    "complete": 1943,
+    "complete_git_clean": 1782,
+    "complete_git_conflicted": 161,
+    "conflicted_where_git_clean": {
+     "dibs": 2,
+     "git": 1
+    },
+    "considered": {
+     "dibs": 1943,
+     "git": 1943,
+     "mergiraf": 98,
+     "weave": 98
+    },
+    "considered_git_conflicted": {
+     "dibs": 161,
+     "git": 161,
+     "mergiraf": 35,
+     "weave": 35
+    },
+    "merges": 2000,
+    "resolved_git_conflicted": {
+     "dibs": 10,
+     "mergiraf": 8,
+     "weave": 6
+    },
+    "resolved_git_conflicted_ws_equal": {
+     "dibs": 7,
+     "mergiraf": 6,
+     "weave": 5
+    }
+   },
+   "per_engine": {
+    "dibs": {
+     "calls": 5627,
+     "clean": 4982,
+     "clean_differs": 32,
+     "clean_equal": 4912,
+     "clean_with_result": 4982,
+     "clean_ws_equal": 4950,
+     "conflict": 645,
+     "error": 0,
+     "time": {
+      "calls": 5627,
+      "max_ms": 306.598,
+      "mean_ms": 30.24,
+      "median_ms": 19.933,
+      "p90_ms": 74.967,
+      "p99_ms": 199.415,
+      "total_s": 170.161
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 7,
+      "git_conflict_this_clean": 77,
+      "git_conflict_this_clean_differs": 9,
+      "git_conflict_this_clean_equal": 32,
+      "git_conflict_this_clean_ws_equal": 68,
+      "git_equal_this_clean_not_equal": 4,
+      "git_ws_equal_this_clean_ws_differs": 3
+     }
+    },
+    "git": {
+     "calls": 5627,
+     "clean": 4912,
+     "clean_differs": 22,
+     "clean_equal": 4889,
+     "clean_with_result": 4912,
+     "clean_ws_equal": 4890,
+     "conflict": 715,
+     "error": 0,
+     "time": {
+      "calls": 5627,
+      "max_ms": 13.09,
+      "mean_ms": 2.939,
+      "median_ms": 2.572,
+      "p90_ms": 4.902,
+      "p99_ms": 7.382,
+      "total_s": 16.54
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 0,
+      "git_conflict_this_clean_differs": 0,
+      "git_conflict_this_clean_equal": 0,
+      "git_conflict_this_clean_ws_equal": 0,
+      "git_equal_this_clean_not_equal": 0,
+      "git_ws_equal_this_clean_ws_differs": 0
+     }
+    },
+    "mergiraf": {
+     "calls": 957,
+     "clean": 420,
+     "clean_differs": 55,
+     "clean_equal": 336,
+     "clean_with_result": 420,
+     "clean_ws_equal": 365,
+     "conflict": 537,
+     "error": 0,
+     "time": {
+      "calls": 957,
+      "max_ms": 4001.729,
+      "mean_ms": 306.393,
+      "median_ms": 125.218,
+      "p90_ms": 783.673,
+      "p99_ms": 2406.646,
+      "total_s": 293.218
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 0,
+      "git_conflict_this_clean": 166,
+      "git_conflict_this_clean_differs": 41,
+      "git_conflict_this_clean_equal": 98,
+      "git_conflict_this_clean_ws_equal": 125,
+      "git_equal_this_clean_not_equal": 16,
+      "git_ws_equal_this_clean_ws_differs": 14
+     }
+    },
+    "weave": {
+     "calls": 957,
+     "clean": 500,
+     "clean_differs": 33,
+     "clean_equal": 442,
+     "clean_with_result": 500,
+     "clean_ws_equal": 467,
+     "conflict": 454,
+     "error": 3,
+     "time": {
+      "calls": 957,
+      "max_ms": 12170.23,
+      "mean_ms": 118.081,
+      "median_ms": 37.209,
+      "p90_ms": 269.475,
+      "p99_ms": 875.819,
+      "total_s": 113.003
+     },
+     "timeout": 0,
+     "vs_git": {
+      "git_clean_this_conflict": 2,
+      "git_conflict_this_clean": 248,
+      "git_conflict_this_clean_differs": 32,
+      "git_conflict_this_clean_equal": 192,
+      "git_conflict_this_clean_ws_equal": 216,
+      "git_equal_this_clean_not_equal": 2,
+      "git_ws_equal_this_clean_ws_differs": 1
+     }
+    }
+   }
+  },
+  "plan": {
+   "clean_rate": 0.05,
+   "full_engines": [
+    "git",
+    "dibs"
+   ],
+   "seed": 20261210,
+   "subset_engines": [
+    "mergiraf",
+    "weave"
+   ],
+   "subset_files": "every file git reported as conflicted, and a seeded sample of the others"
+  },
+  "progress": {
+   "complete": true,
+   "merges_from_checkpoint": 0,
+   "merges_replayed": 2000,
+   "merges_wanted": 2000,
+   "stopped_early": false
+  },
+  "provenance": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --name matplotlib --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/engines.json --checkpoint /home/runner/work/_temp/fleet/matplotlib__matplotlib/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720 && dibs-replay run --corpus /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --name matplotlib --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl",
+    "records": 17519,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus --name matplotlib --rev 1510f6d5450c2f7666dd9264112fa76b95899d0f --workers 4",
+     "corpus_bytes": 244075989,
+     "corpus_sha256": "bee4bbd5a09a13a43b8c72a3ba9e6101bc63ac8998aeb9674854b7a45f5f9fb2",
+     "counts": {
+      "clean_hand_edited": 20,
+      "git_clean": 17101,
+      "git_conflicted": 418,
+      "lossy_paths": 0,
+      "mainline": 12749,
+      "merge_tree_failed": 0,
+      "merges_total": 17520,
+      "multi_base": 7,
+      "no_base": 0,
+      "octopus_skipped": 1,
+      "records": 17519,
+      "with_attributes": {
+       "clean_hand_edited": 20,
+       "differ": 1,
+       "git_clean": 17101,
+       "git_conflicted": 418,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 3947
+     },
+     "extracted_at": "2026-12-10T10:15:12Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+     "repo": "matplotlib"
+    }
+   },
+   "date": "2026-12-10T10:15:16Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "parts": {
+    "collide": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --name matplotlib --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/collide.json --no-engines --workers 4 --stop-after-secs 1680",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl",
+      "records": 17519,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus --name matplotlib --rev 1510f6d5450c2f7666dd9264112fa76b95899d0f --workers 4",
+       "corpus_bytes": 244075989,
+       "corpus_sha256": "bee4bbd5a09a13a43b8c72a3ba9e6101bc63ac8998aeb9674854b7a45f5f9fb2",
+       "counts": {
+        "clean_hand_edited": 20,
+        "git_clean": 17101,
+        "git_conflicted": 418,
+        "lossy_paths": 0,
+        "mainline": 12749,
+        "merge_tree_failed": 0,
+        "merges_total": 17520,
+        "multi_base": 7,
+        "no_base": 0,
+        "octopus_skipped": 1,
+        "records": 17519,
+        "with_attributes": {
+         "clean_hand_edited": 20,
+         "differ": 1,
+         "git_clean": 17101,
+         "git_conflicted": 418,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 3947
+       },
+       "extracted_at": "2026-12-10T10:15:12Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+       "repo": "matplotlib"
+      }
+     },
+     "date": "2026-12-10T10:18:32Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {},
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 97.486,
+     "workers": 4
+    },
+    "combined_at": "2026-12-10T10:20:10Z",
+    "combined_by": "dibs-replay combine --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/report.json --engines /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/engines.json --collide /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/collide.json",
+    "engines": {
+     "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --name matplotlib --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/result/engines.json --checkpoint /home/runner/work/_temp/fleet/matplotlib__matplotlib/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 2000 --workers 4 --stop-after-secs 720",
+     "corpus": {
+      "path": "/home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus/merges.jsonl",
+      "records": 17519,
+      "summary": {
+       "command": "corpus extract --repo /home/runner/work/_temp/fleet/matplotlib__matplotlib/src.git --out /home/runner/work/_temp/fleet/matplotlib__matplotlib/corpus --name matplotlib --rev 1510f6d5450c2f7666dd9264112fa76b95899d0f --workers 4",
+       "corpus_bytes": 244075989,
+       "corpus_sha256": "bee4bbd5a09a13a43b8c72a3ba9e6101bc63ac8998aeb9674854b7a45f5f9fb2",
+       "counts": {
+        "clean_hand_edited": 20,
+        "git_clean": 17101,
+        "git_conflicted": 418,
+        "lossy_paths": 0,
+        "mainline": 12749,
+        "merge_tree_failed": 0,
+        "merges_total": 17520,
+        "multi_base": 7,
+        "no_base": 0,
+        "octopus_skipped": 1,
+        "records": 17519,
+        "with_attributes": {
+         "clean_hand_edited": 20,
+         "differ": 1,
+         "git_clean": 17101,
+         "git_conflicted": 418,
+         "merge_tree_failed": 0
+        },
+        "with_both_changed": 3947
+       },
+       "extracted_at": "2026-12-10T10:15:12Z",
+       "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+       "git_version": "git version 2.56.1",
+       "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+       "repo": "matplotlib"
+      }
+     },
+     "date": "2026-12-10T10:15:16Z",
+     "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "dibs_worktree_dirty": false,
+     "failure_examples": [],
+     "failures": 0,
+     "host": {
+      "arch": "x86_64",
+      "cores": 4,
+      "cpu": "",
+      "os": "linux"
+     },
+     "repo_head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+     "timeout_ms": 30000,
+     "tools": {
+      "engines": {
+       "dibs": "dibs-core workspace",
+       "git": "git version 2.56.1",
+       "mergiraf": "mergiraf 0.20.0",
+       "weave": "weave-driver 0.7.1"
+      },
+      "git": "git version 2.56.1",
+      "missing": []
+     },
+     "wall_seconds": 196.399,
+     "workers": 4
+    }
+   },
+   "repo_head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 196.399,
+   "workers": 4
+  },
+  "repo": "matplotlib",
+  "schema": "dibs-replay/v1",
+  "selection": {
+   "how": "uniform without replacement over records with a non-empty both list",
+   "mode": "sample",
+   "records": 17519,
+   "records_with_both": 3947,
+   "sampled": 2000,
+   "seed": 20261210
+  },
+  "synthetic": false
+ },
+ "schema": "dibs-replay-fleet-repo/v1"
+}

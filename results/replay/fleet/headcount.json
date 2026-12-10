@@ -6,6 +6,97 @@
   {
    "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
    "file": {
+    "effective_units": 1670.867657,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     3,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1174,
+      "unit": "go.mod"
+     },
+     {
+      "share_of_changes": 0.1155,
+      "unit": "vendor/modules.txt"
+     },
+     {
+      "share_of_changes": 0.1121,
+      "unit": "go.sum"
+     }
+    ],
+    "mean_footprint": 11.118937,
+    "pair_overlap": 0.103872,
+    "pair_overlap_interval": [
+     0.091783,
+     0.116279
+    ],
+    "pair_overlap_random_pairs": 0.033515,
+    "pairs": 6431,
+    "units": 14801
+   },
+   "function": {
+    "effective_units": 59812.879821,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     1,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 7,
+    "headcount_50_range": [
+     4,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1174,
+      "unit": "go.mod#file:*"
+     },
+     {
+      "share_of_changes": 0.1155,
+      "unit": "vendor/modules.txt#file:*"
+     },
+     {
+      "share_of_changes": 0.1121,
+      "unit": "go.sum#file:*"
+     }
+    ],
+    "mean_footprint": 75.23865,
+    "pair_overlap": 0.090033,
+    "pair_overlap_interval": [
+     0.08,
+     0.100775
+    ],
+    "pair_overlap_random_pairs": 0.02863,
+    "pairs": 6431,
+    "units": 218144
+   },
+   "head": "3837633fe76b8636a291fa1da9d8a435b9b40a5c",
+   "mainline_merges_extracted": 6432,
+   "mainline_topics_in_curves": 6432,
+   "merges_extracted": 7344,
+   "merges_in_history": 7344,
+   "repo": "containerd/containerd",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2015-12-03T00:38:11Z",
+    "2026-12-09T15:19:33Z"
+   ],
+   "topics_used": 6432,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
     "effective_units": 596.382085,
     "headcount_10": 2,
     "headcount_10_range": [
@@ -365,6 +456,279 @@
     "2026-12-10T01:45:11Z"
    ],
    "topics_used": 15885,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 8694.21334,
+    "headcount_10": 3,
+    "headcount_10_range": [
+     3,
+     3
+    ],
+    "headcount_50": 7,
+    "headcount_50_random_pairs": 14,
+    "headcount_50_range": [
+     7,
+     7
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.0299,
+      "unit": "pkg/kubelet/kubelet.go"
+     },
+     {
+      "share_of_changes": 0.0165,
+      "unit": "Godeps/Godeps.json"
+     },
+     {
+      "share_of_changes": 0.015,
+      "unit": "api/openapi-spec/swagger.json"
+     }
+    ],
+    "mean_footprint": 9.818076,
+    "pair_overlap": 0.029033,
+    "pair_overlap_interval": [
+     0.027001,
+     0.031015
+    ],
+    "pair_overlap_random_pairs": 0.00675,
+    "pairs": 43847,
+    "units": 76234
+   },
+   "function": {
+    "effective_units": 202084.456058,
+    "headcount_10": 3,
+    "headcount_10_range": [
+     3,
+     3
+    ],
+    "headcount_50": 8,
+    "headcount_50_random_pairs": 19,
+    "headcount_50_range": [
+     8,
+     8
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.0165,
+      "unit": "Godeps/Godeps.json#file:*"
+     },
+     {
+      "share_of_changes": 0.015,
+      "unit": "api/openapi-spec/swagger.json#file:*"
+     },
+     {
+      "share_of_changes": 0.0131,
+      "unit": "cluster/gce/util.sh#file:*"
+     }
+    ],
+    "mean_footprint": 46.122423,
+    "pair_overlap": 0.02105,
+    "pair_overlap_interval": [
+     0.019225,
+     0.022531
+    ],
+    "pair_overlap_random_pairs": 0.003715,
+    "pairs": 43847,
+    "units": 774583
+   },
+   "head": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
+   "mainline_merges_extracted": 58856,
+   "mainline_topics_in_curves": 43851,
+   "merges_extracted": 59098,
+   "merges_in_history": 59098,
+   "repo": "kubernetes/kubernetes",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
+   "sample_note": "Sample: the oldest 43,851 mainline merges of 59,098 two-parent merges in the history (extraction complete, cap none). Not the full history.",
+   "span": [
+    "2014-06-07T02:46:45Z",
+    "2021-10-20T04:45:57Z"
+   ],
+   "topics_used": 43848,
+   "whole_history": false
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 770.951934,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     2,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     4,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.0786,
+      "unit": "lib/matplotlib/axes/_axes.py"
+     },
+     {
+      "share_of_changes": 0.0656,
+      "unit": "lib/matplotlib/tests/test_axes.py"
+     },
+     {
+      "share_of_changes": 0.0509,
+      "unit": "lib/matplotlib/axes/_base.py"
+     }
+    ],
+    "mean_footprint": 6.094988,
+    "pair_overlap": 0.083229,
+    "pair_overlap_interval": [
+     0.075922,
+     0.089176
+    ],
+    "pair_overlap_random_pairs": 0.038295,
+    "pairs": 12748,
+    "units": 10939
+   },
+   "function": {
+    "effective_units": 18057.836931,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     2,
+     3
+    ],
+    "headcount_50": 6,
+    "headcount_50_random_pairs": 13,
+    "headcount_50_range": [
+     6,
+     6
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.0176,
+      "unit": ".travis.yml#file:*"
+     },
+     {
+      "share_of_changes": 0.0166,
+      "unit": "matplotlibrc.template#file:*"
+     },
+     {
+      "share_of_changes": 0.0147,
+      "unit": "lib/matplotlib/rcsetup.py#var:defaultParams"
+     }
+    ],
+    "mean_footprint": 15.351714,
+    "pair_overlap": 0.038437,
+    "pair_overlap_interval": [
+     0.032471,
+     0.043137
+    ],
+    "pair_overlap_random_pairs": 0.007885,
+    "pairs": 12748,
+    "units": 67748
+   },
+   "head": "1510f6d5450c2f7666dd9264112fa76b95899d0f",
+   "mainline_merges_extracted": 12749,
+   "mainline_topics_in_curves": 12749,
+   "merges_extracted": 17519,
+   "merges_in_history": 17519,
+   "repo": "matplotlib/matplotlib",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2008-12-17T21:15:30Z",
+    "2026-12-08T23:45:22Z"
+   ],
+   "topics_used": 12749,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 14673.515177,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 2,
+    "headcount_50_random_pairs": 3,
+    "headcount_50_range": [
+     2,
+     2
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.3137,
+      "unit": "src/compiler/checker.ts"
+     },
+     {
+      "share_of_changes": 0.1375,
+      "unit": "src/compiler/types.ts"
+     },
+     {
+      "share_of_changes": 0.0972,
+      "unit": "src/compiler/diagnosticMessages.json"
+     }
+    ],
+    "mean_footprint": 59.991557,
+    "pair_overlap": 0.243828,
+    "pair_overlap_interval": [
+     0.223226,
+     0.265806
+    ],
+    "pair_overlap_random_pairs": 0.15404,
+    "pairs": 4618,
+    "units": 155720
+   },
+   "function": {
+    "effective_units": 125711.328416,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 2,
+    "headcount_50_random_pairs": 3,
+    "headcount_50_range": [
+     2,
+     2
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.3137,
+      "unit": "src/compiler/checker.ts#file:*"
+     },
+     {
+      "share_of_changes": 0.1373,
+      "unit": "src/compiler/types.ts#file:*"
+     },
+     {
+      "share_of_changes": 0.0972,
+      "unit": "src/compiler/diagnosticMessages.json#file:*"
+     }
+    ],
+    "mean_footprint": 188.960381,
+    "pair_overlap": 0.240147,
+    "pair_overlap_interval": [
+     0.219355,
+     0.26129
+    ],
+    "pair_overlap_random_pairs": 0.15556,
+    "pairs": 4618,
+    "units": 633878
+   },
+   "head": "c567069899acb5d37eaa07276a17f281f8004210",
+   "mainline_merges_extracted": 4619,
+   "mainline_topics_in_curves": 4619,
+   "merges_extracted": 7798,
+   "merges_in_history": 7798,
+   "repo": "microsoft/TypeScript",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
+   "sample_note": null,
+   "span": [
+    "2014-07-16T19:04:10Z",
+    "2026-08-20T04:33:10Z"
+   ],
+   "topics_used": 4619,
    "whole_history": true
   },
   {
@@ -825,6 +1189,188 @@
   {
    "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
    "file": {
+    "effective_units": 640.309687,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 5,
+    "headcount_50_range": [
+     3,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1123,
+      "unit": "Cargo.toml"
+     },
+     {
+      "share_of_changes": 0.0976,
+      "unit": "Cargo.lock"
+     },
+     {
+      "share_of_changes": 0.0514,
+      "unit": "src/cargo/util/toml/mod.rs"
+     }
+    ],
+    "mean_footprint": 7.114068,
+    "pair_overlap": 0.133877,
+    "pair_overlap_interval": [
+     0.1224,
+     0.144
+    ],
+    "pair_overlap_random_pairs": 0.052815,
+    "pairs": 7477,
+    "units": 7052
+   },
+   "function": {
+    "effective_units": 7184.187596,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     1,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     4,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1123,
+      "unit": "Cargo.toml#file:*"
+     },
+     {
+      "share_of_changes": 0.0976,
+      "unit": "Cargo.lock#file:*"
+     },
+     {
+      "share_of_changes": 0.0421,
+      "unit": "src/doc/src/reference/unstable.md#file:*"
+     }
+    ],
+    "mean_footprint": 21.195373,
+    "pair_overlap": 0.093888,
+    "pair_overlap_interval": [
+     0.0832,
+     0.102533
+    ],
+    "pair_overlap_random_pairs": 0.03398,
+    "pairs": 7477,
+    "units": 39854
+   },
+   "head": "7e114c6d64aba690bd6e617567a6810ab3a072ff",
+   "mainline_merges_extracted": 7479,
+   "mainline_topics_in_curves": 7479,
+   "merges_extracted": 7737,
+   "merges_in_history": 7737,
+   "repo": "rust-lang/cargo",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2014-03-20T21:10:29Z",
+    "2026-12-10T01:51:48Z"
+   ],
+   "topics_used": 7478,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 952.435137,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     3,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1017,
+      "unit": "Cargo.lock"
+     },
+     {
+      "share_of_changes": 0.0603,
+      "unit": "crates/hir/src/lib.rs"
+     },
+     {
+      "share_of_changes": 0.0541,
+      "unit": "editors/code/package.json"
+     }
+    ],
+    "mean_footprint": 6.738372,
+    "pair_overlap": 0.159446,
+    "pair_overlap_interval": [
+     0.148,
+     0.169469
+    ],
+    "pair_overlap_random_pairs": 0.0343,
+    "pairs": 12211,
+    "units": 8913
+   },
+   "function": {
+    "effective_units": 24112.103808,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 8,
+    "headcount_50_range": [
+     3,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.1017,
+      "unit": "Cargo.lock#file:*"
+     },
+     {
+      "share_of_changes": 0.0541,
+      "unit": "editors/code/package.json#file:*"
+     },
+     {
+      "share_of_changes": 0.026,
+      "unit": "crates/rust-analyzer/src/config.rs#file:*"
+     }
+    ],
+    "mean_footprint": 29.020308,
+    "pair_overlap": 0.115552,
+    "pair_overlap_interval": [
+     0.105306,
+     0.124816
+    ],
+    "pair_overlap_random_pairs": 0.02187,
+    "pairs": 12211,
+    "units": 121051
+   },
+   "head": "1b24bbfda9021435bd449e6c9bababda27bccc1a",
+   "mainline_merges_extracted": 12229,
+   "mainline_topics_in_curves": 12229,
+   "merges_extracted": 17597,
+   "merges_in_history": 17597,
+   "repo": "rust-lang/rust-analyzer",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2018-01-10T19:50:41Z",
+    "2026-12-10T02:32:50Z"
+   ],
+   "topics_used": 12212,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
     "effective_units": 38.235378,
     "headcount_10": 1,
     "headcount_10_range": [
@@ -912,10 +1458,287 @@
    ],
    "topics_used": 1316,
    "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 3390.793988,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 5,
+    "headcount_50_range": [
+     2,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.187,
+      "unit": "yarn.lock"
+     },
+     {
+      "share_of_changes": 0.0874,
+      "unit": "package.json"
+     },
+     {
+      "share_of_changes": 0.07,
+      "unit": "code/package.json"
+     }
+    ],
+    "mean_footprint": 19.223883,
+    "pair_overlap": 0.202197,
+    "pair_overlap_interval": [
+     0.168662,
+     0.238726
+    ],
+    "pair_overlap_random_pairs": 0.058645,
+    "pairs": 7829,
+    "units": 32298
+   },
+   "function": {
+    "effective_units": 13850.069693,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 5,
+    "headcount_50_range": [
+     2,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.187,
+      "unit": "yarn.lock#file:*"
+     },
+     {
+      "share_of_changes": 0.0874,
+      "unit": "package.json#file:*"
+     },
+     {
+      "share_of_changes": 0.07,
+      "unit": "code/package.json#file:*"
+     }
+    ],
+    "mean_footprint": 39.458365,
+    "pair_overlap": 0.196832,
+    "pair_overlap_interval": [
+     0.163567,
+     0.233503
+    ],
+    "pair_overlap_random_pairs": 0.058205,
+    "pairs": 7829,
+    "units": 113317
+   },
+   "head": "0da799c568cdf46609bc62d503760123c663b6bb",
+   "mainline_merges_extracted": 7835,
+   "mainline_topics_in_curves": 7835,
+   "merges_extracted": 27594,
+   "merges_in_history": 27594,
+   "repo": "storybookjs/storybook",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2016-03-21T10:39:34Z",
+    "2026-12-10T08:40:44Z"
+   ],
+   "topics_used": 7830,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 1827.463672,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 5,
+    "headcount_50_range": [
+     3,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.2068,
+      "unit": "yarn.lock"
+     },
+     {
+      "share_of_changes": 0.1008,
+      "unit": "packages/core/admin/package.json"
+     },
+     {
+      "share_of_changes": 0.075,
+      "unit": "package.json"
+     }
+    ],
+    "mean_footprint": 20.090253,
+    "pair_overlap": 0.160949,
+    "pair_overlap_interval": [
+     0.130513,
+     0.187949
+    ],
+    "pair_overlap_random_pairs": 0.059585,
+    "pairs": 3877,
+    "units": 21535
+   },
+   "function": {
+    "effective_units": 6678.46459,
+    "headcount_10": 1,
+    "headcount_10_range": [
+     1,
+     1
+    ],
+    "headcount_50": 3,
+    "headcount_50_random_pairs": 5,
+    "headcount_50_range": [
+     3,
+     3
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.2068,
+      "unit": "yarn.lock#file:*"
+     },
+     {
+      "share_of_changes": 0.1008,
+      "unit": "packages/core/admin/package.json#file:*"
+     },
+     {
+      "share_of_changes": 0.075,
+      "unit": "package.json#file:*"
+     }
+    ],
+    "mean_footprint": 39.248066,
+    "pair_overlap": 0.157854,
+    "pair_overlap_interval": [
+     0.127436,
+     0.184872
+    ],
+    "pair_overlap_random_pairs": 0.058785,
+    "pairs": 3877,
+    "units": 61956
+   },
+   "head": "42b806c0ae8dfc41ce4028d0dc16b495779080c4",
+   "mainline_merges_extracted": 3880,
+   "mainline_topics_in_curves": 3880,
+   "merges_extracted": 11833,
+   "merges_in_history": 11833,
+   "repo": "strapi/strapi",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2015-10-02T08:23:53Z",
+    "2026-12-09T12:23:17Z"
+   ],
+   "topics_used": 3878,
+   "whole_history": true
+  },
+  {
+   "caveat": "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding independently; when agents pick units independently that overstates the chance of some collision (Harris inequality), so the true headcount is at least this. q comes from two changes merged next to each other on the mainline, the closest the history gets to two agents working at once. A shared unit is contention, not a merge failure. Function level counts files the parser cannot split as one unit.",
+   "file": {
+    "effective_units": 596.790387,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     2,
+     2
+    ],
+    "headcount_50": 4,
+    "headcount_50_random_pairs": 6,
+    "headcount_50_range": [
+     4,
+     4
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.058,
+      "unit": ".mailmap"
+     },
+     {
+      "share_of_changes": 0.0427,
+      "unit": "sympy/core/tests/test_args.py"
+     },
+     {
+      "share_of_changes": 0.0408,
+      "unit": "sympy/core/expr.py"
+     }
+    ],
+    "mean_footprint": 5.538104,
+    "pair_overlap": 0.084778,
+    "pair_overlap_interval": [
+     0.076105,
+     0.092211
+    ],
+    "pair_overlap_random_pairs": 0.033875,
+    "pairs": 9460,
+    "units": 3390
+   },
+   "function": {
+    "effective_units": 28723.75105,
+    "headcount_10": 2,
+    "headcount_10_range": [
+     2,
+     2
+    ],
+    "headcount_50": 5,
+    "headcount_50_random_pairs": 11,
+    "headcount_50_range": [
+     5,
+     6
+    ],
+    "hottest": [
+     {
+      "share_of_changes": 0.058,
+      "unit": ".mailmap#file:*"
+     },
+     {
+      "share_of_changes": 0.0166,
+      "unit": ".travis.yml#file:*"
+     },
+     {
+      "share_of_changes": 0.0154,
+      "unit": "AUTHORS#file:*"
+     }
+    ],
+    "mean_footprint": 24.780044,
+    "pair_overlap": 0.046934,
+    "pair_overlap_interval": [
+     0.040421,
+     0.053579
+    ],
+    "pair_overlap_random_pairs": 0.011485,
+    "pairs": 9460,
+    "units": 102142
+   },
+   "head": "0252c8e487667fbdb0b7c2e02d0288508a56fd8e",
+   "mainline_merges_extracted": 9467,
+   "mainline_topics_in_curves": 9467,
+   "merges_extracted": 12413,
+   "merges_in_history": 12413,
+   "repo": "sympy/sympy",
+   "run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
+   "sample_note": null,
+   "span": [
+    "2007-11-24T02:28:42Z",
+    "2026-12-10T01:46:08Z"
+   ],
+   "topics_used": 9461,
+   "whole_history": true
   }
  ],
  "runs": [
-  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938"
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521042466",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48521051429",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48523414352",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48517297938",
+  "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511"
  ],
  "schema": "dibs-replay-fleet-headcount/v1"
 }
