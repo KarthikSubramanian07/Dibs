@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 
 import { Shell } from './components/Shell';
+import { startReveal } from './reveal';
 import { Link, ROUTES, matchRoute, navigate, normalizePath, useLocation } from './router';
 import { ALIASES } from './routes';
 import { Home } from './views/Home';
@@ -21,6 +22,8 @@ export function App() {
     const target = ALIASES[normalizePath(pathname)];
     if (target) navigate(search ? `${target}?${search}` : target, { replace: true });
   }, [pathname, search]);
+
+  useEffect(() => startReveal(), []);
 
   useEffect(() => {
     const info = route ?? ROUTES[0];

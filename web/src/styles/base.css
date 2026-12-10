@@ -246,7 +246,6 @@ svg {
   display: grid;
   gap: 0.5rem;
   margin-bottom: clamp(1.25rem, 3vw, 2rem);
-  max-width: 46rem;
 }
 
 .page__title {
@@ -257,7 +256,7 @@ svg {
   font-size: 1.125rem;
   line-height: 1.5;
   color: var(--ink-2);
-  max-width: 38rem;
+  text-wrap: pretty;
 }
 
 .section-title {
@@ -521,4 +520,26 @@ svg {
 
 .wordmark--large {
   letter-spacing: -0.01em;
+}
+
+/* Blocks below the fold rise into place the first time they are scrolled to. See reveal.ts. */
+.reveal {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
