@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import type { ConflictsDigest, ConflictsPool, FleetDigest, RepoDigest } from '../../data/replay';
+import type { CollideCell, ConflictsDigest, ConflictsPool, FleetDigest, RepoDigest } from '../../data/replay';
 import { frontierJson } from '../../../scripts/sync-results';
 import {
   BILL,
   benchHeadline,
   capacityRow,
+  collideTable,
   conflictFacts,
   engineRow,
   headcount,
@@ -200,6 +201,15 @@ describe('the scale numbers', () => {
     ]);
     expect(facts.find((fact) => fact.key === 'states')?.note).toContain('2 configurations');
     expect(facts.find((fact) => fact.key === 'tests')?.file).toBe('the repository at abc1234');
+    expect(facts.find((fact) => fact.key === 'codebases')).toMatchObject({ label: 'codebases', detail: 'histories extracted' });
+  });
+
+  it('counts codebases with every merge replayed from the conflicts file, and says the rest were extracted', () => {
+    const every = { repos: 104, merges_replayed: 1, real_conflicts_parsed: 1, real_conflicts_same_entity: 1, share_lo: null, share_hi: null, same_entity_overlaps: 0, same_entity_overlaps_git_clean: 0 };
+    const conflicts = { kind: 'derived', schema: 'dibs-web/conflicts-digest/v1', every_merge: every, with_samples: null, repos_every_merge: 104, repos_sampled: 8, from: { file: 'f', sha256: 'a', bytes: 1 } } as const;
+    const facts = scaleFacts(fleet, tla, repo, conflicts);
+    expect(facts.find((fact) => fact.key === 'codebases')).toMatchObject({ value: 104, label: 'codebases replayed', detail: 'every merge, through Git and dibs', file: 'results/replay/fleet/conflicts.json' });
+    expect(facts.find((fact) => fact.key === 'merges')?.detail).toBe('extracted from 110 open source codebases');
   });
 
   it('leaves out what has no file, and a model check that did not come out as it must', () => {
@@ -243,5 +253,37 @@ describe('the share of real conflicts inside one function', () => {
     expect(conflictFacts(digest(null, pool(112, 10, 9)))).toMatchObject({ everyMerge: false, repos: 112, interval: null });
     expect(conflictFacts(digest(pool(32, 0, 0), null))).toBeNull();
     expect(conflictFacts(null)).toBeNull();
+  });
+});
+
+describe('the team experiment', () => {
+  const cell = (arm: string, agents: number, seed: number, wasted: number, landed: number): CollideCell => ({
+    arm,
+    agents,
+    seed,
+    model: 'sonnet',
+    landed_agents: landed,
+    wasted_share: wasted,
+    micro_usd_spent: 1,
+    micro_usd_wasted: 0,
+  });
+  const from = { file: 'results/collide/summary.json', sha256: 'a'.repeat(64), bytes: 1 };
+
+  it('lays the arms out by team size and seed, and leads with plain Git against claims and the gate at the largest team', () => {
+    const cells = [cell('both', 8, 1, 0, 8), cell('none', 8, 1, 0.5478, 4), cell('none', 4, 2, 0.2363, 3), cell('both', 4, 1, 0.2804, 3), cell('claims', 4, 1, 0.2354, 3)];
+    const table = collideTable({ kind: 'derived', schema: 'dibs-web/collide-digest/v1', cells, from });
+    expect(table?.columns).toEqual([
+      { agents: 4, seed: 1 },
+      { agents: 4, seed: 2 },
+      { agents: 8, seed: 1 },
+    ]);
+    expect(table?.rows.map((row) => row.arm)).toEqual(['none', 'claims', 'both']);
+    expect(table?.rows[0]?.cells[0]).toBeNull();
+    expect(table?.headline).toMatchObject({ agents: 8, none: { wasted_share: 0.5478, landed_agents: 4 }, both: { wasted_share: 0, landed_agents: 8 } });
+  });
+
+  it('is absent without cells', () => {
+    expect(collideTable(null)).toBeNull();
+    expect(collideTable({ kind: 'derived', schema: 'dibs-web/collide-digest/v1', cells: [], from })).toBeNull();
   });
 });

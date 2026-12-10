@@ -5,7 +5,7 @@
  * number.
  */
 
-import type { ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest } from '../../data/replay';
+import type { CollideCell, CollideDigest, ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest } from '../../data/replay';
 import { formatCount } from '../../format';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -356,7 +356,7 @@ export interface ScaleFact {
 }
 
 /** The scale of the work, each number copied from a results file or the build-time count of the repository. */
-export function scaleFacts(fleet: FleetDigest | null, tla: unknown, repo: RepoDigest | null): ScaleFact[] {
+export function scaleFacts(fleet: FleetDigest | null, tla: unknown, repo: RepoDigest | null, conflicts: ConflictsDigest | null = null): ScaleFact[] {
   const facts: ScaleFact[] = [];
   const merges = fleet?.totals.merges ?? null;
   const replayed = fleet?.totals.replayed ?? null;
@@ -366,18 +366,30 @@ export function scaleFacts(fleet: FleetDigest | null, tla: unknown, repo: RepoDi
       key: 'merges',
       value: merges,
       label: 'merges from real history',
-      detail: `across ${formatCount(replayed)} open source codebases`,
-      note: `Mainline merges extracted from the history of ${formatCount(replayed)} replayed repositories and measured function by function.`,
+      detail: `extracted from ${formatCount(replayed)} open source codebases`,
+      note: `Mainline merges extracted from the history of ${formatCount(replayed)} repositories and measured function by function.`,
       file,
     });
-    facts.push({
-      key: 'codebases',
-      value: replayed,
-      label: 'codebases replayed',
-      detail: 'merge by merge, from their own history',
-      note: `Repositories replayed in full, of ${formatCount(fleet?.totals.listed ?? replayed)} listed.`,
-      file,
-    });
+    const full = conflicts?.every_merge ?? null;
+    facts.push(
+      full && full.repos > 0
+        ? {
+            key: 'codebases',
+            value: full.repos,
+            label: 'codebases replayed',
+            detail: 'every merge, through Git and dibs',
+            note: `Repositories whose every merge with a file changed on both sides was merged again by Git and by dibs, of ${formatCount(replayed)} extracted. The rest are still on samples.`,
+            file: 'results/replay/fleet/conflicts.json',
+          }
+        : {
+            key: 'codebases',
+            value: replayed,
+            label: 'codebases',
+            detail: 'histories extracted',
+            note: `Repositories whose history was extracted, of ${formatCount(fleet?.totals.listed ?? replayed)} listed.`,
+            file,
+          },
+    );
   }
   const checked = tlaStates(tla);
   if (checked) {
@@ -445,4 +457,32 @@ export function conflictFacts(digest: ConflictsDigest | null): ConflictFacts | n
         ? { share: pool.same_entity_overlaps_git_clean / pool.same_entity_overlaps, clean: pool.same_entity_overlaps_git_clean, overlaps: pool.same_entity_overlaps }
         : null,
   };
+}
+
+export const ARM_NAMES: Record<string, string> = { none: 'Plain Git', claims: 'Claims only', gate: 'Gate only', both: 'Claims and the gate' };
+const ARM_ORDER = ['none', 'claims', 'gate', 'both'];
+
+export interface CollideTable {
+  /** One column per team size and seed, smallest team first. */
+  columns: { agents: number; seed: number }[];
+  rows: { arm: string; label: string; cells: (CollideCell | null)[] }[];
+  /** Plain Git against claims and the gate at the largest team, when both ran. */
+  headline: { agents: number; none: CollideCell; both: CollideCell } | null;
+}
+
+/** The team experiment as a table of arms by team size and seed. */
+export function collideTable(digest: CollideDigest | null): CollideTable | null {
+  const cells = digest?.cells.filter((cell) => cell.wasted_share !== null) ?? [];
+  if (cells.length === 0) return null;
+  const keys = [...new Set(cells.map((cell) => `${cell.agents}:${cell.seed}`))];
+  const columns = keys.map((key) => ({ agents: Number(key.split(':')[0]), seed: Number(key.split(':')[1]) })).sort((a, b) => a.agents - b.agents || a.seed - b.seed);
+  const arms = [...new Set(cells.map((cell) => cell.arm))].sort((a, b) => (ARM_ORDER.indexOf(a) + 99) % 99 - (ARM_ORDER.indexOf(b) + 99) % 99);
+  const find = (arm: string, agents: number, seed: number) => cells.find((cell) => cell.arm === arm && cell.agents === agents && cell.seed === seed) ?? null;
+  const rows = arms.map((arm) => ({ arm, label: ARM_NAMES[arm] ?? arm, cells: columns.map((column) => find(arm, column.agents, column.seed)) }));
+  const largest = Math.max(...columns.map((column) => column.agents));
+  const at = cells.filter((cell) => cell.agents === largest);
+  const none = at.find((cell) => cell.arm === 'none');
+  const both = at.find((cell) => cell.arm === 'both');
+  const single = new Set(at.map((cell) => cell.seed)).size === 1;
+  return { columns, rows, headline: none && both && single ? { agents: largest, none, both } : null };
 }
