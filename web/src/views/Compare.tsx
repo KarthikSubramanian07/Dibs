@@ -110,7 +110,7 @@ function Scoreboard({ plain, dibs }: { plain: ViewState; dibs: ViewState }) {
         <tr>
           <td />
           <th scope="col">Plain Git</th>
-          <th scope="col">With Dibs</th>
+          <th scope="col">With dibs</th>
         </tr>
       </thead>
       <tbody>
@@ -156,7 +156,7 @@ function Race({ pair, plain, dibs, startAt, picker }: { pair: RunPair; plain: Lo
           speed={clock.speed}
         />
         <Arm
-          title="With Dibs"
+          title="With dibs"
           about="Each agent calls dibs on functions before it edits, and lands through the gate."
           run={dibs}
           state={dibsState}
@@ -214,7 +214,7 @@ export function Compare() {
     <div className="page page--padded compare">
       <header className="page__head">
         <h1 className="display page__title">Same tasks, two ways</h1>
-        <p className="page__lede">The same agents and the same task list, run once on plain Git and once with Dibs, on one clock.</p>
+        <p className="page__lede">The same agents and the same task list, run once on plain Git and once with dibs, on one clock.</p>
       </header>
       {loading ? (
         <div aria-busy="true" style={{ minHeight: '20rem' }} />

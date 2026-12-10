@@ -159,11 +159,11 @@ export function Model() {
               <dd className="num">{times(best.speedup)}</dd>
             </div>
             <div>
-              <dt>Speedup with 8 agents</dt>
+              <dt>At 8 agents</dt>
               <dd className="num">{times(speedup(8, params))}</dd>
             </div>
             <div>
-              <dt>Speedup with 32 agents</dt>
+              <dt>At 32 agents</dt>
               <dd className="num">{times(speedup(32, params))}</dd>
             </div>
           </dl>

@@ -273,7 +273,7 @@ test('a plain Git run is painted by editor and has no gate', async ({ page }) =>
 test('compare puts both arms on one clock with running totals', async ({ page }) => {
   await page.goto('/compare?t=215');
   await expect(page.getByRole('heading', { name: 'Plain Git' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'With Dibs' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'With dibs' })).toBeVisible();
   await expect(page.locator('.arm .chart__seat')).toHaveCount(300);
   const rows = page.locator('.score tbody tr');
   await expect(rows).toHaveCount(7);
@@ -327,9 +327,11 @@ test('without the verifier the page says nothing was checked', async ({ page }) 
   await expect(page.locator('.forge__verdict')).toContainText('Not checked.');
 });
 
-test('results are empty until their files exist', async ({ page }) => {
+test('results show no chart, and no placeholder for one, until its file exists', async ({ page }) => {
   await page.goto('/results');
-  await expect(page.getByText('This result has not been produced yet.')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Measured so far' })).toBeVisible();
+  await expect(page.locator('#collisions-title, #conflicts-title')).toHaveCount(0);
+  await expect(page.getByText('This result has not been produced yet.')).toHaveCount(0);
   await expect(page.locator('.viz')).toHaveCount(0);
 });
 

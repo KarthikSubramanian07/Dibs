@@ -1,13 +1,12 @@
 /**
- * Results of the history replay. Every chart here is drawn from a file under
- * public/data/results/. A file that is not there yet gets a plain empty
- * state, never a stand-in number.
+ * Results. The measured cards come first, read from the results files. The
+ * two charts below them are drawn from files under public/data/results/ and
+ * appear only when those files exist, never with a stand-in number.
  */
 
-import { DataGate, Empty } from '../components/Empty';
 import { ProvenanceLine, Stamp } from '../components/Provenance';
 import { useResult } from '../data/load';
-import { type CollisionResult, type ConflictResult, type Granularity, RESULT_FILES } from '../data/schema';
+import { type CollisionResult, type ConflictResult, type Granularity } from '../data/schema';
 import { formatCount, formatPercent } from '../format';
 import { type ChartSeries, LineChart } from '../viz/LineChart';
 import { Measured } from './Measured';
@@ -19,16 +18,6 @@ const GRANULARITY: Record<Granularity, { label: string; meaning: string; color: 
   lines: { label: 'Same lines', meaning: 'two changes touch overlapping lines', color: 'var(--series-2)', dash: '2 4' },
 };
 const ORDER: Granularity[] = ['file', 'function', 'lines'];
-
-function Missing({ file, what }: { file: string; what: string }) {
-  return (
-    <Empty title="This result has not been produced yet.">
-      <p>
-        {what} The chart appears when <code>public/data/results/{file}</code> exists. Its shape is defined in <code>src/data/schema.ts</code>.
-      </p>
-    </Empty>
-  );
-}
 
 function Method({ notes }: { notes: string[] }) {
   if (notes.length === 0) return null;
@@ -157,36 +146,30 @@ export function Results() {
         <Measured />
       </section>
 
-      <section className="results__section" aria-labelledby="collisions-title">
-        <h2 className="section-title" id="collisions-title">
-          How often do parallel changes collide?
-        </h2>
-        <p className="results__intro">
-          Take N changes that were made close together in a real history and pretend they were in flight at once. Does any pair touch the same
-          thing? The answer depends on what counts as the same thing.
-        </p>
-        <DataGate
-          loaded={collisions}
-          missing={<Missing file={RESULT_FILES.collisions} what="It comes from the history replay experiment." />}
-        >
-          {(data) => <Collisions data={data} />}
-        </DataGate>
-      </section>
+      {collisions.status === 'ok' && (
+        <section className="results__section" aria-labelledby="collisions-title">
+          <h2 className="section-title" id="collisions-title">
+            How often do changes in flight share a function?
+          </h2>
+          <p className="results__intro">
+            Take N changes that were made close together in a real history and pretend they were in flight at once. Does any pair touch the same
+            thing? The answer depends on what counts as the same thing.
+          </p>
+          <Collisions data={collisions.data} />
+        </section>
+      )}
 
-      <section className="results__section" aria-labelledby="conflicts-title">
-        <h2 className="section-title" id="conflicts-title">
-          What happens to real merge conflicts?
-        </h2>
-        <p className="results__intro">
-          Every merge in the history that Git could not complete, merged again function by function, and sorted by how it came out.
-        </p>
-        <DataGate
-          loaded={conflicts}
-          missing={<Missing file={RESULT_FILES.conflicts} what="It comes from replaying conflicted merges through the entity merge." />}
-        >
-          {(data) => <Conflicts data={data} />}
-        </DataGate>
-      </section>
+      {conflicts.status === 'ok' && (
+        <section className="results__section" aria-labelledby="conflicts-title">
+          <h2 className="section-title" id="conflicts-title">
+            What happens to real merge conflicts?
+          </h2>
+          <p className="results__intro">
+            Every merge in the history that Git could not complete, merged again function by function, and sorted by how it came out.
+          </p>
+          <Conflicts data={conflicts.data} />
+        </section>
+      )}
     </div>
   );
 }
