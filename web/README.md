@@ -101,7 +101,7 @@ first denial or queued answer to its next grant).
 Beside the live map, "Try it" lets a visitor join as an agent
 (`POST /v1/agents`), call dibs on a function (`POST /v1/claims`), see who holds
 a taken one and what is free nearby, and release or leave. When Simon's health
-says it runs the house sandbox, the panel also offers to land the claimed
+says it runs the house sandbox, the same view also offers to land the claimed
 function through the gate (`POST /v1/house/land`) and says that the house bots
 are scripted. The seat lives in session storage only.
 
