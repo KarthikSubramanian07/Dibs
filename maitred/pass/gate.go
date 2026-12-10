@@ -342,22 +342,14 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		return nil, g.reject(req.Agent, &Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
 	}
 
-	// 5. Advance. update-ref with the old value is a compare and swap: it
-	// fails if anything else moved the branch in the meantime.
-	ref := "refs/heads/" + g.cfg.Trunk
-	if _, err := g.git.Run(ctx, "update-ref", "-m", "maitred: land "+req.Agent, ref, merged, trunk); err != nil {
-		var gitErr *gitx.Error
-		if errors.As(err, &gitErr) {
-			return nil, ErrTrunkMoved
-		}
-		return nil, err
-	}
-	spent, rejectedBefore := g.meter.Settle(req.Agent)
+	// 5. Advance. The receipt is signed first, so that a landing whose
+	// receipt cannot be made never moves the trunk.
+	bill := g.meter.Bill(req.Agent)
 	entities := make([]receipt.EntityChange, len(footprint))
 	for i, c := range footprint {
 		entities[i] = receipt.EntityChange{ID: c.ID, Change: c.Change}
 	}
-	rec, err := g.ledger.Issue(receipt.Draft{
+	draft := receipt.Draft{
 		Time:        g.cfg.Now(),
 		Agent:       req.Agent,
 		Intent:      intent,
@@ -369,14 +361,29 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 			DurationMS: uint64(max(duration.Milliseconds(), 0)),
 			LogHash:    res.logHash,
 		},
-		Cost:           spent,
-		RejectedBefore: rejectedBefore,
-	})
-	if err != nil {
-		// The trunk has moved and cannot be moved back safely: another
-		// reader may already have seen it. Say so loudly.
-		return nil, fmt.Errorf("the trunk advanced to %s but its receipt could not be written: %w", merged, err)
+		Cost:           bill.Cost,
+		RejectedBefore: bill.RejectedBefore,
 	}
+	rec, err := g.ledger.Prepare(draft)
+	if err != nil {
+		return nil, fmt.Errorf("prepare the receipt: %w", err)
+	}
+	// update-ref with the old value is a compare and swap: it fails if
+	// anything else moved the branch in the meantime.
+	ref := "refs/heads/" + g.cfg.Trunk
+	if _, err := g.git.Run(ctx, "update-ref", "-m", "maitred: land "+req.Agent, ref, merged, trunk); err != nil {
+		var gitErr *gitx.Error
+		if errors.As(err, &gitErr) {
+			return nil, ErrTrunkMoved
+		}
+		return nil, err
+	}
+	if err := g.ledger.Append(rec); err != nil {
+		// Only a failing disk gets here. The trunk has moved and cannot
+		// be moved back safely: another reader may already have seen it.
+		return nil, fmt.Errorf("the trunk advanced to %s but its receipt could not be stored: %w", merged, err)
+	}
+	g.meter.Paid(req.Agent, bill)
 	g.events.Append(events.LandLanded, req.Agent, ids, map[string]any{
 		"commit": commit, "trunk_before": trunk, "trunk_after": merged, "receipt": rec.Seq,
 	})
@@ -485,8 +492,8 @@ func (g *Gate) releaseScratch(ctx context.Context, tree string) {
 	if _, err := g.git.Run(ctx, "worktree", "remove", "--force", tree); err != nil {
 		// The check may have left files Git cannot remove. Do not leak
 		// the directory or the registration.
-		os.RemoveAll(tree)
-		g.git.Run(ctx, "worktree", "prune")
+		_ = os.RemoveAll(tree)
+		_, _ = g.git.Run(ctx, "worktree", "prune")
 	}
 }
 

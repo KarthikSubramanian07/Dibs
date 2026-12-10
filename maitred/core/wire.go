@@ -12,9 +12,10 @@ import (
 //
 //	dibs index --rev REV --json
 //	  {"rev": "...", "entities": [<entity record>...], "edges": [{"from": id, "to": id}...]}
-//	  A bare array of entity records is also accepted, and an edge may be
-//	  written as a two-element array [from, to]. If there are no edges, they
-//	  are derived from each entity's `refs`.
+//	  A bare array of entity records is also accepted, entities may be
+//	  grouped as {"files": [{"path": "...", "entities": [...]}]}, and an edge
+//	  may be written as a two-element array [from, to]. If there are no
+//	  edges, they are derived from each entity's `refs`.
 //
 //	dibs footprint --base REV --head REV --json
 //	  {"footprint": [{"id": "...", "change": "body"}...]}
@@ -27,12 +28,18 @@ func decodeIndex(doc []byte, rev string) (*Index, error) {
 		Rev      string     `json:"rev"`
 		Entities []Entity   `json:"entities"`
 		Edges    []wireEdge `json:"edges"`
+		Files    []struct {
+			Entities []Entity `json:"entities"`
+		} `json:"files"`
 	}
 	if err := json.Unmarshal(doc, &wire); err != nil {
 		// Not an object. It may be a bare list of entities.
 		if listErr := json.Unmarshal(doc, &wire.Entities); listErr != nil {
 			return nil, fmt.Errorf("decode index: %w", err)
 		}
+	}
+	for _, f := range wire.Files {
+		wire.Entities = append(wire.Entities, f.Entities...)
 	}
 	idx := &Index{Rev: wire.Rev, Entities: wire.Entities}
 	if idx.Rev == "" {

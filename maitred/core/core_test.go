@@ -24,6 +24,7 @@ func TestDecodeIndex(t *testing.T) {
 		{"edge pairs", `{"entities":[` + entity + `,` + other + `],"edges":[["a.c#fn:f","a.c#fn:g"]]}`, "asked"},
 		{"edges derived from refs", `{"entities":[` + entity + `,` + other + `]}`, "asked"},
 		{"bare list", `[` + entity + `,` + other + `]`, "asked"},
+		{"grouped by file", `{"rev":"abc","files":[{"path":"a.c","entities":[` + entity + `,` + other + `]}],"edges":[{"from":"a.c#fn:f","to":"a.c#fn:g"}]}`, "abc"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

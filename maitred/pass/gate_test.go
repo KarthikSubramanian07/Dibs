@@ -443,8 +443,8 @@ func TestRequestsThatAreNotLandings(t *testing.T) {
 	if got := r.newEvents(); len(got) != 0 {
 		t.Errorf("events = %v, want none", got)
 	}
-	if _, rejected := r.meter.Settle("ann"); rejected != 0 {
-		t.Errorf("rejections counted = %d, want 0", rejected)
+	if bill := r.meter.Bill("ann"); bill.RejectedBefore != 0 {
+		t.Errorf("rejections counted = %d, want 0", bill.RejectedBefore)
 	}
 	if c, ok := r.table.Covering(alpha); !ok || c.Agent != "ann" {
 		t.Error("ann lost its claim")

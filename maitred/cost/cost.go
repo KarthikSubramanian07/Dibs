@@ -58,25 +58,44 @@ func (m *Meter) Reject(agent string) {
 	m.rejected[agent]++
 }
 
-// Settle returns what a receipt for the agent should carry, the cost since
-// its last landing and the number of rejections since then, and starts the
-// next period.
-func (m *Meter) Settle(agent string) (receipt.Cost, uint64) {
+// Bill is what the next receipt of an agent should carry.
+type Bill struct {
+	// Cost is what the agent spent since its last landing.
+	Cost receipt.Cost
+	// RejectedBefore counts the landings the pass rejected since then.
+	RejectedBefore uint64
+	// through is the cumulative reading the bill runs up to.
+	through receipt.Cost
+}
+
+// Bill works out the next receipt's cost without closing the period. The
+// pass asks for the bill before it moves the trunk and calls Paid once the
+// receipt exists, so a landing that fails late loses nothing.
+func (m *Meter) Bill(agent string) Bill {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now, before := m.latest[agent], m.settled[agent]
-	delta := receipt.Cost{
-		Model:           now.Model,
-		InputTokens:     since(now.InputTokens, before.InputTokens),
-		OutputTokens:    since(now.OutputTokens, before.OutputTokens),
-		CacheReadTokens: since(now.CacheReadTokens, before.CacheReadTokens),
-		MicroUSD:        since(now.MicroUSD, before.MicroUSD),
-		WallMS:          since(now.WallMS, before.WallMS),
+	return Bill{
+		Cost: receipt.Cost{
+			Model:           now.Model,
+			InputTokens:     since(now.InputTokens, before.InputTokens),
+			OutputTokens:    since(now.OutputTokens, before.OutputTokens),
+			CacheReadTokens: since(now.CacheReadTokens, before.CacheReadTokens),
+			MicroUSD:        since(now.MicroUSD, before.MicroUSD),
+			WallMS:          since(now.WallMS, before.WallMS),
+		},
+		RejectedBefore: m.rejected[agent],
+		through:        now,
 	}
-	rejected := m.rejected[agent]
-	m.settled[agent] = now
+}
+
+// Paid starts the next period after a bill went onto a receipt. Counters
+// reported after the bill was drawn up belong to the next receipt.
+func (m *Meter) Paid(agent string, bill Bill) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.settled[agent] = bill.through
 	delete(m.rejected, agent)
-	return delta, rejected
 }
 
 // Forget drops everything known about an agent that has left.
