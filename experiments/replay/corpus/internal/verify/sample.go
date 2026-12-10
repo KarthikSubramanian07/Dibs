@@ -1,6 +1,9 @@
 package verify
 
-import "sort"
+import (
+	"encoding/json"
+	"sort"
+)
 
 // Header is the part of a record that decides which class of merge it is.
 // Decoding only this keeps the first pass over a large corpus cheap.
@@ -12,6 +15,8 @@ type Header struct {
 		Clean       bool   `json:"clean"`
 		MatchesAuto bool   `json:"matches_auto"`
 		Error       string `json:"error"`
+		// Attributes is kept undecoded: only its presence matters here.
+		Attributes json.RawMessage `json:"attributes"`
 	} `json:"git"`
 }
 
@@ -26,6 +31,7 @@ var classes = []func(Header) bool{
 	func(h Header) bool { return h.Bases == 0 },
 	func(h Header) bool { return !h.Mainline },
 	func(h Header) bool { return h.Git.Error != "" },
+	func(h Header) bool { return len(h.Git.Attributes) > 0 },
 }
 
 // Pick chooses up to n records from each class, spread evenly over the

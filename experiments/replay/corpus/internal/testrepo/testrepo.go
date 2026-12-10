@@ -44,6 +44,9 @@ const (
 	Identical     = "Merge same-topic"
 	Binary        = "Merge binary-topic"
 	MultiFile     = "Merge multi-topic"
+	UnionAttr     = "Merge union-topic"
+	NoMergeAttr   = "Merge nomerge-topic"
+	LateAttr      = "Merge late-topic"
 	OddPathName   = "odd\nname \"q\".txt"
 	SpacePathName = "dir with space/ü.txt"
 )
@@ -455,6 +458,53 @@ func Build(t testing.TB) *Repo {
 	r.resolve("m1.c", 5, "m1.c line 5 settled")
 	r.resolve("m3.c", 5, "m3.c line 5 settled")
 	r.Commit(MultiFile)
+
+	// Attributes. On main, before the topics start, notes.txt is marked
+	// merge=union and data.txt is marked -merge. "git merge" in a checkout
+	// of main applies both. A merge that ignores attributes does not.
+	r.Write(".gitattributes", "notes.txt merge=union\ndata.txt -merge\n")
+	for _, name := range []string{"notes.txt", "data.txt", "late.txt"} {
+		r.Write(name, Lines(name, 12))
+	}
+	r.Commit("Mark notes.txt and data.txt")
+
+	// Both sides edit the same line of the union file. With attributes git
+	// keeps both lines and reports no conflict.
+	r.topic("union-topic", func() {
+		r.SetLine("notes.txt", 5, "notes.txt line 5 from the topic")
+		r.Commit("Topic edits notes.txt")
+	})
+	r.SetLine("notes.txt", 5, "notes.txt line 5 from main")
+	r.Commit("Main edits notes.txt")
+	r.mustMerge(true, "union-topic")
+	r.Commit(UnionAttr)
+
+	// Both sides edit different ends of the -merge file. A text merge
+	// would join them. With attributes git refuses, and a person does by
+	// hand exactly what the text merge would have done.
+	r.topic("nomerge-topic", func() {
+		r.SetLine("data.txt", 1, "data.txt first line from the topic")
+		r.Commit("Topic edits data.txt")
+	})
+	r.SetLine("data.txt", 12, "data.txt last line from main")
+	r.Commit("Main edits data.txt")
+	r.mustMerge(false, "nomerge-topic")
+	r.resolve("data.txt", 1, "data.txt first line from the topic")
+	r.SetLine("data.txt", 12, "data.txt last line from main")
+	r.Commit(NoMergeAttr)
+
+	// The topic marks late.txt merge=union, main does not. Attributes come
+	// from the checkout, which is main, so the mark has no effect yet.
+	r.topic("late-topic", func() {
+		r.Write(".gitattributes", "notes.txt merge=union\ndata.txt -merge\nlate.txt merge=union\n")
+		r.SetLine("late.txt", 5, "late.txt line 5 from the topic")
+		r.Commit("Topic marks and edits late.txt")
+	})
+	r.SetLine("late.txt", 5, "late.txt line 5 from main")
+	r.Commit("Main edits late.txt")
+	r.mustMerge(false, "late-topic")
+	r.resolve("late.txt", 5, "late.txt line 5 settled")
+	r.Commit(LateAttr)
 
 	r.Write("end.c", Lines("end", 3))
 	r.Commit("Finish")

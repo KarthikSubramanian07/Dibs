@@ -39,6 +39,22 @@ type Counts struct {
 	// LossyPaths is how many path strings in the corpus contain U+FFFD,
 	// which is what bytes that are not valid UTF-8 are replaced with.
 	LossyPaths int `json:"lossy_paths"`
+	// WithAttributes repeats the verdict counts for the merge that applies
+	// the .gitattributes of the first parent.
+	WithAttributes AttrCounts `json:"with_attributes"`
+}
+
+// AttrCounts are the verdict counts when attributes are applied, as
+// "git merge" in a checkout does. The plain counts above ignore attributes.
+type AttrCounts struct {
+	// Differ is how many records carry a git.attributes block, that is,
+	// how many merges come out differently once attributes are applied.
+	Differ int `json:"differ"`
+	// The remaining counts mirror the plain ones.
+	GitClean        int `json:"git_clean"`
+	GitConflicted   int `json:"git_conflicted"`
+	MergeTreeFailed int `json:"merge_tree_failed"`
+	CleanHandEdited int `json:"clean_hand_edited"`
 }
 
 // add counts one record.
@@ -63,6 +79,20 @@ func (c *Counts) add(r *record.Record) {
 		}
 	default:
 		c.GitConflicted++
+	}
+	if r.Git.Attributes != nil {
+		c.WithAttributes.Differ++
+	}
+	switch effective := r.Git.Effective(); {
+	case effective.Error != "":
+		c.WithAttributes.MergeTreeFailed++
+	case effective.Clean:
+		c.WithAttributes.GitClean++
+		if !effective.MatchesAuto {
+			c.WithAttributes.CleanHandEdited++
+		}
+	default:
+		c.WithAttributes.GitConflicted++
 	}
 	if len(r.Both) > 0 {
 		c.WithBothChanged++

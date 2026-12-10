@@ -37,8 +37,8 @@ func TestRun(t *testing.T) {
 	want := mustRead(t, filepath.Join(refDir, CorpusFile))
 	lines := bytes.SplitAfter(want, []byte("\n"))
 	lines = lines[:len(lines)-1]
-	if len(lines) != 20 || ref.Counts.Records != 20 {
-		t.Fatalf("reference run wrote %d lines and counted %d records, want 20", len(lines), ref.Counts.Records)
+	if len(lines) != 23 || ref.Counts.Records != 23 {
+		t.Fatalf("reference run wrote %d lines and counted %d records, want 23", len(lines), ref.Counts.Records)
 	}
 
 	// resume starts from a partial file with the given content and checks
@@ -89,10 +89,10 @@ func TestRun(t *testing.T) {
 		resume(t, other, 0)
 	})
 	t.Run("resume from a complete partial file", func(t *testing.T) {
-		resume(t, want, 20)
+		resume(t, want, 23)
 	})
 	t.Run("resume ignores records past the end of the history", func(t *testing.T) {
-		resume(t, append(bytes.Clone(want), lines[0]...), 20)
+		resume(t, append(bytes.Clone(want), lines[0]...), 23)
 	})
 
 	t.Run("resume refuses records written by another git version", func(t *testing.T) {
@@ -164,7 +164,7 @@ func TestRun(t *testing.T) {
 		if data := mustRead(t, filepath.Join(dir, CorpusFile)); !bytes.Equal(data, bytes.Join(lines[:5], nil)) {
 			t.Error("a limited corpus is not a prefix of the full corpus")
 		}
-		if got.Limit != 5 || got.Counts.Records != 5 || got.Counts.MergesTotal != 21 || got.Counts.OctopusSkipped != 1 {
+		if got.Limit != 5 || got.Counts.Records != 5 || got.Counts.MergesTotal != 24 || got.Counts.OctopusSkipped != 1 {
 			t.Errorf("summary of a limited run: limit %d, counts %+v", got.Limit, got.Counts)
 		}
 	})

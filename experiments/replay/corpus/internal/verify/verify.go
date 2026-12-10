@@ -100,15 +100,20 @@ func (c *Checker) Check(ctx context.Context, r *record.Record) []string {
 		}
 	}
 
-	merged, err := c.ws.MergeOnce(r.P1, r.P2)
+	merged, err := c.ws.MergeOnce(ctx, r.P1, r.P2, "")
+	plain := record.GitMerge{} // what the verifier itself finds, for the attributes check below
 	var conflicts []string
 	switch {
 	case err != nil && r.Git.Error == "":
+		plain.Error = err.Error()
 		fail("git: merge-tree fails (%v) but the record has no error", err)
+	case err != nil:
+		plain.Error = err.Error()
 	case err == nil && r.Git.Error != "":
 		fail("git.error: record has %q, merge-tree succeeds", r.Git.Error)
 	case err == nil:
 		conflicts = merged.Conflicts
+		plain.Clean, plain.AutoTree = merged.Clean, &merged.Tree
 		if merged.Clean != r.Git.Clean {
 			fail("git.clean: record has %v, merge-tree says %v", r.Git.Clean, merged.Clean)
 		}
@@ -125,6 +130,28 @@ func (c *Checker) Check(ctx context.Context, r *record.Record) []string {
 	}
 	sort.Strings(wantConflicts)
 	compare(fail, "git.conflict_files", r.Git.ConflictFiles, wantConflicts)
+	plain.ConflictFiles = wantConflicts
+
+	// The merge with the first parent's attributes applied. The block must
+	// be present exactly when that merge differs from the plain one.
+	withAttr, err := c.ws.MergeOnce(ctx, r.P1, r.P2, r.P1)
+	failure := ""
+	if err != nil {
+		failure = err.Error()
+	}
+	attrConflicts := make([]string, 0, len(withAttr.Conflicts))
+	for _, p := range withAttr.Conflicts {
+		attrConflicts = append(attrConflicts, record.CleanPath(p))
+	}
+	sort.Strings(attrConflicts)
+	wantAttr := record.NewAttrMerge(&plain, withAttr.Clean, withAttr.Tree, attrConflicts, failure, commit.tree)
+	if wantAttr != nil && wantAttr.Error != "" && r.Git.Attributes != nil && r.Git.Attributes.Error != "" {
+		// Both fail. The messages name process details and need not match.
+		wantAttr.Error = r.Git.Attributes.Error
+	}
+	if got, want := mustJSON(r.Git.Attributes), mustJSON(wantAttr); got != want {
+		fail("git.attributes: record has %s, git gives %s", got, want)
+	}
 
 	trees := make([]Tree, 4)
 	for i, rev := range []string{first(bases), r.P1, r.P2, r.Merge} {
@@ -141,6 +168,16 @@ func (c *Checker) Check(ctx context.Context, r *record.Record) []string {
 	compare(fail, "theirs", r.Theirs, theirs)
 	compare(fail, "both", r.Both, both)
 	return problems
+}
+
+// mustJSON renders a value the way the corpus stores it. The types passed
+// here always encode.
+func mustJSON(v any) string {
+	data, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return string(data)
 }
 
 func first(list []string) string {

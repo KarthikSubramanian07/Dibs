@@ -298,6 +298,19 @@ func (w *worker) extract(ctx context.Context, m Merge) (*record.Record, error) {
 		r.Git.MatchesAuto = res.Clean && res.Tree == m.Tree
 	}
 	r.Git.ConflictFiles = cleanPaths(conflicts)
+
+	// The same merge once more, now with the .gitattributes of the first
+	// parent applied. It is stored only where it changes the outcome.
+	failure := ""
+	withAttr, err := w.ws.MergeOnce(ctx, p1, p2, p1)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		failure = err.Error()
+	}
+	r.Git.Attributes = record.NewAttrMerge(&r.Git, withAttr.Clean, withAttr.Tree, cleanPaths(withAttr.Conflicts), failure, m.Tree)
+
 	r.Ours = changes(s.ours)
 	r.Theirs = changes(s.theirs)
 	r.Both = bothChanged(s, conflicts)

@@ -24,6 +24,13 @@ type want struct {
 	bases                    int
 	conflicts                []string
 	both                     []string
+	// attr is the outcome with .gitattributes applied, where it differs.
+	attr *wantAttr
+}
+
+type wantAttr struct {
+	clean, matches bool
+	conflicts      []string
 }
 
 // scenarios lists every two-parent merge of the synthetic history by its
@@ -49,6 +56,11 @@ var scenarios = map[string]want{
 	testrepo.Identical:    {clean: true, matches: true, mainline: true, bases: 1},
 	testrepo.Binary:       {mainline: true, bases: 1, conflicts: []string{"blob.bin"}, both: []string{"blob.bin"}},
 	testrepo.MultiFile:    {mainline: true, bases: 1, conflicts: []string{"m1.c", "m3.c"}, both: []string{"m1.c", "m2.c", "m3.c"}},
+	testrepo.UnionAttr: {mainline: true, bases: 1, conflicts: []string{"notes.txt"}, both: []string{"notes.txt"},
+		attr: &wantAttr{clean: true, matches: true, conflicts: []string{}}},
+	testrepo.NoMergeAttr: {clean: true, matches: true, mainline: true, bases: 1, both: []string{"data.txt"},
+		attr: &wantAttr{conflicts: []string{"data.txt"}}},
+	testrepo.LateAttr: {mainline: true, bases: 1, conflicts: []string{"late.txt"}, both: []string{"late.txt"}},
 }
 
 // corpus runs the command the way a user would and returns its exit status
@@ -125,8 +137,14 @@ func TestSyntheticHistory(t *testing.T) {
 			if w.conflicts == nil {
 				w.conflicts = []string{}
 			}
+			if a := r.Git.Attributes; a != nil {
+				got.attr = &wantAttr{clean: a.Clean, matches: a.MatchesAuto, conflicts: a.ConflictFiles}
+				if a.Error != "" || a.AutoTree == nil || (r.Git.AutoTree != nil && *a.AutoTree == *r.Git.AutoTree) {
+					t.Errorf("%s: attributes block %+v next to plain tree %v", subject, a, r.Git.AutoTree)
+				}
+			}
 			if !reflect.DeepEqual(got, w) {
-				t.Errorf("%s:\n got %+v\nwant %+v", subject, got, w)
+				t.Errorf("%s:\n got %+v %+v\nwant %+v %+v", subject, got, got.attr, w, w.attr)
 			}
 			if r.Repo != "synthetic" || r.Git.Error != "" {
 				t.Errorf("%s: repo %q, error %q", subject, r.Repo, r.Git.Error)
@@ -209,6 +227,19 @@ func TestSyntheticHistory(t *testing.T) {
 			if len(w.both) > 0 {
 				wantCounts.WithBothChanged++
 			}
+			attr := wantAttr{clean: w.clean, matches: w.matches}
+			if w.attr != nil {
+				attr = *w.attr
+				wantCounts.WithAttributes.Differ++
+			}
+			if attr.clean {
+				wantCounts.WithAttributes.GitClean++
+				if !attr.matches {
+					wantCounts.WithAttributes.CleanHandEdited++
+				}
+			} else {
+				wantCounts.WithAttributes.GitConflicted++
+			}
 		}
 		if s.Counts != wantCounts {
 			t.Errorf("counts:\n got %+v\nwant %+v", s.Counts, wantCounts)
@@ -245,7 +276,7 @@ func TestSyntheticHistory(t *testing.T) {
 
 	t.Run("verify accepts the corpus", func(t *testing.T) {
 		status, stdout, stderr := corpus("verify", "--repo", repo.Dir, "--corpus", corpusPath, "--all")
-		if status != 0 || !strings.Contains(stdout, "20 correct, 0 wrong") {
+		if status != 0 || !strings.Contains(stdout, "23 correct, 0 wrong") {
 			t.Fatalf("verify exited %d\n%s%s", status, stdout, stderr)
 		}
 	})
@@ -288,6 +319,16 @@ func TestSyntheticHistory(t *testing.T) {
 		tamper("wrong mainline flag", replaceIn(testrepo.Cross2, `"mainline":false`, `"mainline":true`), "mainline")
 		tamper("wrong date", replaceIn(testrepo.Clean, `"date":"2023`, `"date":"2024`), "date")
 		tamper("dropped conflict", replaceIn(testrepo.MultiFile, `"conflict_files":["m1.c","m3.c"]`, `"conflict_files":["m1.c"]`), "git.conflict_files")
+		tamper("dropped attributes block", func(ls [][]byte) [][]byte {
+			for i, l := range ls {
+				if before, rest, ok := bytes.Cut(l, []byte(`,"attributes":{`)); ok && bytes.Contains(l, []byte(testrepo.UnionAttr)) {
+					_, after, _ := bytes.Cut(rest, []byte(`}`))
+					ls[i] = append(bytes.Clone(before), after...)
+				}
+			}
+			return ls
+		}, "git.attributes")
+		tamper("wrong attributes verdict", replaceIn(testrepo.NoMergeAttr, `"attributes":{"clean":false`, `"attributes":{"clean":true`), "git.attributes")
 		tamper("missing record", func(ls [][]byte) [][]byte { return append(ls[:3], ls[4:]...) }, "history order has")
 		tamper("swapped records", func(ls [][]byte) [][]byte { ls[5], ls[6] = ls[6], ls[5]; return ls }, "history order has")
 	})
@@ -449,8 +490,21 @@ func (o *oracle) nameStatus(from, to string) [][2]string {
 }
 
 // realMerge checks out the first parent in the scratch clone, runs
-// "git merge" with the second, and reports what happened.
-func (o *oracle) realMerge(p1, p2 string) (clean bool, tree string, unmerged []string) {
+// "git merge" with the second, and reports what happened. With plain set,
+// the clone's info/attributes file forces the ordinary text merge for every
+// path, which overrides whatever .gitattributes in the checkout says.
+func (o *oracle) realMerge(p1, p2 string, plain bool) (clean bool, tree string, unmerged []string) {
+	override := filepath.Join(o.clone.Dir, ".git", "info", "attributes")
+	if plain {
+		if err := os.MkdirAll(filepath.Dir(override), 0o755); err != nil {
+			o.t.Fatal(err)
+		}
+		if err := os.WriteFile(override, []byte("* merge\n"), 0o644); err != nil {
+			o.t.Fatal(err)
+		}
+	} else if err := os.Remove(override); err != nil && !os.IsNotExist(err) {
+		o.t.Fatal(err)
+	}
 	o.clone.Git("checkout", "--quiet", "--force", "--detach", p1)
 	_, err := o.clone.TryGit("merge", "--no-ff", "--no-commit", "--allow-unrelated-histories", p2)
 	clean = err == nil
@@ -547,8 +601,10 @@ func (o *oracle) check(r *record.Record) {
 		}
 	}
 
-	// What git does when asked to merge for real.
-	clean, tree, unmerged := o.realMerge(r.P1, r.P2)
+	// What git does when asked to merge for real: once with attributes
+	// overridden, which the plain verdict must match, and once as a person
+	// would run it, which the verdict with attributes must match.
+	clean, tree, unmerged := o.realMerge(r.P1, r.P2, true)
 	if clean != r.Git.Clean {
 		fail("clean %v, git merge says %v", r.Git.Clean, clean)
 	}
@@ -563,6 +619,16 @@ func (o *oracle) check(r *record.Record) {
 	}
 	if want := clean && tree == r.Git.MergeTree; want != r.Git.MatchesAuto {
 		fail("matches_auto %v, expected %v", r.Git.MatchesAuto, want)
+	}
+	effective := r.Git.Effective()
+	attrClean, attrTree, attrUnmerged := o.realMerge(r.P1, r.P2, false)
+	if attrUnmerged == nil {
+		attrUnmerged = []string{}
+	}
+	if attrClean != effective.Clean || !reflect.DeepEqual(attrUnmerged, effective.ConflictFiles) ||
+		(attrClean && attrTree != str(effective.AutoTree)) || (attrClean && attrTree == r.Git.MergeTree) != effective.MatchesAuto {
+		fail("with attributes: record %+v (tree %s), git merge: clean %v, tree %s, unmerged %q",
+			effective, str(effective.AutoTree), attrClean, attrTree, attrUnmerged)
 	}
 
 	// Paths changed by both sides.

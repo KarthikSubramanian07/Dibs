@@ -185,7 +185,7 @@ func TestGit(t *testing.T) {
 			if err != nil {
 				t.Fatalf("merge of %s: %v", fields[0], err)
 			}
-			once, err := f.ws.MergeOnce(fields[1], fields[2])
+			once, err := f.ws.MergeOnce(ctx, fields[1], fields[2], "")
 			if err != nil {
 				t.Fatalf("one-shot merge of %s: %v", fields[0], err)
 			}
@@ -201,8 +201,8 @@ func TestGit(t *testing.T) {
 				t.Errorf("merge of %s: clean with conflicted paths %q", fields[0], got.Conflicts)
 			}
 		}
-		if conflicted != 8 {
-			t.Errorf("%d conflicted merges, the synthetic history has 8", conflicted)
+		if conflicted != 10 {
+			t.Errorf("%d conflicted merges, the synthetic history has 10 when attributes are ignored", conflicted)
 		}
 	})
 
@@ -218,7 +218,7 @@ func TestGit(t *testing.T) {
 		if _, err := batch.Merge(p1, missing); err == nil || !strings.Contains(err.Error(), missing) {
 			t.Fatalf("merge with a missing commit: %v; want an error naming it", err)
 		}
-		if _, err := f.ws.MergeOnce(p1, missing); err == nil {
+		if _, err := f.ws.MergeOnce(ctx, p1, missing, ""); err == nil {
 			t.Error("one-shot merge with a missing commit succeeded")
 		}
 		again, err := batch.Merge(p1, p2)
@@ -230,9 +230,46 @@ func TestGit(t *testing.T) {
 		}
 	})
 
+	t.Run("attributes come from the commit named as their source", func(t *testing.T) {
+		union1, union2 := f.parents(t, testrepo.UnionAttr)
+		plain, err := f.ws.MergeOnce(ctx, union1, union2, "")
+		if err != nil || plain.Clean || !reflect.DeepEqual(plain.Conflicts, []string{"notes.txt"}) {
+			t.Fatalf("union file without attributes: %+v, %v; want a conflict in notes.txt", plain, err)
+		}
+		withAttr, err := f.ws.MergeOnce(ctx, union1, union2, union1)
+		if err != nil || !withAttr.Clean || len(withAttr.Conflicts) != 0 || withAttr.Tree == plain.Tree {
+			t.Fatalf("union file with attributes: %+v, %v; want a clean merge with its own tree", withAttr, err)
+		}
+		text := f.repo.Git("--git-dir="+f.ws.Dir(), "cat-file", "blob", withAttr.Tree+":notes.txt")
+		if !strings.Contains(text, "line 5 from main") || !strings.Contains(text, "line 5 from the topic") || strings.Contains(text, "<<<<<<<") {
+			t.Errorf("a union merge keeps both lines and no markers, got:\n%s", text)
+		}
+
+		no1, no2 := f.parents(t, testrepo.NoMergeAttr)
+		if res, err := f.ws.MergeOnce(ctx, no1, no2, ""); err != nil || !res.Clean {
+			t.Errorf("-merge file without attributes: %+v, %v; want a clean merge", res, err)
+		}
+		if res, err := f.ws.MergeOnce(ctx, no1, no2, no1); err != nil || res.Clean || !reflect.DeepEqual(res.Conflicts, []string{"data.txt"}) {
+			t.Errorf("-merge file with attributes: %+v, %v; want a conflict in data.txt", res, err)
+		}
+
+		// The topic of this merge marks late.txt as a union file and the
+		// first parent does not, so the source decides the outcome.
+		late1, late2 := f.parents(t, testrepo.LateAttr)
+		if res, err := f.ws.MergeOnce(ctx, late1, late2, late1); err != nil || res.Clean {
+			t.Errorf("attributes of the first parent: %+v, %v; want a conflict", res, err)
+		}
+		if res, err := f.ws.MergeOnce(ctx, late1, late2, late2); err != nil || !res.Clean {
+			t.Errorf("attributes of the second parent: %+v, %v; want a clean merge", res, err)
+		}
+		if _, err := f.ws.MergeOnce(ctx, late1, late2, "HEAD"); err == nil {
+			t.Error("MergeOnce accepted an attribute source that is not an object id")
+		}
+	})
+
 	t.Run("merge results land in the workspace only", func(t *testing.T) {
 		p1, p2 := f.parents(t, testrepo.Conflict)
-		res, err := f.ws.MergeOnce(p1, p2)
+		res, err := f.ws.MergeOnce(ctx, p1, p2, "")
 		if err != nil {
 			t.Fatal(err)
 		}

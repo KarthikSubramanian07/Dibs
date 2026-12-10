@@ -1,6 +1,7 @@
 package verify
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -106,9 +107,10 @@ func TestPickCoversEveryClass(t *testing.T) {
 	headers[400].Bases = 0
 	headers[500].Mainline = false
 	headers[600].Git.Clean, headers[600].Git.MatchesAuto, headers[600].Git.Error = false, false, "git gave up"
+	headers[700].Git.Attributes = json.RawMessage(`{"clean":false}`) // attributes change the outcome
 
 	got := Pick(headers, 3)
-	want := []int{0, 100, 200, 300, 400, 499, 500, 600, 999}
+	want := []int{0, 100, 200, 300, 400, 499, 500, 600, 700, 999}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Pick = %v, want %v", got, want)
 	}

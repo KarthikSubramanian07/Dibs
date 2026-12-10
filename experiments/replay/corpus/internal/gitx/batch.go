@@ -3,6 +3,7 @@ package gitx
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -345,14 +346,28 @@ func (m *MergeTree) Close() error {
 	return p.close()
 }
 
-// MergeOnce runs the same merge as MergeTree.Merge in a process of its own.
-// The verifier uses it so that its answer does not depend on the batch
-// protocol it is checking.
-func (w *Workspace) MergeOnce(ours, theirs string) (MergeResult, error) {
-	if !IsHex(ours) || !IsHex(theirs) {
-		return MergeResult{}, fmt.Errorf("not commit ids: %q %q", ours, theirs)
+// MergeOnce runs one merge in a process of its own.
+//
+// With an empty attrSource it is the same merge as MergeTree.Merge, and the
+// verifier uses it so that its answer does not depend on the batch protocol
+// it is checking.
+//
+// With attrSource set to a commit, git reads .gitattributes from that
+// commit's tree while merging. Given the first parent, this is the merge
+// that "git merge" performs in a checkout of that parent: a file marked
+// merge=union there is joined without conflict, a file marked -merge
+// conflicts whenever both sides touched it. The batch process cannot do
+// this, because the attribute source is fixed when a git process starts.
+func (w *Workspace) MergeOnce(ctx context.Context, ours, theirs, attrSource string) (MergeResult, error) {
+	if !IsHex(ours) || !IsHex(theirs) || (attrSource != "" && !IsHex(attrSource)) {
+		return MergeResult{}, fmt.Errorf("not commit ids: %q %q %q", ours, theirs, attrSource)
 	}
-	cmd := exec.Command(w.git, append(append([]string{"--git-dir=" + w.dir, "merge-tree"}, mergeTreeArgs...), ours, theirs)...)
+	args := []string{"--git-dir=" + w.dir}
+	if attrSource != "" {
+		args = append(args, "--attr-source="+attrSource)
+	}
+	args = append(append(append(args, "merge-tree"), mergeTreeArgs...), ours, theirs)
+	cmd := exec.CommandContext(ctx, w.git, args...)
 	cmd.Env = w.env
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
