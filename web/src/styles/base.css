@@ -141,9 +141,7 @@ svg {
   gap: 1.25rem;
   height: var(--bar);
   padding: 0 var(--gutter);
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -240,7 +238,7 @@ svg {
 
 .page--padded {
   padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 4rem;
-  max-width: 78rem;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 
