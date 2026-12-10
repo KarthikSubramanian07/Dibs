@@ -380,11 +380,13 @@ fn mutate_leaf(leaf: &mut Value, pick: usize) {
         Value::Bool(b) => Value::Bool(!b),
         Value::Number(n) => {
             let n = n.as_u64().unwrap();
-            Value::from(if n == 0 || (pick % 2 == 0 && n < MAX_SAFE_INTEGER) {
-                n + 1
-            } else {
-                n - 1
-            })
+            Value::from(
+                if n == 0 || (pick.is_multiple_of(2) && n < MAX_SAFE_INTEGER) {
+                    n + 1
+                } else {
+                    n - 1
+                },
+            )
         }
         Value::String(s) => {
             let mut chars: Vec<char> = s.chars().collect();
