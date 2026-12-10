@@ -609,3 +609,53 @@ fn agent_commands_explain_a_missing_coordinator() {
     let doc = out.json();
     assert_eq!(doc["hookSpecificOutput"]["permissionDecision"], "deny");
 }
+
+/// `dibs land` commits a dirty tree first. With a merge half done, that
+/// commit would carry conflict markers into the gate, so it refuses.
+#[test]
+fn land_refuses_an_unfinished_merge() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.name", "t"]);
+    git(&root, &["config", "user.email", "t@example.invalid"]);
+    std::fs::write(root.join("a.c"), "int x = 1;\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    git(&root, &["checkout", "-q", "-b", "other"]);
+    std::fs::write(root.join("a.c"), "int x = 2;\n").unwrap();
+    git(&root, &["commit", "-q", "-am", "two"]);
+    git(&root, &["checkout", "-q", "main"]);
+    std::fs::write(root.join("a.c"), "int x = 3;\n").unwrap();
+    git(&root, &["commit", "-q", "-am", "three"]);
+    let merge = Command::new("git")
+        .current_dir(&root)
+        .args(["merge", "-q", "other"])
+        .output()
+        .unwrap();
+    assert!(!merge.status.success(), "the merge should conflict");
+
+    let env = vec![
+        (
+            "DIBS_URL".to_string(),
+            format!("http://127.0.0.1:{}", free_port()),
+        ),
+        ("DIBS_AGENT".to_string(), "ann".to_string()),
+        ("DIBS_TOKEN".to_string(), "t".to_string()),
+    ];
+    let out = dibs(&env, &root, &["--json", "land"], None);
+    assert_ne!(out.code, 0);
+    let doc = out.json();
+    let err = doc["error"].as_str().unwrap_or_default();
+    assert!(
+        err.contains("merge is not finished") && err.contains("a.c"),
+        "{doc}"
+    );
+    // Nothing was committed.
+    let head = Command::new("git")
+        .current_dir(&root)
+        .args(["log", "-1", "--format=%s"])
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&head.stdout).trim(), "three");
+}

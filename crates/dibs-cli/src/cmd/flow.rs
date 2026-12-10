@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::Context;
+use anyhow::{Context, bail};
 use dibs_client::{Claim, Land};
 use serde_json::{Value, json};
 
@@ -221,6 +221,14 @@ pub fn land(args: LandArgs, json: bool) -> anyhow::Result<ExitCode> {
 fn commit_if_dirty(dir: &Path, agent: &str, message: Option<&str>) -> anyhow::Result<bool> {
     if git(dir, &["status", "--porcelain"])?.is_empty() {
         return Ok(false);
+    }
+    // `git add -A` would stage conflict markers as if they were code.
+    let unmerged = git(dir, &["diff", "--name-only", "--diff-filter=U"])?;
+    if !unmerged.is_empty() {
+        bail!(
+            "a merge is not finished; resolve these files and `git add` them, or run `git merge --abort`: {}",
+            unmerged.lines().collect::<Vec<_>>().join(", ")
+        );
     }
     git(dir, &["add", "-A"])?;
     let message = message
