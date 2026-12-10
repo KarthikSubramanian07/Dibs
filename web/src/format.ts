@@ -9,6 +9,11 @@ export function formatUsd(microUsd: number): string {
 }
 
 /** Compact counts: 1,284 then 12.9K then 4.2M. */
+/** Every digit, grouped by thousands: 1,025,356. */
+export function formatExact(value: number): string {
+  return whole.format(value);
+}
+
 export function formatCount(value: number): string {
   const abs = Math.abs(value);
   if (abs < 10_000) return whole.format(value);

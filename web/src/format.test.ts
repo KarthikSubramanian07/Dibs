@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatClock, formatCount, formatDuration, formatPercent, formatUsd, shortHash } from './format';
+import { formatClock, formatCount, formatDuration, formatExact, formatPercent, formatUsd, shortHash } from './format';
 
 describe('format', () => {
   it('prints dollars from millionths', () => {
@@ -40,5 +40,12 @@ describe('format', () => {
     expect(formatPercent(0.034)).toBe('3.4%');
     expect(formatPercent(0)).toBe('0%');
     expect(formatPercent(1)).toBe('100%');
+  });
+});
+
+describe('formatExact', () => {
+  it('keeps every digit and groups thousands', () => {
+    expect(formatExact(1025356)).toBe('1,025,356');
+    expect(formatExact(110)).toBe('110');
   });
 });

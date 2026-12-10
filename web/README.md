@@ -39,7 +39,7 @@ Other commands:
 
 | Route | What is there |
 | --- | --- |
-| `/` | The published bill (one agent $5.25, thirty-two agents $202.75, same answer) with its source, a replay of the map, the three rules, how often changes in flight share a file or a function in each replayed repository (searchable, ranked, with the measured curves), how the merge engines did on files Git could not merge, a pending slot for the task overlap experiment, the other results and how it is built. |
+| `/` | The published bill (one agent $5.25, thirty-two agents $202.75, same answer) with its source, "the collaboration protocol for machines", the scale of the work in large numbers (merges and codebases from `results/replay/fleet`, states checked from `results/tla`, tests and lines counted from the repository at build time), a replay of the map, the three rules, how often changes in flight share a file or a function in each replayed repository (searchable, ranked, with the measured curves), a way to try it, the other results, one section on where dibs loses today (the merge engines, the task overlap verdict, and a link to docs/HONESTY.md) and how it is built. |
 | `/map` | The map: one lane per file, one block per function, sized by lines. The gate, the agents, the meters for spend and blocked time, and the latest receipt sit beside it. `/chart` still answers. |
 | `/compare` | The same tasks twice on one clock: agents on plain Git, and agents that call dibs. |
 | `/receipts` | The ledger as printed tickets. The browser verifies every one, and you can edit a receipt and watch it fail. |
@@ -132,7 +132,8 @@ SHA-256, and copies numbers; it never computes new ones.
 | --- | --- | --- |
 | `replay/digest.json` | `replay/summary.json` | engine counts on Git-conflicted files, same-function overlap, collision curves, counts |
 | `replay/fleet/digest.json` | `replay/fleet/summary.json` | fleet totals, summed engine counts, each repository's curves |
-| `tasksurface/digest.json` | `tasksurface/summary.json`, `prereg.json` | the experiment's verdict in its own words, and when it was preregistered |
+| `tasksurface/digest.json` | `tasksurface/summary.json`, `prereg.json` | the experiment's verdict and one line summary in its own words, and when it was preregistered |
+| `repo/digest.json` | the Git checkout itself | tests and lines of source, counted by `scripts/repo-digest.ts` under rules written into the digest, and the commit they were counted at |
 
 Results reads only that index. A file that is not there gives a "not run yet"
 card, never a number. Set `DIBS_RESULTS_DIR` to sync from somewhere else.

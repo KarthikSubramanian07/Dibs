@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import type { FleetDigest, RepoDigest } from '../../data/replay';
 import { frontierJson } from '../../../scripts/sync-results';
 import {
   BILL,
@@ -14,7 +15,9 @@ import {
   rankRows,
   shareRows,
   shortName,
+  scaleFacts,
   tlaHeadline,
+  tlaStates,
 } from './data';
 
 const csv = readFileSync(new URL('../../../../model/data/frontier_headcount.csv', import.meta.url), 'utf8');
@@ -171,5 +174,35 @@ describe('the results strip', () => {
   it('counts benchmark runs that passed their public check', () => {
     expect(benchHeadline([{ image_check: { public_check_passed: true } }, { score: { status: 'invalid run' } }])).toEqual({ passed: 1, total: 2 });
     expect(benchHeadline([])).toBeNull();
+  });
+});
+
+describe('the scale numbers', () => {
+  const fleet = { totals: { listed: 239, replayed: 110, counted_only: 1, dropped: 127, failed: 1, merges: 1025356 } } as unknown as FleetDigest;
+  const tla = {
+    configurations: [
+      { configuration: 'Dibs', distinct_states: 955818, result: 'ok', as_expected: true },
+      { configuration: 'NoGate', distinct_states: 10, result: 'violation', as_expected: true },
+    ],
+  };
+  const repo = { commit: 'abc1234', tests_total: 727, lines_total: 68078, rules: { tests: 'rule', lines: 'rule' } } as unknown as RepoDigest;
+
+  it('copies each number from its file, in order', () => {
+    const facts = scaleFacts(fleet, tla, repo);
+    expect(facts.map((fact) => [fact.key, fact.value])).toEqual([
+      ['merges', 1025356],
+      ['codebases', 110],
+      ['states', 955818],
+      ['tests', 727],
+      ['lines', 68078],
+    ]);
+    expect(facts.find((fact) => fact.key === 'states')?.note).toContain('2 configurations');
+    expect(facts.find((fact) => fact.key === 'tests')?.file).toBe('the repository at abc1234');
+  });
+
+  it('leaves out what has no file, and a model check that did not come out as it must', () => {
+    expect(scaleFacts(null, null, null)).toEqual([]);
+    expect(tlaStates({ configurations: [{ configuration: 'Dibs', distinct_states: 5, result: 'ok', as_expected: false }] })).toBeNull();
+    expect(scaleFacts(null, tla, null).map((fact) => fact.key)).toEqual(['states']);
   });
 });

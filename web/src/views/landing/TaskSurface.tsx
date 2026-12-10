@@ -15,7 +15,8 @@ export function TaskSurface({ digest, listed }: { digest: TaskSurfaceDigest | nu
     return (
       <div className="surface">
         <p className="label">Result</p>
-        <p className="surface__verdict">{digest.verdict}</p>
+        <p className="surface__verdict">The preregistered test {digest.verdict}.</p>
+        {digest.one_line && <p className="surface__line">{digest.one_line}</p>}
         <p className="surface__file">
           In the experiment's own words, from{' '}
           <a href={`${MEASURED}/tasksurface/digest.json`}>

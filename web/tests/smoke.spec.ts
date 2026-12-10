@@ -78,7 +78,19 @@ test('the home page leads with the published bill, replays the real mechanism an
   const hero = page.locator('.hero');
   for (const text of ['1.269x', '1.287x']) await expect(hero.getByText(text, { exact: true })).toBeVisible();
   await expect(hero.getByRole('link', { name: /Throwing Headcount at the Problem/ })).toHaveAttribute('href', /frontier\.replit\.com/);
-  await expect(hero).toContainText('not measured here');
+  await expect(hero.locator('.hero__claim')).toHaveText('The collaboration protocol for machines.');
+  // The scale, each number read from a file and naming it.
+  const scale = page.locator('.scale');
+  await expect(scale.locator('.scale__item--merges .scale__value')).toHaveText(/^\d{1,3}(,\d{3})+$/);
+  await expect(scale.locator('.scale__item--merges .scale__file')).toHaveText('results/replay/fleet/summary.json');
+  await expect(scale.locator('.scale__item--states .scale__file')).toHaveText('results/tla/summary.json');
+  await expect(scale.locator('.scale__item--tests .scale__value')).toHaveText(/^\d/);
+  // The losses, in one place, linked to the full list.
+  const losses = page.locator('.losses');
+  await expect(losses.getByRole('heading', { level: 2 })).toHaveText('Where it loses today.');
+  await expect(losses).toContainText('not measured by anything on this site');
+  await expect(losses.getByRole('link', { name: 'docs/HONESTY.md' })).toHaveAttribute('href', /docs\/HONESTY\.md$/);
+  await expect(losses.locator('.engines__bars li')).toHaveCount(3);
   // The hero is the recorded house run, held still under reduced motion: files, functions, holders, the gate and a receipt.
   const stage = page.locator('.hero__stage');
   await expect(stage.locator('.mech__file')).toHaveCount(4);
@@ -104,6 +116,7 @@ test('the home page says not run yet, and shows no number, for every result whos
   await expect(page.locator('.card--pending')).toHaveCount(4);
   await expect(cards.locator('.card__big:not(.card__big--pending)')).toHaveCount(0);
   await expect(page.locator('.share .pending')).toContainText('Not run yet');
+  await expect(page.locator('.scale__item')).toHaveCount(0);
   await expect(page.locator('.share__table')).toHaveCount(0);
   await expect(page.locator('.curves')).toHaveCount(0);
   await expect(page.locator('.engines .pending')).toContainText('Not run yet');

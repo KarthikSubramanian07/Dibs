@@ -5,7 +5,7 @@
  * number.
  */
 
-import type { FleetDigest, ReplayDigest } from '../../data/replay';
+import type { FleetDigest, RepoDigest, ReplayDigest } from '../../data/replay';
 import { formatCount } from '../../format';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -333,4 +333,74 @@ export function benchHeadline(docs: unknown[]): { passed: number; total: number 
     (doc) => obj(obj(doc)?.['image_check'])?.['public_check_passed'] === true || obj(obj(doc)?.['score'])?.['correct'] === true,
   ).length;
   return { passed, total: docs.length };
+}
+
+/** The distinct states TLC explored for the main configuration of the protocol, when it came out as it must. */
+export function tlaStates(doc: unknown): { states: number; configurations: number; config: string } | null {
+  const configurations = obj(doc)?.['configurations'];
+  if (!Array.isArray(configurations)) return null;
+  const main = configurations.map(obj).find((c) => c?.['configuration'] === 'Dibs');
+  const states = num(main?.['distinct_states']);
+  if (!main || states === null || main['as_expected'] !== true || main['result'] !== 'ok') return null;
+  return { states, configurations: configurations.length, config: 'Dibs' };
+}
+
+export interface ScaleFact {
+  key: string;
+  value: number;
+  label: string;
+  detail: string;
+  /** How the number was taken, in full. */
+  note: string;
+  file: string;
+}
+
+/** The scale of the work, each number copied from a results file or the build-time count of the repository. */
+export function scaleFacts(fleet: FleetDigest | null, tla: unknown, repo: RepoDigest | null): ScaleFact[] {
+  const facts: ScaleFact[] = [];
+  const merges = fleet?.totals.merges ?? null;
+  const replayed = fleet?.totals.replayed ?? null;
+  if (merges !== null && merges > 0 && replayed !== null && replayed > 0) {
+    const file = 'results/replay/fleet/summary.json';
+    facts.push({
+      key: 'merges',
+      value: merges,
+      label: 'merges from real history',
+      detail: `across ${formatCount(replayed)} open source codebases`,
+      note: `Mainline merges extracted from the history of ${formatCount(replayed)} replayed repositories and measured function by function.`,
+      file,
+    });
+    facts.push({
+      key: 'codebases',
+      value: replayed,
+      label: 'codebases replayed',
+      detail: 'merge by merge, from their own history',
+      note: `Repositories replayed in full, of ${formatCount(fleet?.totals.listed ?? replayed)} listed.`,
+      file,
+    });
+  }
+  const checked = tlaStates(tla);
+  if (checked) {
+    facts.push({
+      key: 'states',
+      value: checked.states,
+      label: 'protocol states checked',
+      detail: 'by TLC, with no property broken',
+      note: `Distinct states TLC explored in the TLA+ model of claims, the gate and leases, within its bounds; ${checked.configurations} configurations came out as they must.`,
+      file: 'results/tla/summary.json',
+    });
+  }
+  if (repo && repo.tests_total > 0) {
+    const file = `the repository${repo.commit ? ` at ${repo.commit}` : ''}`;
+    facts.push({ key: 'tests', value: repo.tests_total, label: 'tests', detail: 'in Rust, Go, TypeScript and Python', note: repo.rules.tests, file });
+    facts.push({
+      key: 'lines',
+      value: repo.lines_total,
+      label: 'lines of source',
+      detail: 'Rust, Go, TypeScript, Python, TLA+',
+      note: repo.rules.lines,
+      file,
+    });
+  }
+  return facts;
 }

@@ -1,25 +1,26 @@
 /**
  * The home page. It leads with the published bill (one agent against
- * thirty-two on the same task), then the three rules of the protocol, then
- * what the replayed histories say about how often changes in flight share a
- * function, how the merge engines do on the files Git could not merge, the
- * task overlap experiment, a way to try it, the other results and how it is
- * built. Every slot whose file is missing says so and shows no number.
+ * thirty-two on the same task), names the protocol, shows the scale of the
+ * work in numbers read from the results files, and then the map running.
+ * After that: the three rules, how often changes in flight share a function
+ * in real histories, a way to try it, the other results, one section on
+ * where dibs loses today, and how it is built. Every slot whose file is
+ * missing says so and shows no number.
  */
 
-import { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { Wordmark } from '../components/Wordmark';
 import { type LoadedRun, fetchJson, MEASURED, useMeasured, useMeasuredIndex, useRun } from '../data/load';
 import type { MeasuredFile } from '../data/schema';
-import { formatCount } from '../format';
+import { formatCount, formatExact } from '../format';
 import { prefersReducedMotion, useClock } from '../playback/useClock';
 import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
-import { ARCHITECTURE_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
-import type { FleetDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
-import { BILL, benchHeadline, fleetStatus, heldOutHeadline, shareRows, tlaHeadline } from './landing/data';
+import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
+import type { FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
+import { BILL, type ScaleFact, benchHeadline, fleetStatus, heldOutHeadline, scaleFacts, shareRows, tlaHeadline } from './landing/data';
 import { Engines } from './landing/Engines';
 import { Mechanism } from './landing/Mechanism';
 import { CurveChart, ShareTable } from './landing/Share';
@@ -120,10 +121,14 @@ function Hero() {
           <br />
           <span>Same answer.</span>
         </h1>
+        <p className="hero__claim">The collaboration protocol for machines.</p>
+      </div>
+      <Scale />
+      <div className="wrap hero__more">
         <p className="hero__lede">
           {BILL.model} on the {BILL.task} task: alone, the code got <b className="num">{BILL.solo.speedup}</b> faster; with thirty-one more agents,{' '}
-          <b className="num">{BILL.team.speedup}</b>. Why the extra agents add so little is not measured here. Dibs is built to test one answer: they
-          get in each other's way, and a protocol can keep them out of it.
+          <b className="num">{BILL.team.speedup}</b>. Dibs gives every agent a way to call dibs on a function before it edits, lands each change
+          through one gate, and signs a receipt for every landing.
         </p>
         <p className="hero__cite">
           Source:{' '}
@@ -142,6 +147,88 @@ function Hero() {
       <div className="wrap">
         <HeroStage />
       </div>
+    </section>
+  );
+}
+
+// The scale of the work, from the files.
+
+const COUNT_MS = 1400;
+
+/** Counts from zero up to `target` the first time the element is seen, or shows it at once when motion is off. */
+function useCountUp(target: number): [RefObject<HTMLElement | null>, number] {
+  const ref = useRef<HTMLElement | null>(null);
+  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
+  useEffect(() => {
+    const node = ref.current;
+    if (prefersReducedMotion() || !node || typeof IntersectionObserver === 'undefined') {
+      setValue(target);
+      return;
+    }
+    let frame = 0;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / COUNT_MS);
+        setValue(Math.round(target * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [target]);
+  return [ref, value];
+}
+
+function ScaleNumber({ fact }: { fact: ScaleFact }) {
+  const [ref, value] = useCountUp(fact.value);
+  return (
+    <li className={`scale__item scale__item--${fact.key}`} ref={ref as RefObject<HTMLLIElement>}>
+      <p className="scale__value num" aria-label={formatExact(fact.value)}>
+        {formatExact(value)}
+      </p>
+      <p className="scale__label">{fact.label}</p>
+      <p className="scale__detail">{fact.detail}</p>
+      <p className="scale__file mono" title={fact.note}>
+        {fact.file.split('/').map((part, i, all) => (
+          <span key={i}>
+            {part}
+            {i < all.length - 1 && (
+              <>
+                /<wbr />
+              </>
+            )}
+          </span>
+        ))}
+      </p>
+    </li>
+  );
+}
+
+function Scale() {
+  const index = useMeasuredIndex();
+  const files = index.status === 'ok' ? index.data.files : [];
+  const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
+  const tla = useDigest<unknown>(files, 'tla/summary.json');
+  const repo = useDigest<RepoDigest>(files, 'repo/digest.json');
+  const facts = scaleFacts(fleet, tla, repo);
+  return (
+    <section className="wrap scale" aria-label="The scale of the work, read from the results files">
+      {facts.length === 0 ? (
+        <div className="scale__list scale__list--busy" aria-busy={index.status === 'loading'} />
+      ) : (
+        <ul className="scale__list">
+          {facts.map((fact) => (
+            <ScaleNumber key={fact.key} fact={fact} />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -173,7 +260,7 @@ function Rules() {
   return (
     <section className="band" aria-labelledby="rules-title">
       <div className="wrap band__inner">
-        <p className="band__label">The collaboration protocol for machines</p>
+        <p className="band__label">Three rules</p>
         <h2 className="band__title" id="rules-title">
           Git has no concept of dibs.
         </h2>
@@ -364,34 +451,73 @@ function Share({ files }: { files: MeasuredFile[] }) {
   );
 }
 
-function EngineSection({ files }: { files: MeasuredFile[] }) {
+const LOSSES = [
+  {
+    title: 'The core question is still open.',
+    body: 'Nothing here yet shows that a team of agents finishes more, wastes less or goes faster with dibs. The experiment that would show it is running, and its plan was written down before it ran.',
+  },
+  {
+    title: 'The bill is not explained here.',
+    body: 'Why thirty-two agents bought so little on the Git task is not measured by anything on this site. Dibs is built to test one answer: they get in each other’s way.',
+  },
+  {
+    title: 'A finer lock does not cool a hot spot.',
+    body: 'Work clusters on the same code, so moving from files to functions cuts sharing by less than you might hope. The table above shows by how much, repository by repository.',
+  },
+  {
+    title: 'The gate lands one change at a time.',
+    body: "Each landing runs the project's check before the next one starts, so a slow check makes a queue. That has not been shown to stay small.",
+  },
+  {
+    title: 'Claims do not catch behaviour.',
+    body: "Two agents can change two different functions that break each other. Dibs allows it, and only the gate's check can catch it, if the check covers it.",
+  },
+];
+
+function Losses() {
+  const index = useMeasuredIndex();
+  const files = index.status === 'ok' ? index.data.files : [];
   const replay = useDigest<ReplayDigest>(files, 'replay/digest.json');
   const fleet = useDigest<FleetDigest>(files, 'replay/fleet/digest.json');
-  return (
-    <section className="wrap section engines" aria-labelledby="engines-title">
-      <header className="section__head">
-        <p className="label">The merge engines, replayed</p>
-        <h2 className="section__title" id="engines-title">
-          When Git cannot merge a file, dibs merges fewer of them than Mergiraf or weave.
-        </h2>
-      </header>
-      <Engines replay={replay} fleet={fleet} />
-    </section>
-  );
-}
-
-function TaskOverlap({ files }: { files: MeasuredFile[] }) {
   const listed = files.some((file) => file.path === 'tasksurface/digest.json');
-  const digest = useDigest<TaskSurfaceDigest>(files, 'tasksurface/digest.json');
+  const surface = useDigest<TaskSurfaceDigest>(files, 'tasksurface/digest.json');
   return (
-    <section className="wrap section overlap" aria-labelledby="overlap-title">
+    <section className="wrap section losses" aria-labelledby="losses-title">
       <header className="section__head">
-        <p className="label">The benchmark tasks</p>
-        <h2 className="section__title" id="overlap-title">
-          How much do the workloads of each task overlap?
+        <p className="label">Honesty</p>
+        <h2 className="section__title" id="losses-title">
+          Where it loses today.
         </h2>
+        <p className="losses__intro">
+          Every known weakness is written down in <a href={HONESTY_URL}>docs/HONESTY.md</a>, with what would change my mind. These are the ones that
+          matter most.
+        </p>
       </header>
-      <TaskSurface digest={digest} listed={listed} />
+      <ol className="losses__list">
+        {LOSSES.map((loss) => (
+          <li key={loss.title}>
+            <h3>{loss.title}</h3>
+            <p>{loss.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="losses__block engines">
+        <h3 className="losses__subtitle" id="engines-title">
+          When Git cannot merge a file, dibs merges fewer of them than Mergiraf or weave.
+        </h3>
+        {index.status === 'ok' ? <Engines replay={replay} fleet={fleet} /> : <div aria-busy="true" />}
+      </div>
+      <div className="losses__block overlap">
+        <h3 className="losses__subtitle" id="overlap-title">
+          How much do the workloads of each task overlap?
+        </h3>
+        {index.status === 'ok' ? <TaskSurface digest={surface} listed={listed} /> : <div aria-busy="true" />}
+      </div>
+      <p className="losses__more">
+        <a className="button" href={HONESTY_URL}>
+          Every known weakness
+        </a>
+      </p>
     </section>
   );
 }
@@ -403,8 +529,6 @@ function Evidence() {
   return (
     <>
       <Share files={files} />
-      <EngineSection files={files} />
-      <TaskOverlap files={files} />
     </>
   );
 }
@@ -512,6 +636,7 @@ export function Home() {
       <Evidence />
       <TryIt />
       <Results />
+      <Losses />
       <Built />
       <Footer />
     </div>
