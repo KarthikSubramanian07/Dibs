@@ -231,7 +231,7 @@ run and a live run look the same.
 
 | Type | Data |
 | --- | --- |
-| `run.start`, `run.end` | run metadata: arm, agent count, repo, trunk |
+| `run.start`, `run.end` | run metadata: arm, agent count, repo, trunk; `claims_required`, `check_required` and `ablation` (`none`, `no-claims`, `no-gate`, `no-claims,no-gate`) |
 | `agent.join`, `agent.leave` | name, color index, model |
 | `claim.granted` | intent, lease_ms; `blocked_ms` when the agent was denied or queued since its last grant |
 | `claim.denied` | holders, suggestions |

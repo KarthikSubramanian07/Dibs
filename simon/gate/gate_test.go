@@ -787,3 +787,36 @@ func TestNewChecksItsSetup(t *testing.T) {
 		t.Errorf("valid setup: %v", err)
 	}
 }
+
+// --no-claims: an unclaimed change lands, and only the claims step is off.
+func TestSkipClaimsLandsUnclaimedChanges(t *testing.T) {
+	r := newRig(t, nil, func(c *Config) { c.SkipClaims = true })
+	ann := r.repo.Worktree("ann")
+	ann.Edit("lib.toy", "return 1", "return 100")
+	landed := r.mustLand("ann", ann.Commit("no dibs"))
+	if !landed.Receipt.Check.Passed || landed.CheckMS == nil {
+		t.Fatalf("the check must still run: %+v", landed.Receipt.Check)
+	}
+	// The check still guards the trunk.
+	ann.Edit("lib.toy", "return 100", "return BROKEN")
+	r.mustReject("ann", ann.Commit("break it"), CheckFailed)
+}
+
+// --no-gate: claims are enforced, the check never runs, and the receipt
+// says so instead of claiming a pass.
+func TestSkipCheckLandsWithoutTheCheck(t *testing.T) {
+	r := newRig(t, nil, func(c *Config) { c.SkipCheck = true; c.Check = "" })
+	ann := r.repo.Worktree("ann")
+	ann.Edit("lib.toy", "return 1", "return BROKEN")
+	commit := ann.Commit("break it")
+	r.mustReject("ann", commit, Unclaimed)
+	r.claim("ann", alpha)
+	landed := r.mustLand("ann", commit)
+	c := landed.Receipt.Check
+	if c.Passed || c.Cmd != "" || c.DurationMS != 0 || landed.CheckMS != nil {
+		t.Fatalf("a skipped check must not look like a pass: %+v", c)
+	}
+	if _, err := receipt.Verify(r.ledger.Raw(0)[0], r.ledger.Signer().PublicKey()); err != nil {
+		t.Fatalf("the receipt does not verify: %v", err)
+	}
+}

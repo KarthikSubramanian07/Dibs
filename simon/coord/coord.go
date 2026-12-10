@@ -97,6 +97,7 @@ type Coordinator struct {
 	branch string
 	repo   string
 	check  string
+	config Config
 
 	// blockedSince is, for each agent that was denied or queued and has
 	// not been granted a claim since, the moment of the first such
@@ -143,6 +144,11 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 		blockedSince: map[string]time.Time{},
 		fold:         stats.New(),
 	}
+	c.config = Config{
+		Branch: c.branch, Check: c.check, LeaseMS: c.lease.Milliseconds(),
+		ClaimsRequired: !opts.Pass.SkipClaims, CheckRequired: !opts.Pass.SkipCheck,
+		Ablation: ablation(opts.Pass.SkipClaims, opts.Pass.SkipCheck),
+	}
 	c.table = claims.New(opts.Lease, opts.Now, c.observe)
 
 	gate, err := gate.New(ctx, opts.Pass, opts.Core, c.table, opts.Ledger, opts.Events, c.meter)
@@ -161,6 +167,8 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 	c.events.Append(events.RunStart, "", nil, map[string]any{
 		"arm": "dibs", "repo": c.repo, "branch": c.branch, "trunk": trunk,
 		"check": c.check, "lease_ms": c.lease.Milliseconds(), "agents": 0,
+		"claims_required": c.config.ClaimsRequired, "check_required": c.config.CheckRequired,
+		"ablation": c.config.Ablation,
 	})
 	c.reindex(ctx, trunk)
 	return c, nil
@@ -175,6 +183,8 @@ func (c *Coordinator) Close() {
 	c.events.Append(events.RunEnd, "", nil, map[string]any{
 		"arm": "dibs", "repo": c.repo, "branch": c.branch, "trunk": trunk,
 		"agents": agents, "receipts": last.Seq,
+		"claims_required": c.config.ClaimsRequired, "check_required": c.config.CheckRequired,
+		"ablation": c.config.Ablation,
 	})
 }
 
@@ -726,12 +736,45 @@ func (c *Coordinator) PublicKey() PublicKey {
 	return PublicKey{Alg: "ed25519", KeyID: signer.KeyID(), PublicKey: base64.StdEncoding.EncodeToString(signer.PublicKey())}
 }
 
+// Config is how the coordinator was set up, as /v1/healthz reports it and
+// run.start records it.
+type Config struct {
+	Branch  string `json:"branch"`
+	Check   string `json:"check"`
+	LeaseMS int64  `json:"lease_ms"`
+	// ClaimsRequired is false under --no-claims: the gate lands commits
+	// whether or not the agent holds dibs on what they change.
+	ClaimsRequired bool `json:"claims_required"`
+	// CheckRequired is false under --no-gate: commits land without the
+	// check.
+	CheckRequired bool `json:"check_required"`
+	// Ablation names the switches in one word: "none", "no-claims",
+	// "no-gate" or "no-claims,no-gate".
+	Ablation string `json:"ablation"`
+}
+
+func ablation(skipClaims, skipCheck bool) string {
+	switch {
+	case skipClaims && skipCheck:
+		return "no-claims,no-gate"
+	case skipClaims:
+		return "no-claims"
+	case skipCheck:
+		return "no-gate"
+	}
+	return "none"
+}
+
+// Config returns the coordinator's setup.
+func (c *Coordinator) Config() Config { return c.config }
+
 // Health is a liveness report.
 type Health struct {
 	OK       bool   `json:"ok"`
 	Trunk    string `json:"trunk"`
 	Seq      uint64 `json:"seq"`
 	Receipts uint64 `json:"receipts"`
+	Config   Config `json:"config"`
 }
 
 // Health reports that the coordinator is up, with the trunk commit, the
@@ -741,7 +784,7 @@ func (c *Coordinator) Health() Health {
 	trunk := c.trunk
 	c.mu.RUnlock()
 	last, _ := c.ledger.Last()
-	return Health{OK: true, Trunk: trunk, Seq: c.events.Seq(), Receipts: last.Seq}
+	return Health{OK: true, Trunk: trunk, Seq: c.events.Seq(), Receipts: last.Seq, Config: c.config}
 }
 
 // Stats summarizes the run so far from its events: blocked time per agent,

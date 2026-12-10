@@ -55,6 +55,8 @@ in progress, and exits. A second Ctrl-C does not wait.
 | `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
 | `--merge-driver` | `dibs` | `dibs` for the entity merge, `git` for Git's line merge, or a merge driver command with `%O %A %B %P`. |
 | `--keep-scratch` | off | Reuse one scratch worktree for all landings, so an incremental build stays warm. |
+| `--no-claims` | off | Ablation: the gate lands commits without asking whether the agent holds dibs on what they change. Freshness, merge and check still apply. |
+| `--no-gate` | off | Ablation: claims are enforced, but commits land without the check. `--check` becomes optional. The receipt records the skip with an empty `cmd` and `passed: false`, never as a pass. |
 | `--sweep-every` | `1s` | How often leases are expired in the background. `0` turns the ticker off. Expiry never depends on it: every request, and every heartbeat of an open event stream, judges leases against the clock first, so a host that pauses the process between requests loses nothing. |
 
 `SIMON_SIGNING_SEED` supplies the Ed25519 seed as 64 hex digits or as

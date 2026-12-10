@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -301,5 +302,15 @@ func TestCommandLineErrors(t *testing.T) {
 				t.Fatal("the error repeats the text of the seed")
 			}
 		})
+	}
+}
+
+func TestAblationFlags(t *testing.T) {
+	s, err := parse([]string{"--no-gate", "--no-claims"}, io.Discard)
+	if err != nil || !s.noGate || !s.noClaims {
+		t.Fatalf("parse: %+v %v", s, err)
+	}
+	if _, err := parse([]string{"--no-claims"}, io.Discard); err == nil {
+		t.Fatal("--no-claims alone still needs a check")
 	}
 }

@@ -646,3 +646,18 @@ func TestBlockedTimeAndLandingTimings(t *testing.T) {
 		}
 	}
 }
+
+func TestAblationIsRecorded(t *testing.T) {
+	r := testrig.New(t, nil, func(o *coord.Options) { o.Pass.SkipClaims = true })
+	d := data(r.Events(t, 0)[0])
+	if d["claims_required"] != false || d["check_required"] != true || d["ablation"] != "no-claims" {
+		t.Fatalf("run.start: %v", d)
+	}
+	if h := r.Coord.Health(); h.Config.ClaimsRequired || !h.Config.CheckRequired || h.Config.Ablation != "no-claims" {
+		t.Fatalf("health: %+v", h)
+	}
+	r = testrig.New(t, nil, nil)
+	if d := data(r.Events(t, 0)[0]); d["claims_required"] != true || d["check_required"] != true || d["ablation"] != "none" {
+		t.Fatalf("run.start: %v", d)
+	}
+}

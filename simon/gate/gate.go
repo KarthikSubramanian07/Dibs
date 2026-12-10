@@ -63,6 +63,14 @@ type Config struct {
 	// of making a fresh one. Files that Git ignores survive between
 	// landings, which lets an incremental build stay warm.
 	KeepScratch bool
+	// SkipClaims and SkipCheck are ablation switches for experiments that
+	// measure what each half of Dibs adds. SkipClaims lands commits
+	// without asking whether the agent holds dibs on what it changed.
+	// SkipCheck lands commits without running the check: the receipt says
+	// so with an empty command and passed set to false. Freshness and the
+	// merge are judged either way.
+	SkipClaims bool
+	SkipCheck  bool
 	// LogTail is how many bytes of the check log a rejection carries.
 	LogTail int
 	// Now is the clock.
@@ -82,7 +90,9 @@ type Landed struct {
 	Receipt  receipt.Receipt
 	Released []string
 	// Timings in milliseconds, as in Rejection.
-	QueueWaitMS, CheckMS, GateMS int64
+	QueueWaitMS, GateMS int64
+	// CheckMS is nil when the check was skipped.
+	CheckMS *int64
 }
 
 // Contested is an entity that stopped a landing.
@@ -159,7 +169,7 @@ type Gate struct {
 // clears scratch worktrees left by an earlier run and registers the merge
 // driver.
 func New(ctx context.Context, cfg Config, c core.Core, table *claims.Table, ledger *receipt.Ledger, log *events.Log, meter *cost.Meter) (*Gate, error) {
-	if cfg.Check == "" {
+	if cfg.Check == "" && !cfg.SkipCheck {
 		return nil, errors.New("no check command: nothing lands without a check (use \"true\" to accept everything)")
 	}
 	if cfg.CheckTimeout <= 0 {
@@ -312,7 +322,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	})
 
 	// 1. Claims: the agent must hold dibs on everything it changed.
-	if missing := g.claims.Uncovered(req.Agent, ids); len(missing) > 0 {
+	if missing := g.claims.Uncovered(req.Agent, ids); len(missing) > 0 && !g.cfg.SkipClaims {
 		rej := &Rejection{Reason: Unclaimed, Commit: commit}
 		for _, b := range missing {
 			rej.Entities = append(rej.Entities, Contested{ID: b.Entity, Change: change[b.Entity], Holder: b.Agent, Intent: b.Intent})
@@ -376,16 +386,19 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	}
 
 	// 4. Check the merged tree.
-	started := g.cfg.Now()
-	res, err := runCheck(ctx, tree, g.cfg.Check, g.cfg.CheckTimeout, g.cfg.LogTail)
-	if err != nil {
-		return nil, fmt.Errorf("run the check: %w", err)
-	}
-	duration := g.cfg.Now().Sub(started)
-	checked := ms(duration)
-	checkMS = &checked
-	if !res.passed {
-		return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
+	check := receipt.Check{LogHash: receipt.HashString(receipt.Sum(nil))}
+	if !g.cfg.SkipCheck {
+		started := g.cfg.Now()
+		res, err := runCheck(ctx, tree, g.cfg.Check, g.cfg.CheckTimeout, g.cfg.LogTail)
+		if err != nil {
+			return nil, fmt.Errorf("run the check: %w", err)
+		}
+		checked := ms(g.cfg.Now().Sub(started))
+		checkMS = &checked
+		if !res.passed {
+			return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
+		}
+		check = receipt.Check{Cmd: g.cfg.Check, Passed: true, DurationMS: uint64(checked), LogHash: res.logHash}
 	}
 
 	// 5. Advance. The receipt is signed first, so that a landing whose
@@ -396,17 +409,13 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		entities[i] = receipt.EntityChange{ID: c.ID, Change: c.Change}
 	}
 	draft := receipt.Draft{
-		Time:        g.cfg.Now(),
-		Agent:       req.Agent,
-		Intent:      intent,
-		TrunkBefore: trunk,
-		TrunkAfter:  merged,
-		Entities:    entities,
-		Check: receipt.Check{
-			Cmd: g.cfg.Check, Passed: true,
-			DurationMS: uint64(max(duration.Milliseconds(), 0)),
-			LogHash:    res.logHash,
-		},
+		Time:           g.cfg.Now(),
+		Agent:          req.Agent,
+		Intent:         intent,
+		TrunkBefore:    trunk,
+		TrunkAfter:     merged,
+		Entities:       entities,
+		Check:          check,
 		Cost:           bill.Cost,
 		RejectedBefore: bill.RejectedBefore,
 	}
@@ -433,7 +442,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	gateMS := ms(g.cfg.Now().Sub(entered))
 	g.events.Append(events.LandLanded, req.Agent, ids, map[string]any{
 		"commit": commit, "trunk_before": trunk, "trunk_after": merged, "receipt": rec.Seq,
-		"queue_wait_ms": queueWait, "check_ms": checked, "gate_ms": gateMS,
+		"queue_wait_ms": queueWait, "check_ms": checkMS, "gate_ms": gateMS,
 	})
 	line, err := receipt.Marshal(rec)
 	if err != nil {
@@ -447,7 +456,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 
 	g.claims.Thaw(req.Agent)
 	frozen = false
-	out := &Landed{Receipt: rec, QueueWaitMS: queueWait, CheckMS: checked, GateMS: gateMS}
+	out := &Landed{Receipt: rec, QueueWaitMS: queueWait, CheckMS: checkMS, GateMS: gateMS}
 	if !req.Keep {
 		if out.Released, err = g.claims.ReleaseAll(req.Agent); err != nil {
 			return nil, err

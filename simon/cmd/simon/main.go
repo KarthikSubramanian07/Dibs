@@ -75,6 +75,8 @@ type settings struct {
 	mergeDriver  string
 	keepScratch  bool
 	sweepEvery   time.Duration
+	noClaims     bool
+	noGate       bool
 }
 
 func parse(args []string, out io.Writer) (settings, error) {
@@ -92,6 +94,8 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.StringVar(&s.dibs, "dibs", "", "path of the dibs binary (default: $DIBS_BIN, then dibs on PATH)")
 	fs.StringVar(&s.mergeDriver, "merge-driver", "dibs", `how the gate merges files: "dibs" for the entity merge, "git" for Git's line merge, or a merge driver command with %O %A %B %P`)
 	fs.BoolVar(&s.keepScratch, "keep-scratch", false, "reuse one scratch worktree for every landing, so an incremental build stays warm")
+	fs.BoolVar(&s.noClaims, "no-claims", false, "ablation: the gate lands commits without requiring claims on what they change")
+	fs.BoolVar(&s.noGate, "no-gate", false, "ablation: claims are enforced but commits land without the check")
 	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
 	fs.Usage = func() {
 		fmt.Fprintf(out, "usage: simon --check COMMAND [flags]\n\n")
@@ -104,7 +108,7 @@ func parse(args []string, out io.Writer) (settings, error) {
 	if fs.NArg() > 0 {
 		return s, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
-	if s.check == "" {
+	if s.check == "" && !s.noGate {
 		return s, errors.New(`--check is required: nothing lands without a check (use --check true to accept everything)`)
 	}
 	if s.lease < time.Second {
@@ -182,6 +186,7 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 		Pass: gate.Config{
 			Repo: repo, Trunk: s.trunk, Check: s.check, CheckTimeout: s.checkTimeout,
 			Scratch: filepath.Join(s.data, scratchDir), MergeDriver: driver, KeepScratch: s.keepScratch,
+			SkipClaims: s.noClaims, SkipCheck: s.noGate,
 		},
 		Lease:  s.lease,
 		Core:   &core.Exec{Bin: bin, Repo: repo},
