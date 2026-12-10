@@ -4,8 +4,8 @@
   "generated_by": "model/dibs_model/report.py",
   "command": "uv run python -m dibs_model.report ",
   "working_directory": "model/",
-  "date_utc": "2026-12-10T09:20:07Z",
-  "repo_commit": "0e8a36d36136ce1ed91bfa6353edee1b2658b09b",
+  "date_utc": "2026-12-10T09:35:49Z",
+  "repo_commit": "04b60c974cd6d2cb2271f704a3bd35a319d16215",
   "model_dir_uncommitted_changes": false,
   "dibs_model_version": "0.1.0",
   "python": "3.15.2",
@@ -27,7 +27,7 @@
   "source_check": {
    "checked": true,
    "url": "https://frontier.replit.com/_astro/SpeedupChart.Bm2tsHEe.js",
-   "fetched_utc": "2026-12-10T09:20:07Z",
+   "fetched_utc": "2026-12-10T09:35:50Z",
    "sha256": "dfa2fb7c5032e9bdc19c4935ed2fa02fd42f09de29e62883235091abe4356fcc",
    "values_compared": 192,
    "mismatches": [],
@@ -294,534 +294,826 @@
    "Cautious reading: contention sigma is unchanged (none of it is collision redo). Generous reading: sigma is also multiplied by R (all of it is). A speedup curve cannot tell these apart.",
    "The y axis is a median artifact speedup, not a rate of work. The law is applied to it descriptively."
   ],
-  "status": "pending: no replay summary yet",
-  "expected_input": "results/replay/summary.json",
-  "conditional_on_assumed_R": {
-   "label": "CONDITIONAL on an assumed R, not measured. Cautious reading.",
-   "curves": {
-    "git/opus": [
-     {
-      "assumed_R": 1.0,
-      "points": [
+  "status": "computed",
+  "synthetic": false,
+  "input": {
+   "path": "results/replay/git.collide.json",
+   "synthetic": false,
+   "provenance": {
+    "command": "corpus/bin/dibs-replay-collide run --corpus corpus/git/merges.jsonl --git-dir corpus/git/work.git --out results/replay/git.collide.json --no-engines --workers 2",
+    "date": "2026-12-10T09:02:46Z",
+    "dibs_commit": "eed4b750fa74678ff60c0a4b387149f844af0c3f",
+    "repo_head": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6"
+   },
+   "repo": "git",
+   "revision": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+   "changes": 15885,
+   "file": {
+    "p": 0.092357,
+    "lo": 0.085157,
+    "hi": 0.099245,
+    "source": "adjacent mainline pairs (n=2): 1467 of 15884"
+   },
+   "random_file": {
+    "p": 0.044505,
+    "lo": 0.04361,
+    "hi": 0.045418,
+    "source": "random pairs from the whole history: 8901 of 200000"
+   },
+   "function": {
+    "p": 0.067426,
+    "lo": 0.060629,
+    "hi": 0.073333,
+    "source": "adjacent mainline pairs (n=2): 1071 of 15884"
+   },
+   "random_function": {
+    "p": 0.026775,
+    "lo": 0.026077,
+    "hi": 0.027492,
+    "source": "random pairs from the whole history: 5355 of 200000"
+   }
+  },
+  "sensitivity_random_pairs": {
+   "label": "Same prediction, pair overlap of random pairs from the whole history.",
+   "curves": [
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/opus",
+     "model": "Claude Opus 5.5",
+     "fit": {
+      "single": 1.268480543197852,
+      "sigma": 0.9592876419230416,
+      "kappa": 0.0006732091783937255
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 0.030253193052184043,
+      "lo": 4.1189809222978364e-29,
+      "hi": 0.33020861294714554,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
        {
         "agents": 8,
-        "speedup": 1.308941021554809
+        "speedup": 1.308941021554809,
+        "lo": 1.2467979066693815,
+        "hi": 1.4349719460288421
        },
        {
         "agents": 16,
-        "speedup": 1.3051147192502865
+        "speedup": 1.3051147192502865,
+        "lo": 1.2367320361217906,
+        "hi": 1.3956948792946806
        },
        {
         "agents": 32,
-        "speedup": 1.2924827391240414
+        "speedup": 1.2924827391240414,
+        "lo": 1.169979690624562,
+        "hi": 1.3740414341169978
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 1.3114816812369299,
+        "lo": 1.2495625511357784,
+        "hi": 1.4661475862849527
+       },
+       {
+        "agents": 16,
+        "speedup": 1.3105391741481822,
+        "lo": 1.2470902326422948,
+        "hi": 1.435416327720855
+       },
+       {
+        "agents": 32,
+        "speedup": 1.3035253578750332,
+        "lo": 1.229096950781183,
+        "hi": 1.38416036379274
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 2.004491701652838,
+        "lo": 1.9026714261177078,
+        "hi": 2.1929822029167707
+       },
+       {
+        "agents": 16,
+        "speedup": 2.080740252240619,
+        "lo": 1.961119394305578,
+        "hi": 2.227174704750097
+       },
+       {
+        "agents": 32,
+        "speedup": 2.103983120568817,
+        "lo": 1.892756355123039,
+        "hi": 2.2463875057100244
        }
       ]
      },
-     {
-      "assumed_R": 0.75,
-      "points": [
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 1.269058
+      },
+      {
+       "agents": 8,
+       "speedup": 1.297803
+      },
+      {
+       "agents": 16,
+       "speedup": 1.320869
+      },
+      {
+       "agents": 32,
+       "speedup": 1.287441
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    },
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/sonnet",
+     "model": "Claude Sonnet 5.5",
+     "fit": {
+      "single": 1.0538604644676492,
+      "sigma": 0.9494438283479486,
+      "kappa": 8.8106938968618e-28
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 3.959417547179777e-26,
+      "lo": 1.9870938308032615e-30,
+      "hi": 0.2914860185720926,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
        {
         "agents": 8,
-        "speedup": 1.310534230420498
+        "speedup": 1.1026374517115187,
+        "lo": 1.0542802192106668,
+        "hi": 1.2083379205419826
        },
        {
         "agents": 16,
-        "speedup": 1.308513509663669
+        "speedup": 1.1062948707653333,
+        "lo": 1.0473957452392426,
+        "hi": 1.184166019357406
        },
        {
         "agents": 32,
-        "speedup": 1.2993904210808058
+        "speedup": 1.1081326940785112,
+        "lo": 1.0029119976042518,
+        "hi": 1.1685088116138145
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 1.1026374517115187,
+        "lo": 1.0557757827791556,
+        "hi": 1.2318543099972372
+       },
+       {
+        "agents": 16,
+        "speedup": 1.1062948707653333,
+        "lo": 1.0551373337009073,
+        "hi": 1.2113672985635004
+       },
+       {
+        "agents": 32,
+        "speedup": 1.1081326940785112,
+        "lo": 1.0439999021972055,
+        "hi": 1.1770002472893888
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 1.6867110519134754,
+        "lo": 1.5997380593064665,
+        "hi": 1.845157669062996
+       },
+       {
+        "agents": 16,
+        "speedup": 1.7623021057075303,
+        "lo": 1.6583646448760885,
+        "hi": 1.887046899305116
+       },
+       {
+        "agents": 32,
+        "speedup": 1.8026966169037866,
+        "lo": 1.6210954892327647,
+        "hi": 1.9094494783024452
        }
       ]
      },
-     {
-      "assumed_R": 0.5,
-      "points": [
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 1.055535
+      },
+      {
+       "agents": 8,
+       "speedup": 1.072485
+      },
+      {
+       "agents": 16,
+       "speedup": 1.146869
+      },
+      {
+       "agents": 32,
+       "speedup": 1.097238
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    },
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/astra62",
+     "model": "GPT-6.2 Astra",
+     "fit": {
+      "single": 1.469304714093329,
+      "sigma": 0.7948342119597551,
+      "kappa": 0.010383033856109992
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 0.466600779962251,
+      "lo": 0.17158313727471128,
+      "hi": 0.7810749101740346,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
        {
         "agents": 8,
-        "speedup": 1.3121313224371969
+        "speedup": 1.6450611148383216,
+        "lo": 1.5172817224478545,
+        "hi": 1.8109700513651914
        },
        {
         "agents": 16,
-        "speedup": 1.3119300486134542
+        "speedup": 1.5251201753304562,
+        "lo": 1.4312018249954839,
+        "hi": 1.6262795459045534
        },
        {
         "agents": 32,
-        "speedup": 1.306372336073984
+        "speedup": 1.3082351988555359,
+        "lo": 1.187500816440013,
+        "hi": 1.446937950561434
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 1.7001782795420202,
+        "lo": 1.5472298406067564,
+        "hi": 1.915463736616183
+       },
+       {
+        "agents": 16,
+        "speedup": 1.6301041488945163,
+        "lo": 1.5058324012368283,
+        "hi": 1.7856060555671824
+       },
+       {
+        "agents": 32,
+        "speedup": 1.4768502387656328,
+        "lo": 1.3839439085898118,
+        "hi": 1.5663508575740601
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 2.502480050942971,
+        "lo": 2.3158186276008963,
+        "hi": 2.736257872282475
+       },
+       {
+        "agents": 16,
+        "speedup": 2.4306155222616947,
+        "lo": 2.269882868823023,
+        "hi": 2.593499997014422
+       },
+       {
+        "agents": 32,
+        "speedup": 2.135188300634895,
+        "lo": 1.9242421652249342,
+        "hi": 2.3667463653811858
        }
       ]
      },
-     {
-      "assumed_R": 0.33,
-      "points": [
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 1.471536
+      },
+      {
+       "agents": 8,
+       "speedup": 1.602425
+      },
+      {
+       "agents": 16,
+       "speedup": 1.586813
+      },
+      {
+       "agents": 32,
+       "speedup": 1.288871
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    },
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/sol61",
+     "model": "GPT-6.1 Sol",
+     "fit": {
+      "single": 1.2065919107576428,
+      "sigma": 0.9605254792726212,
+      "kappa": 0.0011490373917157869
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 0.0516363281301331,
+      "lo": 1.3579585865958006e-29,
+      "hi": 0.3538027311373514,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
        {
         "agents": 8,
-        "speedup": 1.313219570314591
+        "speedup": 1.2394331000711472,
+        "lo": 1.1778160096361805,
+        "hi": 1.3591014182202275
        },
        {
         "agents": 16,
-        "speedup": 1.31426350412989
+        "speedup": 1.2309296076121754,
+        "lo": 1.1666742715930536,
+        "hi": 1.3163140734283996
        },
        {
         "agents": 32,
-        "speedup": 1.3111630530165526
+        "speedup": 1.2097624353541676,
+        "lo": 1.095237046073002,
+        "hi": 1.2912950966294392
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 1.2435261754613685,
+        "lo": 1.181368903695617,
+        "hi": 1.3907930080227997
+       },
+       {
+        "agents": 16,
+        "speedup": 1.2396128964054336,
+        "lo": 1.177871474272556,
+        "hi": 1.3580340544694476
+       },
+       {
+        "agents": 32,
+        "speedup": 1.2272230274621134,
+        "lo": 1.1569631818318478,
+        "hi": 1.303333239188568
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 1.898725815164202,
+        "lo": 1.8012157518990748,
+        "hi": 2.0777663584082613
+       },
+       {
+        "agents": 16,
+        "speedup": 1.9631459104768032,
+        "lo": 1.8500669558007419,
+        "hi": 2.1013248033139265
+       },
+       {
+        "agents": 32,
+        "speedup": 1.969976434809111,
+        "lo": 1.7722637074546301,
+        "hi": 2.1116431371439788
        }
       ]
      },
-     {
-      "assumed_R": 0.25,
-      "points": [
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 1.203566
+      },
+      {
+       "agents": 8,
+       "speedup": 1.299546
+      },
+      {
+       "agents": 16,
+       "speedup": 1.151432
+      },
+      {
+       "agents": 32,
+       "speedup": 1.236565
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    },
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/astra6",
+     "model": "GPT-6 Astra",
+     "fit": {
+      "single": 1.2341857550824056,
+      "sigma": 0.9999999999999999,
+      "kappa": 3.2946313237872236e-17
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 1.480566823407358e-15,
+      "lo": 2.344435131488733e-29,
+      "hi": 0.3101624783488548,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
        {
         "agents": 8,
-        "speedup": 1.3137323118189184
+        "speedup": 1.2341857550824054,
+        "lo": 1.18534733476432,
+        "hi": 1.3527668276609703
        },
        {
         "agents": 16,
-        "speedup": 1.3153644754882858
+        "speedup": 1.2341857550824051,
+        "lo": 1.1764671487179557,
+        "hi": 1.3208852960196975
        },
        {
         "agents": 32,
-        "speedup": 1.313429687180036
+        "speedup": 1.2341857550824045,
+        "lo": 1.1165713679729823,
+        "hi": 1.301478858019458
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 1.2341857550824056,
+        "lo": 1.186763916565275,
+        "hi": 1.3790472270973082
+       },
+       {
+        "agents": 16,
+        "speedup": 1.2341857550824054,
+        "lo": 1.1848621401249397,
+        "hi": 1.3510651955715498
+       },
+       {
+        "agents": 32,
+        "speedup": 1.2341857550824051,
+        "lo": 1.1657805317655165,
+        "hi": 1.3116164233995913
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 1.8946212057066343,
+        "lo": 1.8088704706298344,
+        "hi": 2.073724618305999
+       },
+       {
+        "agents": 16,
+        "speedup": 1.9699168235247106,
+        "lo": 1.8634737886265829,
+        "hi": 2.112567450388745
+       },
+       {
+        "agents": 32,
+        "speedup": 2.0098544188971874,
+        "lo": 1.8045540199071306,
+        "hi": 2.1330029287992986
        }
       ]
+     },
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 1.281179
+      },
+      {
+       "agents": 8,
+       "speedup": 1.201014
+      },
+      {
+       "agents": 16,
+       "speedup": 1.184064
+      },
+      {
+       "agents": 32,
+       "speedup": 1.273471
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    },
+    {
+     "label": "MODEL PREDICTION, not a measurement",
+     "curve": "git/luna",
+     "model": "GPT-6 Luna",
+     "fit": {
+      "single": 0.9976331177964608,
+      "sigma": 0.9997630406170029,
+      "kappa": 2.3326630639176808e-23
+     },
+     "c_file": {
+      "p": 0.044505,
+      "lo": 0.04361,
+      "hi": 0.045418,
+      "source": "random pairs from the whole history: 8901 of 200000"
+     },
+     "c_function": {
+      "p": 0.026775,
+      "lo": 0.026077,
+      "hi": 0.027492,
+      "source": "random pairs from the whole history: 5355 of 200000"
+     },
+     "reduction_R": 0.6016177957532861,
+     "implied_phi_r": {
+      "estimate": 1.048270110737077e-21,
+      "lo": 7.484568689716801e-30,
+      "hi": 0.3100823181784511,
+      "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+     },
+     "regimes": {
+      "file": [
+       {
+        "agents": 8,
+        "speedup": 0.9978400094052995,
+        "lo": 0.9583541801743316,
+        "hi": 1.0937119115938265
+       },
+       {
+        "agents": 16,
+        "speedup": 0.9978547906610067,
+        "lo": 0.9511877948175393,
+        "hi": 1.0679530926677723
+       },
+       {
+        "agents": 32,
+        "speedup": 0.9978621814530806,
+        "lo": 0.9027686202401257,
+        "hi": 1.0522704585730493
+       }
+      ],
+      "function_cautious": [
+       {
+        "agents": 8,
+        "speedup": 0.9978400094052995,
+        "lo": 0.9594996479844272,
+        "hi": 1.1149597828557598
+       },
+       {
+        "agents": 16,
+        "speedup": 0.9978547906610067,
+        "lo": 0.9578970649943693,
+        "hi": 1.0923545273030113
+       },
+       {
+        "agents": 32,
+        "speedup": 0.9978621814530806,
+        "lo": 0.9425544249906572,
+        "hi": 1.0604664587809787
+       }
+      ],
+      "function_generous": [
+       {
+        "agents": 8,
+        "speedup": 1.531778229496349,
+        "lo": 1.462448202723509,
+        "hi": 1.676577068795035
+       },
+       {
+        "agents": 16,
+        "speedup": 1.5926885992932482,
+        "lo": 1.5065686473589446,
+        "hi": 1.7080215517060615
+       },
+       {
+        "agents": 32,
+        "speedup": 1.6249971860105865,
+        "lo": 1.4590092377067876,
+        "hi": 1.7245646232170502
+       }
+      ]
+     },
+     "observed": [
+      {
+       "agents": 1,
+       "speedup": 0.998022
+      },
+      {
+       "agents": 8,
+       "speedup": 0.996301
+      },
+      {
+       "agents": 16,
+       "speedup": 0.99045
+      },
+      {
+       "agents": 32,
+       "speedup": 1.006483
+      }
+     ],
+     "draws": 1000,
+     "seed": 20261210
+    }
+   ]
+  },
+  "git/opus": {
+   "label": "MODEL PREDICTION, not a measurement",
+   "curve": "git/opus",
+   "model": "Claude Opus 5.5",
+   "fit": {
+    "single": 1.268480543197852,
+    "sigma": 0.9592876419230416,
+    "kappa": 0.0006732091783937255
+   },
+   "c_file": {
+    "p": 0.092357,
+    "lo": 0.085157,
+    "hi": 0.099245,
+    "source": "adjacent mainline pairs (n=2): 1467 of 15884"
+   },
+   "c_function": {
+    "p": 0.067426,
+    "lo": 0.060629,
+    "hi": 0.073333,
+    "source": "adjacent mainline pairs (n=2): 1071 of 15884"
+   },
+   "reduction_R": 0.730058360492437,
+   "implied_phi_r": {
+    "estimate": 0.014578411563687117,
+    "lo": 1.9806091564884306e-29,
+    "hi": 0.15864775581999133,
+    "note": "Blocking redo per collision, in tasks, that the fitted kappa implies for the measured file-level overlap. Far above 1 would mean collisions cannot explain the coherence term."
+   },
+   "regimes": {
+    "file": [
+     {
+      "agents": 8,
+      "speedup": 1.308941021554809,
+      "lo": 1.2467979066693815,
+      "hi": 1.4349719460288421
+     },
+     {
+      "agents": 16,
+      "speedup": 1.3051147192502865,
+      "lo": 1.2367320361217906,
+      "hi": 1.3956948792946806
+     },
+     {
+      "agents": 32,
+      "speedup": 1.2924827391240414,
+      "lo": 1.169979690624562,
+      "hi": 1.3740414341169978
      }
     ],
-    "git/sonnet": [
+    "function_cautious": [
      {
-      "assumed_R": 1.0,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.1026374517115187
-       },
-       {
-        "agents": 16,
-        "speedup": 1.1062948707653333
-       },
-       {
-        "agents": 32,
-        "speedup": 1.1081326940785112
-       }
-      ]
+      "agents": 8,
+      "speedup": 1.3106614822470763,
+      "lo": 1.2484844245956528,
+      "hi": 1.4560658631311898
      },
      {
-      "assumed_R": 0.75,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.1026374517115187
-       },
-       {
-        "agents": 16,
-        "speedup": 1.1062948707653333
-       },
-       {
-        "agents": 32,
-        "speedup": 1.1081326940785112
-       }
-      ]
+      "agents": 16,
+      "speedup": 1.3087853819784885,
+      "lo": 1.2432543340887345,
+      "hi": 1.417048864158496
      },
      {
-      "assumed_R": 0.5,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.1026374517115187
-       },
-       {
-        "agents": 16,
-        "speedup": 1.1062948707653333
-       },
-       {
-        "agents": 32,
-        "speedup": 1.1081326940785112
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.33,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.1026374517115187
-       },
-       {
-        "agents": 16,
-        "speedup": 1.1062948707653333
-       },
-       {
-        "agents": 32,
-        "speedup": 1.1081326940785112
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.25,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.1026374517115187
-       },
-       {
-        "agents": 16,
-        "speedup": 1.1062948707653333
-       },
-       {
-        "agents": 32,
-        "speedup": 1.1081326940785112
-       }
-      ]
+      "agents": 32,
+      "speedup": 1.2999446041835028,
+      "lo": 1.2143594162256788,
+      "hi": 1.377373720991587
      }
     ],
-    "git/astra62": [
+    "function_generous": [
      {
-      "assumed_R": 1.0,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.6450611148383216
-       },
-       {
-        "agents": 16,
-        "speedup": 1.5251201753304562
-       },
-       {
-        "agents": 32,
-        "speedup": 1.3082351988555359
-       }
-      ]
+      "agents": 8,
+      "speedup": 1.7113083837885457,
+      "lo": 1.5400036759858389,
+      "hi": 1.9660405830374763
      },
      {
-      "assumed_R": 0.75,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.6792229220589723
-       },
-       {
-        "agents": 16,
-        "speedup": 1.5893547073896437
-       },
-       {
-        "agents": 32,
-        "speedup": 1.409200643792124
-       }
-      ]
+      "agents": 16,
+      "speedup": 1.7461668420908316,
+      "lo": 1.5462812129830008,
+      "hi": 2.0089255738710903
      },
      {
-      "assumed_R": 0.5,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.7148336455055617
-       },
-       {
-        "agents": 16,
-        "speedup": 1.6592379705837657
-       },
-       {
-        "agents": 32,
-        "speedup": 1.5270538158305504
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.33,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.7399242835214546
-       },
-       {
-        "agents": 16,
-        "speedup": 1.7103770756121874
-       },
-       {
-        "agents": 32,
-        "speedup": 1.619132644252445
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.25,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.7519874624208662
-       },
-       {
-        "agents": 16,
-        "speedup": 1.7355493512569165
-       },
-       {
-        "agents": 32,
-        "speedup": 1.666418425283504
-       }
-      ]
-     }
-    ],
-    "git/sol61": [
-     {
-      "assumed_R": 1.0,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2394331000711472
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2309296076121754
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2097624353541676
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.75,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2419985052329805
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2363644222590544
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2206610332785954
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.5,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.244574552282659
-       },
-       {
-        "agents": 16,
-        "speedup": 1.241847441452237
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2317577845428935
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.33,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2463323767594268
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2456037571837886
-       },
-       {
-        "agents": 32,
-        "speedup": 1.239419535304069
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.25,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2471613075752914
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2473793093799894
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2430581428257732
-       }
-      ]
-     }
-    ],
-    "git/astra6": [
-     {
-      "assumed_R": 1.0,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2341857550824054
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2341857550824051
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2341857550824045
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.75,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2341857550824054
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2341857550824047
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.5,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2341857550824054
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2341857550824051
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.33,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2341857550824054
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.25,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 16,
-        "speedup": 1.2341857550824056
-       },
-       {
-        "agents": 32,
-        "speedup": 1.2341857550824054
-       }
-      ]
-     }
-    ],
-    "git/luna": [
-     {
-      "assumed_R": 1.0,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 0.9978400094052995
-       },
-       {
-        "agents": 16,
-        "speedup": 0.9978547906610067
-       },
-       {
-        "agents": 32,
-        "speedup": 0.9978621814530806
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.75,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 0.9978400094052995
-       },
-       {
-        "agents": 16,
-        "speedup": 0.9978547906610067
-       },
-       {
-        "agents": 32,
-        "speedup": 0.9978621814530806
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.5,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 0.9978400094052995
-       },
-       {
-        "agents": 16,
-        "speedup": 0.9978547906610067
-       },
-       {
-        "agents": 32,
-        "speedup": 0.9978621814530806
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.33,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 0.9978400094052995
-       },
-       {
-        "agents": 16,
-        "speedup": 0.9978547906610067
-       },
-       {
-        "agents": 32,
-        "speedup": 0.9978621814530806
-       }
-      ]
-     },
-     {
-      "assumed_R": 0.25,
-      "points": [
-       {
-        "agents": 8,
-        "speedup": 0.9978400094052995
-       },
-       {
-        "agents": 16,
-        "speedup": 0.9978547906610067
-       },
-       {
-        "agents": 32,
-        "speedup": 0.9978621814530806
-       }
-      ]
+      "agents": 32,
+      "speedup": 1.7497818192676282,
+      "lo": 1.486755001828081,
+      "hi": 2.0037967020812126
      }
     ]
-   }
+   },
+   "observed": [
+    {
+     "agents": 1,
+     "speedup": 1.269058
+    },
+    {
+     "agents": 8,
+     "speedup": 1.297803
+    },
+    {
+     "agents": 16,
+     "speedup": 1.320869
+    },
+    {
+     "agents": 32,
+     "speedup": 1.287441
+    }
+   ],
+   "draws": 1000,
+   "seed": 20261210
   }
  }
 }
