@@ -25,7 +25,7 @@ const LANGUAGES: Array<{ language: Language; ext: RegExp }> = [
 ];
 
 /** Paths whose lines are not source written for this project. */
-const EXCLUDED = /^(results|corpus|runs|_handoff)\/|\/node_modules\/|^web\/src\/wasm\/|\.d\.ts$/;
+const EXCLUDED = /^(results|corpus|runs)\/|\/node_modules\/|^web\/src\/wasm\/|\.d\.ts$/;
 
 const TESTS: Array<{ language: keyof RepoDigest['tests']; file: RegExp; test: RegExp }> = [
   { language: 'rust', file: /\.rs$/, test: /^\s*#\[(?:tokio::)?test\]/gm },
