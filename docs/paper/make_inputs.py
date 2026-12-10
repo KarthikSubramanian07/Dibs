@@ -8,8 +8,9 @@ Outputs, all under docs/paper/:
 
 The paper (paper.typ) reads build/numbers.json and nothing else for its numbers,
 so a number cannot appear in the PDF without a row in SOURCES.md. A result that
-is not on disk yet (the live experiment, the replay fleet) is reported as
-"in progress" and contributes no number.
+is not on disk yet is reported as "in progress" and contributes no number.
+results/replay/fleet/conflicts.json may still be rewritten while the fleet
+finishes; it is read at build time and the commit it was read at is printed.
 
 Run from the repository root:
 
@@ -51,10 +52,31 @@ def sha(p: Path) -> str:
     return _HASH[k]
 
 
+def read_json(p: Path, tries: int = 20, wait: float = 0.5) -> Any:
+    """Parse a JSON file, retrying while another process is rewriting it.
+
+    The fleet collector rewrites its result files in place; a read that lands
+    between truncate and write sees an empty or half-written file. The bytes
+    that parse are the bytes hashed, so SOURCES.md names exactly what was read.
+    """
+    import time
+
+    last: Exception | None = None
+    for _ in range(tries):
+        raw = p.read_bytes()
+        try:
+            doc = json.loads(raw)
+        except json.JSONDecodeError as e:
+            last = e
+            time.sleep(wait)
+            continue
+        _HASH[rel(p)] = hashlib.sha256(raw).hexdigest()
+        return doc
+    raise SystemExit(f"{rel(p)} did not parse after {tries} tries: {last}")
+
+
 def load(path: str) -> dict:
-    p = ROOT / path
-    sha(p)
-    return json.loads(p.read_text())
+    return read_json(ROOT / path)
 
 
 def put(key: str, value: str, src: str, field: str) -> None:
@@ -153,7 +175,7 @@ def do_model() -> None:
         for fld, val in (("params", str(c["params"])), ("rss_log", f(c["rss_log"], 3)),
                          ("aic", f(c["aic"], 1)), ("bic", f(c["bic"], 1))):
             put(f"model.comp.{k}.{fld}", val, S, f"comparison.{k}.{fld}")
-        comp.append({"law": names[k], "params": str(c["params"]), "rss": f(c["rss_log"], 3),
+        comp.append({"model": names[k], "params": str(c["params"]), "rss": f(c["rss_log"], 3),
                      "aic": f(c["aic"], 1), "bic": f(c["bic"], 1)})
     TABLES["comparison"] = comp
     best_aic = min(("amdahl", "usl", "collision"), key=lambda k: s["comparison"][k]["aic"])
@@ -345,6 +367,13 @@ def do_capacity() -> None:
     put("fleet.run", h["runs"][0], HS, "runs[0]")
     put("fleet.workflow", ".github/workflows/replay-fleet.yml", SS, "workflow file named in results/replay/fleet/README.md")
     table = []
+    names = [r["repo"].split("/")[1] for r in h["repositories"]]
+
+    def slug_of(repo: str) -> str:
+        # The repository name alone, unless two repositories share it (cli/cli and docker/cli).
+        name = repo.split("/")[1]
+        return name if names.count(name) == 1 else repo.replace("/", "_")
+
     for r in sorted(h["repositories"], key=lambda r: r["file"]["pair_overlap"]):
         fr = rows[r["repo"]]
         fl, fn = r["file"], r["function"]
@@ -371,7 +400,7 @@ def do_capacity() -> None:
         }
         table.append(row)
         base = f"repositories[repo={r['repo']}]"
-        slug = r["repo"].split("/")[1]
+        slug = slug_of(r["repo"])
         for k, fld, src in (("topics", f"{base}.topics_used", HS),
                             ("merges", f"repos[repo={r['repo']}].merges_extracted of merges_two_parent_in_history", SS),
                             ("engine", f"repos[repo={r['repo']}].engines.merges_replayed", SS),
@@ -383,22 +412,26 @@ def do_capacity() -> None:
                             ("units_file", f"{base}.file.units", HS)):
             put(f"fleet.{slug}.{k}", row[k], src, fld)
     TABLES["capacity"] = table
-    sampled = [((r.get("engines") or {}).get("sample") or {}).get("sampled") or 0 for r in s["repos"]]
-    put("fleet.engine_sample_max", comma(max(sampled)), SS, "max over repos[].engines.sample.sampled")
-    import re as _re
-
-    mins = {int(_re.search(r"fewer than (\d+)", r["reason"]).group(1)) for r in s["repos"] if r.get("status") == "dropped"}
-    (mn_,) = mins
-    put("fleet.min_merges", str(mn_), SS, "repos[status=dropped].reason: 'fewer than N'")
+    put("fleet.min_merges", str(tot["min_merges"]), SS, "total.min_merges")
     for g in ("file", "fn"):
         vals = [int(r[f"n50_{g}"]) for r in table]
         put(f"fleet.n50_{g}.min", str(min(vals)), HS, f"derived: min over repositories of {'file' if g == 'file' else 'function'}.headcount_50")
         put(f"fleet.n50_{g}.max", str(max(vals)), HS, f"derived: max over repositories of {'file' if g == 'file' else 'function'}.headcount_50")
+    import statistics as _st
+
+    for g in ("file", "fn"):
+        vals = [int(r[f"n50_{g}"]) for r in table]
+        put(f"fleet.n50_{g}.median", f"{_st.median(vals):g}", HS,
+            f"derived: median over repositories of {'file' if g == 'file' else 'function'}.headcount_50")
+        put(f"fleet.n50_{g}.le4", str(sum(v <= 4 for v in vals)), HS,
+            f"derived: repositories with {'file' if g == 'file' else 'function'}.headcount_50 <= 4")
+    put("fleet.fn_gain", str(sum(int(r["n50_fn"]) > int(r["n50_file"]) for r in table)), HS,
+        "derived: repositories whose function headcount_50 exceeds the file headcount_50")
     put("fleet.repos_in_table", str(len(table)), HS, "repositories (length)")
     put("fleet.partial", str(sum(not r["whole"] for r in table)), HS, "derived: repositories with whole_history false")
     for r in table:
         if not r["whole"]:
-            slug = r["repo"].split("/")[1]
+            slug = slug_of(r["repo"])
             put(f"fleet.{slug}.note", r["note"], HS, f"repositories[repo={r['repo']}].sample_note")
     ok = sorted(((r["repo"], (r.get("engines") or {}).get("git_conflicted_files") or 0) for r in s["repos"]
                  if r.get("status") == "ok"), key=lambda x: -x[1])
@@ -420,6 +453,132 @@ def do_capacity() -> None:
     hs = ROOT / "results/replay/fleet/sqlite__sqlite.json"
     if hs.exists():
         put("fleet.sqlite.manifest", "manifest and manifest.uuid", HS, "repositories[repo=sqlite/sqlite].file.hottest[0:2].unit")
+
+
+
+ENGINES = ("git", "mergiraf", "weave", "dibs")
+
+
+def file_commit(path: str) -> tuple[str, str, bool]:
+    """The last commit that touched a file, its date, and whether the file has uncommitted changes."""
+    h = git_out("log", "-1", "--format=%h", "--", path)
+    when = git_out("log", "-1", "--format=%cI", "--", path)
+    dirty = bool(git_out("status", "--porcelain", "--", path))
+    return h, when, dirty
+
+
+def do_fleet_conflicts() -> None:
+    """The anatomy of real conflicts across the fleet: results/replay/fleet/conflicts.json.
+
+    This file is still being extended while the fleet finishes. It is read at
+    build time, and the paper states the commit it was read at.
+    """
+    C = "results/replay/fleet/conflicts.json"
+    if not (ROOT / C).exists():
+        N["conflicts.status"] = "in progress"
+        TABLES["fleet_engines"] = []
+        TABLES["fleet_share"] = []
+        return
+    d = load(C)
+    N["conflicts.status"] = "returned"
+    h, when, dirty = file_commit(C)
+    put("conflicts.commit", h + (" (with uncommitted changes)" if dirty else ""), "git history",
+        f"git log -1 -- {C}; git status --porcelain -- {C}")
+    put("conflicts.commit_time", datetime.fromisoformat(when).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "git history", f"git log -1 --format=%cI -- {C}")
+    pl = d["pooled"]
+    put("conflicts.repos", str(pl["repos"]), C, "pooled.repos")
+    put("conflicts.repos_every", str(d["repos_every_merge"]), C, "repos_every_merge")
+    put("conflicts.repos_sampled", str(len(d["repos_sampled"])), C, "repos_sampled (length)")
+    put("conflicts.repos_sampled.names", ", ".join(r.split("/")[1] for r in d["repos_sampled"]), C, "repos_sampled")
+    put("conflicts.basis", d["one_line_basis"], C, "one_line_basis")
+    for k in ("merges_in_corpus", "merges_replayed", "both_changed_files", "files_replayed", "parsed_files",
+              "real_conflicts", "real_conflicts_parsed", "real_conflicts_same_entity",
+              "real_conflicts_different_entities", "real_conflicts_different_entities_dibs_clean",
+              "same_entity_overlaps", "same_entity_overlaps_git_clean", "files_added_on_both_sides"):
+        put(f"conflicts.{k}", comma(pl[k]), C, f"pooled.{k}")
+    for k, v in pl["files_skipped"].items():
+        put("conflicts.skip." + k.replace(" ", "_"), comma(v), C, f"pooled.files_skipped['{k}']")
+    put("conflicts.parsed_share", pct(pl["real_conflicts_parsed"] / pl["real_conflicts"], 0), C,
+        "pooled.real_conflicts_parsed / pooled.real_conflicts")
+    put("conflicts.diff_dibs.pct", pct(pl["real_conflicts_different_entities_dibs_clean"]
+                                       / pl["real_conflicts_different_entities"], 0), C,
+        "pooled.real_conflicts_different_entities_dibs_clean / real_conflicts_different_entities")
+    for key, fld in (("same", "share_of_parsed_conflicts_same_entity"),
+                     ("cost", "share_of_same_entity_overlaps_git_merged_clean")):
+        put(f"conflicts.{key}", pct(pl[fld]), C, f"pooled.{fld}")
+        lo, hi = pl[fld + "_interval"]
+        put(f"conflicts.{key}.lo", pct(lo), C, f"pooled.{fld}_interval[0]")
+        put(f"conflicts.{key}.hi", pct(hi), C, f"pooled.{fld}_interval[1]")
+    pis = d["pooled_including_samples"]
+    put("conflicts.all.repos", str(pis["repos"]), C, "pooled_including_samples.repos")
+    put("conflicts.all.same", pct(pis["share_of_parsed_conflicts_same_entity"]), C,
+        "pooled_including_samples.share_of_parsed_conflicts_same_entity")
+    put("conflicts.all.cost", pct(pis["share_of_same_entity_overlaps_git_merged_clean"]), C,
+        "pooled_including_samples.share_of_same_entity_overlaps_git_merged_clean")
+    import re as _re
+
+    boot = next(r for r in d["rules"] if "resamples repositories" in r)
+    put("conflicts.boot", _re.search(r"\(([\d,]+) replicates", boot).group(1), C, f"rules: '{boot[:60]}...'")
+
+    # Four engines on every real conflict, and on the seeded sample of files git merged cleanly.
+    rc = pl["engines_on_real_conflicts"]
+    put("conflicts.eng.files", comma(rc["files"]), C, "pooled.engines_on_real_conflicts.files")
+    rows = []
+    for e in ENGINES:
+        x = rc["per_engine"][e]
+        row = {"engine": e, "clean": x["clean"], "match": x["clean_ws_equal"], "differ": x["clean_differs"],
+               "conflict": x["conflict"], "error": x["error"] + x["timeout"]}
+        rows.append(row)
+        base = f"pooled.engines_on_real_conflicts.per_engine.{e}"
+        for k, fld in (("clean", "clean"), ("match", "clean_ws_equal"), ("differ", "clean_differs"),
+                       ("conflict", "conflict"), ("error", "error + timeout")):
+            put(f"conflicts.eng.{e}.{k}", comma(row[k]), C, f"{base}.{fld}")
+        put(f"conflicts.eng.{e}.clean.pct", pct(x["clean"] / rc["files"]), C, f"{base}.clean / files")
+        put(f"conflicts.eng.{e}.match.pct", pct(x["clean_ws_equal"] / rc["files"]), C, f"{base}.clean_ws_equal / files")
+        put(f"conflicts.eng.{e}.differ.share", pct(x["clean_differs"] / x["clean"], 0) if x["clean"] else "n/a", C,
+            f"{base}.clean_differs / clean")
+    TABLES["fleet_engines"] = rows
+    order = sorted(("mergiraf", "weave", "dibs"), key=lambda e: -rc["per_engine"][e]["clean"])
+    put("conflicts.eng.order", ", ".join(order), C, "derived: engines by clean count on real conflicts, descending")
+    gc = pl["engines_on_git_clean_sample"]
+    put("conflicts.cleansample.files", comma(gc["files"]), C, "pooled.engines_on_git_clean_sample.files")
+    for e in ENGINES:
+        x = gc["per_engine"][e]
+        put(f"conflicts.cleansample.{e}.conflict", comma(x["conflict"]), C,
+            f"pooled.engines_on_git_clean_sample.per_engine.{e}.conflict")
+        put(f"conflicts.cleansample.{e}.differ", comma(x["clean_differs"]), C,
+            f"pooled.engines_on_git_clean_sample.per_engine.{e}.clean_differs")
+
+    # Per repository, for the figure and the spread across codebases.
+    share = []
+    for r in d["per_repo"]:
+        if not r.get("all_merges"):
+            continue
+        p_, s_ = r["real_conflicts_parsed"], r["real_conflicts_same_entity"]
+        o_, g_ = r["same_entity_overlaps"], r["same_entity_overlaps_git_clean"]
+        share.append({"repo": r["repo"], "parsed": p_, "same": s_, "overlaps": o_, "git_clean": g_})
+    TABLES["fleet_share"] = share
+    MIN = 20
+    big = [x for x in share if x["parsed"] >= MIN]
+    put("conflicts.min_parsed", str(MIN), C, "threshold chosen for the spread statement (parsed real conflicts)")
+    put("conflicts.big.repos", str(len(big)), C, f"derived: per_repo (every merge) with real_conflicts_parsed >= {MIN}")
+    vals = sorted(x["same"] / x["parsed"] for x in big)
+    put("conflicts.big.min", pct(vals[0]), C, "derived: min over those of real_conflicts_same_entity / real_conflicts_parsed")
+    put("conflicts.big.max", pct(vals[-1]), C, "derived: max of the same")
+    put("conflicts.big.ge90", str(sum(v >= 0.9 for v in vals)), C, "derived: count of the same at or above 90%")
+    lowest = min(big, key=lambda x: x["same"] / x["parsed"])
+    put("conflicts.big.lowest", lowest["repo"], C, "derived: repository with the lowest share among those")
+    cs = sorted(x["git_clean"] / x["overlaps"] for x in share if x["overlaps"] >= MIN)
+    put("conflicts.cost.min", pct(cs[0]), C, f"derived: min over per_repo with same_entity_overlaps >= {MIN} of git_clean share")
+    put("conflicts.cost.max", pct(cs[-1]), C, "derived: max of the same")
+    top = sorted(share, key=lambda x: -x["parsed"])[:2]
+    put("conflicts.top", " and ".join(x["repo"] for x in top), C, "derived: two repositories with most parsed real conflicts")
+    put("conflicts.top.share", pct(sum(x["parsed"] for x in top) / pl["real_conflicts_parsed"], 0), C,
+        "derived: their real_conflicts_parsed / pooled.real_conflicts_parsed")
+    no_top = [x for x in share if x not in top]
+    put("conflicts.no_top.same", pct(sum(x["same"] for x in no_top) / sum(x["parsed"] for x in no_top)), C,
+        "derived: pooled share without those two repositories")
 
 
 def do_replay() -> None:
@@ -607,8 +766,7 @@ def do_collide() -> None:
     V = ROOT / "results/collide/vs_prereg.json"
     cells = []
     if S.exists():
-        sha(S)
-        cells = [c for c in json.loads(S.read_text()).get("cells", []) if not c.get("simulated")]
+        cells = [c for c in read_json(S).get("cells", []) if not c.get("simulated")]
     if not cells:
         N["collide.status"] = "in progress"
         TABLES["collide_cells"] = []
@@ -617,35 +775,134 @@ def do_collide() -> None:
     src = rel(S)
     N["collide.status"] = "partial"
     put("collide.cells", str(len(cells)), src, "cells (simulated left out)")
+    arms = ("none", "claims", "gate", "both")
+    cells.sort(key=lambda c: (c["agents"], c["seed"], arms.index(c["arm"])))
     rows = []
     for c in cells:
         spent = c.get("micro_usd_spent") or 0
-        rows.append({
-            "arm": c["arm"], "agents": str(c["agents"]), "model": c.get("model", ""),
-            "conflicts": str(c["conflicts"]), "rejected": str(c["rejected_landings"]),
+        lo, hi = c["speedup_ci95"]
+        rej = c.get("rejected_by_reason") or {}
+        row = {
+            "id": c["run_id"], "arm": c["arm"], "agents": str(c["agents"]), "seed": str(c["seed"]),
+            "landed": f"{c['agents_with_work_on_trunk']} of {c['agents']}",
+            "conflicts": str(c["conflicts"]), "stale": str(rej.get("stale", 0)),
+            "rejected": str(c["rejected_landings"]),
+            "denials": f"{c['claim_denials']} / {c['edits_blocked']}" if c["arm"] in ("claims", "both") else "n/a",
             "broken": str(c.get("trunk_broken", 0)),
-            "wasted": pct(c["wasted_share"], 0) if c.get("wasted_share") is not None else "n/a",
+            "wasted": pct(c["wasted_share"]),
             "blocked": f(c.get("blocked_ms_total", 0) / 1000, 0) + " s",
             "spent": usd(spent / 1e6),
+            "wall": f(c["wall_ms"] / 1000, 0) + " s",
+            "speedup": f"{c['speedup']:.2f} ({lo:.2f} to {hi:.2f})",
+            "noise": f(c["noise_floor"], 2),
+            "verdict": c["bench_verdict"],
             "aborted": "yes" if c.get("aborted") else "",
-        })
-        for k in ("conflicts", "rejected", "broken", "wasted", "blocked", "spent"):
-            ROWS.append({"key": f"collide.{c['run_id']}.{k}", "value": rows[-1][k], "src": src,
-                         "field": f"cells[run_id={c['run_id']}]." + {
-                             "conflicts": "conflicts", "rejected": "rejected_landings", "broken": "trunk_broken",
-                             "wasted": "wasted_share", "blocked": "blocked_ms_total / 1000",
-                             "spent": "micro_usd_spent / 1e6"}[k]})
+        }
+        rows.append(row)
+        for k, fld in (("landed", "agents_with_work_on_trunk of agents"), ("conflicts", "conflicts"),
+                       ("stale", "rejected_by_reason.stale"), ("denials", "claim_denials / edits_blocked"),
+                       ("broken", "trunk_broken"), ("wasted", "wasted_share"), ("blocked", "blocked_ms_total / 1000"),
+                       ("spent", "micro_usd_spent / 1e6"), ("wall", "wall_ms / 1000"),
+                       ("speedup", "speedup (speedup_ci95)"), ("noise", "noise_floor")):
+            put(f"collide.{c['run_id']}.{k}", row[k], src, f"cells[run_id={c['run_id']}].{fld}")
     TABLES["collide_cells"] = rows
+    by = {(c["arm"], c["agents"], c["seed"]): c for c in cells}
+    put("collide.seeds4", str(len({c["seed"] for c in cells if c["agents"] == 4})), src, "distinct seeds at agents=4")
+    put("collide.seeds8", str(len({c["seed"] for c in cells if c["agents"] == 8})), src, "distinct seeds at agents=8")
+    put("collide.model", cells[0]["model"].capitalize(), src, "cells[].model")
+    put("collide.budget_min", str(cells[0]["budget_s"] // 60), src, "cells[].budget_s / 60")
+    put("collide.claude_version", cells[0]["claude_version"].split()[0], src, "cells[].claude_version")
+    put("collide.all_tests_ok", "yes" if all(c["final_build_ok"] and c["final_tests_ok"] for c in cells) else "no", src,
+        "derived: every cell final_build_ok and final_tests_ok")
+    put("collide.broken_total", str(sum(c.get("trunk_broken", 0) for c in cells)), src, "derived: sum of trunk_broken")
+    put("collide.no_speedup", "yes" if all(c["bench_verdict"].startswith("no difference") for c in cells) else "no",
+        src, "derived: every bench_verdict starts 'no difference'")
+    put("collide.noise.min", f(min(c["noise_floor"] for c in cells), 2), src, "derived: min noise_floor")
+    put("collide.noise.max", f(max(c["noise_floor"] for c in cells), 2), src, "derived: max noise_floor")
+    put("collide.busy", str(sum(bool(c.get("machine_busy")) for c in cells)), src, "derived: cells with machine_busy")
+    put("collide.killed", str(sum(len(c.get("killed_at_budget") or []) for c in cells)), src,
+        "derived: sum over cells of len(killed_at_budget)")
+    def slower(a: str, b: str) -> tuple[int, int]:
+        ks = [(n, sd) for (arm, n, sd) in by if arm == b and (a, n, sd) in by]
+        return sum(by[(a, n, sd)]["wall_ms"] > by[(b, n, sd)]["wall_ms"] for n, sd in ks), len(ks)
+
+    for a, b in (("claims", "none"), ("both", "gate"), ("gate", "none")):
+        k, tot = slower(a, b)
+        put(f"collide.slower.{a}.{b}", str(k), src,
+            f"derived: (N, seed) pairs where the {a} cell's wall_ms exceeds the {b} cell's")
+        put(f"collide.slower.{a}.{b}.of", str(tot), src, f"derived: (N, seed) pairs with both a {a} and a {b} cell")
+    n8 = {a: by[(a, 8, 1)] for a in arms}
+    for a in arms:
+        put(f"collide.n8.{a}.wasted", pct(n8[a]["wasted_share"]), src, f"cells[run_id={a}-n8-sonnet-s1].wasted_share")
+        put(f"collide.n8.{a}.landed", str(n8[a]["agents_with_work_on_trunk"]), src,
+            f"cells[run_id={a}-n8-sonnet-s1].agents_with_work_on_trunk")
+        put(f"collide.n8.{a}.conflicts", str(n8[a]["conflicts"]), src, f"cells[run_id={a}-n8-sonnet-s1].conflicts")
+        put(f"collide.n8.{a}.wall", f(n8[a]["wall_ms"] / 1000, 0), src, f"cells[run_id={a}-n8-sonnet-s1].wall_ms / 1000")
+        put(f"collide.n8.{a}.blocked", f(n8[a]["blocked_ms_total"] / 1000, 0), src,
+            f"cells[run_id={a}-n8-sonnet-s1].blocked_ms_total / 1000")
+        for sd in (1, 2):
+            put(f"collide.n4s{sd}.{a}.wasted", pct(by[(a, 4, sd)]["wasted_share"]), src,
+                f"cells[run_id={a}-n4-sonnet-s{sd}].wasted_share")
+    put("collide.n8.gate.stale", str(n8["gate"]["rejected_by_reason"].get("stale", 0)), src,
+        "cells[run_id=gate-n8-sonnet-s1].rejected_by_reason.stale")
+    put("collide.n8.none.lost", str(n8["none"]["agents"] - n8["none"]["agents_with_work_on_trunk"]), src,
+        "cells[run_id=none-n8-sonnet-s1]: agents minus agents_with_work_on_trunk")
+    TABLES["collide_wasted"] = [{"arm": c["arm"], "agents": c["agents"], "seed": c["seed"], "wasted": c["wasted_share"]}
+                                for c in cells]
+
+    # The none and claims merges replayed with Git's line merge (the merge-driver confound).
+    L = ROOT / "results/collide/line_merge_replay.json"
+    if L.exists():
+        lm = read_json(L)
+        lsrc = rel(L)
+        meas = sum(x["measured_conflicts"] for x in lm["cells"])
+        line = sum(x["line_merge_conflicts"] for x in lm["cells"])
+        same = all(x["measured_conflicts"] == x["line_merge_conflicts"] and x["entity_replay_matches_measured"]
+                   for x in lm["cells"])
+        put("collide.lm.cells", str(len(lm["cells"])), lsrc, "cells (length)")
+        put("collide.lm.measured", str(meas), lsrc, "sum of cells[].measured_conflicts")
+        put("collide.lm.line", str(line), lsrc, "sum of cells[].line_merge_conflicts")
+        put("collide.lm.same", "yes" if same else "no", lsrc,
+            "derived: every cell line_merge_conflicts == measured_conflicts and entity_replay_matches_measured")
+
+    # Which build ran, and the fix it predates (stated in the README and in prereg_run2.json).
+    import re as _re
+
+    R = ROOT / "results/collide/README.md"
+    text = R.read_text()
+    sha(R)
+    m = _re.search(r"built\s+(\d{4}-\d\d-\d\d [\d:]+ PT) from commit\s+`([0-9a-f]{7,})`", text)
+    put("collide.build.commit", m.group(2), rel(R), "'Which build ran': dibs built from commit")
+    put("collide.build.time", m.group(1), rel(R), "'Which build ran': built at")
+    m = _re.search(r"Commit `([0-9a-f]{7,})` \(\"([^\"]+?)\s*(?:\.\.\.)?\", ([\d:]+ PT)\)", text)
+    put("collide.fix.commit", m.group(1), rel(R), "'Which build ran': commit not in any cell")
+    put("collide.fix.time", m.group(3), rel(R), "'Which build ran': its time")
+    P2 = ROOT / "results/collide/prereg_run2.json"
+    if P2.exists():
+        p2 = read_json(P2)
+        prod = p2["changes_since_run_1"]["product"]
+        if not any(x["commit"] == N["collide.fix.commit"] for x in prod):
+            raise SystemExit("prereg_run2.json does not list the fix the README names")
+        put("collide.run2.fixes", str(len(prod)), rel(P2), "changes_since_run_1.product (length)")
+        put("collide.run2.recorded", p2["recorded_at"].replace("T", " ").replace("Z", " UTC")[:16] + " UTC",
+            rel(P2), "recorded_at")
+        put("collide.run2.seeds", str(len(p2["design"]["seeds"])), rel(P2), "design.seeds (length)")
+        big = next(x for x in prod if "response too big" in x["what"])
+        put("collide.toobig.commit", big["commit"], rel(P2), "changes_since_run_1.product[what contains 'response too big']")
+
     verdicts = []
     if V.exists():
-        sha(V)
-        v = json.loads(V.read_text())
+        v = read_json(V)
+        vsrc = rel(V)
         for x in v.get("predictions", []):
             verdicts.append({"metric": x["metric"], "verdict": x["verdict"]})
-            ROWS.append({"key": f"collide.verdict.{x['metric']}", "value": x["verdict"], "src": rel(V),
+            ROWS.append({"key": f"collide.verdict.{x['metric']}", "value": x["verdict"], "src": vsrc,
                          "field": f"predictions[metric={x['metric']}].verdict"})
         sizes = v.get("team_sizes_run", [])
-        put("collide.sizes", " and ".join(map(str, sizes)) if sizes else "none", rel(V), "team_sizes_run")
+        put("collide.sizes", " and ".join(map(str, sizes)) if sizes else "none", vsrc, "team_sizes_run")
+        for k in ("held", "failed", "inconclusive"):
+            put(f"collide.v.{k}", str(v["summary"].get(k, 0)), vsrc, f"summary.{k}")
+        put("collide.v.total", str(len(v["predictions"])), vsrc, "predictions (length)")
         if set(sizes) >= {4, 8} and not any(r["aborted"] for r in rows):
             N["collide.status"] = "done"
     TABLES["collide_verdicts"] = verdicts
@@ -695,23 +952,79 @@ def do_tasksurface() -> None:
     P = ROOT / "results/tasksurface/prereg.json"
     S = ROOT / "results/tasksurface/summary.json"
     N["ts.status"] = "in progress"
+    TABLES["tasksurface"] = []
     if P.exists():
-        sha(P)
-        pr = json.loads(P.read_text())
+        pr = read_json(P)
         N["ts.prereg"] = "committed"
         rec = pr.get("recorded_at")
         if rec:
             put("ts.prereg.recorded", rec.replace("T", " ").replace("Z", " UTC"), rel(P), "recorded_at")
-    if S.exists():
-        sha(S)
-        sm = json.loads(S.read_text())
-        res = sm.get("result")
-        verdict = sm.get("verdict") or (res.get("verdict") if isinstance(res, dict) else None)
-        if isinstance(verdict, str):
-            put("ts.verdict", verdict, rel(S), "verdict")
-            N["ts.status"] = "done"
-        else:
-            N["ts.status"] = "results present, not yet read into the paper"
+    if not S.exists():
+        return
+    sm = read_json(S)
+    src = rel(S)
+    verdict = sm.get("verdict")
+    if not isinstance(verdict, str) or "tasks" not in sm:
+        N["ts.status"] = "results present, not yet read into the paper"
+        return
+    put("ts.verdict", verdict, src, "verdict")
+    N["ts.status"] = "done"
+    names = {"numpy": "NumPy", "sqlite": "SQLite", "sqlglot": "SQLGlot", "git": "Git"}
+    pred = sm["prediction"]
+    put("ts.predicted", ", ".join(names[t] for t in pred["order_by_effective_independent_workloads"]), src,
+        "prediction.order_by_effective_independent_workloads")
+    put("ts.pred.commit", pred["commit"], src, "prediction.commit")
+    put("ts.pred.recorded", pred["recorded_at"].replace("T", " ").replace("Z", " UTC")[:16] + " UTC", src,
+        "prediction.recorded_at")
+    obs = sm["observed_orders"]
+    put("ts.observed", ", ".join(names[t] for t in obs["n_eff_jaccard"]), src, "observed_orders.n_eff_jaccard")
+    put("ts.observed.headcount", ", ".join(names[t] for t in obs["headcount_50"]), src, "observed_orders.headcount_50")
+    rc = sm["rank_correlations"]
+    for k, key in (("n_eff_jaccard", "neff"), ("headcount_50", "headcount"), ("surface_functions", "size")):
+        put(f"ts.rho.{key}", f"{rc[k]['spearman_vs_claude_speedup_ratio_32']:.1f}", src,
+            f"rank_correlations.{k}.spearman_vs_claude_speedup_ratio_32")
+    rows = []
+    csv_rows = {(r["task"], r["model_key"], r["agents"]): r for r in TABLES["published"]}
+    for t in sm["tasks"]:
+        nm = t["name"]
+        ac = t.get("after_correction") or {}
+        pub = csv_rows.get((nm, "opus", 32))
+        if pub and abs(pub["median_speedup_x"] - t["published_speedup_32"]) > 0.005:
+            raise SystemExit(f"tasksurface published speedup for {nm} disagrees with {CSV}")
+        row = {
+            "task": names[nm],
+            "functions": comma(t["surface_functions"]),
+            "functions_c": comma(ac.get("surface_functions", t["surface_functions"])),
+            "workloads": str(t["workloads"]),
+            "neff": f(t["effective_workloads"], 3),
+            "neff_c": f(ac.get("n_eff_jaccard", t["effective_workloads"]), 3),
+            "h50": str(t["headcount_50"]),
+            "h50_c": str(ac.get("headcount_50", t["headcount_50"])),
+            "speedup": f(t["published_speedup_32"], 2) + "x",
+        }
+        rows.append(row)
+        base = f"tasks[name={nm}]"
+        for k, fld in (("functions", "surface_functions"), ("functions_c", "after_correction.surface_functions"),
+                       ("workloads", "workloads"), ("neff", "effective_workloads"),
+                       ("neff_c", "after_correction.n_eff_jaccard"), ("h50", "headcount_50"),
+                       ("h50_c", "after_correction.headcount_50"), ("speedup", "published_speedup_32")):
+            put(f"ts.{nm}.{k}", row[k], src, f"{base}.{fld}")
+    TABLES["tasksurface"] = rows
+    dv = sm["dynamic_validation"]
+    by = {t["name"]: t for t in sm["tasks"]}
+    put("ts.sqlglot.runtime", f(dv["sqlglot"]["n_eff_jaccard"], 2), src, "dynamic_validation.sqlglot.n_eff_jaccard")
+    put("ts.sqlglot.static", f(by["sqlglot"]["effective_workloads"], 2), src, "tasks[name=sqlglot].effective_workloads")
+    put("ts.git.runtime", f(dv["git"]["n_eff_jaccard"], 2), src, "dynamic_validation.git.n_eff_jaccard")
+    rec = dv["git"]["recall_of_static"].values()
+    put("ts.git.recall.min", f(min(rec), 2), src, "min of dynamic_validation.git.recall_of_static")
+    import re as _re
+
+    m = _re.search(r"exact match (\d+/\d+)", sm["chance"])
+    put("ts.chance.exact", m.group(1), src, "chance: 'exact match 1/24'")
+    put("ts.dropped.numpy", comma(sm["correction_after_run"]["dropped_units"]["numpy"]), src,
+        "correction_after_run.dropped_units.numpy")
+    put("ts.verdict.corrected", sm["correction_after_run"]["verdict_after_correction"], src,
+        "correction_after_run.verdict_after_correction")
 
 
 def do_static() -> None:
@@ -795,17 +1108,19 @@ def figures(rows: list[dict]) -> None:
     fig.savefig(BUILD / "fig_windows.svg")
     plt.close(fig)
 
-    # Figure 3: engines on the files git could not merge.
+    from matplotlib.patches import Patch
+
+    # Figure 3: four engines on every real conflict of the fleet (falls back to Git's own replay).
+    fleet = bool(TABLES.get("fleet_engines"))
+    tab = TABLES["fleet_engines"] if fleet else [r for r in TABLES["engines"] if r["scope"] == "git_conflict"]
     fig, ax = plt.subplots(figsize=(W, 1.45), constrained_layout=True)
-    tab = [r for r in TABLES["engines"] if r["scope"] == "git_conflict"]
     total = tab[0]["clean"] + tab[0]["conflict"] + tab[0]["error"]
     order = ["git", "dibs", "weave", "mergiraf"]
     label = {"git": "git", "dibs": "Dibs", "weave": "weave", "mergiraf": "Mergiraf"}
     for i, eng in enumerate(order):
         r = next(x for x in tab if x["engine"] == eng)
         left = 0
-        for k, color, hatch in (("match", ACCENT, None), ("differ", GREY, None), ("conflict", LIGHT, None),
-                                 ("error", INK, None)):
+        for k, color in (("match", ACCENT), ("differ", GREY), ("conflict", LIGHT), ("error", INK)):
             v = r[k] / total
             ax.barh(i, v, left=left, color=color, height=0.62, edgecolor="white", linewidth=0.4)
             left += v
@@ -816,14 +1131,90 @@ def figures(rows: list[dict]) -> None:
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
     ax.set_xticklabels(["0", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("share of the files git could not merge")
-    from matplotlib.patches import Patch
-
     ax.legend(handles=[Patch(color=ACCENT, label="clean, matches commit"), Patch(color=GREY, label="clean, differs"),
                        Patch(color=LIGHT, label="conflict")],
               fontsize=5.8, ncol=3, loc="lower center", bbox_to_anchor=(0.45, 1.0), handlelength=1.0,
               columnspacing=0.8)
     fig.savefig(BUILD / "fig_engines.svg")
     plt.close(fig)
+
+    # Figure 4: per repository, the share of real conflicts inside one entity, and the cost side.
+    share = TABLES.get("fleet_share") or []
+    if share:
+        MIN = int(N["conflicts.min_parsed"])
+        rows_ = (
+            ("conflicts.same", [(x["same"] / x["parsed"], x["parsed"]) for x in share if x["parsed"] >= MIN],
+             "real conflicts where both sides changed one entity"),
+            ("conflicts.cost", [(x["git_clean"] / x["overlaps"], x["overlaps"]) for x in share if x["overlaps"] >= MIN],
+             "same-entity overlaps Git merged cleanly anyway"),
+        )
+        fig, ax = plt.subplots(figsize=(W, 1.75), constrained_layout=True)
+        rng = np.random.default_rng(20261210)
+        for i, (key, pts, title) in enumerate(rows_):
+            y0 = i * 1.0
+            xs = np.array([p[0] for p in pts])
+            sz = np.array([p[1] for p in pts], dtype=float)
+            ys = y0 + rng.uniform(-0.17, 0.17, len(xs))
+            ax.scatter(xs, ys, s=2 + 22 * np.sqrt(sz / sz.max()), color=GREY, alpha=0.5, lw=0, zorder=2)
+            val = float(N[key].rstrip("%")) / 100
+            lo = float(N[key + ".lo"].rstrip("%")) / 100
+            hi = float(N[key + ".hi"].rstrip("%")) / 100
+            yb = y0 + 0.27
+            ax.plot([lo, hi], [yb, yb], color=ACCENT, lw=2.2, solid_capstyle="butt", zorder=3)
+            ax.plot([val], [yb], marker="|", ms=7, mew=1.5, color=ACCENT, zorder=4)
+            ax.text(0.3, y0 - 0.3, title, fontsize=6.4, color=INK, va="bottom", ha="left")
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.set_ylim(1.4, -0.45)
+        ax.set_xlim(0.3, 1.01)
+        ax.set_xticks([0.4, 0.6, 0.8, 1.0])
+        ax.set_xticklabels(["40%", "60%", "80%", "100%"])
+        ax.set_xlabel("share: per repository (grey), pooled with 95% interval (color)")
+        fig.savefig(BUILD / "fig_fleet_share.svg")
+        plt.close(fig)
+
+    # Figure 5: headcount at even odds, file and function grain, every repository.
+    cap_ = TABLES.get("capacity") or []
+    if cap_:
+        fig, ax = plt.subplots(figsize=(W, 1.35), constrained_layout=True)
+        vals = sorted({int(r["n50_file"]) for r in cap_} | {int(r["n50_fn"]) for r in cap_})
+        xs = np.arange(min(vals), max(vals) + 1)
+        for off, key, color, lab in ((-0.19, "n50_file", INK, "by file"), (0.19, "n50_fn", ACCENT, "by function")):
+            cnt = [sum(int(r[key]) == x for r in cap_) for x in xs]
+            ax.bar(xs + off, cnt, width=0.36, color=color, label=lab)
+        ax.set_xticks(xs)
+        ax.set_xlabel("headcount at 50% (agents)")
+        ax.set_ylabel("repositories")
+        ax.legend(fontsize=6.2, loc="upper right")
+        fig.savefig(BUILD / "fig_fleet_headcount.svg")
+        plt.close(fig)
+
+    # Figure 6: wasted share of spend in every live cell.
+    cw = TABLES.get("collide_wasted") or []
+    if cw:
+        fig, ax = plt.subplots(figsize=(W, 1.5), constrained_layout=True)
+        arms = ["none", "claims", "gate", "both"]
+        for j, (n, color, mk) in enumerate(((4, GREY, "o"), (8, ACCENT, "D"))):
+            for i, a in enumerate(arms):
+                pts = [c for c in cw if c["arm"] == a and c["agents"] == n]
+                for c in pts:
+                    ax.plot(i + (-0.14 if j == 0 else 0.14), c["wasted"], marker=mk, ms=3.6 if n == 8 else 3.2,
+                            color=color, ls="none", zorder=3,
+                            mfc=color if (n == 8 or c["seed"] == 1) else "white", mew=0.9)
+        ax.set_xticks(range(len(arms)))
+        ax.set_xticklabels(arms)
+        ax.set_ylim(-0.03, 0.62)
+        ax.set_yticks([0, 0.2, 0.4, 0.6])
+        ax.set_yticklabels(["0", "20%", "40%", "60%"])
+        ax.set_ylabel("wasted share of spend")
+        from matplotlib.lines import Line2D
+
+        ax.legend(handles=[Line2D([], [], marker="o", color=GREY, ls="none", ms=3.2, label="4 agents, seed 1"),
+                           Line2D([], [], marker="o", color=GREY, mfc="white", ls="none", ms=3.2, label="4 agents, seed 2"),
+                           Line2D([], [], marker="D", color=ACCENT, ls="none", ms=3.6, label="8 agents, seed 1")],
+                  fontsize=6, loc="upper right", handletextpad=0.3)
+        fig.savefig(BUILD / "fig_collide.svg")
+        plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
@@ -862,7 +1253,7 @@ def write() -> None:
         v = r["value"].replace("|", "\\|")
         L.append(f"| `{r['key']}` | {v} | `{r['src']}` | {r['field']} |")
     L += ["", "## Pending results", ""]
-    for k in ("fleet.status", "collide.status", "ts.status"):
+    for k in ("fleet.status", "conflicts.status", "collide.status", "ts.status"):
         L.append(f"- `{k}`: {N[k]}")
     L.append("")
     (PAPER / "SOURCES.md").write_text("\n".join(L))
@@ -874,6 +1265,7 @@ def main() -> None:
     do_published(rows)
     do_model()
     do_capacity()
+    do_fleet_conflicts()
     do_replay()
     do_tla()
     do_prereg()
