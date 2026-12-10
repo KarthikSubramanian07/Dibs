@@ -225,7 +225,7 @@ func TestMapWhoEditsCost(t *testing.T) {
 	if a.Header.Get("Access-Control-Allow-Origin") != "*" {
 		t.Fatal("GET /v1/map does not allow other origins")
 	}
-	if a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["branch"] != "main" {
+	if a.Body["trunk"] != s.rig.Repo.Trunk() || a.Body["branch"] != "main" || a.Body["seq"] != float64(s.rig.Log.Seq()) {
 		t.Fatalf("map: %s", a.Raw)
 	}
 	held := 0
@@ -243,7 +243,7 @@ func TestMapWhoEditsCost(t *testing.T) {
 			}
 		}
 	}
-	if held != 1 || len(a.Body["edges"].([]any)) != 2 || len(a.Body["claims"].([]any)) != 1 || len(a.Body["agents"].([]any)) != 2 {
+	if held != 1 || len(a.Body["edges"].([]any)) != 2 || len(a.Body["holders"].([]any)) != 1 || len(a.Body["agents"].([]any)) != 2 {
 		t.Fatalf("map: %s", a.Raw)
 	}
 	if a := s.want(s.call("GET", "/v1/map?path=nowhere/", "", nil), 200); len(a.Body["entities"].([]any)) != 0 {

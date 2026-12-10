@@ -141,8 +141,10 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 	if err != nil {
 		return nil, err
 	}
+	// In events and in the API, "trunk" is always a commit. The name of
+	// the branch is "branch".
 	c.events.Append(events.RunStart, "", nil, map[string]any{
-		"arm": "dibs", "repo": c.repo, "trunk": c.branch, "trunk_commit": trunk,
+		"arm": "dibs", "repo": c.repo, "branch": c.branch, "trunk": trunk,
 		"check": c.check, "lease_ms": c.lease.Milliseconds(), "agents": 0,
 	})
 	c.reindex(ctx, trunk)
@@ -156,7 +158,7 @@ func (c *Coordinator) Close() {
 	c.mu.RUnlock()
 	last, _ := c.ledger.Last()
 	c.events.Append(events.RunEnd, "", nil, map[string]any{
-		"arm": "dibs", "repo": c.repo, "trunk": c.branch, "trunk_commit": trunk,
+		"arm": "dibs", "repo": c.repo, "branch": c.branch, "trunk": trunk,
 		"agents": agents, "receipts": last.Seq,
 	})
 }
@@ -193,10 +195,14 @@ func (c *Coordinator) observe(tr claims.Transition) {
 		}
 		c.events.Append(events.ClaimGranted, tr.Agent, tr.Entities, data)
 		for _, h := range tr.HeadsUp {
-			// The event belongs to the agent that is being warned.
+			// One note for each side of the pair. The event's agent is
+			// the one being told, the entity is its own, and the data
+			// names the neighbor and who holds it.
+			c.events.Append(events.ClaimHeadsUp, tr.Agent, []string{h.Entity}, map[string]any{
+				"coupled": h.Coupled, "holder": h.Agent, "intent": h.Intent,
+			})
 			c.events.Append(events.ClaimHeadsUp, h.Agent, []string{h.Coupled}, map[string]any{
-				"coupled": h.Coupled, "holder": h.Agent,
-				"entity": h.Entity, "by": tr.Agent, "intent": tr.Intent,
+				"coupled": h.Entity, "holder": tr.Agent, "intent": tr.Intent,
 			})
 		}
 	case claims.QueuedKind:
@@ -357,32 +363,39 @@ type Map struct {
 	Branch string `json:"branch"`
 	// IndexRev is the commit the entities were read from. It differs
 	// from Trunk only after a failed index rebuild.
-	IndexRev string           `json:"index_rev"`
+	IndexRev string `json:"index_rev"`
+	// Seq is the number of the newest event when the chart was drawn. A
+	// reader that follows the event stream from there misses nothing. It
+	// may see a change twice, once here and once as an event.
+	Seq      uint64           `json:"seq"`
 	LeaseMS  int64            `json:"lease_ms"`
 	Entities []MapEntity      `json:"entities"`
 	Edges    []core.Edge      `json:"edges"`
-	Claims   []claims.Claim   `json:"claims"`
+	Holders  []claims.Claim   `json:"holders"`
 	Queue    []claims.Waiting `json:"queue"`
 	Agents   []Agent          `json:"agents"`
 }
 
 // Map returns the seating chart. With a prefix, only entities whose path
-// starts with it are listed, with the edges and claims that touch them.
+// starts with it are listed, with the edges and holders that touch them.
 func (c *Coordinator) Map(prefix string) Map {
+	// The event number is read first, so that it is never ahead of the
+	// claims that follow.
+	seq := c.events.Seq()
 	all := c.table.Snapshot()
 	queue := c.table.Queue()
 
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	m := Map{
-		Trunk: c.trunk, Branch: c.branch, IndexRev: c.index.Rev, LeaseMS: c.lease.Milliseconds(),
-		Entities: []MapEntity{}, Edges: []core.Edge{}, Claims: []claims.Claim{}, Queue: queue, Agents: []Agent{},
+		Trunk: c.trunk, Branch: c.branch, IndexRev: c.index.Rev, Seq: seq, LeaseMS: c.lease.Milliseconds(),
+		Entities: []MapEntity{}, Edges: []core.Edge{}, Holders: []claims.Claim{}, Queue: queue, Agents: []Agent{},
 	}
 	byEntity := make(map[string]claims.Claim, len(all))
 	for _, cl := range all {
 		byEntity[cl.Entity] = cl
 		if strings.HasPrefix(entity.Path(cl.Entity), prefix) {
-			m.Claims = append(m.Claims, cl)
+			m.Holders = append(m.Holders, cl)
 		}
 	}
 	for _, e := range c.index.Entities {

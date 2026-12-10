@@ -74,7 +74,7 @@ func TestRunStartAndEnd(t *testing.T) {
 		t.Fatalf("first event is %+v, want run.start with seq 1", first)
 	}
 	d := data(first)
-	if d["trunk_commit"] != r.Repo.Trunk() || d["trunk"] != "main" || d["repo"] != "repo" {
+	if d["trunk"] != r.Repo.Trunk() || d["branch"] != "main" || d["repo"] != "repo" {
 		t.Fatalf("run.start data: %v", d)
 	}
 	if strings.Contains(first.TS, "+") || !strings.HasSuffix(first.TS, "Z") {
@@ -148,7 +148,7 @@ func TestMapAndWho(t *testing.T) {
 	mustClaim(t, r, "bob", "sub/util.toy#file:*")
 
 	m := r.Coord.Map("")
-	if m.Trunk != r.Repo.Trunk() || m.IndexRev != m.Trunk || m.Branch != "main" || m.LeaseMS != testrig.Lease.Milliseconds() {
+	if m.Trunk != r.Repo.Trunk() || m.IndexRev != m.Trunk || m.Branch != "main" || m.LeaseMS != testrig.Lease.Milliseconds() || m.Seq != r.Log.Seq() {
 		t.Fatalf("map header: %+v", m)
 	}
 	holders := map[string]*coord.Holder{}
@@ -175,13 +175,13 @@ func TestMapAndWho(t *testing.T) {
 	if !edge(beta, alpha) || !edge(gamma, beta) || !edge("sub/util.toy#fn:helper", alpha) {
 		t.Fatalf("edges: %v", m.Edges)
 	}
-	if len(m.Claims) != 2 || len(m.Agents) != 2 || m.Agents[0].Name != "ann" || m.Agents[1].Color != 1 {
-		t.Fatalf("claims %v, agents %v", m.Claims, m.Agents)
+	if len(m.Holders) != 2 || len(m.Agents) != 2 || m.Agents[0].Name != "ann" || m.Agents[1].Color != 1 {
+		t.Fatalf("claims %v, agents %v", m.Holders, m.Agents)
 	}
 
 	sub := r.Coord.Map("sub/")
-	if len(sub.Entities) == 0 || len(sub.Claims) != 1 {
-		t.Fatalf("map of sub/: %d entities, claims %v", len(sub.Entities), sub.Claims)
+	if len(sub.Entities) == 0 || len(sub.Holders) != 1 {
+		t.Fatalf("map of sub/: %d entities, claims %v", len(sub.Entities), sub.Holders)
 	}
 	for _, e := range sub.Entities {
 		if !strings.HasPrefix(e.Path, "sub/") {
@@ -286,12 +286,16 @@ func TestHeadsUp(t *testing.T) {
 	if !reflect.DeepEqual(got.HeadsUp, want) {
 		t.Fatalf("heads-up: %+v", got.HeadsUp)
 	}
+	// Both sides get an event. Each is told about the other's entity.
 	evs := r.Events(t, start)
-	if len(evs) != 2 || evs[0].Type != events.ClaimGranted || evs[1].Type != events.ClaimHeadsUp {
+	if len(evs) != 3 || evs[0].Type != events.ClaimGranted || evs[1].Type != events.ClaimHeadsUp || evs[2].Type != events.ClaimHeadsUp {
 		t.Fatalf("events: %v", r.Types(t, start))
 	}
-	if d := data(evs[1]); evs[1].Agent != "ann" || d["by"] != "bob" || d["entity"] != beta || d["coupled"] != alpha {
-		t.Fatalf("claim.headsup: %+v", evs[1])
+	if d := data(evs[1]); evs[1].Agent != "bob" || evs[1].Entities[0] != beta || d["coupled"] != alpha || d["holder"] != "ann" || d["intent"] != "intent of ann" {
+		t.Fatalf("claim.headsup for the new holder: %+v", evs[1])
+	}
+	if d := data(evs[2]); evs[2].Agent != "ann" || evs[2].Entities[0] != alpha || d["coupled"] != beta || d["holder"] != "bob" || d["intent"] != "intent of bob" {
+		t.Fatalf("claim.headsup for the neighbor: %+v", evs[2])
 	}
 	if h := mustClaim(t, r, "ann", gamma).HeadsUp; len(h) != 1 || h[0].Agent != "bob" || h[0].Coupled != beta {
 		t.Fatalf("heads-up for gamma: %+v", h)
@@ -439,8 +443,8 @@ func TestLandUpdatesTheMapAndTheReceiptCarriesTheCost(t *testing.T) {
 	}
 
 	m := r.Coord.Map("")
-	if m.Trunk != r.Repo.Trunk() || m.Trunk != rec.TrunkAfter || m.IndexRev != m.Trunk || len(m.Claims) != 0 {
-		t.Fatalf("map after the landing: trunk %s, index %s, claims %v", m.Trunk, m.IndexRev, m.Claims)
+	if m.Trunk != r.Repo.Trunk() || m.Trunk != rec.TrunkAfter || m.IndexRev != m.Trunk || len(m.Holders) != 0 {
+		t.Fatalf("map after the landing: trunk %s, index %s, claims %v", m.Trunk, m.IndexRev, m.Holders)
 	}
 	after := mustClaim(t, r, "ann", alpha)
 	if *after.Entities[0].BodyHash == *before.Entities[0].BodyHash {

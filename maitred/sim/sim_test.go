@@ -409,12 +409,12 @@ func (w *world) quiesce() {
 	for round := 0; round < 4; round++ {
 		w.rig.Clock.Advance(testrig.Lease + time.Second)
 		w.rig.Coord.Sweep()
-		if m := w.rig.Coord.Map(""); len(m.Claims) == 0 && len(m.Queue) == 0 {
+		if m := w.rig.Coord.Map(""); len(m.Holders) == 0 && len(m.Queue) == 0 {
 			return
 		}
 	}
 	m := w.rig.Coord.Map("")
-	w.t.Fatalf("claims are left after every agent stopped and four leases passed: %v, queue %v", m.Claims, m.Queue)
+	w.t.Fatalf("claims are left after every agent stopped and four leases passed: %v, queue %v", m.Holders, m.Queue)
 }
 
 // verify checks the run from the outside: the event log against the safety

@@ -24,7 +24,7 @@ type story struct {
 
 func newStory() *story {
 	s := &story{at: time.Date(2026, 12, 10, 8, 0, 0, 0, time.UTC)}
-	return s.add(events.RunStart, "", nil, map[string]any{"trunk_commit": "t0", "lease_ms": float64(lease.Milliseconds())}).
+	return s.add(events.RunStart, "", nil, map[string]any{"trunk": "t0", "lease_ms": float64(lease.Milliseconds())}).
 		add(events.AgentJoin, "ann", nil, nil).
 		add(events.AgentJoin, "bob", nil, nil)
 }
@@ -192,7 +192,7 @@ func TestViolations(t *testing.T) {
 		},
 		"the trunk moved between runs": {
 			story: newStory().grant("ann", f).land("ann", 1, "t0", "t1", f).
-				add(events.RunStart, "", nil, map[string]any{"trunk_commit": "t9", "lease_ms": float64(1000)}),
+				add(events.RunStart, "", nil, map[string]any{"trunk": "t9", "lease_ms": float64(1000)}),
 			property: Green, message: "between runs",
 		},
 		"a claim that never ends": {
@@ -298,7 +298,7 @@ func TestWhatIsNotAViolation(t *testing.T) {
 		},
 		"a second run starts with an empty table and a ledger in progress": {
 			story: newStory().grant("ann", f).land("ann", 7, "t0", "t1", f).
-				add(events.RunStart, "", nil, map[string]any{"trunk_commit": "t1", "lease_ms": float64(1000)}).
+				add(events.RunStart, "", nil, map[string]any{"trunk": "t1", "lease_ms": float64(1000)}).
 				add(events.AgentJoin, "bob", nil, nil).grant("bob", f).land("bob", 8, "t1", "t2", f).release("bob", f),
 			opts: Options{Complete: true},
 		},

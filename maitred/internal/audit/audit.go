@@ -200,9 +200,9 @@ func (a *auditor) runStart(ev events.Event, data map[string]any) {
 		a.fail(Green, l.seq, "the landing has no receipt %d before the next run starts", seq)
 		delete(a.pending, seq)
 	}
-	trunk, _ := data["trunk_commit"].(string)
+	trunk, _ := data["trunk"].(string)
 	if trunk == "" {
-		a.fail(Log, ev.Seq, "run.start without trunk_commit")
+		a.fail(Log, ev.Seq, "run.start without the trunk commit")
 	}
 	if a.started && a.trunk != trunk {
 		a.fail(Green, ev.Seq, "the trunk moved from %s to %s between runs, outside the pass", a.trunk, trunk)
