@@ -3,7 +3,7 @@
 
 usage:
   run.py prepare --lab LAB [--git GIT]
-  run.py run     --lab LAB --git GIT --out FILE [--units a,b]
+  run.py run     --lab LAB --git GIT --out FILE [--units a,b] [--golden FILE]
   run.py compare --golden FILE --observed FILE
   run.py bench   --lab LAB --arm NAME=GIT [--arm NAME=GIT ...] --out FILE
                  [--pairs N] [--warmups N] [--units a,b]
@@ -218,14 +218,28 @@ def check_git(git):
     return git
 
 
-def run(lab, git, out, names):
+def run(lab, git, out, names, golden_path=None):
+    """One pass over the workload. With golden outputs given, every unit is
+    compared as soon as it ends and the pass stops at the first difference."""
     manifest, manifest_sha256 = load_manifest()
     check_prepared(lab, manifest_sha256)
     git = check_git(git)
+    expected = None
+    if golden_path:
+        golden = json.load(open(golden_path))
+        if golden["manifest_sha256"] != manifest_sha256:
+            raise SystemExit("workload: golden outputs come from a different manifest; run setup.sh")
+        expected = {unit["id"]: unit for unit in golden["units"]}
     warm(lab)
     scratch = scratch_dir(lab)
+    units, reason = [], None
     try:
-        units = [run_unit(lab, unit, git, scratch) for unit in select_units(manifest, names)]
+        for unit in select_units(manifest, names):
+            units.append(run_unit(lab, unit, git, scratch))
+            if expected is not None:
+                reason = difference(expected[unit["id"]], units[-1], unit)
+                if reason:
+                    break
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     result = {"format": "dibs-lab-outputs-v1", "manifest_sha256": manifest_sha256, "git": git, "units": units}
@@ -233,6 +247,9 @@ def run(lab, git, out, names):
         json.dump(result, stream, indent=1)
         stream.write("\n")
     say("ran %d units in %.0f ms of process time" % (len(units), sum(unit["wall_ms"] for unit in units)))
+    if reason:
+        print(reason)
+        raise SystemExit(1)
 
 
 # --- compare -----------------------------------------------------------------
@@ -337,6 +354,7 @@ def main():
     sub.add_argument("--git", required=True)
     sub.add_argument("--out", required=True)
     sub.add_argument("--units")
+    sub.add_argument("--golden", help="stop with exit status 1 at the first unit that differs from this file")
     sub = commands.add_parser("compare")
     sub.add_argument("--golden", required=True)
     sub.add_argument("--observed", required=True)
@@ -359,7 +377,7 @@ def main():
     if args.command == "prepare":
         prepare(lab, check_git(args.git or os.path.join(lab, "baseline", "git")))
     elif args.command == "run":
-        run(lab, args.git, args.out, args.units)
+        run(lab, args.git, args.out, args.units, args.golden)
     else:
         arms = [tuple(arm.split("=", 1)) for arm in args.arm]
         if args.pairs < 1 or args.warmups < 0 or any(len(arm) != 2 for arm in arms):
