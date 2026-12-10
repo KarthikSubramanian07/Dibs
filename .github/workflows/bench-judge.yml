@@ -80,15 +80,23 @@ jobs:
 
       - name: Free disk space
         run: |
+          avail() {
+            root=$(df --output=avail -k / | tail -1)
+            mnt=0
+            if mountpoint -q /mnt; then mnt=$(df --output=avail -k /mnt | tail -1); fi
+          }
           df -h / /mnt 2>/dev/null || df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
-            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift &
-          sudo docker image prune --all --force > /dev/null &
-          wait
-          df -h / /mnt 2>/dev/null || df -h /
-          root=$(df --output=avail -k / | tail -1)
-          mnt=0
-          if mountpoint -q /mnt; then mnt=$(df --output=avail -k /mnt | tail -1); fi
+          avail
+          # The run needs about 40 GB in one place. Deleting the preinstalled
+          # toolchains takes minutes, so it happens only when neither disk has it.
+          if [ "$root" -lt 41943040 ] && [ "$mnt" -lt 41943040 ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+              /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift &
+            sudo docker image prune --all --force > /dev/null &
+            wait
+            df -h / /mnt 2>/dev/null || df -h /
+            avail
+          fi
           if [ "$mnt" -gt "$root" ]; then base=/mnt/bench; else base="$RUNNER_TEMP/bench"; fi
           sudo mkdir -p "$base" && sudo chown "$USER" "$base"
           echo "BENCH_BASE=$base" >> "$GITHUB_ENV"
