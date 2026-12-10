@@ -17,9 +17,11 @@ Standard library only. --run needs the GitHub CLI (`gh`), logged in.
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import math
 import os
+import shutil
 import statistics
 import subprocess
 import sys
@@ -159,6 +161,8 @@ def repo_row(entry: dict) -> dict:
             "versions": rep.get("provenance", {}).get("tools", {}).get("engines"),
             "sample": rep.get("selection"),
             "progress": rep.get("progress"),
+            "coverage": engine_coverage(rep, (entry.get("corpus_counts") or {}).get("with_both_changed")),
+            "every_merge": engine_coverage(rep) == "every merge",
             "merges_replayed": m.get("merges"),
             "merges_complete": m.get("complete"),
             "merges_git_conflicted": m.get("complete_git_conflicted"),
@@ -228,7 +232,12 @@ def write_readme(path: Path, summary: dict, heads: list[dict]) -> None:
     L.append(f"- Candidate repositories counted: {t['repos_listed']}; replayed: {t['repos_replayed']}; dropped for fewer than {t['min_merges']} two-parent merges: {t['repos_dropped']}; failed: {t['repos_failed']}; counted but not yet replayed: {t['repos_counted_only']}.")
     L.append(f"- Two-parent merges in the histories of the replayed repositories: {fmt_n(t['merges_in_history'])}.")
     L.append(f"- Merges extracted and given git's verdict: {fmt_n(t['merges_extracted'])} ({fmt_n(t['git_conflicted'])} conflicted under git, {t['git_conflicted_pct']}%).")
-    L.append(f"- Merges replayed through the engines (seeded samples, not every merge): {fmt_n(t['engine_merges_replayed'])}, holding {fmt_n(t['git_conflicted_files'])} files that git reported as conflicted.")
+    L.append(
+        f"- Merges replayed through the engines: {fmt_n(t['engine_merges_replayed'])}, holding {fmt_n(t['git_conflicted_files'])} files that git reported as conflicted. "
+        f"Every merge with a both-changed file in {t['engine_repos_every_merge']} repositories"
+        + (f"; part of the history in {len(t['engine_repos_partial'])}: " + "; ".join(f"{k}, {v}" for k, v in t["engine_repos_partial"].items()) if t["engine_repos_partial"] else "")
+        + ". The Engine coverage column below gives each repository."
+    )
     for e in ENGINES:
         r = t["engines_on_git_conflicted_files"].get(e)
         if r:
@@ -266,8 +275,8 @@ def write_readme(path: Path, summary: dict, heads: list[dict]) -> None:
             )
         L.append("")
     L.append("## Per repository\n")
-    L.append("| Repository | Status | Two-parent merges in history | Extracted | Conflicted under git | Engine sample (merges) | Run |")
-    L.append("| --- | --- | ---: | ---: | ---: | ---: | --- |")
+    L.append("| Repository | Status | Two-parent merges in history | Extracted | Conflicted under git | Merges through the engines | Engine coverage | Run |")
+    L.append("| --- | --- | ---: | ---: | ---: | ---: | --- | --- |")
     for r in rows:
         g = r.get("git", {})
         e = r.get("engines") or {}
@@ -283,7 +292,7 @@ def write_readme(path: Path, summary: dict, heads: list[dict]) -> None:
             status += f": {r['reason']}"
         L.append(
             f"| {r['repo']} | {status} | {fmt_n(r.get('merges_two_parent_in_history'))} | {ext} | {conf} | "
-            f"{fmt_n(e.get('merges_replayed'))} | {run} |"
+            f"{fmt_n(e.get('merges_replayed'))} | {e.get('coverage') or ''} | {run} |"
         )
     L.append("")
     L.append("## Engines on the files git reported as conflicted\n")
@@ -302,7 +311,7 @@ def write_readme(path: Path, summary: dict, heads: list[dict]) -> None:
             )
         L.append(f"| {r['repo']} | {fmt_n(e.get('git_conflicted_files'))} | " + " | ".join(cells) + " |")
     L.append("")
-    L.append("Whole merges: of the sampled merges that git reported as conflicted, how many each engine merged with every conflicted file clean. Each engine is counted only over the merges where it ran on every file (mergiraf and weave skip most files git merged cleanly), so the denominators differ.\n")
+    L.append("Whole merges: of the replayed merges that git reported as conflicted, how many each engine merged with every conflicted file clean. Each engine is counted only over the merges where it ran on every file (mergiraf and weave skip most files git merged cleanly), so the denominators differ.\n")
     L.append("| Repository | " + " | ".join(f"{e} resolved / considered" for e in ENGINES) + " |")
     L.append("| --- | " + " | ".join("---" for _ in ENGINES) + " |")
     for r in rows:
@@ -531,10 +540,23 @@ CONFLICT_RULES = [
     "A merge counts when it has two parents and both sides changed at least one file to different contents (a both-changed file).",
     "A both-changed file is replayed with the merge base, both sides and the committed result, read from the corpus. Files are left out when the merge has several merge bases (git merges against a virtual base the corpus does not store), when one side deleted the file, and when it is a symbolic link or a submodule. Added on both sides (no base) are counted separately.",
     "A real conflict is a replayed file where `git merge-file -p --diff-algorithm=histogram ours base theirs` reports a conflict.",
+    "The engine row runs every engine on every replayed file the corpus verdict marks conflicted, with no cap: the corpus verdict is `git merge-tree --write-tree` on the two parents, the same merge the repository recorded. It is a different git command from the real-conflict count above (`git merge-file` on the three file versions), and the two disagree on a few hundred files: `engine_row_vs_real_conflicts` in `pooled` gives the exact overlap, and git's own row inside the engine row shows the files `git merge-file` merges cleanly.",
     "The same-entity classification needs a parser: only files in a language dibs parses (C, Go, JavaScript, TypeScript, Python, Rust) count, and both sides' changes are mapped to the functions, methods, structs, classes or other named entities they touched. Same entity means the two sides' sets share one.",
     "A file in a parsed language where a side changed code outside any named entity counts that change against a whole-file unit, so it overlaps whatever the other side changed in that file.",
     "Pooled shares are ratios of sums over repositories. The interval resamples repositories with replacement (10,000 replicates, seed 20261210) and takes the 2.5th and 97.5th percentiles, so it reflects how much the share varies between codebases, not only within one.",
 ]
+
+
+def engine_coverage(rep: dict, with_both: int | None = None) -> str:
+    """What the engines actually ran on, in words, from the report's own selection and progress."""
+    sel, prog = rep.get("selection") or {}, rep.get("progress") or {}
+    done, of = prog.get("merges_replayed"), sel.get("records_with_both") or with_both
+    if sel.get("mode") == "all" and prog.get("complete"):
+        return "every merge"
+    if sel.get("mode") == "sample":
+        return f"seeded uniform sample of {fmt_n(sel.get('sampled') or done)} of {fmt_n(of)} merges" + (
+            "" if prog.get("complete") else f", {fmt_n(done)} replayed before the time budget")
+    return f"oldest {fmt_n(done)} of {fmt_n(of)} merges (stopped on its time budget)"
 
 
 def conflict_row(entry: dict) -> dict | None:
@@ -606,7 +628,8 @@ SUM_KEYS = ("merges_in_corpus", "merges_with_both_changed", "merges_replayed", "
             "files_replayed", "real_conflicts", "parsed_files", "real_conflicts_parsed",
             "real_conflicts_same_entity", "real_conflicts_different_entities",
             "real_conflicts_different_entities_dibs_clean", "same_entity_overlaps",
-            "same_entity_overlaps_git_clean", "files_added_on_both_sides")
+            "same_entity_overlaps_git_clean", "files_added_on_both_sides",
+            "git_agrees_with_corpus", "git_disagrees_with_corpus")
 
 
 def pool(rows: list[dict]) -> dict:
@@ -636,6 +659,20 @@ def pool(rows: list[dict]) -> dict:
                     tgt[k] = tgt.get(k, 0) + (v or 0)
         engines[stratum] = acc
     out.update(engines)
+    er = engines["engines_on_real_conflicts"]
+    git_row = er["per_engine"].get("git") or {}
+    both = git_row.get("conflict", 0)
+    out["engines_on_real_conflicts"]["description"] = (
+        "Every replayed file the corpus verdict (git merge-tree on the two parents) marks conflicted, each engine run on every one of them; no cap and no sample within the repositories pooled."
+    )
+    out["engine_row_vs_real_conflicts"] = {
+        "engine_row_files": er["files"],
+        "real_conflicts": out["real_conflicts"],
+        "in_both": both,
+        "engine_row_only": er["files"] - both,
+        "real_conflicts_only": out["real_conflicts"] - both,
+        "note": "The engine row counts files git merge-tree left conflicted; real_conflicts counts files git merge-file fails on. engine_row_only are files merge-tree conflicted and merge-file merged; real_conflicts_only are files merge-file conflicted and merge-tree merged (those ran through the engines only if they fell in the 5% clean sample).",
+    }
     return out
 
 
@@ -663,9 +700,20 @@ def conflicts_doc(entries: dict, run_urls: list[str]) -> dict:
         f"The cost: of {fmt_n(p['same_entity_overlaps'])} same-entity overlaps, git merged {fmt_n(p['same_entity_overlaps_git_clean'])} "
         f"({pct_str(p['share_of_same_entity_overlaps_git_merged_clean'])}) cleanly anyway, work a claim would have held up for nothing."
     )
+    er, rc = p["engines_on_real_conflicts"], p["engine_row_vs_real_conflicts"]
+    ecells = []
+    for e in ENGINES:
+        c = er["per_engine"].get(e)
+        if c and er["files"]:
+            ecells.append(f"{e} {fmt_n(c.get('clean'))} ({100 * c.get('clean', 0) / er['files']:.1f}%)")
+    engine_line = (
+        f"On all {fmt_n(er['files'])} replayed files the recorded merge left conflicted (git merge-tree; {fmt_n(rc['in_both'])} of them are among the "
+        f"{fmt_n(p['real_conflicts'])} real conflicts above), each engine ran on every file, and merged cleanly: " + ", ".join(ecells) + "."
+    )
     return {
         "schema": "dibs-replay-fleet-conflicts/v1",
         "one_line": one,
+        "engine_line": engine_line,
         "one_line_basis": basis,
         "rules": CONFLICT_RULES,
         "pooled": pooled_all,
@@ -709,7 +757,13 @@ def conflicts_readme(doc: dict) -> list[str]:
     L.append(f"- Share of real conflicts a function claim would have surfaced first: **{pct_str(p['share_of_parsed_conflicts_same_entity'], p['share_of_parsed_conflicts_same_entity_interval'])}**.")
     L.append(f"- Share of same-function overlaps git merged cleanly anyway (the cost of claiming): **{pct_str(p['share_of_same_entity_overlaps_git_merged_clean'], p['share_of_same_entity_overlaps_git_merged_clean_interval'])}**.")
     L.append("")
-    L.append("Four engines on every real conflict (each engine on every file git could not merge), pooled:\n")
+    rc = p["engine_row_vs_real_conflicts"]
+    L.append(doc["engine_line"] + "\n")
+    L.append(
+        f"Four engines, pooled, on every replayed file the recorded merge (`git merge-tree` on the two parents) left conflicted: {fmt_n(rc['engine_row_files'])} files, no cap. "
+        f"This is a different git command from the real-conflict count above (`git merge-file` on the file's three versions): {fmt_n(rc['in_both'])} files conflict under both, "
+        f"{fmt_n(rc['engine_row_only'])} conflict under merge-tree only (git's clean count in the table), and {fmt_n(rc['real_conflicts_only'])} under merge-file only.\n"
+    )
     L.append("| Engine | Clean | Clean and matches the commit | Clean but different | Conflict | Error or timeout |")
     L.append("| --- | ---: | ---: | ---: | ---: | ---: |")
     st = p["engines_on_real_conflicts"]
@@ -719,7 +773,7 @@ def conflicts_readme(doc: dict) -> list[str]:
             continue
         n = st["files"] or 1
         L.append(f"| {e} | {fmt_n(c.get('clean'))} ({100*c.get('clean',0)/n:.1f}%) | {fmt_n(c.get('clean_ws_equal'))} ({100*c.get('clean_ws_equal',0)/n:.1f}%) | {fmt_n(c.get('clean_differs'))} | {fmt_n(c.get('conflict'))} | {fmt_n((c.get('error') or 0) + (c.get('timeout') or 0))} |")
-    L.append(f"\nFiles: {fmt_n(st['files'])}. Matches means equal to the committed file once whitespace is removed.\n")
+    L.append(f"\nFiles: {fmt_n(st['files'])}, the denominator of every percentage in this table. Matches means equal to the committed file once whitespace is removed.\n")
     st = p["engines_on_git_clean_sample"]
     if st["files"]:
         L.append("The same engines on files git merged cleanly (seeded 5% sample, every engine on every file of it):\n")
@@ -757,6 +811,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     sources: list[tuple[Path, str | None]] = [(Path(s), args.run_url) for s in args.src]
     tmp = Path(tempfile.mkdtemp(prefix="fleet-"))
+    # Each pass downloads every artifact again (gigabytes); never leave them behind.
+    atexit.register(shutil.rmtree, tmp, True)
     run_urls = []
     for run in args.run:
         url = download(run, tmp)
@@ -827,10 +883,12 @@ def main() -> None:
         "engine_merges_replayed": sum((r.get("engines") or {}).get("merges_replayed") or 0 for r in replayed),
         "git_conflicted_files": sum((r.get("engines") or {}).get("git_conflicted_files") or 0 for r in replayed),
         "engines_on_git_conflicted_files": tot_eng,
+        "engine_repos_every_merge": sum(1 for r in replayed if (r.get("engines") or {}).get("every_merge")),
+        "engine_repos_partial": {r["repo"]: r["engines"]["coverage"] for r in replayed if r.get("engines") and not r["engines"].get("every_merge")},
         "collision_spread": spread,
     }
     limits = [
-        "The engines ran on a seeded sample of each repository's merges with both-changed files, not on every merge. mergiraf and weave ran on every file git reported as conflicted and on 5% of the files git merged cleanly; git and dibs ran on every file of the sample.",
+        "The engines ran on every merge with a both-changed file where the Engine coverage column says every merge; elsewhere it names the seeded sample or the time-budget prefix that ran. Within the merges replayed, git and dibs ran on every file; mergiraf and weave ran on every file git reported as conflicted and on a seeded 5% of the files git merged cleanly.",
         "An extraction that ran out of its time or disk budget covers the oldest merges of the history only (a prefix in topological order), marked partial in the table. It is a sample of the early history, not of the whole.",
         "git's verdict is what `git merge-tree` in the runner's git version does today with default options, not what happened on the day of the merge.",
         "A clean merge that differs from the maintainer's file may still be correct; the comparison cannot tell a wrong merge from a different valid one.",
