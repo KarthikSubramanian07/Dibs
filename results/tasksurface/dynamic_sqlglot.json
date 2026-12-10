@@ -387,11 +387,11 @@
  },
  "run_vs_depth3": {
   "transpile": {
-   "static": 1509,
+   "static": 1512,
    "dynamic": 595,
-   "both": 423,
-   "recall": 0.7109,
-   "precision": 0.2803,
+   "both": 425,
+   "recall": 0.7143,
+   "precision": 0.2811,
    "dynamic_not_static": [
     "sqlglot/dialects/__init__.py#fn:__getattr__",
     "sqlglot/dialects/dialect.py#fn:build_default_decimal_type",
@@ -421,11 +421,11 @@
    ]
   },
   "optimizer": {
-   "static": 1049,
+   "static": 1056,
    "dynamic": 741,
-   "both": 442,
-   "recall": 0.5965,
-   "precision": 0.4214,
+   "both": 447,
+   "recall": 0.6032,
+   "precision": 0.4233,
    "dynamic_not_static": [
     "sqlglot/dialects/__init__.py#fn:__getattr__",
     "sqlglot/dialects/dialect.py#fn:binary_from_function",
@@ -441,25 +441,25 @@
     "sqlglot/dialects/dialect.py#method:_Dialect.__hash__",
     "sqlglot/expressions/builders.py#fn:apply_index_offset",
     "sqlglot/expressions/builders.py#fn:table_",
-    "sqlglot/expressions/core.py#fn:_apply_builder",
     "sqlglot/expressions/core.py#fn:_apply_child_list_builder",
     "sqlglot/expressions/core.py#fn:_is_wrong_expression",
-    "sqlglot/expressions/core.py#fn:not_",
     "sqlglot/expressions/core.py#method:Alias.output_name",
     "sqlglot/expressions/core.py#method:Column.output_name",
     "sqlglot/expressions/core.py#method:Column.to_dot",
     "sqlglot/expressions/core.py#method:Expression.__deepcopy__",
     "sqlglot/expressions/core.py#method:Expression.__eq__",
     "sqlglot/expressions/core.py#method:Expression.__hash__",
-    "sqlglot/expressions/core.py#method:Expression.__ne__"
+    "sqlglot/expressions/core.py#method:Expression.__ne__",
+    "sqlglot/expressions/core.py#method:Expression.__str__",
+    "sqlglot/expressions/core.py#method:Expression._binop"
    ]
   },
   "lineage": {
-   "static": 1008,
+   "static": 1010,
    "dynamic": 408,
-   "both": 282,
-   "recall": 0.6912,
-   "precision": 0.2798,
+   "both": 283,
+   "recall": 0.6936,
+   "precision": 0.2802,
    "dynamic_not_static": [
     "sqlglot/dialects/__init__.py#fn:__getattr__",
     "sqlglot/dialects/dialect.py#fn:binary_from_function",
@@ -480,20 +480,20 @@
     "sqlglot/expressions/core.py#method:Func.from_arg_list",
     "sqlglot/expressions/core.py#method:Literal.to_py",
     "sqlglot/expressions/core.py#method:TimeUnit.__init__",
-    "sqlglot/generator.py#fn:_build_dispatch",
     "sqlglot/generator.py#method:Generator._move_ctes_to_top_level",
     "sqlglot/generator.py#method:Generator.column_parts",
     "sqlglot/generator.py#method:Generator.column_sql",
     "sqlglot/generator.py#method:Generator.identifier_sql",
-    "sqlglot/helper.py#method:SingleValuedMapping.__getitem__"
+    "sqlglot/helper.py#method:SingleValuedMapping.__getitem__",
+    "sqlglot/helper.py#method:SingleValuedMapping.__init__"
    ]
   },
   "diff": {
-   "static": 783,
+   "static": 785,
    "dynamic": 375,
    "both": 205,
    "recall": 0.5467,
-   "precision": 0.2618,
+   "precision": 0.2611,
    "dynamic_not_static": [
     "sqlglot/dialects/__init__.py#fn:__getattr__",
     "sqlglot/dialects/dialect.py#fn:binary_from_function",
