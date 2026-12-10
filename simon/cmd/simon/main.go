@@ -99,6 +99,7 @@ type settings struct {
 	noGate       bool
 	logFormat    string
 	logLevel     string
+	budget       uint64
 }
 
 func parse(args []string, out io.Writer) (settings, error) {
@@ -118,6 +119,7 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.BoolVar(&s.keepScratch, "keep-scratch", false, "reuse one scratch worktree for every landing, so an incremental build stays warm")
 	fs.StringVar(&s.logFormat, "log-format", "text", `log format: "text" or "json"`)
 	fs.StringVar(&s.logLevel, "log-level", "info", `least important log level to print: "debug" (every request), "info" (every change), "warn" or "error"`)
+	fs.Uint64Var(&s.budget, "budget-micro-usd", 0, "run budget in millionths of a dollar, from the agents' cost reports; once spent, claims are refused (0: no budget)")
 	fs.BoolVar(&s.noClaims, "no-claims", false, "ablation: the gate lands commits without requiring claims on what they change")
 	fs.BoolVar(&s.noGate, "no-gate", false, "ablation: claims are enforced but commits land without the check")
 	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
@@ -215,10 +217,11 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 			Scratch: filepath.Join(s.data, scratchDir), MergeDriver: driver, KeepScratch: s.keepScratch,
 			SkipClaims: s.noClaims, SkipCheck: s.noGate,
 		},
-		Lease:  s.lease,
-		Core:   &core.Exec{Bin: bin, Repo: repo},
-		Ledger: ledger,
-		Events: log,
+		Lease:          s.lease,
+		BudgetMicroUSD: s.budget,
+		Core:           &core.Exec{Bin: bin, Repo: repo},
+		Ledger:         ledger,
+		Events:         log,
 	})
 	if err != nil {
 		return err

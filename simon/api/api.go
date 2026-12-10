@@ -120,6 +120,7 @@ func New(c *coord.Coordinator, opts Options) *Server {
 		{http.MethodGet, "/v1/events", false, s.stream},
 		{http.MethodGet, "/v1/healthz", false, s.healthz},
 		{http.MethodGet, "/v1/stats", false, s.stats},
+		{http.MethodGet, "/v1/budget", false, s.budget},
 		// The seam for the Model Context Protocol endpoint. Its tools are
 		// the methods of coord.Coordinator, the same ones the handlers in
 		// this file call. Until it is written the route answers 501.
@@ -335,8 +336,12 @@ func (s *Server) claim(w http.ResponseWriter, r *http.Request, agent string) {
 			"holders": res.Holders, "lease_ms": res.LeaseMS,
 		})
 	default:
-		s.fail(w, r, http.StatusConflict, "claim_denied", "another agent has dibs on what you asked for", map[string]any{
-			"holders": res.Holders, "suggestions": res.Suggestions,
+		message := "another agent has dibs on what you asked for"
+		if res.Reason == coord.BudgetExhausted {
+			message = "the run has spent its budget, no new claims"
+		}
+		s.fail(w, r, http.StatusConflict, "claim_denied", message, map[string]any{
+			"reason": res.Reason, "holders": res.Holders, "suggestions": res.Suggestions,
 		})
 	}
 }
@@ -485,6 +490,10 @@ func (s *Server) stats(w http.ResponseWriter, r *http.Request, _ string) {
 		return
 	}
 	reply(w, http.StatusOK, sum)
+}
+
+func (s *Server) budget(w http.ResponseWriter, _ *http.Request, _ string) {
+	reply(w, http.StatusOK, s.c.Budget())
 }
 
 func (s *Server) mcp(w http.ResponseWriter, r *http.Request, _ string) {

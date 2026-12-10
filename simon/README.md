@@ -68,6 +68,7 @@ in progress, and exits. A second Ctrl-C does not wait.
 | `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
 | `--merge-driver` | `dibs` | `dibs` for the entity merge, `git` for Git's line merge, or a merge driver command with `%O %A %B %P`. |
 | `--keep-scratch` | off | Reuse one scratch worktree for all landings, so an incremental build stays warm. |
+| `--budget-micro-usd` | `0` | Run budget in millionths of a dollar, summed from the agents' cost reports. Each report that changes the total emits `budget.update`. Once it is spent, every claim is denied with `reason: "budget_exhausted"`; work already claimed can still land. `0` means no budget. |
 | `--no-claims` | off | Ablation: the gate lands commits without asking whether the agent holds dibs on what they change. Freshness, merge and check still apply. |
 | `--no-gate` | off | Ablation: claims are enforced, but commits land without the check. `--check` becomes optional. The receipt records the skip with an empty `cmd` and `passed: false`, never as a pass. |
 | `--log-format` | `text` | `text` or `json`. One structured line per request (method, path, status, duration): changes at info level, reads at debug level, server errors at error level. Tokens and bodies are never logged. |

@@ -36,6 +36,7 @@ const (
 	LandLanded    = "land.landed"
 	ReceiptIssued = "receipt.issued"
 	CostSample    = "cost.sample"
+	BudgetUpdate  = "budget.update"
 )
 
 // IndexError is not in the protocol table. simon emits it when it cannot

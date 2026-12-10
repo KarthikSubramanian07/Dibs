@@ -101,6 +101,17 @@ type Summary struct {
 	Rejected map[string]int `json:"rejected"`
 	// Landings lists the newest verdicts, oldest first.
 	Landings []Landing `json:"landings"`
+	// Budget is the newest budget.update, or null for a run without a
+	// budget.
+	Budget *Budget `json:"budget"`
+}
+
+// Budget is the run budget as the newest budget.update reported it.
+type Budget struct {
+	BudgetMicroUSD    int64 `json:"budget_micro_usd"`
+	SpentMicroUSD     int64 `json:"spent_micro_usd"`
+	RemainingMicroUSD int64 `json:"remaining_micro_usd"`
+	Exhausted         bool  `json:"exhausted"`
 }
 
 // Fold accumulates a summary one event at a time. It is not safe for
@@ -116,6 +127,7 @@ type Fold struct {
 	landed    int
 	rejected  map[string]int
 	landings  []Landing
+	budget    *Budget
 }
 
 // New returns an empty fold.
@@ -208,6 +220,13 @@ func (f *Fold) Add(ev events.Event) {
 		if len(f.landings) > MaxLandings {
 			f.landings = f.landings[len(f.landings)-MaxLandings:]
 		}
+	case events.BudgetUpdate:
+		b := &Budget{}
+		b.BudgetMicroUSD, _ = number(data, "budget_micro_usd")
+		b.SpentMicroUSD, _ = number(data, "spent_micro_usd")
+		b.RemainingMicroUSD, _ = number(data, "remaining_micro_usd")
+		b.Exhausted = data["exhausted"] == true
+		f.budget = b
 	case events.CostSample:
 		if v, ok := number(data, "micro_usd"); ok {
 			f.agent(ev.Agent).MicroUSD = uint64(v)
@@ -230,6 +249,7 @@ func (f *Fold) Summary(at time.Time) Summary {
 		Landed:    f.landed,
 		Rejected:  make(map[string]int, len(f.rejected)),
 		Landings:  append([]Landing{}, f.landings...),
+		Budget:    f.budget,
 	}
 	for k, v := range f.rejected {
 		s.Rejected[k] = v

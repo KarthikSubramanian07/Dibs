@@ -661,3 +661,79 @@ func TestAblationIsRecorded(t *testing.T) {
 		t.Fatalf("run.start: %v", d)
 	}
 }
+
+func TestBudget(t *testing.T) {
+	r := testrig.New(t, nil, func(o *coord.Options) { o.BudgetMicroUSD = 1000 })
+	if d := data(r.Events(t, 0)[0]); d["budget_micro_usd"] != float64(1000) {
+		t.Fatalf("run.start: %v", d)
+	}
+	join(t, r, "ann")
+	join(t, r, "bob")
+	mustClaim(t, r, "ann", alpha)
+
+	start := r.Log.Seq()
+	if err := r.Coord.Cost("ann", receipt.Cost{MicroUSD: 600}); err != nil {
+		t.Fatal(err)
+	}
+	evs := r.Events(t, start)
+	if len(evs) != 2 || evs[1].Type != events.BudgetUpdate || data(evs[1])["spent_micro_usd"] != float64(600) || data(evs[1])["remaining_micro_usd"] != float64(400) || data(evs[1])["exhausted"] != false {
+		t.Fatalf("after 600: %+v", evs)
+	}
+	// The same report again changes nothing and says nothing.
+	start = r.Log.Seq()
+	if err := r.Coord.Cost("ann", receipt.Cost{MicroUSD: 600}); err != nil {
+		t.Fatal(err)
+	}
+	if types := r.Types(t, start); len(types) != 1 || types[0] != events.CostSample {
+		t.Fatalf("a repeated report: %v", types)
+	}
+	mustClaim(t, r, "bob", beta)
+
+	// Bob's harness restarts: his old spend is kept.
+	if err := r.Coord.Cost("bob", receipt.Cost{MicroUSD: 300}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Coord.Cost("bob", receipt.Cost{MicroUSD: 150}); err != nil {
+		t.Fatal(err)
+	}
+	b := r.Coord.Budget()
+	if b.SpentMicroUSD != 1050 || !b.Exhausted || b.RemainingMicroUSD != 0 || b.ByAgent["bob"] != 450 {
+		t.Fatalf("budget: %+v", b)
+	}
+
+	got := claim(t, r, "bob", false, gamma)
+	if got.Outcome != claims.Denied || got.Reason != coord.BudgetExhausted {
+		t.Fatalf("a claim after the budget is spent: %+v", got)
+	}
+	last := r.Events(t, r.Log.Seq()-1)[0]
+	if last.Type != events.ClaimDenied || data(last)["reason"] != coord.BudgetExhausted {
+		t.Fatalf("denial event: %+v", last)
+	}
+	// Paid-for work still lands.
+	wt := r.Repo.Worktree("ann")
+	wt.Edit("lib.toy", "return 1", "return 100")
+	if _, err := r.Coord.Land(ctx, "ann", wt.Commit("Change alpha"), false); err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := r.Coord.Stats()
+	if sum.Budget == nil || !sum.Budget.Exhausted || sum.Budget.SpentMicroUSD != 1050 {
+		t.Fatalf("stats budget: %+v", sum.Budget)
+	}
+}
+
+func TestNoBudgetMeansNoBudgetEvents(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	join(t, r, "ann")
+	if err := r.Coord.Cost("ann", receipt.Cost{MicroUSD: 1 << 40}); err != nil {
+		t.Fatal(err)
+	}
+	for _, typ := range r.Types(t, 0) {
+		if typ == events.BudgetUpdate {
+			t.Fatal("budget.update without a budget")
+		}
+	}
+	mustClaim(t, r, "ann", alpha)
+	if got := claim(t, r, "ann", false, alpha); got.Outcome != claims.Granted {
+		t.Fatal("renewal refused")
+	}
+}

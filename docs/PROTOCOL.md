@@ -235,10 +235,10 @@ absent for every other event.
 
 | Type | Data |
 | --- | --- |
-| `run.start`, `run.end` | run metadata: arm, agent count, repo, trunk; `claims_required`, `check_required` and `ablation` (`none`, `no-claims`, `no-gate`, `no-claims,no-gate`) |
+| `run.start`, `run.end` | run metadata: arm, agent count, repo, trunk; `claims_required`, `check_required`, `ablation` (`none`, `no-claims`, `no-gate`, `no-claims,no-gate`) and `budget_micro_usd` (0 for none) |
 | `agent.join`, `agent.leave` | name, color index, model; `scripted: true` for a script |
 | `claim.granted` | intent, lease_ms; `blocked_ms` when the agent was denied or queued since its last grant |
-| `claim.denied` | holders, suggestions |
+| `claim.denied` | holders, suggestions; `reason`: `conflict`, or `budget_exhausted` once the run budget is spent (then holders and suggestions are empty) |
 | `claim.queued`, `claim.released`, `claim.expired` | |
 | `claim.headsup` | coupled entity, holder |
 | `edit` | path, entity, lines added and removed (from the edit hook) |
@@ -250,6 +250,7 @@ absent for every other event.
 | `trunk.broken`, `trunk.green` | used by the plain Git arm of experiments |
 | `receipt.issued` | the receipt |
 | `cost.sample` | cumulative token and micro_usd counters for one agent |
+| `budget.update` | `budget_micro_usd`, `spent_micro_usd`, `remaining_micro_usd`, `exhausted`, `by_agent` (only when the run has a budget; after each cost report that changes what was spent) |
 
 ## 9. HTTP API
 
@@ -262,7 +263,7 @@ bearer token they got when they joined.
 | `DELETE /v1/agents/{agent}` | Leave. Releases all claims. |
 | `GET /v1/map` | The map: entities, holders, coupling edges, trunk. Optional `?path=` prefix. |
 | `GET /v1/who?entity=` | Holder of one entity. |
-| `POST /v1/claims` | Body `{entities, intent, wait}`. 200 granted, 409 denied (with holders and suggestions), 202 queued. |
+| `POST /v1/claims` | Body `{entities, intent, wait}`. 200 granted, 409 denied (with `reason`, holders and suggestions), 202 queued. Once a run budget is spent every claim is denied with `reason: "budget_exhausted"`; claims already held stay and can still land. |
 | `DELETE /v1/claims` | Body `{entities}`. Release. |
 | `POST /v1/lands` | Body `{commit, keep}`. 200 landed (with receipt), 422 rejected (with reason). |
 | `POST /v1/cost` | Body: cumulative counters for the calling agent. |
@@ -270,7 +271,8 @@ bearer token they got when they joined.
 | `GET /v1/receipts` | The ledger. `?after=seq`. |
 | `GET /v1/pubkey` | Ed25519 public key, base64. |
 | `GET /v1/events` | Server-sent events. `?after=seq` to resume. |
-| `GET /v1/healthz` | Liveness: `{ok, trunk, seq, receipts, config, version, commit, mode, started, uptime_ms}`. `config` holds `branch`, `check`, `lease_ms`, `claims_required`, `check_required`, `ablation`. |
+| `GET /v1/healthz` | Liveness: `{ok, trunk, seq, receipts, config, version, commit, mode, started, uptime_ms}`. `config` holds `branch`, `check`, `lease_ms`, `claims_required`, `check_required`, `ablation`, `budget_micro_usd`. |
+| `GET /v1/budget` | `{budget_micro_usd, spent_micro_usd, remaining_micro_usd, exhausted, by_agent}`. Spent is the sum of each agent's newest cumulative `micro_usd`; a lower report than the one before counts as a restarted harness and adds to the old total. |
 | `GET /v1/stats` | Blocked time per agent, queue wait and check time per landing (section 9.1). |
 | `POST /mcp` | Model Context Protocol endpoint with the same operations as tools. |
 
@@ -309,7 +311,9 @@ events alone, so a recorded `events.jsonl` gives the same numbers.
 `blocked_now_ms` is the length so far of a spell that has not ended. The
 distributions cover finished spells and landings; percentiles are
 nearest-rank. `landings` lists the newest 200 verdicts; `check_ms` is null
-for a landing that was rejected before its check.
+for a landing that was rejected before its check. `budget` is the newest
+`budget.update` (`budget_micro_usd`, `spent_micro_usd`,
+`remaining_micro_usd`, `exhausted`) or null.
 
 ### 9.2 House mode
 

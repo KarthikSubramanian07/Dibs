@@ -74,6 +74,10 @@ type Options struct {
 	Events *events.Log
 	// Now is the clock. Nil means time.Now.
 	Now func() time.Time
+	// BudgetMicroUSD is what the whole run may spend, in millionths of a
+	// dollar, as the agents report it. Once it is spent, claims are
+	// refused with the reason budget_exhausted. Zero means no budget.
+	BudgetMicroUSD uint64
 }
 
 // Agent is one participant.
@@ -109,6 +113,8 @@ type Coordinator struct {
 	// it with the table locked.
 	blockedMu    sync.Mutex
 	blockedSince map[string]time.Time
+
+	budget budget
 
 	// fold is the running summary of the event log behind Stats.
 	statsMu sync.Mutex
@@ -148,8 +154,9 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 		blockedSince: map[string]time.Time{},
 		fold:         stats.New(),
 	}
+	c.budget = budget{limit: opts.BudgetMicroUSD, base: map[string]uint64{}, last: map[string]uint64{}}
 	c.config = Config{
-		Branch: c.branch, Check: c.check, LeaseMS: c.lease.Milliseconds(),
+		Branch: c.branch, Check: c.check, LeaseMS: c.lease.Milliseconds(), BudgetMicroUSD: opts.BudgetMicroUSD,
 		ClaimsRequired: !opts.Pass.SkipClaims, CheckRequired: !opts.Pass.SkipCheck,
 		Ablation: ablation(opts.Pass.SkipClaims, opts.Pass.SkipCheck),
 	}
@@ -172,7 +179,7 @@ func New(ctx context.Context, opts Options) (*Coordinator, error) {
 		"arm": "dibs", "repo": c.repo, "branch": c.branch, "trunk": trunk,
 		"check": c.check, "lease_ms": c.lease.Milliseconds(), "agents": 0,
 		"claims_required": c.config.ClaimsRequired, "check_required": c.config.CheckRequired,
-		"ablation": c.config.Ablation,
+		"ablation": c.config.Ablation, "budget_micro_usd": c.config.BudgetMicroUSD,
 	})
 	c.reindex(ctx, trunk)
 	return c, nil
@@ -603,9 +610,18 @@ type Claimed struct {
 	Holders []claims.Blocker
 	// Denied: free entities near the contested ones.
 	Suggestions []string
+	// Denied: Conflict when another agent is in the way, BudgetExhausted
+	// when the run has spent its budget.
+	Reason string
 	// Queued: the place in line, from 1.
 	Position int
 }
+
+// Reasons for a denied claim.
+const (
+	Conflict        = "conflict"
+	BudgetExhausted = "budget_exhausted"
+)
 
 // Claim asks for dibs on the entities, all or nothing. With wait, a request
 // that cannot be granted is queued, and Claim then blocks for up to patience
@@ -627,6 +643,15 @@ func (c *Coordinator) Claim(ctx context.Context, agent string, entities []string
 		}
 	}
 
+	if c.budget.exhausted() {
+		// Work that has not started does not start. Claims already held
+		// stay, so that paid-for work can still land.
+		out := Claimed{Outcome: claims.Denied, Reason: BudgetExhausted, LeaseMS: c.lease.Milliseconds(), Holders: []claims.Blocker{}, Suggestions: []string{}}
+		c.events.Append(events.ClaimDenied, agent, entities, map[string]any{
+			"intent": intent, "reason": BudgetExhausted, "holders": out.Holders, "suggestions": out.Suggestions,
+		})
+		return out, nil
+	}
 	res := c.table.Request(agent, entities, intent, wait)
 	if res.Outcome == claims.Queued && patience > 0 {
 		// A long poll must end well before the lease does, or the
@@ -662,12 +687,12 @@ func (c *Coordinator) Claim(ctx context.Context, agent string, entities []string
 			out.HeadsUp = []claims.HeadsUp{}
 		}
 	case claims.Denied:
-		out.Holders, out.Suggestions = res.Blockers, res.Suggestions
+		out.Holders, out.Suggestions, out.Reason = res.Blockers, res.Suggestions, Conflict
 		if out.Suggestions == nil {
 			out.Suggestions = []string{}
 		}
 		c.events.Append(events.ClaimDenied, agent, entities, map[string]any{
-			"intent": intent, "holders": out.Holders, "suggestions": out.Suggestions,
+			"intent": intent, "reason": Conflict, "holders": out.Holders, "suggestions": out.Suggestions,
 		})
 	case claims.Queued:
 		out.Holders, out.Position = res.Blockers, res.Position
@@ -716,7 +741,69 @@ func (c *Coordinator) Cost(agent string, cumulative receipt.Cost) error {
 	}
 	stored := c.meter.Report(agent, cumulative)
 	c.events.Append(events.CostSample, agent, nil, stored)
+	if state, changed := c.budget.report(agent, cumulative.MicroUSD); changed && state.BudgetMicroUSD > 0 {
+		c.events.Append(events.BudgetUpdate, agent, nil, state)
+	}
 	return nil
+}
+
+// Budget is the state of the run budget.
+type Budget struct {
+	BudgetMicroUSD    uint64 `json:"budget_micro_usd"`
+	SpentMicroUSD     uint64 `json:"spent_micro_usd"`
+	RemainingMicroUSD uint64 `json:"remaining_micro_usd"`
+	Exhausted         bool   `json:"exhausted"`
+	// ByAgent is what each agent has spent, including agents that left.
+	ByAgent map[string]uint64 `json:"by_agent"`
+}
+
+// budget adds up what every agent reports. Reports are cumulative per
+// agent; a report lower than the one before means the agent's harness
+// started over, and what it had spent is kept.
+type budget struct {
+	mu    sync.Mutex
+	limit uint64
+	base  map[string]uint64
+	last  map[string]uint64
+}
+
+func (b *budget) report(agent string, cumulative uint64) (Budget, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	prev, seen := b.last[agent]
+	if seen && cumulative < prev {
+		b.base[agent] += prev
+	}
+	b.last[agent] = cumulative
+	return b.state(), !seen || cumulative != prev
+}
+
+func (b *budget) state() Budget {
+	out := Budget{BudgetMicroUSD: b.limit, ByAgent: map[string]uint64{}}
+	for agent, n := range b.last {
+		out.ByAgent[agent] = b.base[agent] + n
+		out.SpentMicroUSD += b.base[agent] + n
+	}
+	if b.limit > 0 {
+		out.Exhausted = out.SpentMicroUSD >= b.limit
+		if !out.Exhausted {
+			out.RemainingMicroUSD = b.limit - out.SpentMicroUSD
+		}
+	}
+	return out
+}
+
+func (b *budget) exhausted() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.limit > 0 && b.state().Exhausted
+}
+
+// Budget returns the state of the run budget.
+func (c *Coordinator) Budget() Budget {
+	c.budget.mu.Lock()
+	defer c.budget.mu.Unlock()
+	return c.budget.state()
 }
 
 // Edited is the answer to an edit report.
@@ -802,6 +889,8 @@ type Config struct {
 	// Ablation names the switches in one word: "none", "no-claims",
 	// "no-gate" or "no-claims,no-gate".
 	Ablation string `json:"ablation"`
+	// BudgetMicroUSD is the run budget, zero for none.
+	BudgetMicroUSD uint64 `json:"budget_micro_usd"`
 }
 
 func ablation(skipClaims, skipCheck bool) string {

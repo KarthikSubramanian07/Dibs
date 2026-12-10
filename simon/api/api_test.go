@@ -643,3 +643,16 @@ func TestStats(t *testing.T) {
 		}
 	}
 }
+
+func TestDenialReasonAndBudgetRoute(t *testing.T) {
+	s := serve(t, api.Options{})
+	ann, bob := s.join("ann"), s.join("bob")
+	s.want(s.claim(ann, false, alpha), 200)
+	if e := s.want(s.claim(bob, false, alpha), 409).Error(); e["reason"] != "conflict" {
+		t.Fatalf("denial: %v", e)
+	}
+	b := s.want(s.call("GET", "/v1/budget", "", nil), 200)
+	if b.Body["budget_micro_usd"] != float64(0) || b.Body["exhausted"] != false {
+		t.Fatalf("budget: %s", b.Raw)
+	}
+}
