@@ -70,6 +70,7 @@ class Config:
     breaker: int = 3  # fake agent that breaks the build, -1 for none
     lease: str = "120s"
     max_usd_per_agent: float | None = None
+    critical_memory_s: float = 30.0
     command: list[str] = field(default_factory=list)
 
 
@@ -185,6 +186,8 @@ class Cell:
         self.claims_on = cfg.arm in ("claims", "both")
         self.gate_on = cfg.arm in ("gate", "both")
         self.t0 = 0.0
+        self.memory: list[dict] = []
+        self.aborted: str | None = None
 
     # --- setup -----------------------------------------------------------
 
@@ -254,9 +257,12 @@ class Cell:
             env["DIBS_AGENT"] = a.name  # only a name, for the fake agent's messages
         if self.cfg.arm == "gate" and self.emulations:
             env["DIBS_LAND_CLAIM"] = "1"
-        # Keep agents from reading the person's own Claude Code memory and
-        # settings beyond what the run sets. --settings adds the hook.
-        env.pop("CLAUDECODE", None)
+        # Agents must not attach to the Claude Code session that started the
+        # harness (its session id, messaging socket and so on), and must run
+        # on the signed-in plan, never on an API key from the environment.
+        for k in list(env):
+            if k.startswith(("CLAUDE", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")):
+                env.pop(k)
         return env
 
     def hook_command(self) -> str:
@@ -417,7 +423,12 @@ class Cell:
         cfg = self.cfg
         started_wall = events.now_ts()
         self.t0 = time.time()
-        self.log.emit("run.start", arm=cfg.arm, agents=cfg.agents, model=cfg.model, budget_s=cfg.budget_s,
+        # PROTOCOL section 8 and the web app know two arms: "plain" (no
+        # coordinator) and "dibs" (simon, with ablation saying what is off).
+        # simon check-trace audits claims and the gate only in a "dibs" run.
+        lease_ms = int(float(cfg.lease.rstrip("s")) * 1000) if self.uses_simon else 0
+        self.log.emit("run.start", arm="dibs" if self.uses_simon else "plain", cell_arm=cfg.arm,
+                      lease_ms=lease_ms, agents=cfg.agents, model=cfg.model, budget_s=cfg.budget_s,
                       seed=cfg.seed, repo="xdiff lab", trunk=self.lab.baseline_commit(), branch=self.trunk_branch,
                       claims_required=self.claims_on, check_required=self.gate_on, ablation=ABLATION[cfg.arm],
                       budget_micro_usd=0, run_id=cfg.run_id, dry_run=cfg.dry_run, simulated=cfg.dry_run)
@@ -444,6 +455,19 @@ class Cell:
             self.cleanup()
         return summary
 
+    def memory_sample(self) -> dict:
+        """macOS memory pressure (1 normal, 2 warning, 4 critical) and swap
+        used in MB."""
+        sample = {"t": round(time.time() - self.t0, 1)}
+        try:
+            sample["pressure"] = int(subprocess.run(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
+                                                    capture_output=True, text=True, timeout=5).stdout.strip())
+            swap = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=5).stdout
+            sample["swap_used_mb"] = float(swap.split("used = ")[1].split("M")[0])
+        except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+            pass
+        return sample
+
     def supervise(self) -> None:
         cfg = self.cfg
         finisher_q: list[Agent] = []
@@ -463,6 +487,8 @@ class Cell:
         worker = threading.Thread(target=finisher, name="finisher")
         worker.start()
         last_cost = time.time()
+        last_mem = 0.0
+        critical_since: float | None = None
         pending = set(a.name for a in self.agents)
         term_sent: dict[str, float] = {}
         while pending:
@@ -487,6 +513,23 @@ class Cell:
                         os.killpg(a.proc.pid, signal.SIGTERM)
                     elif now - term_sent[a.name] > 15:
                         os.killpg(a.proc.pid, signal.SIGKILL)
+            if now - last_mem >= 5:
+                last_mem = now
+                sample = self.memory_sample()
+                self.memory.append(sample)
+                if sample.get("pressure", 0) >= 4:
+                    critical_since = critical_since or now
+                else:
+                    critical_since = None
+                if critical_since and now - critical_since >= cfg.critical_memory_s and not self.aborted:
+                    self.aborted = f"memory pressure critical for {cfg.critical_memory_s:.0f}s; all agents stopped"
+                    self.say(self.aborted)
+                    self.log.emit("run.aborted", reason=self.aborted, memory=sample)
+                    for a in self.agents:
+                        if a.name in pending and a.name not in term_sent:
+                            a.killed = True
+                            term_sent[a.name] = now
+                            os.killpg(a.proc.pid, signal.SIGTERM)
             if now - last_cost >= cfg.cost_every_s:
                 last_cost = now
                 for a in self.agents:
@@ -540,6 +583,7 @@ class Cell:
         blocked = blocked_time(merged, {a.name: a for a in self.agents})
 
         per_agent = []
+        wasted_tokens = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
         tot = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
         spent = wasted = 0
         sources = set()
@@ -551,6 +595,8 @@ class Cell:
             ok = a.name in reached
             if not ok:
                 wasted += micro
+                for k in wasted_tokens:
+                    wasted_tokens[k] += getattr(c, k)
             for k in tot:
                 tot[k] += getattr(c, k)
             per_agent.append({
@@ -561,7 +607,7 @@ class Cell:
                 "wall_ms": int((a.ended - a.started) * 1000) if a.ended else None,
                 "blocked_ms": blocked.get(a.name, {}).get("blocked_ms", 0),
                 "denials": blocked.get(a.name, {}).get("denials", 0), "hook_denials_seen": c.denials,
-                "final": a.outcome,
+                "final": a.outcome, "is_error": c.is_error, "result_text": (c.result_text or "")[:500],
             })
         conflicts = count("merge.conflict") + rejected.get("merge_conflict", 0)
         bench = final.get("bench") or {}
@@ -587,6 +633,12 @@ class Cell:
             "tokens": tot,
             "micro_usd_spent": spent,
             "micro_usd_wasted": wasted,
+            "wasted_share": round(wasted / spent, 4) if spent else None,
+            "tokens_wasted": wasted_tokens,
+            "aborted": self.aborted,
+            "memory": {"max_pressure": max((m.get("pressure", 0) for m in self.memory), default=None),
+                       "max_swap_used_mb": max((m.get("swap_used_mb", 0) for m in self.memory), default=None),
+                       "samples": len(self.memory)},
             "cost_sources": sorted(sources),
             "wall_ms": wall_ms,
             "final_trunk": final.get("trunk"),
