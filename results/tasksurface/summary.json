@@ -1,0 +1,488 @@
+{
+ "schema": "dibs-tasksurface/summary/v1",
+ "verdict": "fails",
+ "one_line": "Replit gave 32 agents seven jobs on Git; by the code's own wiring it was about 1.2 jobs, and NumPy's seven jobs were about 1.0 by the same count, so how the code is wired does not explain why NumPy sped up 18.9x and Git only 1.29x.",
+ "verdict_in_words": "The pre-registered test fails. The prediction was that the task where agents sped up most (NumPy) would have the most independent workloads and Git the fewest. Measured on the code, the two ends are swapped: Git comes first and NumPy last (Spearman -0.8 against the speedups). Git's seven workloads are about 1.2 independent jobs, and every other task's workloads share almost all of their reachable code (1.00 to 1.06 jobs). The headcount ordering does match the prediction, but only because the bigger code bases give each agent more functions to spread edits over; that is a size effect, not workload independence. A runtime check confirms the static picture for Git and shows it overstates sharing for SQLGlot (1.59 jobs at runtime against 1.04 statically), so the static measure is too coarse for large code bases; it does not rescue the prediction for the order it was registered on.",
+ "hypothesis": "How far a team of agents can split one of Replit's optimization tasks is set by the task's own editable surface: how much the code reachable from the task's separately timed workloads overlaps. Tasks whose workloads reach more separate code should have more effective independent workloads and a larger task headcount, and should be the tasks where Replit's published team speedups grow most.",
+ "prediction": {
+  "order_by_effective_independent_workloads": [
+   "numpy",
+   "sqlite",
+   "sqlglot",
+   "git"
+  ],
+  "order_by_headcount": [
+   "numpy",
+   "sqlite",
+   "sqlglot",
+   "git"
+  ],
+  "recorded_at": "2026-12-10T10:31:09Z",
+  "commit": "e95f93f"
+ },
+ "decided_by": "prereg_run/measurements.json (pre-registered code, hashes in prereg.json)",
+ "observed_orders": {
+  "n_eff_jaccard": [
+   "git",
+   "sqlite",
+   "sqlglot",
+   "numpy"
+  ],
+  "n_eff_spectral": [
+   "git",
+   "sqlite",
+   "sqlglot",
+   "numpy"
+  ],
+  "n_eff_union": [
+   "git",
+   "sqlite",
+   "sqlglot",
+   "numpy"
+  ],
+  "headcount_50": [
+   "numpy",
+   "sqlite",
+   "sqlglot",
+   "git"
+  ],
+  "n_eff_jaccard_depth3": [
+   "sqlglot",
+   "sqlite",
+   "numpy",
+   "git"
+  ]
+ },
+ "ties_at_3_decimals": [],
+ "secondary": {
+  "headcount_order_matches_prediction": true,
+  "headcount_tracks_surface_size": true,
+  "depth3_n_eff_order": [
+   "sqlglot",
+   "sqlite",
+   "numpy",
+   "git"
+  ],
+  "n_eff_definitions_agree": true
+ },
+ "rank_correlations": {
+  "n_eff_jaccard": {
+   "spearman_vs_claude_speedup_ratio_32": -0.8,
+   "kendall_vs_claude_speedup_ratio_32": -0.667,
+   "spearman_vs_one_minus_sigma": -0.8,
+   "kendall_vs_one_minus_sigma": -0.667
+  },
+  "headcount_50": {
+   "spearman_vs_claude_speedup_ratio_32": 1.0,
+   "kendall_vs_claude_speedup_ratio_32": 1.0,
+   "spearman_vs_one_minus_sigma": 1.0,
+   "kendall_vs_one_minus_sigma": 1.0
+  },
+  "surface_functions": {
+   "spearman_vs_claude_speedup_ratio_32": 1.0,
+   "kendall_vs_claude_speedup_ratio_32": 1.0,
+   "spearman_vs_one_minus_sigma": 1.0,
+   "kendall_vs_one_minus_sigma": 1.0
+  }
+ },
+ "chance": "Under a uniformly random order of four tasks: exact match 1/24 (0.0417); NumPy first and Git last 2/24 (0.0833); Spearman >= 0.8 (exact or one adjacent swap) 4/24.",
+ "tasks": [
+  {
+   "name": "numpy",
+   "bench_task": "numpy-quantile",
+   "surface_functions": 24711,
+   "workloads": 7,
+   "effective_workloads": 1.003,
+   "q": 0.000648,
+   "headcount_50": 46,
+   "published_speedup_32": 18.92,
+   "published_speedup_32_model": "Claude Opus 5.5, median over the task's workloads, one run",
+   "published_speedup_32_sonnet": 8.63,
+   "claude_speedup_ratio_32_mean": 4.5917,
+   "claude_amdahl_sigma_mean": 0.2101,
+   "static_full_reach": {
+    "n_eff_jaccard": 1.003,
+    "n_eff_spectral": 1.003,
+    "n_eff_union": 1.012,
+    "mean_pairwise_jaccard": 0.9961,
+    "q_team_k3": 0.000648,
+    "q_diff_k3": 0.000648,
+    "headcount_50": 46,
+    "footprint_min": 13842,
+    "footprint_max": 13906,
+    "footprint_shared_by_all": 13842,
+    "footprint_union": 14034
+   },
+   "static_depth3": {
+    "n_eff_jaccard": 1.217,
+    "n_eff_spectral": 1.23,
+    "n_eff_union": 1.239,
+    "mean_pairwise_jaccard": 0.7923,
+    "q_team_k3": 0.000883,
+    "q_diff_k3": 0.000866,
+    "headcount_50": 40,
+    "footprint_min": 8601,
+    "footprint_max": 9948,
+    "footprint_shared_by_all": 6757,
+    "footprint_union": 11387
+   },
+   "after_correction": {
+    "surface_functions": 24292,
+    "n_eff_jaccard": 1.004,
+    "n_eff_spectral": 1.004,
+    "n_eff_union": 1.013,
+    "mean_pairwise_jaccard": 0.9956,
+    "q_team_k3": 0.000717,
+    "q_diff_k3": 0.000716,
+    "headcount_50": 44,
+    "footprint_min": 12507,
+    "footprint_max": 12571,
+    "footprint_shared_by_all": 12507,
+    "footprint_union": 12699,
+    "dropped_parse_error_units": 760
+   }
+  },
+  {
+   "name": "sqlite",
+   "bench_task": "sqlite-distinct-plant-facets",
+   "surface_functions": 6985,
+   "workloads": 11,
+   "effective_workloads": 1.063,
+   "q": 0.002277,
+   "headcount_50": 25,
+   "published_speedup_32": 1.52,
+   "published_speedup_32_model": "Claude Opus 5.5, median over the task's workloads, one run",
+   "published_speedup_32_sonnet": 1.18,
+   "claude_speedup_ratio_32_mean": 1.3351,
+   "claude_amdahl_sigma_mean": 0.7647,
+   "static_full_reach": {
+    "n_eff_jaccard": 1.063,
+    "n_eff_spectral": 1.063,
+    "n_eff_union": 1.103,
+    "mean_pairwise_jaccard": 0.9351,
+    "q_team_k3": 0.002277,
+    "q_diff_k3": 0.00227,
+    "headcount_50": 25,
+    "footprint_min": 3631,
+    "footprint_max": 4151,
+    "footprint_shared_by_all": 3631,
+    "footprint_union": 4237
+   },
+   "static_depth3": {
+    "n_eff_jaccard": 1.306,
+    "n_eff_spectral": 1.325,
+    "n_eff_union": 2.008,
+    "mean_pairwise_jaccard": 0.7426,
+    "q_team_k3": 0.007301,
+    "q_diff_k3": 0.007189,
+    "headcount_50": 14,
+    "footprint_min": 918,
+    "footprint_max": 1363,
+    "footprint_shared_by_all": 875,
+    "footprint_union": 2176
+   },
+   "after_correction": {
+    "surface_functions": 6985,
+    "n_eff_jaccard": 1.063,
+    "n_eff_spectral": 1.063,
+    "n_eff_union": 1.103,
+    "mean_pairwise_jaccard": 0.9351,
+    "q_team_k3": 0.002277,
+    "q_diff_k3": 0.00227,
+    "headcount_50": 25,
+    "footprint_min": 3631,
+    "footprint_max": 4151,
+    "footprint_shared_by_all": 3631,
+    "footprint_union": 4237,
+    "dropped_parse_error_units": 36
+   }
+  },
+  {
+   "name": "sqlglot",
+   "bench_task": "sqlglot-mozilla-transpile",
+   "surface_functions": 3191,
+   "workloads": 4,
+   "effective_workloads": 1.041,
+   "q": 0.004682,
+   "headcount_50": 17,
+   "published_speedup_32": 1.382176,
+   "published_speedup_32_model": "Claude Opus 5.5, median over the task's workloads, one run",
+   "published_speedup_32_sonnet": 1.135394,
+   "claude_speedup_ratio_32_mean": 1.2115,
+   "claude_amdahl_sigma_mean": 0.8441,
+   "static_full_reach": {
+    "n_eff_jaccard": 1.041,
+    "n_eff_spectral": 1.041,
+    "n_eff_union": 1.083,
+    "mean_pairwise_jaccard": 0.9475,
+    "q_team_k3": 0.004682,
+    "q_diff_k3": 0.00465,
+    "headcount_50": 17,
+    "footprint_min": 1831,
+    "footprint_max": 2017,
+    "footprint_shared_by_all": 1831,
+    "footprint_union": 2041
+   },
+   "static_depth3": {
+    "n_eff_jaccard": 1.385,
+    "n_eff_spectral": 1.41,
+    "n_eff_union": 1.609,
+    "mean_pairwise_jaccard": 0.6294,
+    "q_team_k3": 0.007234,
+    "q_diff_k3": 0.00674,
+    "headcount_50": 14,
+    "footprint_min": 785,
+    "footprint_max": 1509,
+    "footprint_shared_by_all": 717,
+    "footprint_union": 1750
+   },
+   "after_correction": {
+    "surface_functions": 3191,
+    "n_eff_jaccard": 1.041,
+    "n_eff_spectral": 1.041,
+    "n_eff_union": 1.083,
+    "mean_pairwise_jaccard": 0.9475,
+    "q_team_k3": 0.004682,
+    "q_diff_k3": 0.00465,
+    "headcount_50": 17,
+    "footprint_min": 1831,
+    "footprint_max": 2017,
+    "footprint_shared_by_all": 1831,
+    "footprint_union": 2041,
+    "dropped_parse_error_units": 0
+   },
+   "dynamic": {
+    "method": "sys.monitoring PY_START in a fresh interpreter per family; code objects mapped to surface units",
+    "inputs": {
+     "transpile": "first 80 public BigQuery inputs of the pinned task",
+     "optimizer, lineage, diff": "TPC-H queries and schema from the pinned SQLGlot test fixtures (stand-ins)"
+    },
+    "n_eff_jaccard": 1.59,
+    "n_eff_spectral": 1.652,
+    "n_eff_union": 1.712,
+    "q_team_k3": 0.01376,
+    "headcount_50": 10,
+    "footprint_sizes": {
+     "transpile": 595,
+     "optimizer": 741,
+     "lineage": 408,
+     "diff": 375
+    },
+    "recall_of_static": {
+     "transpile": 0.8605,
+     "optimizer": 0.8529,
+     "lineage": 0.9314,
+     "diff": 0.8293
+    },
+    "precision_of_static": {
+     "transpile": 0.2538,
+     "optimizer": 0.3452,
+     "lineage": 0.2065,
+     "diff": 0.1682
+    }
+   }
+  },
+  {
+   "name": "git",
+   "bench_task": "git-history-change-summary",
+   "surface_functions": 100,
+   "workloads": 7,
+   "effective_workloads": 1.214,
+   "q": 0.120964,
+   "headcount_50": 3,
+   "published_speedup_32": 1.287441,
+   "published_speedup_32_model": "Claude Opus 5.5, median over the task's workloads, one run",
+   "published_speedup_32_sonnet": 1.097238,
+   "claude_speedup_ratio_32_mean": 1.027,
+   "claude_amdahl_sigma_mean": 0.9613,
+   "static_full_reach": {
+    "n_eff_jaccard": 1.214,
+    "n_eff_spectral": 1.235,
+    "n_eff_union": 1.549,
+    "mean_pairwise_jaccard": 0.7941,
+    "q_team_k3": 0.120964,
+    "q_diff_k3": 0.118542,
+    "headcount_50": 3,
+    "footprint_min": 62,
+    "footprint_max": 72,
+    "footprint_shared_by_all": 42,
+    "footprint_union": 100
+   },
+   "static_depth3": {
+    "n_eff_jaccard": 1.178,
+    "n_eff_spectral": 1.2,
+    "n_eff_union": 1.431,
+    "mean_pairwise_jaccard": 0.8239,
+    "q_team_k3": 0.17069,
+    "q_diff_k3": 0.16758,
+    "headcount_50": 3,
+    "footprint_min": 44,
+    "footprint_max": 47,
+    "footprint_shared_by_all": 28,
+    "footprint_union": 65
+   },
+   "after_correction": {
+    "surface_functions": 100,
+    "n_eff_jaccard": 1.214,
+    "n_eff_spectral": 1.235,
+    "n_eff_union": 1.549,
+    "mean_pairwise_jaccard": 0.7941,
+    "q_team_k3": 0.120964,
+    "q_diff_k3": 0.118542,
+    "headcount_50": 3,
+    "footprint_min": 62,
+    "footprint_max": 72,
+    "footprint_shared_by_all": 42,
+    "footprint_union": 100,
+    "dropped_parse_error_units": 0
+   },
+   "dynamic": {
+    "method": "clang source coverage of the pinned Git source; executed = coverage count > 0",
+    "inputs": {
+     "repository": "this repository's history up to the pre-registration commit",
+     "pre_registration_commit": "e95f93f",
+     "commits": 235,
+     "merge_triples": 40
+    },
+    "n_eff_jaccard": 1.266,
+    "n_eff_spectral": 1.288,
+    "n_eff_union": 1.61,
+    "q_team_k3": 0.14331,
+    "headcount_50": 3,
+    "footprint_sizes": {
+     "patch-myers": 52,
+     "shortstat-myers": 46,
+     "patch-histogram": 60,
+     "patch-ignore-all-space": 52,
+     "patch-patience": 63,
+     "patch-full-context": 50,
+     "merge-file": 51
+    },
+    "recall_of_static": {
+     "patch-myers": 1.0,
+     "shortstat-myers": 1.0,
+     "patch-histogram": 1.0,
+     "patch-ignore-all-space": 1.0,
+     "patch-patience": 1.0,
+     "patch-full-context": 1.0,
+     "merge-file": 1.0
+    },
+    "precision_of_static": {
+     "patch-myers": 0.8387,
+     "shortstat-myers": 0.7419,
+     "patch-histogram": 0.8571,
+     "patch-ignore-all-space": 0.8387,
+     "patch-patience": 0.875,
+     "patch-full-context": 0.8065,
+     "merge-file": 0.8226
+    }
+   }
+  }
+ ],
+ "correction_after_run": {
+  "what": "tree-sitter-c recovers from C++ syntax in NumPy's vendored SIMD headers by reporting units named after reserved words (if, return, decltype, ...); they became hubs. The correction drops C-family units with reserved-word or empty names (commit 95a7434). Second, the depth-limited reach of the pre-registered code kept the first depth it found, which depends on set iteration order; it now uses the shortest depth (commit 58ec563). Only the depth-3 secondary moves; full reach is unchanged. reproduce.sh runs the pre-registered code with PYTHONHASHSEED=0 so its depth-3 numbers repeat.",
+  "commits": [
+   "95a7434",
+   "58ec563"
+  ],
+  "dropped_units": {
+   "numpy": 760,
+   "sqlite": 36,
+   "sqlglot": 0,
+   "git": 0
+  },
+  "verdict_after_correction": "fails",
+  "label": "post hoc; reported beside the pre-registered run, never instead of it"
+ },
+ "dynamic_validation": {
+  "planned_in": "prereg.json validation_plan",
+  "changes_verdict": false,
+  "git": {
+   "method": "clang source coverage of the pinned Git source; executed = coverage count > 0",
+   "inputs": {
+    "repository": "this repository's history up to the pre-registration commit",
+    "pre_registration_commit": "e95f93f",
+    "commits": 235,
+    "merge_triples": 40
+   },
+   "n_eff_jaccard": 1.266,
+   "n_eff_spectral": 1.288,
+   "n_eff_union": 1.61,
+   "q_team_k3": 0.14331,
+   "headcount_50": 3,
+   "footprint_sizes": {
+    "patch-myers": 52,
+    "shortstat-myers": 46,
+    "patch-histogram": 60,
+    "patch-ignore-all-space": 52,
+    "patch-patience": 63,
+    "patch-full-context": 50,
+    "merge-file": 51
+   },
+   "recall_of_static": {
+    "patch-myers": 1.0,
+    "shortstat-myers": 1.0,
+    "patch-histogram": 1.0,
+    "patch-ignore-all-space": 1.0,
+    "patch-patience": 1.0,
+    "patch-full-context": 1.0,
+    "merge-file": 1.0
+   },
+   "precision_of_static": {
+    "patch-myers": 0.8387,
+    "shortstat-myers": 0.7419,
+    "patch-histogram": 0.8571,
+    "patch-ignore-all-space": 0.8387,
+    "patch-patience": 0.875,
+    "patch-full-context": 0.8065,
+    "merge-file": 0.8226
+   }
+  },
+  "sqlglot": {
+   "method": "sys.monitoring PY_START in a fresh interpreter per family; code objects mapped to surface units",
+   "inputs": {
+    "transpile": "first 80 public BigQuery inputs of the pinned task",
+    "optimizer, lineage, diff": "TPC-H queries and schema from the pinned SQLGlot test fixtures (stand-ins)"
+   },
+   "n_eff_jaccard": 1.59,
+   "n_eff_spectral": 1.652,
+   "n_eff_union": 1.712,
+   "q_team_k3": 0.01376,
+   "headcount_50": 10,
+   "footprint_sizes": {
+    "transpile": 595,
+    "optimizer": 741,
+    "lineage": 408,
+    "diff": 375
+   },
+   "recall_of_static": {
+    "transpile": 0.8605,
+    "optimizer": 0.8529,
+    "lineage": 0.9314,
+    "diff": 0.8293
+   },
+   "precision_of_static": {
+    "transpile": 0.2538,
+    "optimizer": 0.3452,
+    "lineage": 0.2065,
+    "diff": 0.1682
+   }
+  },
+  "not_done": "NumPy and SQLite: no runtime check (a coverage build of either was outside the time and machine budget); their static numbers are the least trustworthy, see the SQLGlot result."
+ },
+ "assumptions": [
+  "Workloads are the pinned task's separately timed units (NumPy 7, SQLite 11, SQLGlot 4, Git 7); the article's 13 NumPy and 12 SQLite workloads cannot be read from the pinned code.",
+  "Each agent's edit touches k = 3 functions drawn uniformly from the footprint of the workload it works on; k = 1 and k = 10 are in measurements.json.",
+  "Agents pick workloads uniformly at random (q_team averages over all W x W pairs, including same-workload pairs).",
+  "Headcount at 50% is the largest team whose chance of at least one pair colliding stays at or under one half (the closed form of model/dibs_model/capacity.py).",
+  "Footprints come from a name-based static reference graph over the editable files; it over-approximates (see dynamic_validation).",
+  "published_speedup_32 is Claude Opus 5.5 at 32 agents from Replit's published chart data; the prediction used the mean of the Opus and Sonnet speedup ratios and fitted sigmas."
+ ],
+ "inputs_sha256": {
+  "prereg.json": "0cec42b452a388165e8656d0d96bccf6ac776beb0d078d7ea9323122f2008231",
+  "prereg_run/measurements.json": "3487c572df368a1cbe04c783c8b66904c679c5e35945d377c7c77ee1e261a423",
+  "measurements.json": "6d4f5aefa0270496fef1bf109810453cb5b6cc12f7caa981cd496a49df3e98c3",
+  "model/data/frontier_headcount.csv": "e7cb9cdf8debe08297001d5d6221b4b44a6b05d3e371f4ed151de9dd00aeb4d3"
+ },
+ "reproduce": "experiments/tasksurface/reproduce.sh"
+}
