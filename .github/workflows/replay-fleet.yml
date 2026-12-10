@@ -48,6 +48,10 @@ on:
         description: Time budget of the collision curves in each job
         required: true
         default: '15'
+      job_minutes:
+        description: Time limit of each repository job (GitHub allows 360)
+        required: true
+        default: '115'
       tools_ref:
         description: Commit of this repository to build the extractor and dibs-replay from (empty for the commit of this run)
         required: false
@@ -186,7 +190,7 @@ jobs:
     name: ${{ matrix.repo }}
     needs: tools
     runs-on: ubuntu-24.04
-    timeout-minutes: 115
+    timeout-minutes: ${{ fromJSON(inputs.job_minutes || '115') }}
     strategy:
       fail-fast: false
       max-parallel: 20
