@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -161,6 +162,7 @@ def repo_row(entry: dict) -> dict:
             "merges_replayed": m.get("merges"),
             "merges_complete": m.get("complete"),
             "merges_git_conflicted": m.get("complete_git_conflicted"),
+            "merges_considered_git_conflicted": m.get("considered_git_conflicted", {}),
             "merges_resolved": m.get("resolved_git_conflicted", {}),
             "merges_resolved_ws_equal": m.get("resolved_git_conflicted_ws_equal", {}),
             "git_conflicted_files": conflicted_files.get("files"),
@@ -211,7 +213,7 @@ def fmt_n(x) -> str:
     return "" if x is None else f"{x:,}"
 
 
-def write_readme(path: Path, summary: dict) -> None:
+def write_readme(path: Path, summary: dict, heads: list[dict]) -> None:
     t = summary["total"]
     rows = summary["repos"]
     L = []
@@ -236,6 +238,33 @@ def write_readme(path: Path, summary: dict) -> None:
                 f"(whitespace ignored) and {fmt_n(r['clean_differs_from_maintainer'])} differ from it."
             )
     L.append("")
+    if heads:
+        L.append("## Headcount\n")
+        L.append(
+            "How many agents a codebase holds before a collision is more likely than not (50%), "
+            "or before it reaches 10%: the closed form of `model/dibs_model/capacity.py` applied "
+            "to the measured chance that two changes merged next to each other on the mainline "
+            "touch the same file or the same function. Ranges come from the 95% interval of that "
+            "chance. These are lower bounds (see the caveat in `headcount.json`). Rows marked "
+            "sample stand on part of the history only.\n"
+        )
+        L.append("| Repository | Mainline merges used | Pair overlap, file | Headcount 50% / 10%, file | Pair overlap, function | Headcount 50% / 10%, function | History |")
+        L.append("| --- | ---: | ---: | ---: | ---: | ---: | --- |")
+        def cell(c, k):
+            if not c:
+                return ""
+            v, r = c[k], c[k + "_range"]
+            return f"{v} ({r[0]} to {r[1]})" if r[0] != r[1] else f"{v}"
+        for h in sorted(heads, key=lambda h: -((h.get("function") or {}).get("headcount_50") or 0)):
+            fi, fu = h.get("file"), h.get("function")
+            L.append(
+                f"| {h['repo']} | {fmt_n(h.get('mainline_topics_in_curves'))} | "
+                f"{100 * fi['pair_overlap']:.1f}% | {cell(fi, 'headcount_50')} / {cell(fi, 'headcount_10')} | "
+                f"{100 * fu['pair_overlap']:.1f}% | {cell(fu, 'headcount_50')} / {cell(fu, 'headcount_10')} | "
+                f"{'whole' if h['whole_history'] else 'sample'} |"
+                if fi and fu else f"| {h['repo']} | | | | | | |"
+            )
+        L.append("")
     L.append("## Per repository\n")
     L.append("| Repository | Status | Two-parent merges in history | Extracted | Conflicted under git | Engine sample (merges) | Run |")
     L.append("| --- | --- | ---: | ---: | ---: | ---: | --- |")
@@ -273,6 +302,17 @@ def write_readme(path: Path, summary: dict) -> None:
             )
         L.append(f"| {r['repo']} | {fmt_n(e.get('git_conflicted_files'))} | " + " | ".join(cells) + " |")
     L.append("")
+    L.append("Whole merges: of the sampled merges that git reported as conflicted, how many each engine merged with every conflicted file clean. Each engine is counted only over the merges where it ran on every file (mergiraf and weave skip most files git merged cleanly), so the denominators differ.\n")
+    L.append("| Repository | " + " | ".join(f"{e} resolved / considered" for e in ENGINES) + " |")
+    L.append("| --- | " + " | ".join("---" for _ in ENGINES) + " |")
+    for r in rows:
+        e = r.get("engines")
+        if not e:
+            continue
+        cons, res = e.get("merges_considered_git_conflicted") or {}, e.get("merges_resolved") or {}
+        L.append(f"| {r['repo']} | " + " | ".join(
+            f"{res.get(n, 0)} / {cons[n]}" if n in cons else "absent" for n in ENGINES) + " |")
+    L.append("")
     L.append("## Collision probability by team size\n")
     L.append("Probability that among n topics merged next to each other on the mainline, two touched the same file (or the same function), with 95% bootstrap intervals.\n")
     L.append("| Repository | Topics | " + " | ".join(f"file n={n}" for n in (2, 8)) + " | " + " | ".join(f"function n={n}" for n in (2, 8)) + " |")
@@ -302,6 +342,139 @@ def write_readme(path: Path, summary: dict) -> None:
         L.append(f"- {line}")
     L.append("")
     path.write_text("\n".join(L))
+
+
+# --------------------------------------------------------------------------
+# Headcount: the agent capacity of model/dibs_model/capacity.py, recomputed
+# here with the standard library so the collector needs no numpy. The test
+# in experiments/replay/fleet/test_collect.py checks the two agree.
+# --------------------------------------------------------------------------
+
+THRESHOLDS = (0.5, 0.1)
+LOWER_BOUND_CAVEAT = (
+    "Lower bound. The closed form treats the N (N - 1) / 2 pairs as colliding "
+    "independently; when agents pick units independently that overstates the chance "
+    "of some collision (Harris inequality), so the true headcount is at least this. "
+    "q comes from two changes merged next to each other on the mainline, the closest "
+    "the history gets to two agents working at once. A shared unit is contention, not "
+    "a merge failure. Function level counts files the parser cannot split as one unit."
+)
+
+
+def any_collision(q: float, n: int) -> float:
+    if n < 2 or q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return 1.0
+    return -math.expm1(n * (n - 1) // 2 * math.log1p(-q))
+
+
+def capacity(q: float, theta: float) -> int | None:
+    """Largest N with 1 - (1 - q)^(N (N - 1) / 2) <= theta; None when q is 0."""
+    if q <= 0.0:
+        return None
+    if q >= 1.0:
+        return 1
+    m = math.log1p(-theta) / math.log1p(-q)
+    n = math.floor((1.0 + math.sqrt(1.0 + 8.0 * m)) / 2.0)
+    while n >= 2 and any_collision(q, n) > theta:
+        n -= 1
+    while any_collision(q, n + 1) <= theta:
+        n += 1
+    return max(n, 1)
+
+
+def coverage(entry: dict) -> dict:
+    """How much of the history the collision curves stand on."""
+    f = entry["fleet"]
+    col = (entry.get("report") or {}).get("collide") or {}
+    counts = entry.get("corpus_counts") or {}
+    mainline_corpus = counts.get("mainline")
+    if mainline_corpus is None and entry.get("corpus_summary"):
+        mainline_corpus = entry["corpus_summary"]["counts"].get("mainline")
+    used = col.get("topics_mainline")
+    extract_complete = f.get("extract") == "complete"
+    curves_complete = used is not None and mainline_corpus is not None and used >= mainline_corpus
+    whole = extract_complete and curves_complete and not f.get("settings", {}).get("max_merges")
+    return {
+        "merges_in_history": f.get("merges_two_parent"),
+        "merges_extracted": f.get("merges_extracted"),
+        "mainline_merges_extracted": mainline_corpus,
+        "mainline_topics_in_curves": used,
+        "topics_used": col.get("topics"),
+        "span": col.get("span"),
+        "whole_history": bool(whole),
+        "sample_note": None if whole else (
+            f"Sample: the oldest {fmt_n(used)} mainline merges of {fmt_n(f.get('merges_two_parent'))} "
+            f"two-parent merges in the history (extraction {f.get('extract')}, "
+            f"cap {f.get('settings', {}).get('max_merges') or 'none'}). Not the full history."
+        ),
+    }
+
+
+def model_entry(entry: dict) -> dict | None:
+    """One repository in the shape capacity.py reads (a dibs-replay/v1 collision file)."""
+    rep = entry.get("report") or {}
+    if not rep.get("collide"):
+        return None
+    f = entry["fleet"]
+    prov = rep.get("provenance", {})
+    return {
+        "schema": "dibs-replay/v1",
+        "repo": f["repo"],
+        "synthetic": False,
+        "provenance": {
+            "command": prov.get("command"),
+            "date": prov.get("date"),
+            "dibs_commit": prov.get("dibs_commit"),
+            "repo_head": f.get("head"),
+            "run_url": f.get("run_url"),
+        },
+        "coverage": coverage(entry),
+        "collide": strip_big(rep["collide"]),
+    }
+
+
+def headcount_row(entry: dict) -> dict | None:
+    rep = entry.get("report") or {}
+    col = rep.get("collide")
+    if not col:
+        return None
+    f = entry["fleet"]
+    row = {"repo": f["repo"], "run_url": f.get("run_url"), "head": f.get("head")}
+    row.update(coverage(entry))
+    for grain in ("file", "function"):
+        g = col.get("granularities", {}).get(grain)
+        pt = (g or {}).get("pair_adjacent")
+        if not pt:
+            row[grain] = None
+            continue
+        cell = {
+            "pair_overlap": round(pt["p"], 6),
+            "pair_overlap_interval": [round(pt["lo"], 6), round(pt["hi"], 6)],
+            "pairs": pt.get("trials"),
+        }
+        for t in THRESHOLDS:
+            key = f"headcount_{int(t * 100)}"
+            cell[key] = capacity(pt["p"], t)
+            cell[key + "_range"] = [capacity(pt["hi"], t), capacity(pt["lo"], t)]
+        rnd = g.get("pair_random")
+        if rnd:
+            cell["pair_overlap_random_pairs"] = round(rnd["p"], 6)
+            cell["headcount_50_random_pairs"] = capacity(rnd["p"], 0.5)
+        touches = g.get("unit_touches") or {}
+        topics = col.get("topics") or 0
+        if touches and topics:
+            cell["hottest"] = [
+                {"unit": u, "share_of_changes": round(t / topics, 4)}
+                for u, t in sorted(touches.items(), key=lambda x: (-x[1], x[0]))[:3]
+            ]
+        cell["units"] = g.get("units")
+        cell["effective_units"] = g.get("effective_units")
+        cell["mean_footprint"] = g.get("mean_footprint")
+        row[grain] = cell
+    row["caveat"] = LOWER_BOUND_CAVEAT
+    return row
 
 
 def main() -> None:
@@ -351,6 +524,8 @@ def main() -> None:
         (out / f"{slug}.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         rows.append(repo_row(entry))
 
+    model_entries = [m for m in (model_entry(entries[r]) for r in sorted(entries, key=str.lower)) if m]
+    heads = [h for h in (headcount_row(entries[r]) for r in sorted(entries, key=str.lower)) if h]
     replayed = [r for r in rows if r["status"] in ("ok", "incomplete") and r.get("git")]
     tot_eng: dict[str, dict] = {}
     for r in replayed:
@@ -394,11 +569,21 @@ def main() -> None:
         "schema": "dibs-replay-fleet-summary/v1",
         "runs": run_urls or ([args.run_url] if args.run_url else []),
         "total": total,
+        "repositories": model_entries,
         "repos": rows,
         "limits": limits,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    write_readme(out / "README.md", summary)
+    headcount = {
+        "schema": "dibs-replay-fleet-headcount/v1",
+        "label": "DERIVED from measured pair overlap with the closed form of model/dibs_model/capacity.py. A model quantity, not a measured team size.",
+        "definition": "Headcount at theta: the largest number of agents working at once for which the chance that some two of them touch the same unit (file, or function) stays at or below theta. 1 - (1 - q)^(N (N - 1) / 2) <= theta, q the measured pair overlap.",
+        "caveat": LOWER_BOUND_CAVEAT,
+        "runs": summary["runs"],
+        "repositories": heads,
+    }
+    (out / "headcount.json").write_text(json.dumps(headcount, indent=1, sort_keys=True) + "\n")
+    write_readme(out / "README.md", summary, heads)
     print(f"wrote {len(rows)} repositories to {out}", file=sys.stderr)
 
 
