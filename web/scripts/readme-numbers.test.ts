@@ -72,7 +72,7 @@ describe('the README numbers', () => {
     expect(block).toContain('across 108 codebases with every merge replayed (95% interval 94.9% to 97.5%');
     expect(block).toContain('2 large codebases are still on samples and left out.');
     expect(block).toContain('Git merged 73.5% of same-function overlaps cleanly anyway (132,353 of 180,001)');
-    expect(block).toContain('Mergiraf 30.0%, weave 12.0%, dibs 3.0% (of 1,000 sampled files)');
+    expect(block).toContain('Mergiraf 30.0%, weave 12.0%, dibs 3.0% (of the 1,000 files the recorded merge left conflicted, each engine on every file)');
     expect(block).not.toContain('Git 0.1%');
     expect(block).toContain('as of commit `abc1234`');
   });

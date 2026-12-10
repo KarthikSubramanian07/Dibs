@@ -166,12 +166,12 @@ numbers are in [`conflicts.json`](../results/replay/fleet/conflicts.json),
 whose interval resamples whole codebases, not merges:
 
 <!-- numbers:fleet:begin -->
-- **96.5% of real merge conflicts were two changes to the same function.** 53,818 of the 55,783 files Git could not merge, in languages dibs parses, across 109 codebases with every merge replayed (95% interval 95.2% to 97.4%, resampling codebases). 4 large codebases are still on samples and left out.
-- **The cost:** Git merged 72.9% of same-function overlaps cleanly anyway (144,946 of 198,764). A claim would have held each of those up for nothing.
-- **Merge engines on the files Git could not merge:** Mergiraf 26.3%, weave 17.7%, dibs 2.7% (of 125,000 sampled files). Cleaning up after the fact resolves a minority.
+- **95.9% of real merge conflicts were two changes to the same function.** 73,931 of the 77,114 files Git could not merge, in languages dibs parses, across 113 codebases with every merge replayed (95% interval 94.5% to 97.2%, resampling codebases).
+- **The cost:** Git merged 74.3% of same-function overlaps cleanly anyway (213,422 of 287,353). A claim would have held each of those up for nothing.
+- **Merge engines on the files Git could not merge:** Mergiraf 26.0%, weave 16.8%, dibs 2.9% (of the 173,241 files the recorded merge left conflicted, each engine on every file). Cleaning up after the fact resolves a minority.
 - **The corpus:** 1,176,290 two-parent merges extracted from 113 open source codebases (241 listed; 127 dropped, each with its reason in the summary; 1 failed).
 
-<sub>Written by `web/scripts/readme-numbers.ts` from [`results/replay/fleet/conflicts.json`](../results/replay/fleet/conflicts.json), [`results/replay/fleet/summary.json`](../results/replay/fleet/summary.json) as of commit `15065a9`. Do not edit by hand.</sub>
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/replay/fleet/conflicts.json`](../results/replay/fleet/conflicts.json), [`results/replay/fleet/summary.json`](../results/replay/fleet/summary.json) as of commit `921fcfd`. Do not edit by hand.</sub>
 <!-- numbers:fleet:end -->
 
 ## 5. The model

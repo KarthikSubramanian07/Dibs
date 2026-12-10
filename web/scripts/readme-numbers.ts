@@ -67,7 +67,7 @@ export interface Inputs {
 export type Block = 'fleet' | 'collide' | 'tasksurface' | 'model' | 'tla';
 export const BLOCKS: Block[] = ['fleet', 'collide', 'tasksurface', 'model', 'tla'];
 
-/** The engines on the files Git could not merge, in the order they did best. */
+/** The engines on every file the recorded merge left conflicted (git merge-tree), in the order they did best. */
 function engines(pool: Json): string {
   const sample = bag(pool['engines_on_real_conflicts']);
   const files = num(sample['files']);
@@ -79,7 +79,7 @@ function engines(pool: Json): string {
     .map(([key, name]) => ({ name, clean: num(bag(per[key])['clean']) }))
     .filter((row): row is { name: string; clean: number } => row.clean !== null)
     .sort((a, b) => b.clean - a.clean);
-  return rows.map((row) => `${row.name} ${pct(row.clean / files)}`).join(', ') + ` (of ${exact(files)} sampled files)`;
+  return rows.map((row) => `${row.name} ${pct(row.clean / files)}`).join(', ') + ` (of the ${exact(files)} files the recorded merge left conflicted, each engine on every file)`;
 }
 
 export function fleetBlock(input: Inputs, prefix: Prefix): string {
