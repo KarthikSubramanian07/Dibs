@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -47,6 +48,21 @@ const (
 	SpacePathName = "dir with space/ü.txt"
 )
 
+// gitBinary finds the real git program once. Building the history takes a
+// few hundred commands, and the /usr/bin/git shim on macOS makes each one
+// several times slower.
+var gitBinary = sync.OnceValue(func() string {
+	out, err := exec.Command("git", "--exec-path").Output()
+	if err != nil {
+		return "git"
+	}
+	real := filepath.Join(strings.TrimSpace(string(out)), "git")
+	if _, err := os.Stat(real); err != nil {
+		return "git"
+	}
+	return real
+})
+
 // New creates an empty repository on a branch called main.
 func New(t testing.TB) *Repo {
 	t.Helper()
@@ -61,7 +77,7 @@ func New(t testing.TB) *Repo {
 func (r *Repo) TryGit(args ...string) (string, error) {
 	r.clock += 60
 	date := fmt.Sprintf("@%d +0000", r.clock)
-	cmd := exec.Command("git", args...)
+	cmd := exec.Command(gitBinary(), args...)
 	cmd.Dir = r.Dir
 	cmd.Env = append(os.Environ(),
 		"GIT_CONFIG_GLOBAL="+os.DevNull,
@@ -192,7 +208,7 @@ func Build(t testing.TB) *Repo {
 	r := New(t)
 
 	for _, name := range []string{"a.c", "b.c", "c.c", "d.c", "e.c", "k.c", "z.c", "mode.txt", "same.c",
-		"old.c", "gone.c", "m1.c", "m2.c", "m3.c", "long.c", OddPathName, SpacePathName} {
+		"old.c", "gone.c", "m1.c", "m2.c", "m3.c", "long.c", "kind.txt", OddPathName, SpacePathName} {
 		r.Write(name, Lines(name, 12))
 	}
 	r.Write("run.sh", "#!/bin/sh\n"+Lines("run", 12))
@@ -334,7 +350,8 @@ func Build(t testing.TB) *Repo {
 
 	// Modes: an executable bit set by one side while the other edits the
 	// text, an executable file edited by both, a symbolic link retargeted,
-	// and a path with a space and a non-ASCII letter.
+	// a file turned into a symbolic link, and a path with a space and a
+	// non-ASCII letter.
 	r.topic("mode-topic", func() {
 		if err := os.Chmod(filepath.Join(r.Dir, "mode.txt"), 0o755); err != nil {
 			t.Fatal(err)
@@ -345,6 +362,12 @@ func Build(t testing.TB) *Repo {
 			t.Fatal(err)
 		}
 		if err := os.Symlink("b.c", filepath.Join(r.Dir, "link")); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Remove(filepath.Join(r.Dir, "kind.txt")); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink("a.c", filepath.Join(r.Dir, "kind.txt")); err != nil {
 			t.Fatal(err)
 		}
 		r.Commit("Topic changes modes")
