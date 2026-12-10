@@ -66,9 +66,15 @@ lab_git() {
 }
 
 # Find the lab directory that owns a worktree: the parent of the shared
-# repository trunk.git.
+# repository trunk.git. $DIBS_LAB overrides this, for a tree that is a
+# separate clone of the trunk rather than one of its worktrees.
 lab_dir_of() {
 	local common
+	if test -n "${DIBS_LAB:-}"; then
+		test -f "$DIBS_LAB/lab.json" || lab_die "DIBS_LAB=$DIBS_LAB is not a lab (no lab.json)"
+		(cd "$DIBS_LAB" && pwd -P)
+		return
+	fi
 	common=$(lab_git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) ||
 		lab_die "$1 is not a Git worktree"
 	common=$(cd "$common" && pwd -P)
