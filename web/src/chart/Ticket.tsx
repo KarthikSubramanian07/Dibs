@@ -1,9 +1,8 @@
 /**
  * A receipt, printed as a ticket.
  *
- * Every line on the ticket is a field of the receipt. Nothing is added for
- * decoration except the bar pattern at the foot, and that is drawn from the
- * receipt's hash, so two tickets with different content never look the same.
+ * Every line on the ticket is a field of the receipt, and nothing is added
+ * for decoration. The last line says whether this browser checked it.
  */
 
 import { AgentTag } from '../components/AgentTag';
@@ -27,38 +26,11 @@ const CHANGE_WORDS: Record<string, string> = {
   del: 'removed',
 };
 
-const STAMPS: Record<TicketCheck['status'], string> = {
+const VERDICTS: Record<TicketCheck['status'], string> = {
   unchecked: 'Not checked',
   verified: 'Verified',
   failed: 'Does not verify',
 };
-
-/** Bar widths from the hex digits of a hash: one bar and one gap per pair of digits. */
-function bars(hash: string): Array<{ x: number; w: number }> {
-  const hex = hash.replace(/^b3:/, '');
-  const out: Array<{ x: number; w: number }> = [];
-  let x = 0;
-  for (let i = 0; i + 1 < hex.length; i += 2) {
-    const bar = (Number.parseInt(hex[i] ?? '0', 16) % 4) + 1;
-    const gap = (Number.parseInt(hex[i + 1] ?? '0', 16) % 3) + 1;
-    if (!Number.isNaN(bar)) out.push({ x, w: bar });
-    x += (Number.isNaN(bar) ? 1 : bar) + (Number.isNaN(gap) ? 1 : gap);
-  }
-  return out;
-}
-
-function Barcode({ hash }: { hash: string }) {
-  const list = bars(hash);
-  const last = list[list.length - 1];
-  const width = last ? last.x + last.w : 1;
-  return (
-    <svg className="ticket__bars" viewBox={`0 0 ${width} 10`} preserveAspectRatio="none" aria-hidden="true">
-      {list.map((bar) => (
-        <rect key={bar.x} x={bar.x} y={0} width={bar.w} height={10} />
-      ))}
-    </svg>
-  );
-}
 
 function printedTime(ts: string): string {
   return ts.replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC');
@@ -79,7 +51,7 @@ interface TicketProps {
 export function Ticket({ receipt, color, check, simulated = false, compact = false, className }: TicketProps) {
   const cost = receipt.cost;
   const count = receipt.entities.length;
-  const stamp = check && <p className={`ticket__stamp ticket__stamp--${check.status}`}>{STAMPS[check.status]}</p>;
+  const verdict = check && <p className={`ticket__verdict ticket__verdict--${check.status}`}>{VERDICTS[check.status]}</p>;
 
   if (compact) {
     return (
@@ -106,8 +78,7 @@ export function Ticket({ receipt, color, check, simulated = false, compact = fal
             <dd>{shortHash(receipt.hash, 16)}</dd>
           </div>
         </dl>
-        <Barcode hash={receipt.hash} />
-        {stamp}
+        {verdict}
       </article>
     );
   }
@@ -205,8 +176,8 @@ export function Ticket({ receipt, color, check, simulated = false, compact = fal
           <dd>{shortHash(receipt.hash, 16)}</dd>
         </div>
       </dl>
-      <Barcode hash={receipt.hash} />
-      {stamp}
+
+      {verdict}
     </article>
   );
 }

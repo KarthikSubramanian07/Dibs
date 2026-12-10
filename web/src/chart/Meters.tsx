@@ -64,7 +64,7 @@ export const Meters = memo(function Meters({ state, now }: MetersProps) {
         ) : (
           <>
             <p className="meter__value num">
-              {formatDuration(wait.blockedMs)}
+              <span className="meter__num">{formatDuration(wait.blockedMs)}</span>
               <span className="meter__of"> {formatPercent(blockedShare)} of agent time</span>
             </p>
             <div className="meter__track" role="img" aria-label={`${formatPercent(blockedShare)} of agent time spent blocked`}>

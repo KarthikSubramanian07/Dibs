@@ -46,7 +46,7 @@ async function runSequence(page: Page): Promise<{ name: string; refusedBy: strin
   await next(page, 4);
   const ticket = page.locator('.guide__ticket');
   await expect(ticket).toContainText(name);
-  await expect(ticket.locator('.ticket__stamp')).toHaveText('Verified');
+  await expect(ticket.locator('.ticket__verdict')).toHaveText('Verified');
   return { name, refusedBy, landed };
 }
 

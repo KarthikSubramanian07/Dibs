@@ -27,7 +27,7 @@ export const Printer = memo(function Printer({ state, simulated, ledgerHref }: P
         )}
       </header>
       {receipt ? (
-        <div className="printer__slot">
+        <div>
           <Ticket key={receipt.hash} receipt={receipt} color={state.agents[receipt.agent]?.color ?? 0} simulated={simulated} compact className="printer__ticket" />
         </div>
       ) : (

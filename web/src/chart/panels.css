@@ -1,4 +1,4 @@
-/* The panels around the map: the gate, the agents, the ticker and the receipt printer. */
+/* The panels around the map: the gate, the agents, the ticker and the latest receipt. */
 
 .panel {
   min-width: 0;
@@ -289,35 +289,23 @@
   color: var(--ink-2);
 }
 
-/* Receipt printer */
-
-.printer__slot {
-  position: relative;
-  padding-top: 7px;
-  overflow: hidden;
-}
-
-/* The slot the paper comes out of. */
-.printer__slot::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 7px;
-  border-radius: 3px;
-  background: var(--ink);
-}
+/* The latest receipt, which fades in as each change lands. */
 
 .printer__ticket {
   max-width: none;
-  animation: printer-feed 900ms steps(9, end) both;
+  animation: printer-in 320ms var(--ease-out) both;
 }
 
-@keyframes printer-feed {
+@keyframes printer-in {
   from {
-    transform: translateY(-100%);
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .printer__ticket {
+    animation: none;
   }
 }
 
@@ -350,7 +338,13 @@
   line-height: 1;
 }
 
+.meter__num {
+  white-space: nowrap;
+}
+
 .meter__of {
+  display: block;
+  margin-top: 0.3rem;
   font-family: var(--font-text);
   font-weight: 400;
   font-size: var(--step--1);

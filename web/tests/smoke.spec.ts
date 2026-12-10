@@ -274,14 +274,14 @@ test('the browser verifies the ledger and catches a forged receipt', async ({ pa
   test.skip(!VERIFIER_BUILT, 'the WebAssembly verifier is not built (pnpm wasm)');
   await page.goto('/receipts?run=sim-dibs');
   await expect(page.locator('.ledger__checked')).toContainText('Every hash and every signature checks out');
-  await expect(page.locator('.roll .ticket__stamp--verified')).toHaveCount(32);
+  await expect(page.locator('.roll .ticket__verdict--verified')).toHaveCount(32);
   const verdict = page.locator('.forge__verdict');
   await expect(verdict).toContainText('Verifies.');
 
   await page.getByLabel('What it cost, in dollars').fill('0.01');
   await expect(verdict).toContainText('Does not verify.');
   await expect(verdict).toContainText('hash_mismatch');
-  await expect(page.locator('.forge__ticket .ticket__stamp')).toHaveText('Does not verify');
+  await expect(page.locator('.forge__ticket .ticket__verdict')).toHaveText('Does not verify');
 
   await page.getByRole('button', { name: 'Put it back' }).click();
   await expect(verdict).toContainText('Verifies.');
@@ -297,7 +297,7 @@ test('without the verifier the page says nothing was checked', async ({ page }) 
   test.skip(VERIFIER_BUILT, 'the WebAssembly verifier is built, so this state cannot be reached');
   await page.goto('/receipts?run=sim-dibs');
   await expect(page.getByText('Verifier not loaded.')).toBeVisible();
-  await expect(page.locator('.roll .ticket__stamp--unchecked')).toHaveCount(32);
+  await expect(page.locator('.roll .ticket__verdict--unchecked')).toHaveCount(32);
   await expect(page.locator('.forge__verdict')).toContainText('Not checked.');
 });
 

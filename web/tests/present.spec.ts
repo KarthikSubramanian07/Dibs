@@ -36,7 +36,7 @@ test('presentation mode hides the navigation and replays the five steps of a rec
 
   await page.keyboard.press('n');
   await expect(page.locator('.guide__ticket')).toContainText(agent);
-  await expect(page.locator('.guide__ticket .ticket__stamp')).toHaveText('Verified');
+  await expect(page.locator('.guide__ticket .ticket__verdict')).toHaveText('Verified');
   await expect(page.getByRole('button', { name: /Done/ })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Restart' }).click();
