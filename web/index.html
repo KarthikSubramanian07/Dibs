@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DIBS: version control for teams of AI agents</title>
+    <meta
+      name="description"
+      content="Git has no concept of dibs. Dibs lets AI agents see each other live, down to the function, lands nothing until it passes a check, and gives every change a signed receipt."
+    />
+    <meta name="author" content="Karthik Subramanian" />
+    <meta name="theme-color" content="#e9edf2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1021" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="%SITE_URL%/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DIBS" />
+    <meta property="og:title" content="DIBS: version control for teams of AI agents" />
+    <meta
+      property="og:description"
+      content="Git has no concept of dibs. Agents call dibs on functions before they edit, nothing lands until it passes a check, and every change carries a receipt."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The DIBS wordmark above the line: Git has no concept of dibs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DIBS: version control for teams of AI agents" />
+    <meta
+      name="twitter:description"
+      content="Git has no concept of dibs. Agents call dibs on functions before they edit, nothing lands until it passes a check, and every change carries a receipt."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og.png" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Set the theme before first paint so the page never flashes the wrong one.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('dibs-theme');
+        } catch (e) {}
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem">
+        DIBS is version control for teams of AI agents. This site is a live dashboard and needs JavaScript. The protocol
+        and the source are at
+        <a href="https://github.com/KarthikSubramanian07/Dibs">github.com/KarthikSubramanian07/Dibs</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -5,8 +5,17 @@ import { defineConfig } from 'vitest/config';
 // /v1 API, so asset URLs are absolute. In development the API is proxied to a
 // local daemon when one is running; without it the app falls back to recorded
 // runs, exactly as it does on a static host.
+/** Public address of the site, used for canonical links and social cards. Set SITE_URL when deploying elsewhere. */
+const SITE_URL = (process.env.SITE_URL ?? 'https://dibs.pages.dev').replace(/\/$/, '');
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'dibs-site-url',
+      transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
+    },
+  ],
   base: '/',
   server: {
     port: 5173,

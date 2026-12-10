@@ -1,0 +1,391 @@
+/* Reset, type, the app shell and the small shared pieces. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--dibs);
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--dibs);
+  color: var(--on-dibs);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display type: tall, condensed, heavy. Lanes of letters. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+/* Shell */
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background: var(--dibs);
+  color: var(--on-dibs);
+  font-weight: 700;
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--ink);
+}
+
+.topbar__brand svg {
+  height: 1.375rem;
+  width: auto;
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: stretch;
+  gap: 0.125rem;
+  height: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topbar__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar__link {
+  display: flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+}
+
+.topbar__link:hover {
+  color: var(--ink);
+}
+
+.topbar__link[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--dibs);
+}
+
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex: none;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+}
+
+.icon-button:hover {
+  background: var(--surface);
+}
+
+.page {
+  min-height: calc(100vh - var(--bar));
+  min-height: calc(100dvh - var(--bar));
+}
+
+.page--padded {
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 4rem;
+  max-width: 78rem;
+  margin: 0 auto;
+}
+
+.page__head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  max-width: 46rem;
+}
+
+.page__title {
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+}
+
+.page__lede {
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--ink-2);
+  max-width: 38rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-3);
+  line-height: 1;
+}
+
+/* Controls */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--surface);
+}
+
+.button--dibs {
+  background: var(--dibs);
+  border-color: var(--dibs);
+  color: var(--on-dibs);
+}
+
+.button--dibs:hover {
+  background: var(--dibs);
+  border-color: var(--on-dibs);
+}
+
+.select {
+  min-height: 2.25rem;
+  padding: 0 1.9rem 0 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a859d' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 0.65rem center;
+  appearance: none;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  max-width: 100%;
+}
+
+/* The SIMULATED stamp. Rotated, outlined, impossible to miss, and never yellow. */
+.stamp {
+  display: inline-block;
+  padding: 0.12em 0.5em 0.08em;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  color: var(--bad);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.9375rem;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.stamp--flat {
+  transform: none;
+}
+
+.stamp--recorded {
+  color: var(--good);
+}
+
+/* Provenance line under every dataset. */
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  font-size: var(--step--1);
+  color: var(--ink-3);
+}
+
+.provenance code {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.provenance dt {
+  display: inline;
+  font-weight: 700;
+}
+
+.provenance dd {
+  display: inline;
+  margin-left: 0.3em;
+}
+
+/* Empty and error states: a plain lane with a plain sentence. */
+.empty {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.1rem;
+  border: 1px dashed var(--rule);
+  border-left: 4px solid var(--seat);
+  background: var(--surface);
+  max-width: 44rem;
+}
+
+.empty__title {
+  font-weight: 700;
+}
+
+.empty p {
+  color: var(--ink-2);
+}
+
+.empty code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* Agent swatch: a small numbered tag in the agent's color. */
+.tag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.25em;
+  border-radius: 2px;
+  background: var(--tag, var(--seat));
+  color: var(--on-tag, var(--ink));
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

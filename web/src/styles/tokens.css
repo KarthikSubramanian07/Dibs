@@ -1,0 +1,130 @@
+/*
+ * Design tokens.
+ *
+ * The base is steel and ink, like the pass in a kitchen. There is exactly one
+ * loud color, the yellow of a sticky tag, and it means one thing: claimed.
+ * Agents get their own eight colors. Tickets are the only white paper.
+ *
+ * The agent palette was chosen by search, not by eye: every pair of the eight
+ * stays apart for readers with protanopia and deuteranopia, on both surfaces.
+ * See web/README.md for the measured distances.
+ */
+
+@font-face {
+  font-family: 'Big Shoulders';
+  src: url('/fonts/big-shoulders.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('/fonts/atkinson-mono.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --paper: #e9edf2;
+  --surface: #f7f9fb;
+  --ticket: #ffffff;
+  --ticket-ink: #0d1936;
+  --ticket-ink-2: #4a556f;
+  --ticket-rule: #b9c2d0;
+  --ink: #0d1936;
+  --ink-2: #414d68;
+  --ink-3: #5d6883;
+  --rule: #c4ccd8;
+  --rule-soft: #d9dfe8;
+  --seat: #bcc5d3;
+  --seat-edge: #a9b4c5;
+
+  --dibs: #ffd21f;
+  --on-dibs: #0d1936;
+
+  --good: #177a41;
+  --bad: #c92f37;
+  --good-soft: #dff0e4;
+  --bad-soft: #f8e0e1;
+
+  --agent-0: #dd7600;
+  --agent-1: #214cb2;
+  --agent-2: #33ce9d;
+  --agent-3: #931965;
+  --agent-4: #69b8fe;
+  --agent-5: #955005;
+  --agent-6: #8173e8;
+  --agent-7: #c85b8d;
+  --on-agent-0: #ffffff;
+  --on-agent-1: #ffffff;
+  --on-agent-2: #0d1936;
+  --on-agent-3: #ffffff;
+  --on-agent-4: #0d1936;
+  --on-agent-5: #ffffff;
+  --on-agent-6: #ffffff;
+  --on-agent-7: #ffffff;
+
+  --font-display: 'Big Shoulders', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type scale, ratio 1.25 from a 16px base. */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+
+  --gutter: clamp(1rem, 3vw, 2rem);
+  --bar: 3.25rem;
+  --radius: 3px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0a1021;
+  --surface: #121a30;
+  --ticket: #f3f5f9;
+  --ink: #eaeef7;
+  --ink-2: #a9b3cb;
+  --ink-3: #8690ab;
+  --rule: #2b3656;
+  --rule-soft: #1e2845;
+  --seat: #323e5e;
+  --seat-edge: #43507a;
+
+  --good: #3fbf74;
+  --bad: #ff6b70;
+  --good-soft: #143325;
+  --bad-soft: #3a1a22;
+
+  --agent-0: #dc6510;
+  --agent-1: #2260a0;
+  --agent-2: #2c9a6c;
+  --agent-3: #9e256d;
+  --agent-4: #3ca9e3;
+  --agent-5: #8c4b00;
+  --agent-6: #8e66d8;
+  --agent-7: #e96bad;
+  --on-agent-0: #ffffff;
+  --on-agent-1: #ffffff;
+  --on-agent-2: #ffffff;
+  --on-agent-3: #ffffff;
+  --on-agent-4: #ffffff;
+  --on-agent-5: #ffffff;
+  --on-agent-6: #ffffff;
+  --on-agent-7: #ffffff;
+}
