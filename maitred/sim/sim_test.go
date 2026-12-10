@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"reflect"
@@ -268,6 +269,7 @@ func (a *agent) request(ids []string, wait bool) testrig.Answer {
 			a.held[id] = true
 		}
 		a.wants = nil
+		a.confirm(ids)
 		// The grant names the trunk. A careful agent moves its work
 		// tree there before it edits. A careless one does not, and
 		// finds out at the pass.
@@ -282,6 +284,22 @@ func (a *agent) request(ids []string, wait bool) testrig.Answer {
 		a.w.problem("%s: claim answered %d: %s", a.name, ans.Status, ans.Raw)
 	}
 	return ans
+}
+
+// confirm checks a grant against the table: the server said yes, so asking
+// who holds each entity must name this agent. Only the one-thread run can
+// ask, because there nothing happens between the two requests.
+func (a *agent) confirm(ids []string) {
+	if a.w.patience > 0 {
+		return
+	}
+	for _, id := range ids {
+		ans := a.call("GET", "/v1/who?entity="+url.QueryEscape(id), nil)
+		holder, _ := ans.Body["holder"].(map[string]any)
+		if ans.Status != 200 || holder["agent"] != a.name {
+			a.w.problem("%s was granted %s, but the table says the holder is %v", a.name, id, holder["agent"])
+		}
+	}
 }
 
 // poll asks again for a queued request, or gives it up.
@@ -475,7 +493,7 @@ func (w *world) verify(opts audit.Options) audit.Report {
 		out, err := exec.Command("git", append(args, "--", "*.toy")...).CombinedOutput()
 		var exit *exec.ExitError
 		if !errors.As(err, &exit) || exit.ExitCode() != 1 {
-			w.t.Errorf("a trunk commit fails the check: %v\n%s", err, out)
+			w.t.Errorf("trunk commits contain what the check rejects (git grep: %v):\n%s", err, out)
 		}
 	}
 	return report
