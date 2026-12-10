@@ -259,28 +259,65 @@ pub fn write_denial(out: &mut dyn Write, st: &Style, error: &Value) -> std::io::
 
 /// The lines of a denial, shared with the edit hook.
 pub fn denial_lines(error: &Value) -> Vec<String> {
-    let mut lines = Vec::new();
+    // simon lists one holder row per entity in the way, and again for each
+    // claim that covers it indirectly. Say it once per agent: what that
+    // agent claimed, its intent and the lease left.
+    struct Holder {
+        agent: String,
+        queued: bool,
+        intent: String,
+        expires: Option<Value>,
+        claimed: Vec<String>,
+    }
+    let mut holders: Vec<Holder> = Vec::new();
     for h in error
         .get("holders")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
     {
-        let via = match s(h, "via") {
-            "" => String::new(),
-            v => format!(" (through its claim on {v})"),
+        let queued = h.get("queued").and_then(Value::as_bool).unwrap_or(false);
+        let claimed = match s(h, "via") {
+            "" => s(h, "entity"),
+            via => via,
+        }
+        .to_string();
+        let i = match holders.iter().position(|x| {
+            x.agent == s(h, "agent") && x.queued == queued && x.intent == s(h, "intent")
+        }) {
+            Some(i) => i,
+            None => {
+                holders.push(Holder {
+                    agent: s(h, "agent").to_string(),
+                    queued,
+                    intent: s(h, "intent").to_string(),
+                    expires: h.get("expires").cloned(),
+                    claimed: Vec::new(),
+                });
+                holders.len() - 1
+            }
         };
-        let verb = if h.get("queued").and_then(Value::as_bool).unwrap_or(false) {
+        if !holders[i].claimed.contains(&claimed) {
+            holders[i].claimed.push(claimed);
+        }
+    }
+    const SHOWN: usize = 4;
+    let mut lines = Vec::new();
+    for h in &holders {
+        let verb = if h.queued {
             "is ahead in line for"
         } else {
             "holds"
         };
+        let mut what = h.claimed[..h.claimed.len().min(SHOWN)].join(", ");
+        if h.claimed.len() > SHOWN {
+            what.push_str(&format!(" and {} more", h.claimed.len() - SHOWN));
+        }
         lines.push(format!(
-            "{} {verb} {}{via}: \"{}\", {}",
-            s(h, "agent"),
-            s(h, "entity"),
-            s(h, "intent"),
-            lease_left(h.get("expires"))
+            "{} {verb} {what}: \"{}\", {}",
+            h.agent,
+            h.intent,
+            lease_left(h.expires.as_ref())
         ));
     }
     let free: Vec<&str> = error
@@ -410,5 +447,30 @@ mod tests {
         );
         assert!(lines[0].ends_with("left"));
         assert_eq!(lines[1], "free nearby: a.c#fn:g, a.c#fn:h");
+    }
+
+    #[test]
+    fn denial_says_each_holder_once() {
+        let row = |entity: &str, via: &str| json!({"entity": entity, "via": via, "agent": "ann", "intent": "speed up", "expires": "2999-01-01T00:00:00Z"});
+        let err = json!({
+            "holders": [
+                row("a.c#file:*", ""), row("a.c#file:*", "a.c#fn:f"), row("a.c#fn:f", ""),
+                row("a.c#fn:f", "a.c#file:*"), row("a.c#var:x", ""), row("a.c#var:y", ""), row("a.c#var:z", ""),
+                {"entity": "a.c#fn:g", "agent": "bob", "intent": "fix g", "queued": true},
+            ],
+            "suggestions": []
+        });
+        let lines = denial_lines(&err);
+        assert_eq!(lines.len(), 3, "{lines:?}");
+        assert!(
+            lines[0].starts_with(
+                "ann holds a.c#file:*, a.c#fn:f, a.c#var:x, a.c#var:y and 1 more: \"speed up\","
+            ),
+            "{lines:?}"
+        );
+        assert!(
+            lines[1].starts_with("bob is ahead in line for a.c#fn:g: \"fix g\""),
+            "{lines:?}"
+        );
     }
 }
