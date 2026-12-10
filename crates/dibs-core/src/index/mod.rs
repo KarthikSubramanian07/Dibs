@@ -129,9 +129,15 @@ pub struct FileIndex {
 pub(crate) struct Meta {
     /// Members of this entity are entities themselves.
     pub container: bool,
+    /// Index of the container this entity is a member of. 0 is the file.
+    pub parent: usize,
     /// Entities with the same scope can be reordered among themselves
     /// without changing what block they belong to.
     pub scope: String,
+    /// In a language where indentation ends a block, the column the entity
+    /// starts in. 0 elsewhere. Where a block ends, an entity of the block
+    /// (deeper) must come before one that follows the block.
+    pub depth: usize,
     /// Names used inside the entity, sorted, before filtering against the
     /// index run.
     pub candidates: Vec<String>,
@@ -156,6 +162,53 @@ impl FileIndex {
     /// Look an entity up by id.
     pub fn entity(&self, id: &str) -> Option<&Entity> {
         self.entities.iter().find(|e| e.id == id)
+    }
+
+    /// The order of things inside the file and inside every container. For
+    /// each of them, by id: its members that `keep` accepts, in source
+    /// order, with `None` wherever text of its own stands between them.
+    ///
+    /// Two versions of a file with the same layout have their common
+    /// entities in the same order, on the same side of every preprocessor
+    /// line, in the same class. The footprint uses this to see moves.
+    pub(crate) fn layout(
+        &self,
+        src: &[u8],
+        keep: impl Fn(&str) -> bool,
+    ) -> HashMap<&str, Vec<Option<&str>>> {
+        // (offset, entity index or None for a line of own text, owner)
+        let mut events: Vec<(usize, Option<usize>, usize)> = (1..self.entities.len())
+            .filter(|&i| keep(&self.entities[i].id))
+            .map(|i| (self.entities[i].start_byte, Some(i), self.meta[i].parent))
+            .collect();
+        let containers: Vec<usize> = (1..self.entities.len())
+            .filter(|&i| self.meta[i].container)
+            .collect();
+        for gap in self.chunks.iter().filter(|c| c.entity.is_none()) {
+            let mut offset = gap.start;
+            for line in lines(&src[gap.start..gap.end]) {
+                if !is_blank(line) {
+                    let owner = containers.iter().rev().find(|&&c| {
+                        self.entities[c].start_byte <= offset && offset < self.entities[c].end_byte
+                    });
+                    events.push((offset, None, owner.copied().unwrap_or(0)));
+                }
+                offset += line.len();
+            }
+        }
+        // A container starts where its first line of own text starts. The
+        // container comes first: it is a member of its parent.
+        events.sort_by_key(|&(offset, entity, _)| (offset, entity.is_none()));
+
+        let mut layout: HashMap<&str, Vec<Option<&str>>> = HashMap::new();
+        for (_, entity, owner) in events {
+            let members = layout.entry(self.entities[owner].id.as_str()).or_default();
+            let item = entity.map(|i| self.entities[i].id.as_str());
+            if item.is_some() || members.last() != Some(&None) {
+                members.push(item);
+            }
+        }
+        layout
     }
 }
 
@@ -575,14 +628,17 @@ fn build(
             hash::b3(&src[raw.start..raw.end])
         };
         let parent_id = raw.parent.map_or("", |p| entities[p + 1].id.as_str());
-        let scope = if language.is_some_and(|l| spec(l).indent_scoped) {
+        let indent_scoped = language.is_some_and(|l| spec(l).indent_scoped);
+        let scope = if indent_scoped {
             format!("{parent_id}@{}", raw.column)
         } else {
             parent_id.to_string()
         };
         meta.push(Meta {
             container: raw.container,
+            parent: raw.parent.map_or(0, |p| p + 1),
             scope,
+            depth: if indent_scoped { raw.column } else { 0 },
             candidates: raw.candidates.clone(),
         });
         entities.push(Entity {

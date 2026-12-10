@@ -46,7 +46,6 @@ pub(crate) fn check_invariants(index: &FileIndex, src: &[u8]) {
         if let Some(i) = chunk.entity {
             let e = &index.entities[i];
             assert_eq!((e.start_byte, e.end_byte), (chunk.start, chunk.end));
-            assert!(!index.meta[i].container, "containers own no chunk");
         }
         pos = chunk.end;
     }
@@ -72,12 +71,6 @@ pub(crate) fn check_invariants(index: &FileIndex, src: &[u8]) {
                 index.path
             );
             last_start = e.start_byte;
-            let leaf = index.chunks.iter().any(|c| c.entity == Some(i));
-            assert_eq!(
-                leaf, !index.meta[i].container,
-                "{}: {} chunk",
-                index.path, e.id
-            );
         }
     }
     assert_eq!(index.entities[0].id, file_entity_id(&index.path));

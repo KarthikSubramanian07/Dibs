@@ -1,6 +1,6 @@
 //! Footprints: the set of entities a change touches (PROTOCOL.md section 3).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -39,8 +39,13 @@ pub struct FootprintEntry {
 /// class) is reported on the file entity or on the container. Blank lines
 /// between entities are not a change to anything: adding a function also
 /// adds the blank line that separates it, and that must not require dibs on
-/// the whole file. Moving entities around without changing them is not a
-/// change either.
+/// the whole file.
+///
+/// The order of the members belongs to the file or the container they are
+/// in. Moving an entity past another one, or to the other side of text that
+/// stands between entities (an `#endif`, say), is reported as a `body`
+/// change of that file or container. Without this, two changes with
+/// disjoint footprints could both move the same function.
 ///
 /// The order is: the file entity if it changed, then entities in the order
 /// of the new file, then deleted entities in the order of the old file.
@@ -54,6 +59,7 @@ pub fn footprint_of_files(
         id: id.to_string(),
         change,
     };
+    let (old_src, new_src) = (old, new);
     let (old, new) = match (old, new) {
         (None, None) => return Vec::new(),
         (Some(old), Some(new)) if old == new => return Vec::new(),
@@ -69,25 +75,39 @@ pub fn footprint_of_files(
     };
     let (old_entities, new_entities) = (entities(&old), entities(&new));
 
+    let before: HashMap<&str, &Entity> = old_entities.iter().map(|e| (e.id.as_str(), e)).collect();
+    let after: HashMap<&str, &Entity> = new_entities.iter().map(|e| (e.id.as_str(), e)).collect();
+
+    // Files and containers whose common members are not where they were.
+    let mut rearranged: HashSet<&str> = HashSet::new();
     let mut out = Vec::new();
-    match (&old, &new) {
-        (None, Some(_)) => out.push(entry(&file_id, Change::Add)),
-        (Some(_), None) => out.push(entry(&file_id, Change::Del)),
-        (Some(old), Some(new)) => {
-            if old.file_entity().body_hash != new.file_entity().body_hash {
+    match (&old, &new, old_src, new_src) {
+        (None, Some(_), ..) => out.push(entry(&file_id, Change::Add)),
+        (Some(_), None, ..) => out.push(entry(&file_id, Change::Del)),
+        (Some(old), Some(new), Some(old_src), Some(new_src)) => {
+            let common = |id: &str| before.contains_key(id) && after.contains_key(id);
+            let (was, is) = (old.layout(old_src, common), new.layout(new_src, common));
+            rearranged = is
+                .iter()
+                .filter(|&(owner, members)| was.get(owner).is_some_and(|w| w != members))
+                .map(|(owner, _)| new.entity(owner).map_or(file_id.as_str(), |e| &e.id))
+                .collect();
+            if old.file_entity().body_hash != new.file_entity().body_hash
+                || rearranged.contains(file_id.as_str())
+            {
                 out.push(entry(&file_id, Change::Body));
             }
         }
-        (None, None) => unreachable!("handled above"),
+        _ => unreachable!("an index exists exactly where a source does"),
     }
 
-    let before: HashMap<&str, &Entity> = old_entities.iter().map(|e| (e.id.as_str(), e)).collect();
-    let after: HashMap<&str, &Entity> = new_entities.iter().map(|e| (e.id.as_str(), e)).collect();
     for e in &new_entities {
         match before.get(e.id.as_str()) {
             None => out.push(entry(&e.id, Change::Add)),
             Some(b) if b.sig_hash != e.sig_hash => out.push(entry(&e.id, Change::Sig)),
-            Some(b) if b.body_hash != e.body_hash => out.push(entry(&e.id, Change::Body)),
+            Some(b) if b.body_hash != e.body_hash || rearranged.contains(e.id.as_str()) => {
+                out.push(entry(&e.id, Change::Body))
+            }
             Some(_) => {}
         }
     }
@@ -242,9 +262,13 @@ int g(void)
     }
 
     #[test]
-    fn blank_lines_and_reordering_touch_nothing() {
+    fn blank_lines_touch_nothing() {
         let spaced = BASE.replace("}\n\nint g", "}\n\n\n\nint g");
         assert!(fp("a.c", Some(BASE), Some(&spaced)).is_empty());
+    }
+
+    #[test]
+    fn moving_an_entity_is_a_change_to_the_file() {
         let reordered = "\
 #include <stdio.h>
 
@@ -258,7 +282,44 @@ static int f(int a)
 \treturn a;
 }
 ";
-        assert!(fp("a.c", Some(BASE), Some(reordered)).is_empty());
+        assert_eq!(
+            fp("a.c", Some(BASE), Some(reordered)),
+            pairs(&[("file:*", Change::Body)])
+        );
+
+        // Past a line that is not part of any entity counts too.
+        let base = "#ifdef A\nint a(void) { return 1; }\n#endif\nint b(void) { return 2; }\n";
+        let moved = "#ifdef A\nint a(void) { return 1; }\nint b(void) { return 2; }\n#endif\n";
+        assert_eq!(
+            fp("a.c", Some(base), Some(moved)),
+            pairs(&[("file:*", Change::Body)])
+        );
+
+        // Adding or deleting next to it does not.
+        let grown = base.replace("#endif\n", "int c(void) { return 3; }\n#endif\nint d;\n");
+        assert_eq!(
+            fp("a.c", Some(base), Some(&grown)),
+            pairs(&[("fn:c", Change::Add), ("var:d", Change::Add)])
+        );
+        assert_eq!(
+            fp("a.c", Some(&grown), Some(base)),
+            pairs(&[("fn:c", Change::Del), ("var:d", Change::Del)])
+        );
+    }
+
+    #[test]
+    fn moving_a_method_is_a_change_to_its_class() {
+        let base = "import os\n\nclass A:\n    def f(self):\n        return 1\n\n    def g(self):\n        return 2\n\ndef top():\n    return 0\n";
+        let moved = "import os\n\nclass A:\n    def g(self):\n        return 2\n\n    def f(self):\n        return 1\n\ndef top():\n    return 0\n";
+        assert_eq!(
+            fp("a.py", Some(base), Some(moved)),
+            pairs(&[("class:A", Change::Body)])
+        );
+        let class_moved = "import os\n\ndef top():\n    return 0\n\nclass A:\n    def f(self):\n        return 1\n\n    def g(self):\n        return 2\n";
+        assert_eq!(
+            fp("a.py", Some(base), Some(class_moved)),
+            pairs(&[("file:*", Change::Body)])
+        );
     }
 
     #[test]
