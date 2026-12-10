@@ -72,8 +72,8 @@ def unreachable_commits(lab: Path) -> list[str]:
 
 
 def commit_info(repo: Path, sha: str) -> dict:
-    fmt = git(repo, "log", "-1", "--format=%H%x00%ae%x00%ct%x00%P", sha).stdout.strip().split("\x00")
-    return {"sha": fmt[0], "email": fmt[1], "time": int(fmt[2]), "parents": fmt[3].split()}
+    fmt = git(repo, "log", "-1", "--format=%H%x00%ae%x00%ct%x00%P%x00%s", sha).stdout.strip().split("\x00")
+    return {"sha": fmt[0], "email": fmt[1], "time": int(fmt[2]), "parents": fmt[3].split(), "subject": fmt[4]}
 
 
 def agent_tips(lab: Path, run_dir: Path, events: list[dict], candidates: list[dict]) -> dict[str, str]:
@@ -97,8 +97,11 @@ def agent_tips(lab: Path, run_dir: Path, events: list[dict], candidates: list[di
         agent = ev["agent"]
         if agent in tips:
             continue
+        # Scripted agents of dry runs, possibly from other work sharing the
+        # lab, use the same author addresses; their subjects say so.
         mine = [c for c in candidates
-                if c["email"] == f"{agent}@agents.dibs.invalid" and start <= c["time"] <= end]
+                if c["email"] == f"{agent}@agents.dibs.invalid" and start <= c["time"] <= end
+                and "(dry run)" not in c["subject"]]
         parents = {p for c in mine for p in c["parents"]}
         heads = [c["sha"] for c in mine if c["sha"] not in parents]
         if len(heads) != 1:
