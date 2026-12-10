@@ -361,3 +361,17 @@
   color: var(--ink-2);
   max-width: 40rem;
 }
+
+.measured__verdict {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--good);
+  background: var(--good-soft);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.measured__verdict.is-loss {
+  border-left-color: var(--bad);
+  background: var(--bad-soft);
+}

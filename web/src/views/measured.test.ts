@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { facts, firstTable, isSynthetic } from './Measured';
+import { facts, firstTable, isSynthetic, tlcOutcome } from './Measured';
 
 describe('measured fact sheets', () => {
   it('reads scalar fields one level deep and skips notes and provenance', () => {
@@ -25,5 +25,13 @@ describe('measured fact sheets', () => {
     expect(isSynthetic({ provenance: { kind: 'synthetic' } })).toBe(true);
     expect(isSynthetic({ provenance: { kind: 'recorded' } })).toBe(false);
     expect(isSynthetic([1])).toBe(false);
+  });
+});
+
+describe('tlcOutcome', () => {
+  it('reads what TLC must show or found in words', () => {
+    expect(tlcOutcome('ok')).toBe('passes');
+    expect(tlcOutcome('invariant:Exclusive')).toBe('breaks Exclusive');
+    expect(tlcOutcome('property:Live')).toBe('breaks Live');
   });
 });

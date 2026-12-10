@@ -399,6 +399,83 @@ function ModelFile({ data, file }: { data: Json; file: MeasuredFile }) {
   return <FactSheet data={data} file={file} />;
 }
 
+interface TlaConfiguration {
+  configuration: string;
+  must_show: string;
+  result: string;
+  distinct_states?: number;
+  depth?: number;
+  wall_seconds?: number;
+  trace_states?: number;
+  as_expected?: boolean;
+}
+
+function isTla(data: Json): data is JsonObject & { configurations: Json[] } {
+  return isObject(data) && data['schema'] === 'dibs-tla/summary/v1' && Array.isArray(data['configurations']);
+}
+
+/** "ok" reads as passing; "invariant:Exclusive" as breaking Exclusive. */
+export function tlcOutcome(value: string): string {
+  if (value === 'ok') return 'passes';
+  const [, name] = value.split(':');
+  return name ? `breaks ${name}` : value;
+}
+
+function TlaView({ data, file }: { data: JsonObject & { configurations: Json[] }; file: MeasuredFile }) {
+  const rows = data.configurations.filter(isObject) as unknown as TlaConfiguration[];
+  const missed = rows.filter((row) => row.as_expected !== true);
+  const passing = rows.filter((row) => row.must_show === 'ok').length;
+  const notes = Array.isArray(data['run_notes']) ? data['run_notes'].filter((item): item is string => typeof item === 'string') : [];
+  return (
+    <>
+      <p className={`measured__verdict${missed.length > 0 ? ' is-loss' : ''}`}>
+        {missed.length === 0
+          ? `All ${rows.length} configurations did what they must: ${passing} hold every property, and ${rows.length - passing} broken variants are caught with a counterexample.`
+          : `${missed.length} of ${rows.length} configurations did not do what they must: ${missed.map((row) => row.configuration).join(', ')}.`}
+      </p>
+      {typeof data['note'] === 'string' && <p className="measured__text">{data['note']}</p>}
+      <div className="measured__scroll">
+        <table className="measured__table">
+          <thead>
+            <tr>
+              <th scope="col">Configuration</th>
+              <th scope="col">TLC found</th>
+              <th scope="col">States</th>
+              <th scope="col">Depth</th>
+              <th scope="col">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.configuration} className={row.as_expected === true ? undefined : 'measured__loss'}>
+                <th scope="row">{row.configuration}</th>
+                <td>
+                  {tlcOutcome(row.result)}
+                  {row.as_expected === true ? ', as it must' : `, but it must ${row.must_show === 'ok' ? 'pass' : `break ${row.must_show.split(':')[1] ?? row.must_show}`}`}
+                </td>
+                <td className="num">{row.distinct_states !== undefined ? formatCount(row.distinct_states) : ''}</td>
+                <td className="num">{row.depth ?? ''}</td>
+                <td className="num">{row.wall_seconds !== undefined ? `${row.wall_seconds} s` : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {notes.length > 0 && (
+        <details className="measured__details">
+          <summary>How it was run ({notes.length} notes)</summary>
+          <ul>
+            {notes.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <Origin data={data} file={file} />
+    </>
+  );
+}
+
 interface Family {
   id: string;
   kicker: string;
@@ -431,7 +508,7 @@ const FAMILIES: Family[] = [
     what: 'The TLA+ specification of claims, the gate and leases, checked for every state a small team can reach, plus broken variants that must fail.',
     match: (path) => path === 'tla/summary.json',
     command: 'results/tla/summary.json',
-    render: (data, file) => <FactSheet data={data} file={file} />,
+    render: (data, file) => (isTla(data) ? <TlaView data={data} file={file} /> : <FactSheet data={data} file={file} />),
     unit: ['run', 'runs'],
   },
   {
