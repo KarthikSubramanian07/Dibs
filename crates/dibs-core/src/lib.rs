@@ -5,6 +5,7 @@
 //! no global state and parsers are created per call, so every function can be
 //! called from many threads at once.
 
+pub mod diff3;
 pub mod entity;
 pub mod footprint;
 pub mod git;
@@ -12,6 +13,7 @@ pub mod hash;
 pub mod index;
 pub mod lang;
 
+pub use diff3::{LineMerge, Markers, merge_lines};
 pub use entity::{Entity, EntityKind, entity_id, file_entity_id};
 pub use footprint::{Change, FootprintEntry, TreeFootprint, footprint_between, footprint_of_files};
 pub use git::{GitError, Repo};
