@@ -1,14 +1,16 @@
 /**
- * Results. The measured cards come first, read from the results files. The
+ * Results. The measured cards come first, read from the results files, then
+ * every repository in the fleet with its table open in full. The
  * two charts below them are drawn from files under public/data/results/ and
  * appear only when those files exist, never with a stand-in number.
  */
 
 import { ProvenanceLine, Stamp } from '../components/Provenance';
-import { useResult } from '../data/load';
+import { useMeasuredIndex, useResult } from '../data/load';
 import { type CollisionResult, type ConflictResult, type Granularity } from '../data/schema';
 import { formatCount, formatPercent } from '../format';
 import { type ChartSeries, LineChart } from '../viz/LineChart';
+import { ShareBody } from './landing/Share';
 import { Measured } from './Measured';
 import './results.css';
 
@@ -126,6 +128,20 @@ function Conflicts({ data }: { data: ConflictResult }) {
   );
 }
 
+/** Every repository in the fleet, the table opened in full. */
+function ByRepository() {
+  const index = useMeasuredIndex();
+  if (index.status !== 'ok') return null;
+  return (
+    <section className="results__section share share--page" aria-labelledby="repos-title">
+      <h2 className="section-title" id="repos-title">
+        Every codebase
+      </h2>
+      <ShareBody files={index.data.files} open />
+    </section>
+  );
+}
+
 export function Results() {
   const collisions = useResult<CollisionResult>('collisions');
   const conflicts = useResult<ConflictResult>('conflicts');
@@ -145,6 +161,8 @@ export function Results() {
         </h2>
         <Measured />
       </section>
+
+      <ByRepository />
 
       {collisions.status === 'ok' && (
         <section className="results__section" aria-labelledby="collisions-title">
