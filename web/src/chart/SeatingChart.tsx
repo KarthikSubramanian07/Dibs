@@ -111,7 +111,15 @@ export const SeatingChart = memo(function SeatingChart({ state, now, effectMs, c
   const contested = new Set(denial ? (denial.holders.length > 0 ? denial.holders.map((holder) => holder.entity) : denial.entities) : []);
   const suggested = new Set(denial?.suggestions ?? []);
   const inPass = new Set(state.passQueue[0]?.footprint.map((entry) => entry.id) ?? []);
-  const links = state.headsups.filter((item) => fresh(item.at));
+  // Each side of a coupled pair is told separately, so a pair arrives as two notes. Draw it once.
+  const linked = new Set<string>();
+  const links = state.headsups.filter((item) => {
+    if (!fresh(item.at)) return false;
+    const pair = item.entity < item.coupled ? `${item.entity}|${item.coupled}` : `${item.coupled}|${item.entity}`;
+    if (linked.has(pair)) return false;
+    linked.add(pair);
+    return true;
+  });
 
   const byEditor = paint === 'editors';
   const heldTotal = Object.keys(state.holders).length;
