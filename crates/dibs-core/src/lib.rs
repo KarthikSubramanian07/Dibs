@@ -6,10 +6,14 @@
 //! called from many threads at once.
 
 pub mod entity;
+pub mod footprint;
+pub mod git;
 pub mod hash;
 pub mod index;
 pub mod lang;
 
 pub use entity::{Entity, EntityKind, entity_id, file_entity_id};
+pub use footprint::{Change, FootprintEntry, TreeFootprint, footprint_between, footprint_of_files};
+pub use git::{GitError, Repo};
 pub use index::{Chunk, Edge, FileIndex, ParseReport, coupling_edges, index_file, resolve_refs};
 pub use lang::Language;
