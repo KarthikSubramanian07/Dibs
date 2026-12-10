@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { blake3 } from '@noble/hashes/blake3.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
@@ -71,38 +73,38 @@ describe('canonicalize', () => {
   });
 });
 
-// The shared vectors are written by another part of the repository. When the
-// file is present this implementation must agree with it; when it is not, the
-// test says so instead of passing silently.
+// The shared vectors pin the receipt format for every implementation in the
+// repository. This one must agree with them byte for byte. The vectors live
+// outside this package, so the tests skip, visibly, when the file is absent.
 const vectorsPath = fileURLToPath(new URL('../../../spec/vectors/receipts.json', import.meta.url));
 
+interface Vectors {
+  receipts: Array<{ name: string; receipt: { [key: string]: Json }; canonical: string; hash: string }>;
+  canonical: Array<{ name: string; input: string; canonical: string; hash: string }>;
+}
+
 describe.skipIf(!existsSync(vectorsPath))('shared receipt vectors', () => {
-  it('produces the canonical form the vectors expect', () => {
-    const doc: unknown = JSON.parse(readFileSync(vectorsPath, 'utf8'));
-    const cases = collectCases(doc);
-    expect(cases.length).toBeGreaterThan(0);
-    for (const { receipt, canonical } of cases) {
-      expect(receiptHashInput(receipt)).toBe(canonical);
+  const load = (): Vectors => JSON.parse(readFileSync(vectorsPath, 'utf8')) as Vectors;
+  const b3 = (text: string): string => `b3:${bytesToHex(blake3(new TextEncoder().encode(text)))}`;
+
+  it('writes every receipt in the canonical form the vectors expect, and hashes it to the same value', () => {
+    const { receipts } = load();
+    expect(receipts.length).toBeGreaterThan(0);
+    for (const entry of receipts) {
+      const text = receiptHashInput(entry.receipt);
+      expect(text, entry.name).toBe(entry.canonical);
+      expect(b3(text), entry.name).toBe(entry.hash);
+      expect(entry.receipt['hash'], entry.name).toBe(entry.hash);
+    }
+  });
+
+  it('canonicalizes the standalone cases: key order, nesting, whitespace and escapes', () => {
+    const { canonical } = load();
+    expect(canonical.length).toBeGreaterThan(0);
+    for (const entry of canonical) {
+      const text = canonicalize(JSON.parse(entry.input) as Json);
+      expect(text, entry.name).toBe(entry.canonical);
+      expect(b3(text), entry.name).toBe(entry.hash);
     }
   });
 });
-
-/** Finds every object that pairs a receipt with its expected canonical text, whatever the file's outer layout. */
-function collectCases(node: unknown): Array<{ receipt: { [key: string]: Json }; canonical: string }> {
-  const found: Array<{ receipt: { [key: string]: Json }; canonical: string }> = [];
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-    } else if (value !== null && typeof value === 'object') {
-      const record = value as Record<string, unknown>;
-      const receipt = record['receipt'];
-      const canonical = record['canonical'] ?? record['canonical_form'] ?? record['hash_input'];
-      if (receipt !== null && typeof receipt === 'object' && !Array.isArray(receipt) && typeof canonical === 'string') {
-        found.push({ receipt: receipt as { [key: string]: Json }, canonical });
-      }
-      Object.values(record).forEach(visit);
-    }
-  };
-  visit(node);
-  return found;
-}

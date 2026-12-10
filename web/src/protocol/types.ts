@@ -55,6 +55,31 @@ export type EventType =
   | 'receipt.issued'
   | 'cost.sample';
 
+/** Every event type in PROTOCOL section 8, for code that has to subscribe to each by name. */
+export const EVENT_TYPES: readonly EventType[] = [
+  'run.start',
+  'run.end',
+  'agent.join',
+  'agent.leave',
+  'claim.granted',
+  'claim.denied',
+  'claim.queued',
+  'claim.released',
+  'claim.expired',
+  'claim.headsup',
+  'edit',
+  'edit.blocked',
+  'land.submitted',
+  'land.rejected',
+  'land.landed',
+  'merge.conflict',
+  'merge.clean',
+  'trunk.broken',
+  'trunk.green',
+  'receipt.issued',
+  'cost.sample',
+];
+
 /** One record of the event stream, exactly as it appears in events.jsonl. */
 export interface DibsEvent {
   seq: number;
