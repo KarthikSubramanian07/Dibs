@@ -25,6 +25,23 @@ from pathlib import Path
 CALLABLE_KINDS = {"fn", "method"}
 PASS_KINDS = {"var", "macro"}
 
+# C and C++ reserved words. tree-sitter-c recovers from C++ syntax (NumPy's
+# vendored SIMD headers) by reporting "functions" and "variables" with these
+# names; every body contains them as tokens, so they would become hubs that
+# link everything. Units with these names from C-family files are parse
+# errors and are dropped. Added after the pre-registered run (see the
+# README, "Correction"); Python files are unaffected.
+C_RESERVED = set(
+    """auto break case char const continue default do double else enum extern float for goto if inline int
+    long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile
+    while _Bool _Complex _Imaginary _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local
+    alignas alignof and and_eq asm bitand bitor bool catch class compl concept constexpr consteval constinit
+    const_cast co_await co_return co_yield decltype delete dynamic_cast explicit export false friend mutable
+    namespace new noexcept not not_eq nullptr operator or or_eq private protected public reinterpret_cast
+    requires static_assert static_cast template this thread_local throw true try typeid typename using virtual
+    wchar_t xor xor_eq defined""".split()
+)
+
 C_FAMILY_FALLBACK = {".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".src", ".inc", ".in", ".template"}
 CYTHON = {".pyx", ".pxd", ".pxi"}
 
@@ -325,6 +342,11 @@ def index_surface(dibs: str, root: Path, files: list[str]) -> tuple[list[Unit], 
                     for py, cf in BINDING.findall(seg):
                         if py != cf:
                             bindings.setdefault(py, set()).add(cf)
+        if lang.get(rel) != "python" and ext not in CYTHON:
+            dropped = [u for u in file_units if u.name in C_RESERVED or not u.name]
+            if dropped:
+                report["dropped_reserved_word_units"] = report.get("dropped_reserved_word_units", 0) + len(dropped)
+                file_units = [u for u in file_units if not (u.name in C_RESERVED or not u.name)]
         if not any(u.callable for u in file_units):
             report["files_without_units"] += 1
         for u in file_units:
