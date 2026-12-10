@@ -30,7 +30,7 @@ Three guarantees:
 | the gate | The only way onto the trunk. It merges a change onto the current trunk and runs the check on the result. |
 | receipt | The signed record of one landing. |
 | the map | The live view of entities and who holds them. |
-| `simon` | The coordinator daemon, named for the person who holds the reservations. |
+| `simon` | The coordinator daemon. As in Simon says: nothing lands unless Simon says. |
 | `dibs` | The command line tool and the core library. |
 
 ## 2. Entities

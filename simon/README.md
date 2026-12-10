@@ -1,8 +1,7 @@
 # simon
 
-The coordinator of Dibs. A maître d' keeps the seating chart, decides who
-gets which table and does not let two parties sit at the same one. `simon`
-does that for one Git repository and a team of agents:
+The coordinator of Dibs. As in Simon says: nothing lands unless Simon says.
+`simon` keeps order for one Git repository and a team of agents:
 
 - it keeps the **claims**: who has dibs on which function, until when;
 - it runs **the gate**: one landing at a time through claims, freshness,
