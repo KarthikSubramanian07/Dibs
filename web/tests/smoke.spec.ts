@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { type Page, expect, test } from '@playwright/test';
 
 import { ROUTES } from '../src/routes.ts';
-import { serveResultFixtures } from './fixtures.ts';
+import { serveCoordinator, serveResultFixtures } from './fixtures.ts';
 
 const VERIFIER_BUILT = existsSync(fileURLToPath(new URL('../src/wasm/dibs_wasm/dibs_wasm.js', import.meta.url)));
 
@@ -129,6 +129,25 @@ test('the seating chart can be read with the keyboard', async ({ page }) => {
   await expect(note).toContainText('lines');
   await page.keyboard.press('Escape');
   await expect(note).toHaveCount(0);
+});
+
+test('the seating chart follows a coordinator when one answers', async ({ page }) => {
+  await serveCoordinator(page);
+  const problems = watch(page);
+  await page.goto('/chart');
+  await expect(page.locator('main h1')).toHaveText('Seating chart, live');
+  // One claim comes from the map and one from the stream.
+  await expect(page.locator('.board__chart .chart__seat.is-held')).toHaveCount(2);
+  const note = page.locator('.chart__note--denial');
+  await expect(note).toContainText('Already called');
+  await expect(note).toContainText('agent-1');
+  await expect(note).toContainText('gamma');
+  const agents = page.locator('.agents__table tbody tr');
+  await expect(agents.filter({ hasText: 'agent-1' })).toHaveCount(1);
+  await expect(agents.filter({ hasText: 'agent-2' })).toHaveCount(1);
+  await expect(page.locator('.stamp:not(.stamp--recorded)')).toHaveCount(0);
+  await expect(page.getByLabel('Run', { exact: true })).toHaveValue('live');
+  expect(problems).toEqual([]);
 });
 
 test('a plain Git run is painted by editor and has no pass', async ({ page }) => {
