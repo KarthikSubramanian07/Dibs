@@ -659,3 +659,72 @@ fn land_refuses_an_unfinished_merge() {
         .unwrap();
     assert_eq!(String::from_utf8_lossy(&head.stdout).trim(), "three");
 }
+
+/// Files changed by a shell command never pass the pre-edit hook. The
+/// post-command hook looks at the worktree after each command instead.
+#[test]
+fn shell_changes_are_checked_after_the_command() {
+    let Some(bin) = simon_bin() else {
+        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let after = |agent: &Agent, extra: &[&str]| {
+        let mut args = vec!["hook", "post-command"];
+        args.extend_from_slice(extra);
+        let call = json!({"hook_event_name": "PostToolUse", "cwd": agent.dir, "tool_name": "Bash",
+                          "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
+        dibs(&agent.env, &agent.dir, &args, Some(&call.to_string()))
+    };
+
+    let out = ann.run(&["call", "a.c#fn:f", "-m", "double faster"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+
+    // Nothing changed: nothing to say.
+    let out = after(&bob, &["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+
+    // bob rewrites f from the shell. The hook cannot stop it, so it asks
+    // for the change to be undone, naming ann and her intent.
+    bob.replace("helper(x) * 2", "helper(x) << 1");
+    let out = after(&bob, &["--auto-claim"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let doc = out.json();
+    assert_eq!(doc["decision"], "block");
+    assert_eq!(doc["hookSpecificOutput"]["hookEventName"], "PostToolUse");
+    let reason = doc["reason"].as_str().unwrap();
+    assert!(
+        reason.contains("ann holds a.c#fn:f")
+            && reason.contains("double faster")
+            && reason.contains("Undo"),
+        "{reason}"
+    );
+    // It says so again after the next command, until the change is gone.
+    assert_eq!(
+        after(&bob, &["--auto-claim"]).json()["reason"],
+        doc["reason"]
+    );
+
+    // bob undoes f and changes g instead, which is free: the hook claims it.
+    bob.replace("helper(x) << 1", "helper(x) * 2");
+    bob.replace("x - 1", "x + -1");
+    let out = after(&bob, &["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    let who = bob.run(&["who", "a.c#fn:g"]).json();
+    assert_eq!(who["holder"]["agent"], "bob", "{who}");
+
+    // Without --auto-claim, an unclaimed change is reported, not claimed.
+    bob.replace("x * x", "x * x + 0");
+    let out = after(&bob, &[]);
+    let reason = out.json()["reason"].as_str().unwrap().to_string();
+    assert!(
+        reason.contains("without dibs") && reason.contains("a.c#fn:h"),
+        "{reason}"
+    );
+    assert_eq!(bob.run(&["who", "a.c#fn:h"]).json()["holder"], Value::Null);
+}

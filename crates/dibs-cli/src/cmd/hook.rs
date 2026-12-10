@@ -32,6 +32,23 @@
 //! When simon cannot be reached, or the agent never joined, the hook lets
 //! the edit through and says so on standard error (`--fail-closed` denies
 //! instead). A coordinator that is down must not stop the work.
+//!
+//! `dibs hook post-command` covers what pre-edit cannot see: files changed
+//! by a shell command (a `sed -i`, a script that rewrites a file). Claude
+//! Code runs it after the command (PostToolUse, matcher `Bash`). It takes
+//! the footprint of everything the worktree changed since it last met the
+//! trunk (the merge-base with simon's trunk), committed or not, and checks
+//! it like an edit: with `--auto-claim` it claims what is free, and when
+//! the command changed something another agent holds it answers
+//!
+//! ```json
+//! {"decision": "block", "reason": "...",
+//!  "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "..."}}
+//! ```
+//!
+//! which Claude Code shows the model. The change has already happened, so
+//! the reason asks for it to be undone. It keeps saying so after every
+//! command until it is.
 
 use std::collections::HashSet;
 use std::io::{Read, Write};
@@ -50,6 +67,8 @@ use crate::cmd::team::denial_lines;
 pub enum Hook {
     /// PreToolUse hook for Edit, Write, MultiEdit and NotebookEdit.
     PreEdit(PreEditArgs),
+    /// PostToolUse hook for Bash: checks files a command changed.
+    PostCommand(PreEditArgs),
 }
 
 #[derive(clap::Args)]
@@ -63,7 +82,10 @@ pub struct PreEditArgs {
 }
 
 pub fn run(hook: Hook, _json: bool) -> anyhow::Result<ExitCode> {
-    let Hook::PreEdit(args) = hook;
+    let (post, args) = match hook {
+        Hook::PreEdit(args) => (false, args),
+        Hook::PostCommand(args) => (true, args),
+    };
     let mut input = String::new();
     std::io::stdin()
         .read_to_string(&mut input)
@@ -71,6 +93,9 @@ pub fn run(hook: Hook, _json: bool) -> anyhow::Result<ExitCode> {
     let call: Value =
         serde_json::from_str(&input).context("the tool call on standard input is not JSON")?;
     let client = agent::client(agent::SHORT);
+    if post {
+        return post_command(&call, &client, &args);
+    }
     let verdict = decide(&call, &client, &args);
     match verdict {
         Verdict::Allow => Ok(ExitCode::SUCCESS),
@@ -236,6 +261,275 @@ fn nearby_free(client: &Client, path: &str, contested: &[String]) -> anyhow::Res
         .collect();
     free.sort();
     Ok(free.into_iter().take(5).map(|(_, id)| id).collect())
+}
+
+fn post_command(call: &Value, client: &Client, args: &PreEditArgs) -> anyhow::Result<ExitCode> {
+    let verdict = match check_worktree(call, client, args.auto_claim) {
+        Ok(verdict) => verdict,
+        Err(error) if args.fail_closed => Verdict::Deny(format!(
+            "dibs could not check what this command changed ({error:#}). The coordinator may be down."
+        )),
+        Err(error) => Verdict::Pass(format!("{error:#}")),
+    };
+    match verdict {
+        Verdict::Allow => {}
+        Verdict::Pass(note) => eprintln!("dibs hook: {note}; nothing checked"),
+        Verdict::Deny(reason) => {
+            let doc = json!({
+                "decision": "block",
+                "reason": reason,
+                "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": reason},
+            });
+            writeln!(std::io::stdout().lock(), "{doc}")?;
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The files of the worktree that differ from where it last met the trunk,
+/// committed or not, each with the entities it changes.
+pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
+    let mut paths: Vec<String> =
+        agent::git(root, &["diff", "--name-only", "--no-renames", base, "--"])?
+            .lines()
+            .map(str::to_string)
+            .collect();
+    paths.extend(
+        agent::git(root, &["ls-files", "--others", "--exclude-standard"])?
+            .lines()
+            .map(str::to_string),
+    );
+    paths.sort();
+    paths.dedup();
+    let mut touches = Vec::new();
+    for rel in paths {
+        let old = std::process::Command::new("git")
+            .current_dir(root)
+            .args(["show", &format!("{base}:{rel}")])
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| o.stdout);
+        let new = std::fs::read(root.join(&rel)).ok();
+        if old == new {
+            continue;
+        }
+        let (added, removed) =
+            line_delta(old.as_deref().unwrap_or(b""), new.as_deref().unwrap_or(b""));
+        let entities: Vec<String> = match (&old, &new) {
+            (Some(o), Some(n)) => footprint_of_files(&rel, Some(o), Some(n))
+                .into_iter()
+                .map(|e| e.id)
+                .collect(),
+            _ => vec![file_entity_id(&rel)],
+        };
+        if !entities.is_empty() {
+            touches.push(Touch {
+                path: rel,
+                entities,
+                added,
+                removed,
+            });
+        }
+    }
+    Ok(touches)
+}
+
+/// What post-command remembers between commands, in the worktree's own Git
+/// directory: so each changed entity is claimed and recorded once, and an
+/// unchanged worktree gets the last answer again without asking simon.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+struct PostState {
+    /// Where the worktree last met the trunk. A new base (after a sync or a
+    /// landing, which gives claims back) starts the state over.
+    base: String,
+    /// Hash of every changed file's content, as last checked.
+    fingerprint: String,
+    /// The last answer, when it was to undo something.
+    reason: Option<String>,
+    /// Entities claimed by this hook and granted.
+    claimed: Vec<String>,
+    /// Entity and file content already recorded as an edit.
+    recorded: Vec<String>,
+}
+
+fn state_path(root: &Path) -> Option<PathBuf> {
+    let dir = agent::git(root, &["rev-parse", "--absolute-git-dir"]).ok()?;
+    Some(PathBuf::from(dir.trim()).join("dibs-post-command.json"))
+}
+
+fn content_hash(root: &Path, rel: &str) -> String {
+    let bytes = std::fs::read(root.join(rel)).unwrap_or_default();
+    dibs_core::hash::b3(&bytes)
+}
+
+fn check_worktree(call: &Value, client: &Client, auto_claim: bool) -> anyhow::Result<Verdict> {
+    let cwd = match s(call, "cwd") {
+        "" => std::env::current_dir().context("cannot read the current directory")?,
+        dir => PathBuf::from(dir),
+    };
+    let Ok(repo) = Repo::discover(&cwd) else {
+        return Ok(Verdict::Allow);
+    };
+    let root = repo.root().to_path_buf();
+    if client.config().token.is_none() {
+        return Ok(Verdict::Pass(
+            "not joined (no DIBS_TOKEN), so nothing is checked".into(),
+        ));
+    }
+    let trunk = agent::trunk_commit(client)?;
+    let base = agent::git(&root, &["merge-base", "HEAD", &trunk]).unwrap_or_else(|_| "HEAD".into());
+    let touches = worktree_touches(&root, &base)?;
+    let state_file = state_path(&root);
+    let mut state: PostState = state_file
+        .as_ref()
+        .and_then(|p| std::fs::read(p).ok())
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    if state.base != base {
+        state = PostState {
+            base: base.clone(),
+            ..PostState::default()
+        };
+    }
+    let hashes: Vec<(String, String)> = touches
+        .iter()
+        .map(|t| (t.path.clone(), content_hash(&root, &t.path)))
+        .collect();
+    let fingerprint = hashes
+        .iter()
+        .map(|(p, h)| format!("{p}={h}"))
+        .collect::<Vec<_>>()
+        .join(";");
+    if fingerprint == state.fingerprint {
+        return Ok(state.reason.clone().map_or(Verdict::Allow, Verdict::Deny));
+    }
+    let verdict = judge(client, &touches, &hashes, &mut state, auto_claim)?;
+    state.fingerprint = fingerprint;
+    state.reason = match &verdict {
+        Verdict::Deny(r) => Some(r.clone()),
+        _ => None,
+    };
+    if let Some(path) = state_file {
+        let _ = std::fs::write(path, serde_json::to_vec(&state)?);
+    }
+    Ok(verdict)
+}
+
+fn judge(
+    client: &Client,
+    touches: &[Touch],
+    hashes: &[(String, String)],
+    state: &mut PostState,
+    auto_claim: bool,
+) -> anyhow::Result<Verdict> {
+    if touches.is_empty() {
+        return Ok(Verdict::Allow);
+    }
+    let all: Vec<String> = touches.iter().flat_map(|t| t.entities.clone()).collect();
+    let paths: Vec<&str> = touches.iter().map(|t| t.path.as_str()).collect();
+    let mut contested: Vec<Value> = Vec::new();
+    let mut taken: HashSet<String> = HashSet::new();
+    if auto_claim {
+        let intent = std::env::var("DIBS_INTENT")
+            .ok()
+            .filter(|i| !i.trim().is_empty())
+            .unwrap_or_else(|| format!("editing {}", paths.join(", ")));
+        let wanted: Vec<String> = all
+            .iter()
+            .filter(|e| !state.claimed.contains(e))
+            .cloned()
+            .collect();
+        if !wanted.is_empty() {
+            match client.claim(&wanted, &intent, false, None)? {
+                Ok(Claim::Granted(_)) => state.claimed.extend(wanted),
+                Ok(Claim::Denied(body) | Claim::Queued(body)) => {
+                    contested = body["error"]["holders"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default();
+                    // Held by someone else, directly or through a claim that
+                    // covers it. The rest is free: claim that.
+                    taken = contested
+                        .iter()
+                        .flat_map(|h| [s(h, "entity").to_string(), s(h, "via").to_string()])
+                        .collect();
+                    let free: Vec<String> = wanted
+                        .iter()
+                        .filter(|e| !taken.contains(*e))
+                        .cloned()
+                        .collect();
+                    if !free.is_empty()
+                        && matches!(
+                            client.claim(&free, &intent, false, None)?,
+                            Ok(Claim::Granted(_))
+                        )
+                    {
+                        state.claimed.extend(free);
+                    }
+                }
+                Err(reply) => return Err(agent::unexpected(&reply)),
+            }
+        }
+    }
+    // Record each changed entity once per content of its file. The answer
+    // also says what is held by someone else (without auto-claim) or by
+    // nobody.
+    let mut unheld = Vec::new();
+    for (t, (_, hash)) in touches.iter().zip(hashes) {
+        for id in &t.entities {
+            let key = format!("{id}@{hash}");
+            if state.recorded.contains(&key) && !taken.contains(id) {
+                continue;
+            }
+            match client.edit(&t.path, id, 0, 0)? {
+                Ok(Edit::Allowed) => state.recorded.push(key),
+                Ok(Edit::Blocked(body)) => {
+                    match body["error"].get("holder").filter(|h| !h.is_null()) {
+                        Some(h) if !auto_claim => {
+                            let mut h = h.clone();
+                            h["entity"] = json!(id);
+                            contested.push(h);
+                        }
+                        Some(_) => {}
+                        None => unheld.push(id.clone()),
+                    }
+                }
+                Err(reply) => return Err(agent::unexpected(&reply)),
+            }
+        }
+    }
+    if contested.is_empty() && unheld.is_empty() {
+        return Ok(Verdict::Allow);
+    }
+    let mut reason = String::new();
+    if !contested.is_empty() {
+        reason.push_str(&format!(
+            "dibs: your changes in {} touch code another agent has dibs on.",
+            paths.join(", ")
+        ));
+        for line in denial_lines(&json!({"holders": contested, "suggestions": []})) {
+            if line.starts_with("no free entities") {
+                continue;
+            }
+            reason.push_str("\n- ");
+            reason.push_str(&line);
+        }
+        reason.push_str(
+            "\nUndo your changes to those functions now (git diff shows them; restore them with git checkout -p or an edit), then work on something free. Changes made through the shell are checked after they happen; this will repeat until they are undone.",
+        );
+    }
+    if !unheld.is_empty() {
+        if !reason.is_empty() {
+            reason.push('\n');
+        }
+        reason.push_str(&format!(
+            "dibs: you changed {} without dibs on it. Call dibs on it now: dibs call {} -m \"<what you changed>\"",
+            unheld.join(", "),
+            unheld.join(" ")
+        ));
+    }
+    Ok(Verdict::Deny(reason))
 }
 
 /// Work out what a tool call would change. `None` when it is not an edit,
