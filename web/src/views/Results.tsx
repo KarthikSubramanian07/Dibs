@@ -10,7 +10,13 @@ import { useMeasuredIndex, useResult } from '../data/load';
 import { type CollisionResult, type ConflictResult, type Granularity } from '../data/schema';
 import { formatCount, formatPercent } from '../format';
 import { type ChartSeries, LineChart } from '../viz/LineChart';
+import { useEffect } from 'react';
+
+import type { CollideDigest } from '../data/replay';
+import { Collide } from './landing/Collide';
+import { collideTable } from './landing/data';
 import { ShareBody } from './landing/Share';
+import { useDigest } from './landing/useDigest';
 import { Measured } from './Measured';
 import './results.css';
 
@@ -128,6 +134,42 @@ function Conflicts({ data }: { data: ConflictResult }) {
   );
 }
 
+/** The eight-agent experiment: real agents, real bills, each cell one run. */
+function EightAgents() {
+  const index = useMeasuredIndex();
+  const files = index.status === 'ok' ? index.data.files : [];
+  const table = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
+  if (!table) return null;
+  return (
+    <section className="results__section" id="collide" aria-labelledby="collide-title">
+      <h2 className="section-title" id="collide-title">
+        Real agents, with and without dibs
+      </h2>
+      <Collide table={table} />
+    </section>
+  );
+}
+
+/**
+ * The router moves between real paths and does not scroll to a fragment, and
+ * the sections here appear only once their files load. So a link to
+ * /results#collide scrolls once that section is on the page.
+ */
+function useScrollToFragment(): void {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const target = document.getElementById(id);
+      tries += 1;
+      if (target) target.scrollIntoView({ block: 'start' });
+      if (target || tries > 40) window.clearInterval(timer);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, []);
+}
+
 /** Every repository in the fleet, the table opened in full. */
 function ByRepository() {
   const index = useMeasuredIndex();
@@ -145,6 +187,7 @@ function ByRepository() {
 export function Results() {
   const collisions = useResult<CollisionResult>('collisions');
   const conflicts = useResult<ConflictResult>('conflicts');
+  useScrollToFragment();
   return (
     <div className="page page--padded">
       <header className="page__head">
@@ -161,6 +204,8 @@ export function Results() {
         </h2>
         <Measured />
       </section>
+
+      <EightAgents />
 
       <ByRepository />
 

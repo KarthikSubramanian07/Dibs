@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react';
 
 import { Ticket, type TicketCheck } from '../chart/Ticket';
 import { Empty } from '../components/Empty';
+import { ZeroBill } from '../components/ZeroBill';
 import { ProvenanceLine, Stamp } from '../components/Provenance';
 import { useRun, useRunIndex } from '../data/load';
 import type { Provenance } from '../data/schema';
@@ -136,6 +137,7 @@ function Forge({ receipt, color, pubkey, verifier, simulated }: ForgeProps) {
         <p className="forge__lede">
           Change anything on receipt {receipt.seq}. Its hash and signature were made from the original, so the verifier notices.
         </p>
+        <ZeroBill receipt={receipt} className="forge__bill" />
         <div className="forge__quick">
           <button type="button" className="button button--solid" onClick={() => set({ dollars: forgedDollars(receipt) })}>
             Forge the cost

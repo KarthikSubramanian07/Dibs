@@ -14,6 +14,7 @@
 import { useEffect, useState } from 'react';
 
 import { Ticket, type TicketCheck } from '../chart/Ticket';
+import { ZeroBill } from '../components/ZeroBill';
 import { useRun } from '../data/load';
 import { formatUsd, shortHash } from '../format';
 import { useCoordinatorPresent, useLive } from '../playback/useLive';
@@ -142,6 +143,7 @@ export function PresentReceipts() {
             </div>
           )}
         </dl>
+        <ZeroBill receipt={pinned.receipt} className="forgery__bill" />
         <div className="forgery__controls">
           <button type="button" className="button button--accent forgery__forge" onClick={() => setForged(true)} disabled={forged}>
             Forge the cost

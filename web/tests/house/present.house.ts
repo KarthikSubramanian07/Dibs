@@ -115,6 +115,10 @@ test('the receipts page forges the newest live receipt and catches it', async ({
   await expect(page.locator('.present__banner')).toHaveCount(0);
   const verdict = page.locator('.forgery__verdict');
   await expect(verdict).toContainText('Verifies.', { timeout: 30_000 });
+  // A scripted landing spends no tokens: the page says so, and points to real agents' bills.
+  const bill = page.locator('.forgery__bill');
+  await expect(bill).toContainText('so this bill is $0.00');
+  await expect(bill.getByRole('link', { name: 'the eight-agent run' })).toHaveAttribute('href', '/results#collide');
   await page.getByRole('button', { name: 'Forge the cost' }).click();
   await expect(verdict).toContainText('Does not verify.');
   await page.getByRole('button', { name: 'Put it back' }).click();
