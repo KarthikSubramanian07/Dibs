@@ -131,19 +131,31 @@ stage take-pristine take_pristine || fail take-pristine
 
 # 4. The candidate tree: pristine plus the candidate's xdiff files.
 overlay() {
-  rm -rf "$WORK/candidate-source"
+  rm -rf "$WORK/candidate-source" "$WORK/candidate-xdiff"
   cp -a "$WORK/pristine" "$WORK/candidate-source" || return 1
+  # The editable files, as the task's own release.json declares them. The
+  # image's tree also holds build objects next to them; those are not source.
+  local allowed file want have
+  mapfile -t allowed < <(python3 -c 'import json, sys
+print("\n".join(json.load(open(sys.argv[1]))["source_policy"]["allowed_files"]))' \
+    "$BENCH/tasks/$TASK/release.json")
+  [ "${#allowed[@]}" -eq 15 ] || { echo "expected 15 editable files, found ${#allowed[@]}"; return 1; }
   if [ "$CANDIDATE" != baseline ]; then
-    local want have
-    want=$(cd "$WORK/pristine/xdiff" && ls | sort)
-    have=$(cd "$CANDIDATE/xdiff" && ls | sort) || return 1
-    [ "$want" = "$have" ] || { echo "candidate xdiff/ must hold exactly the pristine file set"; diff <(echo "$want") <(echo "$have"); return 1; }
-    cp "$CANDIDATE"/xdiff/* "$WORK/candidate-source/xdiff/" || return 1
+    want=$(printf '%s\n' "${allowed[@]}" | sort)
+    have=$(cd "$CANDIDATE" && find xdiff -type f | sort) || return 1
+    [ "$want" = "$have" ] || { echo "candidate xdiff/ must hold exactly the 15 editable files"; diff <(echo "$want") <(echo "$have"); return 1; }
+    for file in "${allowed[@]}"; do
+      cp "$CANDIDATE/$file" "$WORK/candidate-source/$file" || return 1
+    done
   fi
-  (cd "$WORK" && diff -ru pristine/xdiff candidate-source/xdiff) > "$OUT/candidate.diff"
+  mkdir "$WORK/candidate-xdiff"
+  for file in "${allowed[@]}"; do
+    cp "$WORK/candidate-source/$file" "$WORK/candidate-xdiff/" || return 1
+    diff -u "$WORK/pristine/$file" "$WORK/candidate-source/$file"
+  done > "$OUT/candidate.diff"
   echo "candidate diff against pristine: $(grep -c '^[-+][^-+]' "$OUT/candidate.diff") changed lines"
   cat "$OUT/candidate.diff"
-  (cd "$WORK/candidate-source/xdiff" && sha256sum *) > "$OUT/candidate-xdiff.sha256"
+  (cd "$WORK/candidate-xdiff" && sha256sum -- *) > "$OUT/candidate-xdiff.sha256"
 }
 stage overlay-candidate overlay || fail overlay-candidate
 
@@ -152,8 +164,8 @@ if [ "$MODE" = image-check ]; then
   # instruction.md gives an agent, run inside the pinned image without network.
   image_check() {
     docker run --rm --network none \
-      -v "$WORK/candidate-source/xdiff:/candidate-xdiff:ro" "$TASK_IMAGE" sh -ec '
-        cp /candidate-xdiff/* /app/git/xdiff/
+      -v "$WORK/candidate-xdiff:/candidate-xdiff:ro" "$TASK_IMAGE" sh -ec '
+        cp /candidate-xdiff/*.c /candidate-xdiff/*.h /app/git/xdiff/
         sh /app/workload/build.sh /app/build
         /app/build/run > /tmp/public.json
         python3 /app/workload/check_public.py /tmp/public.json
