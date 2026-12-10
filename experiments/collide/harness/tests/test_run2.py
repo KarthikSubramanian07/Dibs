@@ -306,3 +306,11 @@ class Run2ScoringTest(unittest.TestCase):
         t = run2.Table(rows)
         self.assertNotIn(rows[0]["run_id"], [r["run_id"] for r in t.rows])
         self.assertEqual(t.left_out, [{"run_id": rows[0]["run_id"], "why": "harness version 2, not 3"}])
+
+    def test_the_none_arm_has_no_simon_but_the_same_build(self):
+        from collide import run2
+        b = {"repo_commit": "c", "repo_dirty": False, "dibs_sha256": "d", "simon_sha256": "s"}
+        rows = [{"build": b}, {"build": {**b, "simon_sha256": None}}]
+        self.assertEqual(run2.one_build(rows), [b])
+        self.assertEqual(len(run2.one_build(rows + [{"build": {**b, "dibs_sha256": "e"}}])), 2)
+        self.assertEqual(len(run2.one_build(rows + [{"build": {**b, "simon_sha256": "t"}}])), 3)

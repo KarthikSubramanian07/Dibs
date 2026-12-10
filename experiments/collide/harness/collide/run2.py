@@ -55,6 +55,12 @@ METRICS = {
     "agents_with_unlanded_work_at_end": lambda r: r.get("agents_with_unlanded_work_at_end"),
     "stop_hook_blocks": lambda r: r.get("stop_hook_blocks"),
     "speedup": lambda r: r.get("speedup"),
+    # Descriptive, not in the pre-registration: how long cells and agents ran.
+    "cell_wall_s": lambda r: (r["wall_ms"] / 1000) if r.get("wall_ms") else None,
+    "agent_wall_s_mean": lambda r: (sum(w for w in r["agent_wall_ms"] if w) / 1000 / len([w for w in r["agent_wall_ms"] if w]))
+    if any(r.get("agent_wall_ms") or []) else None,
+    "blocked_s": lambda r: (r.get("blocked_ms_total") or 0) / 1000,
+    "agents_with_work_on_trunk": lambda r: r.get("agents_with_work_on_trunk"),
 }
 
 
@@ -72,6 +78,20 @@ def left_out_why(r: dict) -> str | None:
 
 def usable(r: dict) -> bool:
     return not r.get("simulated") and left_out_why(r) is None
+
+
+def one_build(rows: list[dict]) -> list[dict]:
+    """The distinct builds the rows ran on. The none arm runs no simon, so its
+    missing simon hash matches any; every other field must agree."""
+    simons = sorted({(r.get("build") or {}).get("simon_sha256") for r in rows} - {None})
+    out = []
+    for r in rows:
+        b = dict(r.get("build") or {})
+        if b.get("simon_sha256") is None and len(simons) == 1:
+            b["simon_sha256"] = simons[0]
+        if b not in out:
+            out.append(b)
+    return out
 
 
 def stats(vals: list) -> dict | None:
@@ -235,6 +255,8 @@ def verdict(t: Table, preds: list[dict]) -> tuple[str, str]:
             f"wasted share {', '.join(m('wasted_share', a, pct) for a in ARMS)}; "
             f"spend per landed change {', '.join(m('usd_per_landed_change', a, usd) for a in ARMS)}; "
             f"landed changes {', '.join(m('landed_changes', a, lambda x: f'{x:g}') for a in ARMS)}; "
+            f"cell wall time {', '.join(m('cell_wall_s', a, lambda x: f'{x:.0f} s') for a in ARMS)}; "
+            f"blocked share of agent time {', '.join(m('blocked_share', a, lambda x: f'{x:.1%}') for a in ARMS)}; "
             f"pre-registered verdict: {v.replace('_', ' ')}.")
     return v, prefix + line
 
@@ -252,14 +274,14 @@ def main(argv: list[str] | None = None) -> int:
     text = {p["id"]: p for p in prereg["predictions"]}
     for p in preds:
         p.update({k: text[p["id"]][k] for k in ("metric", "direction", "counts_against")})
-    builds = sorted({json.dumps(r.get("build") or {}, sort_keys=True) for r in t.rows})
+    builds = one_build(t.rows)
     if len(builds) > 1:
         v, line = "invalid", f"The usable cells come from {len(builds)} different builds; run 2 needs one. " + line
     summary = {
         "schema": "dibs-collide/run2-summary/v1",
         "verdict": v,
         "one_line": line,
-        "build": [json.loads(b) for b in builds],
+        "build": builds,
         "verdict_rule": prereg["verdict_rule"],
         "prereg": "results/collide/prereg_run2.json",
         "prereg_recorded_at": prereg["recorded_at"],
