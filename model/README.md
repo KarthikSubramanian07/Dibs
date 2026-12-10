@@ -9,6 +9,8 @@ limits are in [`docs/MODEL.md`](../docs/MODEL.md).
 uv sync
 uv run pytest                         # formulas, simulator, fits, loaders
 uv run python -m dibs_model.report    # writes ../results/model/
+uv run python -m dibs_model.capacity  # agent capacity per repository
+uv run python -m dibs_model.prereg    # the xdiff pre-registration (no overwrite)
 ```
 
 | Module | What |
@@ -20,6 +22,8 @@ uv run python -m dibs_model.report    # writes ../results/model/
 | `frontier.py` | The 96-point dataset, Amdahl, USL and the joint collision law, profile intervals, held-out error, cost per unit gained, the ownership prediction. |
 | `replay.py` | Loader for measured collision data from repository history (`results/replay/summary.json`). |
 | `report.py` | Writes `results/model/` with provenance. |
+| `capacity.py` | Agent capacity of a codebase from measured pair overlap: closed form, readers for collision files and the fleet summary, `results/model/capacity.json`. |
+| `prereg.py` | The pre-registered prediction for the live xdiff experiment, `results/model/prereg.json`. Refuses to overwrite it. |
 | `figures.py` | The SVG figures. |
 
 Data and sources: [`data/README.md`](data/README.md). Simulated or

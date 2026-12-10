@@ -11,7 +11,9 @@ cd model && uv run python -m dibs_model.report
 ```
 
 It writes `results/model/summary.json`, `fits.json`, `prediction.json` and
-the figures in `results/model/figures/`. Each JSON file records the commit,
+the figures in `results/model/figures/`. Agent capacity
+(`capacity.json`, Part 5) and the pre-registration for the live experiment
+(`prereg.json`, Part 7) have their own commands, listed at the end. Each JSON file records the commit,
 the exact command, the library versions and the SHA-256 of the input data.
 
 Three kinds of number appear below and are kept apart:
@@ -38,10 +40,16 @@ Three kinds of number appear below and are kept apart:
    data are thin: `kappa` is pinned down for only 2 of 24 curves, and no law
    predicts the 32-agent point better than "32 agents do what 16 did".
 4. On Git, most of the flatness is contention (`sigma` near 1), not
-   coherence. So, under its cautious reading, the law predicts that
-   function-level ownership barely moves Claude Opus 5.5 on Git: from 1.29x
-   to 1.31x at 32 agents even if ownership cut collisions by four. That is a model prediction, and the
-   replay measurement of the real reduction is what it waits for.
+   coherence. Plainly: the Git task has little for a large team to divide,
+   and by the law no ownership scheme changes that. Measured on 15,885 topics
+   of Git's history, ownership by function instead of by file cuts the pair
+   collision probability only by a factor of 0.73. Under the cautious
+   reading the law then predicts Claude Opus 5.5 on Git at 32 agents moves
+   from 1.29x to 1.30x. That is a model prediction, not a measurement.
+5. Git's agent capacity, the largest team with at most even odds that two
+   agents share a unit, is 4 at file level and 4 to 5 at function level by
+   the closed form, which is a lower bound; the measured windows put it
+   between 4 and 8. What Dibs can change there is cost, not speed (Part 6).
 
 ## Part 1. Collisions
 
@@ -241,34 +249,42 @@ file claims, so file level is the closest description of what happened.
 `R = c_function / c_file`, with `phi r` unchanged. (3) Cautious reading:
 `sigma` unchanged. Generous reading: `sigma` multiplied by `R` too.
 
-**Inputs.** `c_file` and `c_function` for Git come from the replay
-experiment, `results/replay/summary.json`, through the loader
-`model/dibs_model/replay.py` (the random-pair overlap if present, else the
-two adjacent changes point). Intervals come from a parametric bootstrap that
-redraws the four published points with Git's residual scatter and redraws
-both overlaps from their measured intervals.
+**Inputs.** `c_file` and `c_function` for Git come from
+`results/replay/git.collide.json`, the collision measurement over 15,885
+topics merged into Git's mainline (2005 to 2026), read by
+`model/dibs_model/capacity.py`. The headline overlap is two topics next to
+each other on the mainline: 0.0924 (0.0852 to 0.0992) at file level and
+0.0674 (0.0606 to 0.0733) at function level, so `R = 0.73`. Random pairs from
+the whole history are the sensitivity: 0.0445 and 0.0268, `R = 0.60`.
+Intervals come from a parametric bootstrap that redraws the four published
+points with Git's residual scatter and redraws both overlaps from their
+measured intervals.
 
-**Status on the recorded run.** The replay summary did not exist yet, so
-`results/model/prediction.json` is marked pending and carries a table that is
-**conditional on an assumed R**, cautious reading, not a measurement. For
-Claude Opus 5.5 on Git (fitted `s1 = 1.268`, `sigma = 0.959`,
-`kappa = 0.00067`):
+**Result, MODEL PREDICTION** (`results/model/prediction.json`, figure
+`results/model/figures/prediction.svg`). Median speedup with 95% bands:
 
-| Assumed R | 8 agents | 16 agents | 32 agents |
-| ---: | ---: | ---: | ---: |
-| 1.00 (file level, the fit) | 1.309 | 1.305 | 1.292 |
-| 0.50 | 1.312 | 1.312 | 1.306 |
-| 0.25 | 1.314 | 1.315 | 1.313 |
+| Git curve | ownership | 8 agents | 16 agents | 32 agents |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.5 | file (the fit) | 1.31 (1.25 to 1.44) | 1.31 (1.24 to 1.40) | 1.29 (1.17 to 1.37) |
+| Claude Opus 5.5 | function, cautious | 1.31 (1.25 to 1.46) | 1.31 (1.24 to 1.42) | 1.30 (1.21 to 1.38) |
+| Claude Opus 5.5 | function, generous | 1.71 (1.54 to 1.97) | 1.75 (1.55 to 2.01) | 1.75 (1.49 to 2.00) |
+| GPT-6.2 Astra | file (the fit) | 1.65 (1.52 to 1.81) | 1.53 (1.43 to 1.63) | 1.31 (1.19 to 1.45) |
+| GPT-6.2 Astra | function, cautious | 1.68 (1.54 to 1.88) | 1.60 (1.48 to 1.73) | 1.42 (1.31 to 1.52) |
+| GPT-6.2 Astra | function, generous | 2.14 (1.88 to 2.45) | 2.04 (1.80 to 2.33) | 1.77 (1.52 to 2.06) |
 
-For GPT-6.2 Astra, the one Git curve with an identified `kappa`, the same
-table goes from 1.645, 1.525, 1.308 at `R = 1` to 1.715, 1.659, 1.527 at
-`R = 0.5`. Figure: `results/model/figures/prediction.svg`.
+With random pairs (`R = 0.60`) the cautious Opus value at 32 agents is 1.30
+and the GPT-6.2 Astra one 1.48.
 
-Once the replay file lands, rerunning the report replaces the table with
-the measured `R`, the bootstrap bands, both readings, and the `phi r` that
-the fitted `kappa` implies for the measured `c_file` (`2 kappa / c_file`; a
-value far above one task would mean collisions cannot explain the coherence
-term at all).
+**Read the cautious row.** The generous reading assumes all of the
+contention term is collision redo, which on Git needs
+`(1 - phi) r = 2 sigma / c_file`: about 21 tasks of redo per collision for
+Opus with adjacent pairs, 43 with random pairs. Nobody redoes 21 tasks
+because two changes touched one file, so the generous row is shown only as
+the upper edge of what the law allows. The coherence term, by contrast, needs
+little: the `phi r` that the fitted `kappa` implies is 0.015 tasks per
+collision for Opus (upper end 0.16) and 0.22 (0.08 to 0.38) for GPT-6.2
+Astra. Collisions can explain the coherence term with a small, plausible
+redo; they cannot explain the contention term.
 
 **What would refute it.** The prediction is about a run of the Git task with
 function-level ownership at 8, 16 and 32 agents. Under the cautious reading
@@ -280,7 +296,126 @@ contention is in fact collision cost.
 **What it does not say.** It does not say Dibs would make Git scale. On this
 data the Git curves are flat mainly because `sigma` is near 1, which in
 Replit's words is "little for a large team to divide", and no ownership
-scheme changes how much divisible work a task has.
+scheme changes how much divisible work a task has. Part 6 lists what the law
+lets Dibs change.
+
+## Part 5. Agent capacity of a codebase
+
+**Definition.** Let `q` be the measured probability that two changes made at
+the same time share an ownership unit (a file, or a function). The agent
+capacity `N_theta` is the largest team size at which the probability that
+some pair of agents shares a unit stays at or below `theta`. This page uses
+`theta = 50%` and `theta = 10%`.
+
+**Closed form.** Treat the `N (N - 1) / 2` pairs as independent:
+
+```
+P_any(N)  = 1 - (1 - q)^(N (N - 1) / 2)
+M         = ln(1 - theta) / ln(1 - q)          pairs the codebase tolerates
+N_theta   = floor((1 + sqrt(1 + 8 M)) / 2)
+E[pairs]  = q N (N - 1) / 2                     exact, no independence needed
+```
+
+**Which way it errs.** When each agent includes each unit independently,
+with any hot spots, the events "this pair does not collide" are all
+decreasing in the same independent inclusions. By the Harris inequality they
+are positively correlated, so the closed form overstates the chance of some
+collision and the capacity it gives is a lower bound. The tests check this
+against the exact formula with hot spots, and check the closed form against
+the Monte Carlo simulator on uniform footprints, where pairs are close to
+independent (`model/tests/test_capacity.py`).
+
+**Git, measured.** `q` comes from `results/replay/git.collide.json`: 15,885
+topics merged into Git's mainline from 2005 to 2026. The headline `q` is two
+topics next to each other on the mainline, the closest the history gets to
+two agents working at once. Random pairs from the whole history are the
+sensitivity. Derived, not measured: `results/model/capacity.json`.
+
+| Git | pair overlap `q` (95% interval) | `N_50%` | `N_10%` | colliding pairs at 8 / 16 / 32 agents |
+| --- | --- | ---: | ---: | --- |
+| file, adjacent pairs | 0.092 (0.085 to 0.099) | 4 | 2 | 2.6 / 11.1 / 45.8 |
+| function, adjacent pairs | 0.067 (0.061 to 0.073) | 4 (4 to 5) | 2 | 1.9 / 8.1 / 33.4 |
+| file, random pairs | 0.045 (0.044 to 0.045) | 6 (5 to 6) | 2 | 1.2 / 5.3 / 22.1 |
+| function, random pairs | 0.027 (0.026 to 0.027) | 7 | 3 | 0.75 / 3.2 / 13.3 |
+
+The same file also measures the collision chance directly, on windows of
+consecutive topics. Those sit below the closed form, as the Harris argument
+says they must: at 8 topics, 68% at file level and 55% at function level,
+against 93% and 86% from the closed form. On the measured windows the 50%
+capacity is between 4 and 6 at file level and between 6 and 8 at function
+level.
+
+Two things stand out. Git's capacity is small: at 4 to 8 agents, even odds
+that two of them share a file. And function-level ownership moves it less
+than the parser's 52,363 functions against 7,398 files would suggest:
+`R = c_function / c_file` is 0.73 for adjacent pairs and 0.60 for random
+pairs. Git topics are large (on average 12 files and 37 functions, the
+largest 3,534 files), and large changes collide at any grain. Files the
+entity parser could not split count as one unit, so the function-level `q`
+is an upper bound.
+
+The same command reads `results/replay/fleet/summary.json` when the fleet
+replay of many repositories produces it, and writes one table per
+repository:
+
+```
+cd model && uv run python -m dibs_model.capacity
+```
+
+## Part 6. What Dibs can and cannot change, by the law
+
+In `S(n) = s1 n / (1 + sigma (n - 1) + kappa n (n - 1))` with
+`kappa = phi r c / 2` and `sigma = sigma0 + (1 - phi) r c / 2`:
+
+- **Dibs can lower `c`.** Ownership by function instead of by file. On Git
+  the measured factor is 0.73 (adjacent pairs) to 0.60 (random pairs).
+- **Dibs can lower `r`.** A claim turns a collision into a short wait
+  before the edit instead of a redo after it. The gate turns a broken trunk
+  into one rejected landing instead of a revert that everyone downstream
+  pays for.
+- **Dibs can lower `phi`.** With the gate, a bad change stops at its own
+  landing and does not hold up the team.
+- **Dibs cannot change `sigma0` or `s1`.** Work that the task itself makes
+  serial, and what one agent can do alone, are outside any coordination
+  scheme.
+- **Dibs adds to `sigma`.** The gate checks landings one at a time (about
+  35 seconds each in the xdiff lab), which is contention the law charges to
+  Dibs.
+
+**Git, plainly.** Fitted to Replit's Git curves, `sigma` is 0.96 for Claude
+Opus 5.5 and `kappa` is 0.0007. The curve is flat mainly because there is
+little to divide, not because agents collide. By the law, no ownership
+scheme makes that task scale: the cautious prediction in Part 4 moves Opus
+at 32 agents by under one percent. What Dibs can change on such a task is
+the bill. Replit's 32-agent Opus team on Git spent 38.6 times the solo cost
+for 1.4% more speedup. Replit does not say where that spend went. Dibs is
+built to cut the part lost to collisions, rejected work and broken trunks;
+how large that part is, is what the live experiment measures.
+
+## Part 7. A pre-registered prediction for the live experiment
+
+`results/model/prereg.json` was committed on its own, before any real cell
+of the live experiment ran (`experiments/collide`: N agents on the xdiff
+lab, four arms: no coordination, claims only, gate only, both; N = 4 and
+N = 8). It states, for conflicts, rejected landings, wasted spend and blocked
+time, the predicted direction, a rough size, the reasoning, and what result
+would count against the model.
+
+The sizes come from the collision model on stated assumptions: agents edit
+the 15 xdiff files and their 327 functions with the weights of Git's own
+history of them (or those weights squared, for agents that all chase the
+same hot path), one change of 2 files and 3 functions each. Under those, the
+pair overlap is 0.28 to 0.36 at file level and 0.04 to 0.14 at function
+level, and with no coordination about 0.2 to 0.7 agents lose to a conflict
+at N = 4 and 1.1 to 2.6 at N = 8. The directions are the test, since one
+seed per cell is one sample: claims remove most conflicts and replace them
+with blocked time that grows about 4.7 times from N = 4 to N = 8; wasted
+spend rises with N in every arm; the gate keeps the trunk green; and the
+final speedup is flat in N. Regenerating it is refused unless forced:
+
+```
+cd model && uv run python -m dibs_model.prereg
+```
 
 ## Prior work
 
@@ -342,6 +477,13 @@ prediction stated before the measurement that decides it.
   governed by any ownership rule; file claims were a habit of the best
   swarms. If the real regime was coarser or finer, `R` is measured against
   the wrong baseline.
+- **Capacity counts shared units, not failed merges.** Two changes to one
+  file or one function often merge cleanly. And it assumes agents' changes
+  look like the history's, which for agents is untested.
+- **The pre-registered sizes rest on assumed footprints.** Two files and
+  three functions per agent, with hot spots from Git's history of xdiff or
+  their square. The directions in `prereg.json` are the test; the sizes are
+  rough by design.
 - **Coherence may not be collisions.** A fitted `kappa` can also come from
   communication cost, a coordinator bottleneck, or repeated failed attempts.
   The implied `phi r = 2 kappa / c_file` is the check: values far above one
@@ -352,7 +494,9 @@ prediction stated before the measurement that decides it.
 ```
 cd model
 uv sync
-uv run pytest                                   # 158 tests: formulas, simulator, fits, loaders
+uv run pytest                                   # 178 tests: formulas, simulator, fits, loaders, capacity
+uv run python -m dibs_model.capacity            # results/model/capacity.json
+uv run python -m dibs_model.prereg              # refuses to rewrite results/model/prereg.json
 uv run python -m dibs_model.report              # everything in results/model/
 uv run python -m dibs_model.report --offline    # without re-reading the chart data online
 uv run python -m dibs_model.report --figures-only
