@@ -3,8 +3,6 @@ package receipt
 import (
 	"bufio"
 	"bytes"
-	"crypto/ed25519"
-	"encoding/base64"
 	"fmt"
 	"io"
 	"os"
@@ -86,8 +84,7 @@ func (l *Ledger) verifyStored(line []byte) (Receipt, error) {
 	if rec.KeyID != l.signer.KeyID() {
 		return rec, nil
 	}
-	sig, err := base64.StdEncoding.DecodeString(rec.Sig)
-	if err != nil || !ed25519.Verify(l.signer.PublicKey(), sum[:], sig) {
+	if !validSignature(rec.Sig, sum, l.signer.PublicKey()) {
 		return Receipt{}, fmt.Errorf("%w: receipt %d", ErrBadSignature, rec.Seq)
 	}
 	return rec, nil
@@ -95,6 +92,18 @@ func (l *Ledger) verifyStored(line []byte) (Receipt, error) {
 
 // Issue turns a draft into the next receipt of the chain and stores it.
 func (l *Ledger) Issue(d Draft) (Receipt, error) {
+	rec, err := l.Prepare(d)
+	if err != nil {
+		return Receipt{}, err
+	}
+	return rec, l.Append(rec)
+}
+
+// Prepare builds and signs the receipt that would come next, without
+// storing it. The pass prepares the receipt before it moves the trunk, so
+// that a landing whose receipt cannot be made never happens, and appends it
+// right after.
+func (l *Ledger) Prepare(d Draft) (Receipt, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
@@ -106,7 +115,7 @@ func (l *Ledger) Issue(d Draft) (Receipt, error) {
 	if entities == nil {
 		entities = []EntityChange{}
 	}
-	rec, err := l.signer.Seal(Receipt{
+	return l.signer.Seal(Receipt{
 		V:              Version,
 		Seq:            uint64(len(l.receipts) + 1),
 		Prev:           prev,
@@ -120,24 +129,36 @@ func (l *Ledger) Issue(d Draft) (Receipt, error) {
 		Cost:           d.Cost,
 		RejectedBefore: d.RejectedBefore,
 	})
-	if err != nil {
-		return Receipt{}, err
+}
+
+// Append stores a prepared receipt. It must still be the next one in the
+// chain.
+func (l *Ledger) Append(rec Receipt) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	prev := ZeroHash
+	if n := len(l.receipts); n > 0 {
+		prev = l.receipts[n-1].Hash
+	}
+	if err := checkLink(rec, uint64(len(l.receipts)+1), prev); err != nil {
+		return err
 	}
 	line, err := Marshal(rec)
 	if err != nil {
-		return Receipt{}, err
+		return err
 	}
 	if l.file != nil {
 		if _, err := l.file.Write(append(bytes.Clone(line), '\n')); err != nil {
-			return Receipt{}, fmt.Errorf("append receipt %d: %w", rec.Seq, err)
+			return fmt.Errorf("append receipt %d: %w", rec.Seq, err)
 		}
 		if err := l.file.Sync(); err != nil {
-			return Receipt{}, fmt.Errorf("sync receipt %d: %w", rec.Seq, err)
+			return fmt.Errorf("sync receipt %d: %w", rec.Seq, err)
 		}
 	}
 	l.receipts = append(l.receipts, rec)
 	l.lines = append(l.lines, line)
-	return rec, nil
+	return nil
 }
 
 // After returns the receipts with a sequence number greater than seq.

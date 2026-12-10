@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strconv"
 	"unicode/utf8"
 
 	"lukechampine.com/blake3"
@@ -24,6 +25,12 @@ const HashPrefix = "b3:"
 
 // ZeroHash is the `prev` value of the first receipt in a chain.
 const ZeroHash = HashPrefix + "0000000000000000000000000000000000000000000000000000000000000000"
+
+// MaxSafeInteger is the largest integer magnitude a receipt may hold,
+// 2^53 - 1. Receipts are read in browsers, where a larger integer silently
+// changes value in JSON.parse. A receipt that changes on its way to the
+// verifier is worse than one that is refused.
+const MaxSafeInteger = 1<<53 - 1
 
 // ErrNotCanonical is wrapped by every error that Canonical returns for a
 // document the receipt format does not allow.
@@ -65,7 +72,8 @@ func Sum(data []byte) [32]byte {
 //
 // It is stricter than a JSON parser on purpose. Anything that two
 // implementations could read differently is rejected instead of normalized:
-// floats, exponents, negative zero, duplicate keys and invalid UTF-8.
+// floats, exponents, negative zero, integers a browser cannot hold exactly,
+// duplicate keys, unpaired surrogate escapes and invalid UTF-8.
 func Canonical(doc []byte) ([]byte, error) {
 	v, err := parse(doc)
 	if err != nil {
@@ -88,6 +96,11 @@ func parse(doc []byte) (any, error) {
 	// grammar is checked first.
 	if !json.Valid(doc) {
 		return nil, fmt.Errorf("%w: not valid JSON", ErrNotCanonical)
+	}
+	// encoding/json turns an unpaired surrogate escape into U+FFFD without
+	// saying so. Two readers must not see two different strings.
+	if hasLoneSurrogate(doc) {
+		return nil, fmt.Errorf("%w: unpaired surrogate escape", ErrNotCanonical)
 	}
 	dec := json.NewDecoder(bytes.NewReader(doc))
 	dec.UseNumber()
@@ -152,6 +165,9 @@ func parseValue(dec *json.Decoder) (any, error) {
 		if !isCanonicalInt(string(t)) {
 			return nil, fmt.Errorf("%w: number %s is not a plain integer", ErrNotCanonical, t)
 		}
+		if n, err := strconv.ParseInt(string(t), 10, 64); err != nil || n > MaxSafeInteger || n < -MaxSafeInteger {
+			return nil, fmt.Errorf("%w: integer %s is outside the range every reader holds exactly", ErrNotCanonical, t)
+		}
 		return t, nil
 	case string, bool, nil:
 		return t, nil
@@ -179,6 +195,44 @@ func isCanonicalInt(s string) bool {
 		}
 	}
 	return true
+}
+
+// hasLoneSurrogate scans valid JSON text for a \u escape in the surrogate
+// range that is not half of a high and low pair.
+func hasLoneSurrogate(doc []byte) bool {
+	surrogate := func(at int) (high, low bool) {
+		if at+6 > len(doc) || doc[at] != '\\' || doc[at+1] != 'u' {
+			return false, false
+		}
+		n, err := strconv.ParseUint(string(doc[at+2:at+6]), 16, 16)
+		if err != nil {
+			return false, false
+		}
+		return n >= 0xD800 && n <= 0xDBFF, n >= 0xDC00 && n <= 0xDFFF
+	}
+	inString := false
+	for i := 0; i < len(doc); i++ {
+		switch c := doc[i]; {
+		case !inString:
+			inString = c == '"'
+		case c == '"':
+			inString = false
+		case c == '\\':
+			high, low := surrogate(i)
+			switch {
+			case low:
+				return true
+			case high:
+				if _, pair := surrogate(i + 6); !pair {
+					return true
+				}
+				i += 11
+			default:
+				i++ // skip the escaped character
+			}
+		}
+	}
+	return false
 }
 
 func writeValue(buf *bytes.Buffer, v any) {

@@ -78,10 +78,22 @@ type Draft struct {
 
 // Errors returned by verification.
 var (
+	ErrMalformed    = errors.New("not a version 1 receipt")
 	ErrBadHash      = errors.New("receipt hash does not match its contents")
 	ErrBadSignature = errors.New("receipt signature is not valid")
 	ErrBadChain     = errors.New("receipt chain is broken")
 )
+
+// ChainError says which entry of a ledger failed verification.
+type ChainError struct {
+	// Index is the position of the entry in the ledger, from zero.
+	Index int
+	Err   error
+}
+
+func (e *ChainError) Error() string { return fmt.Sprintf("ledger entry %d: %v", e.Index, e.Err) }
+
+func (e *ChainError) Unwrap() error { return e.Err }
 
 // Marshal encodes a receipt as one line of JSON without HTML escaping, so
 // intents that contain <, > or & read the same in the ledger as in the
@@ -166,9 +178,11 @@ func (s *Signer) Seal(r Receipt) (Receipt, error) {
 	return r, nil
 }
 
-// Verify checks one receipt document against a public key: the `hash` member
-// must equal the BLAKE3 hash of the canonical form, `key_id` must name the
-// key, and `sig` must be a valid signature over the raw hash bytes.
+// Verify checks one receipt document against a public key. The checks run
+// in a fixed order, the same as in the Rust verifier: the document is
+// exactly a version 1 receipt, `hash` is the BLAKE3 hash of the canonical
+// form, `key_id` names the key, and `sig` is a valid signature over the raw
+// hash bytes.
 func Verify(doc []byte, pub ed25519.PublicKey) (Receipt, error) {
 	r, sum, err := checkHash(doc)
 	if err != nil {
@@ -177,29 +191,29 @@ func Verify(doc []byte, pub ed25519.PublicKey) (Receipt, error) {
 	if r.KeyID != KeyID(pub) {
 		return Receipt{}, fmt.Errorf("%w: receipt %d is signed by key %s", ErrBadSignature, r.Seq, r.KeyID)
 	}
-	sig, err := base64.StdEncoding.DecodeString(r.Sig)
-	if err != nil || len(sig) != ed25519.SignatureSize {
-		return Receipt{}, fmt.Errorf("%w: receipt %d has a malformed signature", ErrBadSignature, r.Seq)
-	}
-	if !ed25519.Verify(pub, sum[:], sig) {
+	if !validSignature(r.Sig, sum, pub) {
 		return Receipt{}, fmt.Errorf("%w: receipt %d", ErrBadSignature, r.Seq)
 	}
 	return r, nil
 }
 
-// checkHash decodes a receipt and recomputes its hash.
+// validSignature accepts one spelling per signature: padded standard base64
+// with no stray bits.
+func validSignature(sig string, sum [32]byte, pub ed25519.PublicKey) bool {
+	raw, err := base64.StdEncoding.Strict().DecodeString(sig)
+	return err == nil && len(raw) == ed25519.SignatureSize && ed25519.Verify(pub, sum[:], raw)
+}
+
+// checkHash decodes a receipt strictly and recomputes its hash.
 func checkHash(doc []byte) (Receipt, [32]byte, error) {
 	var zero [32]byte
-	input, err := HashInput(doc)
+	r, err := decodeStrict(doc)
 	if err != nil {
 		return Receipt{}, zero, err
 	}
-	var r Receipt
-	if err := json.Unmarshal(doc, &r); err != nil {
-		return Receipt{}, zero, fmt.Errorf("decode receipt: %w", err)
-	}
-	if r.V != Version {
-		return Receipt{}, zero, fmt.Errorf("receipt %d: unsupported version %d", r.Seq, r.V)
+	input, err := HashInput(doc)
+	if err != nil {
+		return Receipt{}, zero, fmt.Errorf("%w: %v", ErrMalformed, err)
 	}
 	sum := Sum(input)
 	if r.Hash != HashString(sum) {
@@ -208,19 +222,62 @@ func checkHash(doc []byte) (Receipt, [32]byte, error) {
 	return r, sum, nil
 }
 
+// decodeStrict reads a document that must be exactly a version 1 receipt:
+// every member present, none unknown, every value of the right type and
+// spelling. A reader that verified a receipt it only partly understood
+// would vouch for content it never looked at.
+func decodeStrict(doc []byte) (Receipt, error) {
+	canonical, err := Canonical(doc)
+	if err != nil {
+		return Receipt{}, fmt.Errorf("%w: %v", ErrMalformed, err)
+	}
+	var r Receipt
+	dec := json.NewDecoder(bytes.NewReader(doc))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&r); err != nil {
+		return Receipt{}, fmt.Errorf("%w: %v", ErrMalformed, err)
+	}
+	if r.V != Version {
+		return Receipt{}, fmt.Errorf("%w: unsupported version %d", ErrMalformed, r.V)
+	}
+	// Writing the decoded receipt back must give the same canonical form.
+	// That catches what the decoder lets through: a missing member, a
+	// null, or a member name in the wrong case.
+	again, err := Marshal(r)
+	if err == nil {
+		again, err = Canonical(again)
+	}
+	if err != nil || !bytes.Equal(canonical, again) {
+		return Receipt{}, fmt.Errorf("%w: members do not match the format", ErrMalformed)
+	}
+	for name, digest := range map[string]string{"prev": r.Prev, "key_id": r.KeyID, "hash": r.Hash, "check.log_hash": r.Check.LogHash} {
+		if _, err := ParseHash(digest); err != nil {
+			return Receipt{}, fmt.Errorf("%w: %s: %v", ErrMalformed, name, err)
+		}
+	}
+	for _, e := range r.Entities {
+		switch e.Change {
+		case "body", "sig", "add", "del":
+		default:
+			return Receipt{}, fmt.Errorf("%w: unknown change %q", ErrMalformed, e.Change)
+		}
+	}
+	return r, nil
+}
+
 // VerifyChain checks a whole ledger: every receipt verifies against the key,
 // sequence numbers count up from 1 and each `prev` is the hash of the
-// receipt before it.
+// receipt before it. A failure is a *ChainError that names the entry.
 func VerifyChain(docs [][]byte, pub ed25519.PublicKey) ([]Receipt, error) {
 	out := make([]Receipt, 0, len(docs))
 	prev := ZeroHash
 	for i, doc := range docs {
 		r, err := Verify(doc, pub)
-		if err != nil {
-			return nil, err
+		if err == nil {
+			err = checkLink(r, uint64(i+1), prev)
 		}
-		if err := checkLink(r, uint64(i+1), prev); err != nil {
-			return nil, err
+		if err != nil {
+			return nil, &ChainError{Index: i, Err: err}
 		}
 		prev = r.Hash
 		out = append(out, r)

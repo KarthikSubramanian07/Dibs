@@ -41,7 +41,7 @@ func TestCanonical(t *testing.T) {
 		{"keeps array order", `[3,1,2]`, `[3,1,2]`},
 		{"strips whitespace", "{ \"a\" : [ 1 , 2 ] ,\n\t\"b\" : null }", `{"a":[1,2],"b":null}`},
 		{"literals", `[true,false,null]`, `[true,false,null]`},
-		{"negative and large integers", `[-1,0,18446744073709551615,123456789012345678901234567890]`, `[-1,0,18446744073709551615,123456789012345678901234567890]`},
+		{"negative and large integers", `[-1,0,4294967296,9007199254740991,-9007199254740991]`, `[-1,0,4294967296,9007199254740991,-9007199254740991]`},
 		{"empty containers", `{"a":{},"b":[]}`, `{"a":{},"b":[]}`},
 		{"short escapes", esc(`"U+0022U+005cU+000aU+000dU+0009U+0008U+000c"`), `"\"\\\n\r\t\b\f"`},
 		{"other control characters", esc(`"U+0000U+0001U+001fU+000b"`), esc(`"U+0000U+0001U+001fU+000b"`)},
@@ -52,6 +52,8 @@ func TestCanonical(t *testing.T) {
 		{"del and line separators stay", esc(`"U+007fU+2028U+2029"`), lit(`"U+007fU+2028U+2029"`)},
 		{"keys sort by code point not utf-16", esc(`{"U+d83dU+de00":1,"U+ffff":2,"a":3}`), lit(`{"a":3,"U+ffff":2,"`) + "\U0001F600\":1}"},
 		{"key escapes", `{"a\"b":1}`, `{"a\"b":1}`},
+		{"a backslash followed by text that looks like a surrogate", `"\\` + esc("U+d800")[1:] + `"`, `"\\` + esc("U+d800")[1:] + `"`},
+		{"a surrogate pair", esc(`"xU+d83dU+de00y"`), "\"x\U0001F600y\""},
 		{"uppercase and lowercase keys", `{"b":1,"B":2,"a":3,"A":4}`, `{"A":4,"B":2,"a":3,"b":1}`},
 	}
 	for _, tc := range cases {
@@ -82,6 +84,16 @@ func TestCanonicalRejects(t *testing.T) {
 		{"missing comma", `{"a":1 "b":2}`},
 		{"invalid utf-8", "\"\xff\""},
 		{"bare word", `nope`},
+		{"two to the 53", `[9007199254740992]`},
+		{"minus two to the 53", `[-9007199254740992]`},
+		{"past 64 bits", `[123456789012345678901234567890]`},
+		{"lone high surrogate", esc(`"U+d800"`)},
+		{"lone low surrogate", esc(`"U+de00"`)},
+		{"high surrogate before a plain escape", esc(`"U+d83dU+0041"`)},
+		{"high surrogate before text", esc(`"U+d83dx"`)},
+		{"low surrogate first", esc(`"U+de00U+d83d"`)},
+		{"lone surrogate in a key", esc(`{"U+dfff":1}`)},
+		{"byte order mark", lit("U+feff") + `{}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -121,7 +133,7 @@ func randomDoc(r *rand.Rand, depth int) any {
 	case 2:
 		return json.Number(fmt.Sprint(r.Int64N(2_000_000) - 1_000_000))
 	case 3:
-		return json.Number(fmt.Sprint(r.Uint64()))
+		return json.Number(fmt.Sprint(r.Int64N(MaxSafeInteger + 1)))
 	case 4:
 		return str()
 	case 5:
