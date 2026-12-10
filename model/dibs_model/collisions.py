@@ -230,8 +230,9 @@ def any_collision_second_order(q: ArrayLike, n: ArrayLike) -> Array:
     triples = agents * (agents - 1.0) * (agents - 2.0) / 6.0
     leading = pairs * s2
     correction = 2.0 * triples * s3
-    out = -np.expm1(-leading + correction)
-    return np.where(correction <= 0.5 * leading, out, np.nan)
+    valid = correction <= 0.5 * leading
+    out = -np.expm1(np.where(valid, -leading + correction, 0.0))
+    return np.where(valid, out, np.nan)
 
 
 def poisson_error_bound(q: ArrayLike, n: int) -> float:
@@ -382,6 +383,41 @@ def collision_reduction(gain: float, functions_per_file: float) -> float:
     if functions_per_file <= 0:
         raise ValueError("functions_per_file must be positive")
     return gain / functions_per_file**2
+
+
+def shared_file_collision(within_file: ArrayLike, functions_per_file: int) -> float:
+    """Probability that two changes to the same file share a function.
+
+    Each change draws ``functions_per_file`` functions from the file's own
+    distribution. Exact, by the fixed-size recursion with two agents.
+    """
+    return any_collision_fixed(within_file, functions_per_file, 2)
+
+
+def two_level_reduction(
+    file_p: ArrayLike, within: Sequence[ArrayLike], functions_per_file: int
+) -> float:
+    """Factor by which function-level ownership cuts pair collisions, beyond first order.
+
+    Two changes collide at file granularity when they visit the same file.
+    At function granularity they must also share a function inside it, which
+    happens with probability ``c_f`` (:func:`shared_file_collision`). To
+    first order in the chance of meeting in a file,
+
+        c_file / c_function = sum_f P_f^2 / sum_f (P_f^2 c_f) = 1 / <c_f>,
+
+    one over the mean chance that two visitors of a file want the same
+    function, weighted by ``P_f^2``. Since ``c_f <= rho^2 / m_f`` (union
+    bound), this is at least ``G / rho^2``: the first-order factor of
+    :func:`collision_reduction` understates the benefit when hot files have
+    few functions.
+    """
+    files = normalize(file_p)
+    if len(within) != files.size:
+        raise ValueError("need one within-file distribution per file")
+    shared = np.array([shared_file_collision(w, functions_per_file) for w in within])
+    weights = files**2
+    return float(weights.sum() / np.sum(weights * shared))
 
 
 # --------------------------------------------------------------------------
