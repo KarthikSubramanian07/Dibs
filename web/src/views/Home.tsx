@@ -432,15 +432,15 @@ function ConflictFigure({ facts }: { facts: ConflictFacts }) {
         <p className="conflict__claim">of real merge conflicts were two changes to the same function.</p>
         <p className="conflict__detail">
           {formatExact(facts.same)} of the {formatExact(facts.parsed)} files Git could not merge, in languages dibs parses, across {facts.repos}{' '}
-          codebases. That function is exactly what an agent calls dibs on, so the overlap shows before either side writes code.
+          codebases{facts.everyMerge ? ', every merge replayed' : ''}. That function is exactly what an agent calls dibs on, so the overlap shows before
+          either side writes code.
         </p>
         <p className="conflict__note">
-          {facts.sampled > 0 && (
-            <>
-              Preliminary: {facts.sampled} of the codebases are sampled until their full replays land
-              {facts.inFull ? `; over the ${facts.inFull.repos} replayed merge by merge it is ${percentOne(facts.inFull.share)}` : ''}.{' '}
-            </>
-          )}
+          {facts.interval && `95% interval ${percentOne(facts.interval[0])} to ${percentOne(facts.interval[1])}, resampling codebases. `}
+          {facts.pending > 0 &&
+            (facts.everyMerge
+              ? `${facts.pending} large codebases are still finishing and are left out. `
+              : `Preliminary: ${facts.pending} of the codebases are sampled until their full replays land. `)}
           From{' '}
           <a href={`${MEASURED}/${CONFLICTS_PATH}`}>
             <code>results/replay/fleet/conflicts.json</code>

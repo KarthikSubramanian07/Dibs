@@ -231,16 +231,16 @@ describe('the share of real conflicts inside one function', () => {
     from,
   });
 
-  it('reads the widest pool, marks it preliminary by its sampled repositories, and keeps the full replays beside it', () => {
-    const facts = conflictFacts(digest(pool(32, 12912, 12205), pool(112, 38284, 36660, 125845, 89185)));
-    expect(facts).toMatchObject({ same: 36660, parsed: 38284, repos: 112, sampled: 80 });
-    expect(percentOne(facts?.share ?? 0)).toBe('95.8%');
-    expect(percentOne(facts?.inFull?.share ?? 0)).toBe('94.5%');
-    expect(percentOne(facts?.gitClean?.share ?? 0)).toBe('70.9%');
+  it('reads the every-merge pool, with its interval, and counts the repositories still on samples', () => {
+    const every = { ...pool(104, 42128, 40431, 136342, 95911), share_lo: 0.9442, share_hi: 0.9715 };
+    const facts = conflictFacts(digest(every, pool(112, 47644, 45812)));
+    expect(facts).toMatchObject({ same: 40431, parsed: 42128, repos: 104, everyMerge: true, pending: 80, interval: [0.9442, 0.9715] });
+    expect(percentOne(facts?.share ?? 0)).toBe('96.0%');
+    expect(percentOne(facts?.gitClean?.share ?? 0)).toBe('70.3%');
   });
 
-  it('is not preliminary when only the full replays exist, and is absent without parsed conflicts', () => {
-    expect(conflictFacts(digest(pool(32, 10, 9), null))).toMatchObject({ sampled: 0, inFull: null, repos: 32 });
+  it('falls back to the sampled pool as preliminary, and is absent without parsed conflicts', () => {
+    expect(conflictFacts(digest(null, pool(112, 10, 9)))).toMatchObject({ everyMerge: false, repos: 112, interval: null });
     expect(conflictFacts(digest(pool(32, 0, 0), null))).toBeNull();
     expect(conflictFacts(null)).toBeNull();
   });

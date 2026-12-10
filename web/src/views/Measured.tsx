@@ -654,9 +654,10 @@ function ConflictsView({ data, file }: { data: Json; file: MeasuredFile }) {
   const rows: Array<[string, string]> = [
     ['Real conflicts in parsed languages', formatExact(facts.parsed)],
     ['Inside one function or other named entity', `${formatExact(facts.same)} (${percentOne(facts.share)})`],
-    ['Codebases', facts.sampled > 0 ? `${facts.repos}, of which ${facts.sampled} sampled` : String(facts.repos)],
+    ['Codebases', facts.everyMerge ? `${facts.repos}, every merge replayed` : `${facts.repos}, some sampled (preliminary)`],
   ];
-  if (facts.inFull) rows.push([`The same share over the ${facts.inFull.repos} replayed in full`, percentOne(facts.inFull.share)]);
+  if (facts.interval) rows.push(['95% interval, resampling codebases', `${percentOne(facts.interval[0])} to ${percentOne(facts.interval[1])}`]);
+  if (facts.everyMerge && facts.pending > 0) rows.push(['Large codebases still on samples, left out', String(facts.pending)]);
   if (facts.gitClean)
     rows.push(['Same-entity overlaps Git merged cleanly anyway', `${formatExact(facts.gitClean.clean)} of ${formatExact(facts.gitClean.overlaps)} (${percentOne(facts.gitClean.share)})`]);
   return (

@@ -416,26 +416,30 @@ export interface ConflictFacts {
   same: number;
   parsed: number;
   repos: number;
-  /** Repositories whose merges were sampled rather than replayed in full; above zero, the figure is preliminary. */
-  sampled: number;
-  /** The same share over only the repositories replayed merge by merge. */
-  inFull: { share: number; repos: number } | null;
+  /** The file's 95% interval for the share, resampling repositories, when it gives one. */
+  interval: [number, number] | null;
+  /** True when every merge of every counted repository was replayed; false when the figure leans on sampled merges. */
+  everyMerge: boolean;
+  /** Repositories still on samples: left out of an every-merge figure, or sampled inside a preliminary one. */
+  pending: number;
   /** When both sides changed one entity, how often Git merged it cleanly anyway. */
   gitClean: { share: number; clean: number; overlaps: number } | null;
 }
 
-/** The same-function share of real conflicts, widest pool first, or null when the digest has neither pool. */
+/** The same-function share of real conflicts, from the every-merge pool when the file has one, or null when it has neither pool. */
 export function conflictFacts(digest: ConflictsDigest | null): ConflictFacts | null {
-  const pool = digest?.with_samples ?? digest?.every_merge ?? null;
-  if (!digest || !pool || pool.real_conflicts_parsed <= 0) return null;
-  const full = digest.every_merge;
+  if (!digest) return null;
+  const full = digest.every_merge && digest.every_merge.real_conflicts_parsed > 0 ? digest.every_merge : null;
+  const pool = full ?? (digest.with_samples && digest.with_samples.real_conflicts_parsed > 0 ? digest.with_samples : null);
+  if (!pool) return null;
   return {
     share: pool.real_conflicts_same_entity / pool.real_conflicts_parsed,
     same: pool.real_conflicts_same_entity,
     parsed: pool.real_conflicts_parsed,
     repos: pool.repos,
-    sampled: pool === digest.with_samples ? digest.repos_sampled : 0,
-    inFull: full && full !== pool && full.real_conflicts_parsed > 0 ? { share: full.real_conflicts_same_entity / full.real_conflicts_parsed, repos: full.repos } : null,
+    interval: pool.share_lo !== null && pool.share_hi !== null ? [pool.share_lo, pool.share_hi] : null,
+    everyMerge: pool === full,
+    pending: digest.repos_sampled,
     gitClean:
       pool.same_entity_overlaps > 0
         ? { share: pool.same_entity_overlaps_git_clean / pool.same_entity_overlaps, clean: pool.same_entity_overlaps_git_clean, overlaps: pool.same_entity_overlaps }
