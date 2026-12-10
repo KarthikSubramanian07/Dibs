@@ -5,8 +5,10 @@
  * (or put back), so the ledger growing behind it never swaps it mid-sentence,
  * and a forged receipt stays on screen until "Put it back".
  *
- * With no coordinator answering, the receipt comes from the recorded house
- * run, under a banner that says so.
+ * With no coordinator answering, or none of its receipts printed yet, the
+ * receipt comes from the recorded house run, under a banner that says so,
+ * and gives way to the first live receipt unless it is forged on screen.
+ * Each receipt is checked against the key of the run that signed it.
  */
 
 import { useEffect, useState } from 'react';
@@ -31,6 +33,14 @@ function forge(receipt: Receipt): Receipt {
   return { ...receipt, cost: { ...receipt.cost, micro_usd: microUsd } };
 }
 
+/** The receipt on screen, with the key and colour of the source it came from. */
+interface Pinned {
+  receipt: Receipt;
+  pubkey: string | null;
+  kind: 'recorded' | 'live';
+  color: number;
+}
+
 export function PresentReceipts() {
   useForwardDeckKeys(true);
   const coordinator = useCoordinatorPresent();
@@ -53,23 +63,30 @@ export function PresentReceipts() {
   const pubkey = recorded ? (run.status === 'ok' ? (run.data.meta.pubkey ?? null) : null) : live.pubkey;
   const agents = recorded ? (run.status === 'ok' ? run.data.timeline.final.agents : {}) : (live.state?.agents ?? {});
 
-  const [pinned, setPinned] = useState<Receipt | null>(null);
+  const [pinned, setPinned] = useState<Pinned | null>(null);
   const [forged, setForged] = useState(false);
   const newest = source?.at(-1) ?? null;
-  // The first receipt seen is pinned, so new landings behind it do not swap it while the presenter talks.
-  if (!pinned && newest) setPinned(newest);
+  const kind: Pinned['kind'] = recorded ? 'recorded' : 'live';
+  const candidate: Pinned | null = newest ? { receipt: newest, pubkey, kind, color: agents[newest.agent]?.color ?? 0 } : null;
+  // The first receipt seen is pinned, with the key it was signed under, so new landings behind it do not swap it while the presenter
+  // talks. A recorded stand in gives way to the live house once the house prints its first receipt, unless it is forged on screen.
+  if (candidate && (!pinned || (pinned.kind !== kind && kind === 'live' && !forged) || (pinned.kind === kind && pinned.pubkey === null && pubkey !== null))) {
+    if (!pinned || pinned.kind !== candidate.kind) setPinned(candidate);
+    else setPinned({ ...pinned, pubkey });
+  }
 
   const reset = () => {
     setForged(false);
-    setPinned(newest);
+    if (candidate) setPinned(candidate);
   };
 
   if (!pinned) return <div className="present" aria-busy="true" />;
 
-  const shown = forged ? forge(pinned) : pinned;
+  const shown = forged ? forge(pinned.receipt) : pinned.receipt;
   const json = JSON.stringify(shown);
-  const ready = verifier.status === 'ready' && pubkey !== null;
-  const verdict: Verdict | null = ready ? verifier.verifier.verifyReceipt(json, pubkey) : null;
+  const key = pinned.pubkey;
+  const ready = verifier.status === 'ready' && key !== null;
+  const verdict: Verdict | null = ready ? verifier.verifier.verifyReceipt(json, key) : null;
   let recomputed: string | null = null;
   if (verifier.status === 'ready') {
     try {
@@ -79,16 +96,17 @@ export function PresentReceipts() {
     }
   }
   const check: TicketCheck = verdict === null ? { status: 'unchecked' } : verdict.ok ? { status: 'verified' } : { status: 'failed' };
-  const color = agents[shown.agent]?.color ?? 0;
+  const color = pinned.color;
   const state = verdict === null ? 'unchecked' : verdict.ok ? 'ok' : 'bad';
 
   return (
-    <div className={`present present--receipts present--${state}${recorded ? ' present--recorded' : ''}`}>
-      <h1 className="sr-only">Receipt {pinned.seq}, checked in this browser</h1>
-      {recorded && (
+    <div className={`present present--receipts present--${state}${pinned.kind === 'recorded' ? ' present--recorded' : ''}`}>
+      <h1 className="sr-only">Receipt {pinned.receipt.seq}, checked in this browser</h1>
+      {pinned.kind === 'recorded' && (
         <p className="present__banner" role="note">
-          <b>Replaying a recorded run.</b> The live coordinator is not answering, so this receipt comes from a run of the house sandbox recorded from
-          Simon{run.status === 'ok' ? ` on ${run.data.meta.provenance.date}` : ''}. The check is real.
+          <b>Replaying a recorded run.</b>{' '}
+          {coordinator === true && live.state ? 'The live house has not printed a receipt yet' : 'The live coordinator is not answering'}, so this receipt comes
+          from a run of the house sandbox recorded from Simon{run.status === 'ok' ? ` on ${run.data.meta.provenance.date}` : ''}. The check is real.
         </p>
       )}
       <div className="forgery__ticket">
