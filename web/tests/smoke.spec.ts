@@ -150,6 +150,43 @@ test('the map follows a coordinator when one answers', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('a visitor joins as an agent, calls dibs, and is told who holds a taken function', async ({ page }) => {
+  await serveCoordinator(page);
+  const sent: { method: string; path: string; body: unknown; auth: string | null }[] = [];
+  // Registered after the coordinator, so these answer first.
+  await page.route('**/v1/agents', async (route) => {
+    sent.push({ method: route.request().method(), path: '/v1/agents', body: route.request().postDataJSON(), auth: null });
+    await route.fulfill({ json: { agent: 'visitor-test-11', token: 'tok-1', color: 3 } });
+  });
+  await page.route('**/v1/claims', async (route) => {
+    const body = route.request().postDataJSON() as { entities: string[] };
+    sent.push({ method: route.request().method(), path: '/v1/claims', body, auth: await route.request().headerValue('authorization') });
+    if (body.entities[0] === 'src/a.c#fn:alpha') {
+      return route.fulfill({
+        status: 409,
+        json: { error: { code: 'claim_denied', message: 'held', holders: [{ entity: 'src/a.c#fn:alpha', agent: 'agent-1', intent: 'Tidy alpha' }], suggestions: ['src/b.c#fn:gamma'] } },
+      });
+    }
+    return route.fulfill({ json: { granted: body.entities, lease_ms: 60000, headsup: [] } });
+  });
+  await page.goto('/map');
+  const panel = page.locator('.tryit');
+  await panel.getByLabel('Your agent name').fill('visitor-test-11');
+  await panel.getByRole('button', { name: 'Join as an agent' }).click();
+  await expect(panel.locator('.tryit__me')).toContainText('visitor-test-11');
+
+  // The first choice is a free function, so the first call is granted.
+  await panel.getByRole('button', { name: 'Call dibs' }).click();
+  await expect(panel.locator('.tryit__ok')).toContainText('Dibs called on gamma');
+  expect(sent.at(-1)).toMatchObject({ path: '/v1/claims', auth: 'Bearer tok-1', body: { entities: ['src/b.c#fn:gamma'] } });
+
+  await panel.getByLabel('Function').selectOption('src/a.c#fn:alpha');
+  await panel.getByRole('button', { name: 'Call dibs' }).click();
+  await expect(panel.locator('.tryit__no')).toContainText('Already called by agent-1 (Tidy alpha)');
+  await expect(panel.locator('.tryit__chip')).toHaveText('gamma');
+  expect(sent.filter((request) => request.path === '/v1/agents')).toHaveLength(1);
+});
+
 test('a plain Git run is painted by editor and has no pass', async ({ page }) => {
   await page.goto('/map?run=sim-plain&t=150');
   await expect(page.getByRole('heading', { name: 'The merge' })).toBeVisible();
