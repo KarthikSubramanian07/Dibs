@@ -131,6 +131,8 @@ export interface Activity {
   removed: number;
   lastAt: number;
   lastAgent: string;
+  /** Every agent that has edited the entity, in order of first edit. */
+  editors: string[];
 }
 
 export interface RunInfo {
@@ -474,6 +476,7 @@ const handlers: Record<string, Handler | undefined> = {
             removed: (before?.removed ?? 0) + removed,
             lastAt: at,
             lastAgent: name,
+            editors: before?.editors.includes(name) ? before.editors : [...(before?.editors ?? []), name],
           },
         },
       };

@@ -229,7 +229,7 @@ describe('edits', () => {
       ev('edit', 'agent-1', [A], { path: 'a.c', entity: A, added: 1, removed: 0 }),
       ev('edit.blocked', 'agent-2', [A], { entity: A, holder: 'agent-1' }),
     ]);
-    expect(state.activity[A]).toEqual({ edits: 2, added: 13, removed: 3, lastAt: T0 + 1000, lastAgent: 'agent-1' });
+    expect(state.activity[A]).toEqual({ edits: 2, added: 13, removed: 3, lastAt: T0 + 1000, lastAgent: 'agent-1', editors: ['agent-1'] });
     expect(state.agents['agent-1']).toMatchObject({ edits: 2, linesAdded: 13, linesRemoved: 3 });
     expect(state.counts.edits).toBe(2);
     expect(state.counts.editsBlocked).toBe(1);

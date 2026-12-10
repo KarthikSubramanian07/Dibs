@@ -584,6 +584,7 @@ export function simulate(options: SimOptions): SimResult {
         // Rework, then try again.
         schedule(int(rand, 4_000, 9_000), sim.index, { kind: 'edit', left: int(rand, 0, 1) });
       } else {
+        const trunkBefore = trunk;
         const trunkAfter = hex(rand, 40);
         receiptSeq += 1;
         const delta: Counters = {
@@ -616,8 +617,10 @@ export function simulate(options: SimOptions): SimResult {
         trunk = trunkAfter;
         sim.atLastReceipt = { ...sim.counters };
         sim.rejectedSinceReceipt = 0;
-        emit('land.landed', sim.name, sim.current, { commit, trunk_after: trunkAfter, receipt_seq: receiptSeq });
-        emit('receipt.issued', sim.name, sim.current, { receipt });
+        // Same payloads as the coordinator: the landing names its receipt by
+        // number, and the receipt event carries the receipt itself as its data.
+        emit('land.landed', sim.name, sim.current, { commit, trunk_before: trunkBefore, trunk_after: trunkAfter, receipt: receiptSeq });
+        emit('receipt.issued', sim.name, [], { ...receipt });
         release(sim, 'claim.released');
         finishTask(sim);
       }

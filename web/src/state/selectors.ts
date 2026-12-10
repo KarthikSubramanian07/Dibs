@@ -30,7 +30,7 @@ export interface FileLane {
 }
 
 /** Files with their entities in source order, for the seating chart. */
-export function fileLanes(state: ViewState): FileLane[] {
+export function fileLanes(state: Pick<ViewState, 'files' | 'entities'>): FileLane[] {
   const byPath = new Map<string, EntityView[]>();
   for (const path of state.files) byPath.set(path, []);
   for (const entity of Object.values(state.entities)) {
