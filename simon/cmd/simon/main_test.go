@@ -314,3 +314,37 @@ func TestAblationFlags(t *testing.T) {
 		t.Fatal("--no-claims alone still needs a check")
 	}
 }
+
+func TestHealthzAndStructuredLogs(t *testing.T) {
+	repo := testrepo.New(t, nil)
+	writeStub(t)
+	d := start(t, "--repo", repo.Dir, "--check", "true", "--merge-driver", "git", "--no-claims", "--log-format", "json", "--sweep-every", "0")
+	status, h := d.call("GET", "/v1/healthz", "", nil)
+	if status != 200 || h["ok"] != true || h["version"] != "dev" || h["mode"] != "standard" || h["commit"] == "" {
+		t.Fatalf("healthz: %d %v", status, h)
+	}
+	cfg, _ := h["config"].(map[string]any)
+	if cfg["claims_required"] != false || cfg["check_required"] != true || cfg["ablation"] != "no-claims" || cfg["check"] != "true" {
+		t.Fatalf("healthz config: %v", cfg)
+	}
+	if status, _ := d.call("POST", "/v1/agents", "", map[string]any{"name": "ann"}); status != 200 {
+		t.Fatalf("join: %d", status)
+	}
+	d.shutdown()
+	sawRequest := false
+	for _, line := range strings.Split(strings.TrimSpace(d.log.String()), "\n") {
+		var rec map[string]any
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			t.Fatalf("log line is not JSON: %q", line)
+		}
+		if rec["msg"] == "request" && rec["method"] == "POST" && rec["path"] == "/v1/agents" && rec["status"] == float64(200) {
+			sawRequest = true
+		}
+	}
+	if !sawRequest {
+		t.Fatalf("no request line for the join:\n%s", d.log)
+	}
+	if _, err := newLogger(io.Discard, "xml", "info"); err == nil {
+		t.Fatal("an unknown log format was accepted")
+	}
+}

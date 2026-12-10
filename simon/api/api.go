@@ -51,6 +51,23 @@ type Options struct {
 	// Logger receives one line for every request the server itself failed
 	// on. Nil means none.
 	Logger *slog.Logger
+	// Version and Commit identify the build in /v1/healthz. Mode is
+	// "standard" or "house".
+	Version string
+	Commit  string
+	Mode    string
+}
+
+// Healthz is the answer of GET /v1/healthz: the coordinator's health and
+// setup, and which build of simon is answering.
+type Healthz struct {
+	coord.Health
+	Version string `json:"version"`
+	Commit  string `json:"commit"`
+	Mode    string `json:"mode"`
+	Started string `json:"started"`
+	// UptimeMS is the time since the server started, by the wall clock.
+	UptimeMS int64 `json:"uptime_ms"`
 }
 
 // Server is the HTTP handler.
@@ -61,6 +78,7 @@ type Server struct {
 
 	closeOnce sync.Once
 	closed    chan struct{}
+	started   time.Time
 }
 
 type handler func(w http.ResponseWriter, r *http.Request, agent string)
@@ -77,7 +95,16 @@ func New(c *coord.Coordinator, opts Options) *Server {
 	if opts.Heartbeat <= 0 {
 		opts.Heartbeat = 15 * time.Second
 	}
-	s := &Server{c: c, opts: opts, closed: make(chan struct{})}
+	if opts.Version == "" {
+		opts.Version = "dev"
+	}
+	if opts.Commit == "" {
+		opts.Commit = "unknown"
+	}
+	if opts.Mode == "" {
+		opts.Mode = "standard"
+	}
+	s := &Server{c: c, opts: opts, closed: make(chan struct{}), started: time.Now()}
 	s.routes = []route{
 		{http.MethodPost, "/v1/agents", false, s.join},
 		{http.MethodDelete, "/v1/agents/{agent}", true, s.leave},
@@ -444,7 +471,11 @@ func (s *Server) pubkey(w http.ResponseWriter, _ *http.Request, _ string) {
 }
 
 func (s *Server) healthz(w http.ResponseWriter, _ *http.Request, _ string) {
-	reply(w, http.StatusOK, s.c.Health())
+	reply(w, http.StatusOK, Healthz{
+		Health: s.c.Health(), Version: s.opts.Version, Commit: s.opts.Commit, Mode: s.opts.Mode,
+		Started:  s.started.UTC().Format("2006-01-02T15:04:05.000Z"),
+		UptimeMS: time.Since(s.started).Milliseconds(),
+	})
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request, _ string) {

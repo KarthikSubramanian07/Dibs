@@ -266,7 +266,7 @@ bearer token they got when they joined.
 | `GET /v1/receipts` | The ledger. `?after=seq`. |
 | `GET /v1/pubkey` | Ed25519 public key, base64. |
 | `GET /v1/events` | Server-sent events. `?after=seq` to resume. |
-| `GET /v1/healthz` | Liveness. |
+| `GET /v1/healthz` | Liveness: `{ok, trunk, seq, receipts, config, version, commit, mode, started, uptime_ms}`. `config` holds `branch`, `check`, `lease_ms`, `claims_required`, `check_required`, `ablation`. |
 | `GET /v1/stats` | Blocked time per agent, queue wait and check time per landing (section 9.1). |
 | `POST /mcp` | Model Context Protocol endpoint with the same operations as tools. |
 

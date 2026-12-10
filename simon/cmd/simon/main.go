@@ -77,6 +77,8 @@ type settings struct {
 	sweepEvery   time.Duration
 	noClaims     bool
 	noGate       bool
+	logFormat    string
+	logLevel     string
 }
 
 func parse(args []string, out io.Writer) (settings, error) {
@@ -94,6 +96,8 @@ func parse(args []string, out io.Writer) (settings, error) {
 	fs.StringVar(&s.dibs, "dibs", "", "path of the dibs binary (default: $DIBS_BIN, then dibs on PATH)")
 	fs.StringVar(&s.mergeDriver, "merge-driver", "dibs", `how the gate merges files: "dibs" for the entity merge, "git" for Git's line merge, or a merge driver command with %O %A %B %P`)
 	fs.BoolVar(&s.keepScratch, "keep-scratch", false, "reuse one scratch worktree for every landing, so an incremental build stays warm")
+	fs.StringVar(&s.logFormat, "log-format", "text", `log format: "text" or "json"`)
+	fs.StringVar(&s.logLevel, "log-level", "info", `least important log level to print: "debug" (every request), "info" (every change), "warn" or "error"`)
 	fs.BoolVar(&s.noClaims, "no-claims", false, "ablation: the gate lands commits without requiring claims on what they change")
 	fs.BoolVar(&s.noGate, "no-gate", false, "ablation: claims are enforced but commits land without the check")
 	fs.DurationVar(&s.sweepEvery, "sweep-every", time.Second, "how often to expire leases in the background (0: only when a request arrives, which is always done anyway)")
@@ -125,7 +129,10 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 	if err != nil {
 		return err
 	}
-	logger := slog.New(slog.NewTextHandler(logOut, nil))
+	logger, err := newLogger(logOut, s.logFormat, s.logLevel)
+	if err != nil {
+		return err
+	}
 
 	signer, err := seedFromEnvironment()
 	if err != nil {
@@ -203,9 +210,12 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 	if err != nil {
 		return err
 	}
-	handler := api.New(c, api.Options{Events: log, Static: s.static, Logger: logger})
+	handler := api.New(c, api.Options{
+		Events: log, Static: s.static, Logger: logger,
+		Version: version, Commit: buildCommit(), Mode: "standard",
+	})
 	server := &http.Server{
-		Handler: handler,
+		Handler: api.Logged(handler, logger),
 		// No write timeout: event streams stay open and a landing takes
 		// as long as the check does.
 		ReadHeaderTimeout: 10 * time.Second,
@@ -219,6 +229,7 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 	}
 
 	logger.Info("simon is serving",
+		"version", version, "commit", buildCommit(), "ablation", c.Config().Ablation,
 		"address", listener.Addr().String(), "repo", repo, "trunk", s.trunk,
 		"data", s.data, "key_id", signer.KeyID(), "merge", s.mergeDriver, "lease", s.lease.String())
 	if ready != nil {
@@ -245,6 +256,7 @@ func run(ctx context.Context, args []string, logOut io.Writer, ready func(addr n
 	if err := log.Err(); err != nil {
 		return fmt.Errorf("event log: %w", err)
 	}
+	logger.Info("simon stopped")
 	return nil
 }
 

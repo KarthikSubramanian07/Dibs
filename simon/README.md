@@ -37,6 +37,19 @@ curl -s -X POST localhost:8080/v1/agents -d '{"name":"ann","model":"some-model"}
 curl -N localhost:8080/v1/events
 ```
 
+`GET /v1/healthz` answers with the build and the setup:
+
+```json
+{ "ok": true, "trunk": "4f1c...", "seq": 42, "receipts": 3,
+  "config": { "branch": "main", "check": "make test", "lease_ms": 120000,
+              "claims_required": true, "check_required": true, "ablation": "none" },
+  "version": "v0.2.0", "commit": "69f7823...", "mode": "standard",
+  "started": "2026-12-10T08:00:00.000Z", "uptime_ms": 5120 }
+```
+
+Build with `-ldflags "-X main.version=v0.2.0"` to set the version. The
+commit comes from the Go toolchain's Git stamp, or `-X main.commit=...`.
+
 Stop it with Ctrl-C. It ends the event streams, waits for a landing that is
 in progress, and exits. A second Ctrl-C does not wait.
 
@@ -57,6 +70,8 @@ in progress, and exits. A second Ctrl-C does not wait.
 | `--keep-scratch` | off | Reuse one scratch worktree for all landings, so an incremental build stays warm. |
 | `--no-claims` | off | Ablation: the gate lands commits without asking whether the agent holds dibs on what they change. Freshness, merge and check still apply. |
 | `--no-gate` | off | Ablation: claims are enforced, but commits land without the check. `--check` becomes optional. The receipt records the skip with an empty `cmd` and `passed: false`, never as a pass. |
+| `--log-format` | `text` | `text` or `json`. One structured line per request (method, path, status, duration): changes at info level, reads at debug level, server errors at error level. Tokens and bodies are never logged. |
+| `--log-level` | `info` | `debug`, `info`, `warn` or `error`. |
 | `--sweep-every` | `1s` | How often leases are expired in the background. `0` turns the ticker off. Expiry never depends on it: every request, and every heartbeat of an open event stream, judges leases against the clock first, so a host that pauses the process between requests loses nothing. |
 
 `SIMON_SIGNING_SEED` supplies the Ed25519 seed as 64 hex digits or as
