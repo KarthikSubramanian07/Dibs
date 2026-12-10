@@ -52,10 +52,12 @@
   "clone_mb": 114,
   "clone_seconds": 9,
   "collide": "done",
+  "collide_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48522633511",
   "collide_seconds": 104,
   "commits": 42478,
   "corpus_mb": 184,
   "engines": "done",
+  "engines_run_url": "https://github.com/KarthikSubramanian07/Dibs/actions/runs/48529682022",
   "engines_seconds": 63,
   "extract": "complete",
   "extract_command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/corpus --name rust-analyzer --rev 1b24bbfda9021435bd449e6c9bababda27bccc1a --workers 4",
@@ -1375,12 +1377,12 @@
      "error": 0,
      "time": {
       "calls": 3353,
-      "max_ms": 345.962,
-      "mean_ms": 22.566,
-      "median_ms": 12.356,
-      "p90_ms": 52.77,
-      "p99_ms": 153.537,
-      "total_s": 75.664
+      "max_ms": 274.135,
+      "mean_ms": 19.932,
+      "median_ms": 10.592,
+      "p90_ms": 47.512,
+      "p99_ms": 134.277,
+      "total_s": 66.832
      },
      "timeout": 0,
      "vs_git": {
@@ -1404,12 +1406,12 @@
      "error": 0,
      "time": {
       "calls": 3353,
-      "max_ms": 10.433,
-      "mean_ms": 2.365,
-      "median_ms": 2.152,
-      "p90_ms": 3.608,
-      "p99_ms": 5.567,
-      "total_s": 7.93
+      "max_ms": 14.428,
+      "mean_ms": 3.097,
+      "median_ms": 2.832,
+      "p90_ms": 4.518,
+      "p99_ms": 7.884,
+      "total_s": 10.385
      },
      "timeout": 0,
      "vs_git": {
@@ -1433,12 +1435,12 @@
      "error": 0,
      "time": {
       "calls": 279,
-      "max_ms": 5962.707,
-      "mean_ms": 206.281,
-      "median_ms": 53.983,
-      "p90_ms": 438.412,
-      "p99_ms": 1737.089,
-      "total_s": 57.552
+      "max_ms": 7120.18,
+      "mean_ms": 251.813,
+      "median_ms": 60.552,
+      "p90_ms": 599.571,
+      "p99_ms": 2062.856,
+      "total_s": 70.256
      },
      "timeout": 0,
      "vs_git": {
@@ -1462,12 +1464,12 @@
      "error": 0,
      "time": {
       "calls": 279,
-      "max_ms": 1199.624,
-      "mean_ms": 101.261,
-      "median_ms": 57.542,
-      "p90_ms": 219.602,
-      "p99_ms": 706.687,
-      "total_s": 28.252
+      "max_ms": 1026.153,
+      "mean_ms": 93.877,
+      "median_ms": 55.314,
+      "p90_ms": 208.752,
+      "p99_ms": 617.936,
+      "total_s": 26.192
      },
      "timeout": 0,
      "vs_git": {
@@ -1690,15 +1692,73 @@
    "wall_seconds": 62.948,
    "workers": 4
   },
+  "provenance_engines": {
+   "command": "dibs-replay run --corpus /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/corpus/merges.jsonl --git-dir /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/src.git --name rust-analyzer --out /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/result/engines.json --checkpoint /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/engines.ckpt.jsonl --no-collide --engines git,mergiraf,weave,dibs --sample 0 --workers 4 --stop-after-secs 9000",
+   "corpus": {
+    "path": "/home/runner/work/_temp/fleet/rust-lang__rust-analyzer/corpus/merges.jsonl",
+    "records": 17597,
+    "summary": {
+     "command": "corpus extract --repo /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/src.git --out /home/runner/work/_temp/fleet/rust-lang__rust-analyzer/corpus --name rust-analyzer --rev 1b24bbfda9021435bd449e6c9bababda27bccc1a --workers 4",
+     "corpus_bytes": 192226267,
+     "corpus_sha256": "869bf85b226ec54c5fbb80e2b77cc51d324670f1e27a46d02b582cd45032b85a",
+     "counts": {
+      "clean_hand_edited": 11,
+      "git_clean": 17546,
+      "git_conflicted": 51,
+      "lossy_paths": 0,
+      "mainline": 12229,
+      "merge_tree_failed": 0,
+      "merges_total": 17702,
+      "multi_base": 4,
+      "no_base": 3,
+      "octopus_skipped": 105,
+      "records": 17597,
+      "with_attributes": {
+       "clean_hand_edited": 11,
+       "differ": 0,
+       "git_clean": 17546,
+       "git_conflicted": 51,
+       "merge_tree_failed": 0
+      },
+      "with_both_changed": 1805
+     },
+     "extracted_at": "2026-12-10T10:55:04Z",
+     "extractor": "ebd91532e35ba978038c558948580d1092ca32a2",
+     "git_version": "git version 2.56.1",
+     "head": "1b24bbfda9021435bd449e6c9bababda27bccc1a",
+     "repo": "rust-analyzer"
+    }
+   },
+   "date": "2026-12-10T10:55:05Z",
+   "dibs_commit": "ebd91532e35ba978038c558948580d1092ca32a2",
+   "dibs_worktree_dirty": false,
+   "failure_examples": [],
+   "failures": 0,
+   "host": {
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": "",
+    "os": "linux"
+   },
+   "repo_head": "1b24bbfda9021435bd449e6c9bababda27bccc1a",
+   "timeout_ms": 30000,
+   "tools": {
+    "engines": {
+     "dibs": "dibs-core workspace",
+     "git": "git version 2.56.1",
+     "mergiraf": "mergiraf 0.20.0",
+     "weave": "weave-driver 0.7.1"
+    },
+    "git": "git version 2.56.1",
+    "missing": []
+   },
+   "wall_seconds": 62.442,
+   "workers": 4
+  },
   "repo": "rust-analyzer",
   "schema": "dibs-replay/v1",
   "selection": {
-   "how": "uniform without replacement over records with a non-empty both list",
-   "mode": "sample",
-   "records": 17597,
-   "records_with_both": 1805,
-   "sampled": 1805,
-   "seed": 20261210
+   "mode": "all"
   },
   "synthetic": false
  },
