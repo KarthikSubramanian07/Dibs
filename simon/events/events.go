@@ -53,6 +53,9 @@ type Event struct {
 	Agent    string   `json:"agent,omitempty"`
 	Entities []string `json:"entities,omitempty"`
 	Data     any      `json:"data"`
+	// Scripted marks every event of an agent that is a script and not a
+	// model, such as the house bots of a public demo.
+	Scripted bool `json:"scripted,omitempty"`
 }
 
 // Record is an event in its encoded form: one line of JSON without the
@@ -79,6 +82,7 @@ type Log struct {
 
 	subs     map[chan struct{}]struct{}
 	writeErr error
+	scripted map[string]bool
 }
 
 // NewMemory returns a log that keeps only the ring.
@@ -86,7 +90,7 @@ func NewMemory(ringSize int, now func() time.Time) *Log {
 	if ringSize < 1 {
 		ringSize = 1
 	}
-	return &Log{now: now, ring: make([]Record, ringSize), subs: map[chan struct{}]struct{}{}}
+	return &Log{now: now, ring: make([]Record, ringSize), subs: map[chan struct{}]struct{}{}, scripted: map[string]bool{}}
 }
 
 // Open returns a log that also appends to the file at path. If the file
@@ -167,6 +171,7 @@ func (l *Log) Append(typ, agent string, entities []string, data any) Event {
 		Agent:    agent,
 		Entities: entities,
 		Data:     data,
+		Scripted: agent != "" && l.scripted[agent],
 	}
 	line, err := encode(ev)
 	if err != nil {
@@ -208,6 +213,13 @@ func (l *Log) push(rec Record) {
 	}
 	l.ring[l.head] = rec
 	l.head = (l.head + 1) % len(l.ring)
+}
+
+// MarkScripted labels every later event of the agent as scripted.
+func (l *Log) MarkScripted(agent string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.scripted[agent] = true
 }
 
 // Seq returns the sequence number of the newest event.

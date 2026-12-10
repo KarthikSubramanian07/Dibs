@@ -82,6 +82,10 @@ type Agent struct {
 	Model  string    `json:"model"`
 	Color  int       `json:"color"`
 	Joined time.Time `json:"joined"`
+	// Scripted marks an agent that is a script, such as a house bot.
+	Scripted bool `json:"scripted,omitempty"`
+	// seen is the last request of the agent.
+	seen time.Time
 }
 
 // Coordinator holds the state of one repository's team of agents.
@@ -321,6 +325,16 @@ type Joined struct {
 // the next free "agent-N". The color is the agent's ordinal, counting from
 // zero. A palette takes it modulo its size.
 func (c *Coordinator) Join(name, model string) (Joined, error) {
+	return c.join(name, model, false)
+}
+
+// JoinScripted registers an agent that is a script. Every event about it
+// carries "scripted": true, so nobody mistakes it for a model at work.
+func (c *Coordinator) JoinScripted(name, model string) (Joined, error) {
+	return c.join(name, model, true)
+}
+
+func (c *Coordinator) join(name, model string, scripted bool) (Joined, error) {
 	if len(model) > MaxText {
 		return Joined{}, badRequest("model name is longer than %d bytes", MaxText)
 	}
@@ -345,7 +359,7 @@ func (c *Coordinator) Join(name, model string) (Joined, error) {
 		c.mu.Unlock()
 		return Joined{}, &Error{Code: AgentExists, Message: fmt.Sprintf("an agent named %q has already joined", name)}
 	}
-	agent := &Agent{Name: name, Model: model, Color: c.joined, Joined: c.now().UTC().Truncate(time.Millisecond)}
+	agent := &Agent{Name: name, Model: model, Color: c.joined, Joined: c.now().UTC().Truncate(time.Millisecond), Scripted: scripted, seen: c.now()}
 	c.joined++
 	c.agents[name] = agent
 	// Only a hash of the token is kept. A dump of the process memory or
@@ -354,20 +368,57 @@ func (c *Coordinator) Join(name, model string) (Joined, error) {
 	c.mu.Unlock()
 
 	c.meter.SetModel(name, model)
-	c.events.Append(events.AgentJoin, name, nil, map[string]any{"name": name, "color": agent.Color, "model": model})
+	data := map[string]any{"name": name, "color": agent.Color, "model": model}
+	if scripted {
+		c.events.MarkScripted(name)
+		data["scripted"] = true
+	}
+	c.events.Append(events.AgentJoin, name, nil, data)
 	return Joined{Agent: name, Token: token, Color: agent.Color}, nil
 }
 
 // Authenticate returns the agent a bearer token belongs to. A valid token
 // counts as activity and renews the agent's lease.
 func (c *Coordinator) Authenticate(token string) (string, bool) {
-	c.mu.RLock()
+	c.mu.Lock()
 	name, ok := c.tokens[sha256.Sum256([]byte(token))]
-	c.mu.RUnlock()
+	if ok {
+		if a := c.agents[name]; a != nil {
+			a.seen = c.now()
+		}
+	}
+	c.mu.Unlock()
 	if ok {
 		c.table.Touch(name)
 	}
 	return name, ok
+}
+
+// Idle returns the agents that are not scripts and have made no request
+// since before the cutoff, by name.
+func (c *Coordinator) Idle(cutoff time.Time) []string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	var out []string
+	for name, a := range c.agents {
+		if !a.Scripted && a.seen.Before(cutoff) {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Agents returns everyone who has joined and not left, by color.
+func (c *Coordinator) Agents() []Agent {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	out := make([]Agent, 0, len(c.agents))
+	for _, a := range c.agents {
+		out = append(out, *a)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Color < out[j].Color })
+	return out
 }
 
 // Leave removes an agent and releases everything it holds.
