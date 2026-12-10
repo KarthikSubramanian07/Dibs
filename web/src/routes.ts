@@ -23,10 +23,10 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     id: 'chart',
-    path: '/chart',
-    label: 'Seating chart',
-    title: 'Seating chart | DIBS',
-    description: 'The live map of who holds dibs on which function, with the gate, the agents and their receipts.',
+    path: '/map',
+    label: 'The map',
+    title: 'The map | DIBS',
+    description: 'The live map of who holds dibs on which function, with the gate, the agents, the time anyone spent blocked, and their receipts.',
   },
   {
     id: 'compare',
@@ -57,3 +57,6 @@ export const ROUTES: RouteInfo[] = [
     description: 'Speedup against number of agents under contention and coupling, with published data points.',
   },
 ];
+
+/** Old addresses that still answer, mapped to the route that replaced them. */
+export const ALIASES: Record<string, string> = { '/chart': '/map' };

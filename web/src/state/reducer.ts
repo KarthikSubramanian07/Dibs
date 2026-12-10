@@ -20,7 +20,7 @@
 import * as decode from '../protocol/decode';
 import type { DibsEvent, FootprintEntry, HolderRecord, MapSnapshot, Receipt } from '../protocol/types';
 
-/** An entity as the seating chart needs it. */
+/** An entity as the map needs it. */
 export interface EntityView {
   id: string;
   path: string;
@@ -225,7 +225,7 @@ function emptyCounts(): Counts {
 }
 
 /**
- * The state before any event. With a map snapshot the seating chart starts
+ * The state before any event. With a map snapshot the map starts
  * with every file and entity in place; without one, entities appear as events
  * mention them.
  */

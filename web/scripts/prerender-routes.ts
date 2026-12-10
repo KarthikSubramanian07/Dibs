@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ROUTES, type RouteInfo } from '../src/routes.ts';
+import { ALIASES, ROUTES, type RouteInfo } from '../src/routes.ts';
 
 export const DEFAULT_SITE_URL = 'https://dibs.pages.dev';
 
@@ -65,6 +65,14 @@ if (import.meta.main) {
   for (const route of ROUTES) {
     if (route.path === '/') continue;
     const directory = join(dist, route.path.slice(1));
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, 'index.html'), pageFor(shell, route, siteUrl));
+  }
+  // Old addresses answer with the page that replaced them, marked canonical to the new address.
+  for (const [from, to] of Object.entries(ALIASES)) {
+    const route = ROUTES.find((item) => item.path === to);
+    if (!route) continue;
+    const directory = join(dist, from.slice(1));
     mkdirSync(directory, { recursive: true });
     writeFileSync(join(directory, 'index.html'), pageFor(shell, route, siteUrl));
   }

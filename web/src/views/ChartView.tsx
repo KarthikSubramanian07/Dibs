@@ -1,5 +1,5 @@
 /**
- * The seating chart view: the map, the gate, the agents, the ticker and the
+ * The map view: the map, the gate, the agents, the ticker and the
  * receipt printer, for a live coordinator or a recorded run.
  */
 
@@ -96,7 +96,7 @@ function Replay({ run, picker, startAt }: { run: LoadedRun; picker: ReactNode; s
   return (
     <div className="chartview">
       <div className="runbar">
-        <h1 className="sr-only">Seating chart: {meta.title}</h1>
+        <h1 className="sr-only">The map: {meta.title}</h1>
         {picker}
         <Stamp kind={meta.provenance.kind} />
         <Transport clock={clock} marks={marks} />
@@ -125,7 +125,7 @@ function LiveBoard({ live, picker }: { live: Live; picker: ReactNode }) {
   return (
     <div className="chartview">
       <div className="runbar">
-        <h1 className="sr-only">Seating chart, live</h1>
+        <h1 className="sr-only">The map, live</h1>
         {picker}
         <p className={`runbar__live runbar__live--${live.status}`} role="status">
           <i aria-hidden="true" />
@@ -170,7 +170,7 @@ export function ChartView() {
   return (
     <div className="page page--padded">
       <div className="page__head">
-        <h1 className="display page__title">Seating chart</h1>
+        <h1 className="display page__title">The map</h1>
       </div>
       {runs.length > 0 && <div className="runbar runbar--loose">{picker}</div>}
       <Empty title={run.status === 'error' ? 'This run could not be read.' : recordedId ? `There is no run called "${recordedId}".` : 'There is nothing to show yet.'}>

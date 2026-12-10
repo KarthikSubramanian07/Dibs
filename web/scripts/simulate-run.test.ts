@@ -151,7 +151,7 @@ describe('protocol rules in the Dibs arm', () => {
     expect(Date.parse(expired.ts) - Date.parse(granted.ts)).toBeGreaterThanOrEqual(120_000);
   });
 
-  it('shows every kind of event the seating chart has to draw', () => {
+  it('shows every kind of event the map has to draw', () => {
     const types = new Set(dibs.events.map((event) => event.type));
     for (const type of ['claim.denied', 'claim.queued', 'claim.headsup', 'claim.expired', 'edit.blocked', 'land.rejected', 'land.landed']) {
       expect(types.has(type), type).toBe(true);

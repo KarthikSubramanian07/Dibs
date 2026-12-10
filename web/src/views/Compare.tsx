@@ -80,8 +80,8 @@ function rows(plain: ArmTotals, dibs: ArmTotals): Row[] {
     },
     {
       label: 'Landings sent back',
-      note: 'Plain Git has no pass, so nothing is checked before it merges.',
-      plain: 'no pass',
+      note: 'Plain Git has no gate, so nothing is checked before it merges.',
+      plain: 'no gate',
       dibs: formatCount(dibs.rejectedLandings),
     },
     { label: 'Tokens spent', plain: formatCount(plain.spend.tokens), dibs: formatCount(dibs.spend.tokens) },

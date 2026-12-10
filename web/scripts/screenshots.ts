@@ -30,8 +30,8 @@ interface Shot {
 
 const SHOTS: Shot[] = [
   { name: 'home', path: '/', full: true },
-  { name: 'chart', path: '/chart?run=sim-dibs&t=137' },
-  { name: 'chart-plain', path: '/chart?run=sim-plain&t=150' },
+  { name: 'chart', path: '/map?run=sim-dibs&t=137' },
+  { name: 'chart-plain', path: '/map?run=sim-plain&t=150' },
   { name: 'compare', path: '/compare?t=215', full: true },
   { name: 'receipts', path: '/receipts?run=sim-dibs', full: true },
   { name: 'results', path: '/results', full: true },

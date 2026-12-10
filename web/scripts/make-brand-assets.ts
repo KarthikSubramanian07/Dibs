@@ -43,7 +43,7 @@ function wordmark(x: number, y: number, height: number): string {
   </g>`;
 }
 
-/** A few lanes of blocks, some of them claimed, as on the seating chart. Drawn from a fixed seed. */
+/** A few lanes of blocks, some of them claimed, as on the map. Drawn from a fixed seed. */
 function lanes(x: number, y: number, width: number, rows: number): string {
   const random = rng(7);
   const out: string[] = [];

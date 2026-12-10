@@ -88,7 +88,7 @@ function isLedgerReport(value: unknown): value is LedgerReport {
 /**
  * Wraps the raw exports. A call that throws (for example on an unusable
  * public key) or returns something unexpected becomes a failed result with
- * the code "verifier_error", so a view never shows a pass it did not get.
+ * the code "verifier_error", so a view never shows a success it did not get.
  */
 export function adaptModule(module: Partial<WasmExports>): ReceiptVerifier {
   for (const name of REQUIRED) {

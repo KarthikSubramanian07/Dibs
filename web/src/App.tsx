@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react';
 
 import { Shell } from './components/Shell';
-import { Link, ROUTES, matchRoute, useLocation } from './router';
+import { Link, ROUTES, matchRoute, navigate, normalizePath, useLocation } from './router';
+import { ALIASES } from './routes';
 import { Home } from './views/Home';
 
 // The home page ships in the first chunk. Every other view loads when it is opened.
@@ -12,8 +13,14 @@ const Results = lazy(() => import('./views/Results').then((module) => ({ default
 const Model = lazy(() => import('./views/Model').then((module) => ({ default: module.Model })));
 
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const route = matchRoute(pathname);
+
+  // An old address shows the page that replaced it, under the new address.
+  useEffect(() => {
+    const target = ALIASES[normalizePath(pathname)];
+    if (target) navigate(search ? `${target}?${search}` : target, { replace: true });
+  }, [pathname, search]);
 
   useEffect(() => {
     const info = route ?? ROUTES[0];

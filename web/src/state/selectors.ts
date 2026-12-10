@@ -29,7 +29,7 @@ export interface FileLane {
   lines: number;
 }
 
-/** Files with their entities in source order, for the seating chart. */
+/** Files with their entities in source order, for the map. */
 export function fileLanes(state: Pick<ViewState, 'files' | 'entities'>): FileLane[] {
   const byPath = new Map<string, EntityView[]>();
   for (const path of state.files) byPath.set(path, []);

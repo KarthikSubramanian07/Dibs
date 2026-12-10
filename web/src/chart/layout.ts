@@ -1,5 +1,5 @@
 /**
- * Geometry of the seating chart.
+ * Geometry of the map.
  *
  * Files are lanes. Functions are blocks along the lane, in source order, as
  * wide as they are long: one scale, pixels per line, is shared by every lane

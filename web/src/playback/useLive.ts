@@ -1,7 +1,7 @@
 /**
  * Live mode: the same reducer, fed by the coordinator.
  *
- * The seating chart starts from `GET /v1/map` and then follows
+ * The map starts from `GET /v1/map` and then follows
  * `GET /v1/events` (server-sent events). When no coordinator answers, which
  * is the normal case on the public static site, the status is "absent" and
  * the app shows recorded runs only.

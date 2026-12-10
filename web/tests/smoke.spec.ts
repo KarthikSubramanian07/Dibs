@@ -91,8 +91,8 @@ test('the home page shows headline numbers once a summary exists', async ({ page
   await expect(results.locator('.stamp')).toHaveText('Simulated');
 });
 
-test('the seating chart replays a run: claims, a denial with suggestions, the gate, agents and a receipt', async ({ page }) => {
-  await page.goto('/chart?run=sim-dibs&t=137');
+test('the map replays a run: claims, a denial with suggestions, the gate, agents and a receipt', async ({ page }) => {
+  await page.goto('/map?run=sim-dibs&t=137');
   await expect(page.locator('.runbar .stamp')).toHaveText('Simulated');
   await expect(page.locator('.board__chart .chart__seat')).toHaveCount(150);
   await expect(page.locator('.board__chart .chart__seat.is-held').first()).toBeVisible();
@@ -118,8 +118,8 @@ test('the seating chart replays a run: claims, a denial with suggestions, the ga
   await page.getByRole('button', { name: 'Pause' }).click();
 });
 
-test('the seating chart can be read with the keyboard', async ({ page }) => {
-  await page.goto('/chart?run=sim-dibs&t=137');
+test('the map can be read with the keyboard', async ({ page }) => {
+  await page.goto('/map?run=sim-dibs&t=137');
   const chart = page.locator('.board__chart svg');
   await chart.focus();
   await page.keyboard.press('ArrowRight');
@@ -131,11 +131,11 @@ test('the seating chart can be read with the keyboard', async ({ page }) => {
   await expect(note).toHaveCount(0);
 });
 
-test('the seating chart follows a coordinator when one answers', async ({ page }) => {
+test('the map follows a coordinator when one answers', async ({ page }) => {
   await serveCoordinator(page);
   const problems = watch(page);
-  await page.goto('/chart');
-  await expect(page.locator('main h1')).toHaveText('Seating chart, live');
+  await page.goto('/map');
+  await expect(page.locator('main h1')).toHaveText('The map, live');
   // One claim comes from the map and one from the stream.
   await expect(page.locator('.board__chart .chart__seat.is-held')).toHaveCount(2);
   const note = page.locator('.chart__note--denial');
@@ -151,7 +151,7 @@ test('the seating chart follows a coordinator when one answers', async ({ page }
 });
 
 test('a plain Git run is painted by editor and has no pass', async ({ page }) => {
-  await page.goto('/chart?run=sim-plain&t=150');
+  await page.goto('/map?run=sim-plain&t=150');
   await expect(page.getByRole('heading', { name: 'The merge' })).toBeVisible();
   await expect(page.locator('.board__chart .chart__overlap').first()).toBeVisible();
   await expect(page.locator('.board__chart .chart__tab')).toHaveCount(0);

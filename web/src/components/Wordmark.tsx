@@ -1,7 +1,7 @@
 /**
  * The DIBS wordmark.
  *
- * Four letters drawn as solid blocks, the same shapes the seating chart uses
+ * Four letters drawn as solid blocks, the same shapes the map uses
  * for functions. In the full mark the D sits in a yellow slot: it has been
  * claimed. The shapes are drawn by hand so the mark does not depend on any
  * font being loaded.

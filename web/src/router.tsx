@@ -8,11 +8,11 @@
 
 import { type MouseEvent, type ReactNode, useCallback, useSyncExternalStore } from 'react';
 
-import { ROUTES, type RouteInfo } from './routes';
+import { ALIASES, ROUTES, type RouteInfo } from './routes';
 
 export { ROUTES, type RouteInfo };
 
-/** Strips a trailing slash, so `/chart/` and `/chart` are the same route. */
+/** Strips a trailing slash, so `/map/` and `/map` are the same route. */
 export function normalizePath(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
@@ -20,7 +20,8 @@ export function normalizePath(pathname: string): string {
 
 export function matchRoute(pathname: string): RouteInfo | undefined {
   const path = normalizePath(pathname);
-  return ROUTES.find((route) => route.path === path);
+  const target = ALIASES[path] ?? path;
+  return ROUTES.find((route) => route.path === target);
 }
 
 const NAVIGATE = 'dibs:navigate';

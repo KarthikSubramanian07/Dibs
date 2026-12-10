@@ -1,5 +1,5 @@
 /**
- * The home page: what Dibs is, in one screen, with the seating chart running
+ * The home page: what Dibs is, in one screen, with the map running
  * next to the words.
  */
 
@@ -22,8 +22,8 @@ const GUARANTEES = [
   {
     title: 'Agents see each other live, down to the function.',
     body: 'Before editing, an agent calls dibs on the functions it will change. Everyone can see who holds what.',
-    to: '/chart',
-    link: 'Open the seating chart',
+    to: '/map',
+    link: 'Open the map',
   },
   {
     title: 'Nothing lands until it passes a check.',
@@ -48,7 +48,7 @@ function lastLine(state: ViewState): string {
   return 'The run is about to start.';
 }
 
-/** The small seating chart on the home page: a recorded run, played on a loop. */
+/** The small map on the home page: a recorded run, played on a loop. */
 function HomeChart({ run }: { run: LoadedRun }) {
   const still = prefersReducedMotion();
   const wide = useMedia('(min-width: 62rem)');
@@ -71,8 +71,8 @@ function HomeChart({ run }: { run: LoadedRun }) {
             {held} of {Object.keys(state.entities).length} functions held, {state.counts.landed} landed, {state.receipts.length} receipts.
           </span>
         </p>
-        <Link to={`/chart?run=${encodeURIComponent(run.meta.id)}`} className="home__open">
-          Open the full chart
+        <Link to={`/map?run=${encodeURIComponent(run.meta.id)}`} className="home__open">
+          Open the full map
         </Link>
       </figcaption>
     </figure>
@@ -133,7 +133,7 @@ export function Home() {
             merge time, after the tokens are spent. Dibs moves that discovery to the start of the work.
           </p>
           <p className="home__actions">
-            <Link to="/chart" className="button button--solid">
+            <Link to="/map" className="button button--solid">
               Watch agents work
             </Link>
             <a className="button" href={PROTOCOL_URL}>

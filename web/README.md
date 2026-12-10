@@ -7,7 +7,7 @@ serves it.
 
 `vite` `react` `typescript` `svg` `d3-scale` `vitest` `playwright` `webassembly`
 
-![The seating chart during a simulated run](docs/screenshots/chart-desktop-light.png)
+![The map during a simulated run](docs/screenshots/map-desktop-light.png)
 
 ## Run it
 
@@ -39,14 +39,14 @@ Other commands:
 
 | Route | What is there |
 | --- | --- |
-| `/` | The pitch, a looping replay of the seating chart, and the three guarantees. |
-| `/chart` | The seating chart: one lane per file, one block per function, sized by lines. The pass, the agents and the latest receipt sit beside it. |
+| `/` | The pitch, a looping replay of the map, and the three guarantees. |
+| `/map` | The map: one lane per file, one block per function, sized by lines. The gate, the agents, the meters for spend and blocked time, and the latest receipt sit beside it. `/chart` still answers. |
 | `/compare` | The same tasks twice on one clock: agents on plain Git, and agents that call dibs. |
 | `/receipts` | The ledger as printed tickets. The browser verifies every one, and you can edit a receipt and watch it fail. |
 | `/results` | Collision curves and conflict outcomes from replayed history. Empty until the result files exist. |
 | `/model` | The scaling law with two sliders, and published data points when the file holds them. |
 
-Query parameters on `/chart` and `/compare`:
+Query parameters on `/map` and `/compare`:
 
 - `?run=<id>` picks a recorded run. `?run=live` follows the coordinator.
 - `?pair=<id>` picks a pair of runs on `/compare`.
@@ -77,7 +77,7 @@ moves a cursor so that scrubbing backwards costs at most 64 steps.
 | `src/protocol/` | The wire types, a decoder that tolerates fields it does not know, and canonical JSON for receipts. |
 | `src/state/` | The reducer, selectors, and the sentences the ticker prints. No React. |
 | `src/playback/` | The timeline with checkpoints, the shared clock, and the live connection. |
-| `src/chart/` | The seating chart, the pass, the agents table, the ticker and the tickets. |
+| `src/chart/` | The map, the gate, the agents table, the ticker and the tickets. |
 | `src/viz/` | A line chart with a legend, end labels, a crosshair readout, arrow keys and a table of the numbers. |
 | `src/model/` | The scaling law as plain functions. |
 | `src/verify/` | The loader for the WebAssembly verifier. |
@@ -147,7 +147,7 @@ that could disagree with the real one would be worse than none.
 
 ## Design
 
-The base is steel and ink, like the pass in a kitchen. One color is loud, the
+The base is steel and ink. One color is loud, the
 yellow of a sticky tag (`#ffd21f`), and it means one thing: claimed. It is
 never used for a button or a heading. Receipts are the only white paper, in
 both themes.
@@ -171,7 +171,7 @@ every chart has a table of its numbers.
 
 The app honors `prefers-reduced-motion`: the home replay stands still on a
 busy moment, and tickets, notes and denials appear without movement. Every
-block of the seating chart can be reached with the arrow keys.
+block of the map can be reached with the arrow keys.
 
 ## Screenshots
 
@@ -183,8 +183,8 @@ the pictures carry the SIMULATED stamp.
 
 ## Serving it
 
-Any static host works. Serve `dist/`, answer `/chart` with `chart/index.html`
-or `chart.html` in the usual way, and answer unknown paths with `404.html`.
+Any static host works. Serve `dist/`, answer `/map` with `map/index.html`
+or `map.html` in the usual way, and answer unknown paths with `404.html`.
 
 Behind the coordinator, the API must win over the files: route `/v1/*` to the
 handlers first, then fall back to `dist/`.

@@ -69,7 +69,7 @@ export interface RunMeta {
   task: string;
   provenance: Provenance;
   /**
-   * The seating chart before the first event: entities with line ranges,
+   * The map before the first event: entities with line ranges,
    * coupling edges and the starting trunk commit. Without it the chart can
    * only show entities that events mention, at unknown size.
    */

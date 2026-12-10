@@ -81,7 +81,7 @@ const FILES: Array<{ path: string; kind: 'fn' | 'mixed'; hot: number; names: str
 /** Files that the rest of the code calls into, so cross-file coupling looks like a real codebase. */
 const SHARED = ['src/alloc.c', 'src/hash.c', 'src/codec.c', 'src/pager.c', 'include/larder.h'];
 
-/** Builds the starting seating chart of the fictional repository. */
+/** Builds the starting map of the fictional repository. */
 export function buildRepo(seed: number): MapSnapshot {
   const rand = rng(seed ^ 0x9e3779b9);
   const entities: EntityRecord[] = [];

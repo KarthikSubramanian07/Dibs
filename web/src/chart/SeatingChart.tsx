@@ -1,5 +1,5 @@
 /**
- * The seating chart: files as lanes, functions as blocks, colored by whoever
+ * The map: files as lanes, functions as blocks, colored by whoever
  * holds dibs on them.
  *
  * Drawn as one SVG at one pixel per unit, from the pure layout in layout.ts.
@@ -126,7 +126,7 @@ export const SeatingChart = memo(function SeatingChart({ state, now, effectMs, c
   const overlapTotal = byEditor ? Object.values(state.activity).filter((item) => item.editors.length > 1).length : 0;
   const label = byEditor
     ? `Files and functions: ${lanes.length} files, ${layout.blocks.length} functions, ${overlapTotal} edited by two or more agents.`
-    : `Seating chart: ${lanes.length} files, ${layout.blocks.length} functions, ${heldTotal} held.`;
+    : `The map: ${lanes.length} files, ${layout.blocks.length} functions, ${heldTotal} held.`;
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     if (event.key === 'Escape') {

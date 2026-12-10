@@ -129,7 +129,7 @@ export interface HolderRecord {
   expires_at?: string;
 }
 
-/** `GET /v1/map`: the seating chart at one moment. */
+/** `GET /v1/map`: the map at one moment. */
 export interface MapSnapshot {
   /** Trunk commit. */
   trunk?: string;
