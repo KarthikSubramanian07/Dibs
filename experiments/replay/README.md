@@ -86,6 +86,9 @@ For the revision given (`HEAD` by default) the extractor:
    - asks git to merge the parents again
      (`git merge-tree --write-tree --allow-unrelated-histories p1 p2`),
      which gives a verdict, a tree and the conflicted paths;
+   - asks once more with the `.gitattributes` of the first parent applied
+     (`git --attr-source=p1 merge-tree ...`), and keeps that answer only if
+     it differs;
    - diffs the first merge base against `p1`, against `p2` and against the
      merge commit (`git diff-tree -r --no-renames`), and from those three
      diffs works out which paths both sides changed and what the merge
@@ -93,9 +96,11 @@ For the revision given (`HEAD` by default) the extractor:
 
 A pool of workers does step 3. Each worker keeps three git processes alive
 for the whole run and talks to them over pipes (`cat-file --batch-check`,
-`diff-tree --stdin`, `merge-tree --stdin`), so the only process started per
-merge is `merge-base`. Results are written strictly in the order of step 1,
-whatever order the workers finish in.
+`diff-tree --stdin`, `merge-tree --stdin`). Two processes are started per
+merge: `merge-base`, which has no batch mode, and the merge with
+attributes, because git fixes the attribute source when a process starts.
+Results are written strictly in the order of step 1, whatever order the
+workers finish in.
 
 ### Isolation
 
@@ -185,7 +190,44 @@ ignores unknown fields loses nothing it was promised.
 - **`git.error`.** Present when `merge-tree` gave up on a pair of commits.
   Then `clean` is `false`, `auto_tree` is `null`, and the merge is counted
   as neither clean nor conflicted.
-- Nothing else. There are no other optional fields.
+- **`git.attributes`.** Present when the `.gitattributes` files of the
+  first parent change the outcome of the merge. See the next section.
+
+There are no other optional fields.
+
+### Two verdicts: without and with attributes
+
+A repository can tell git how to merge certain files. A `.gitattributes`
+line such as `CHANGELOG merge=union` makes git keep the lines of both sides
+instead of reporting a conflict, and `*.lock -merge` makes git report a
+conflict whenever both sides touched the file, without trying to merge the
+text.
+
+The fields `git.clean`, `git.conflict_files`, `git.auto_tree` and
+`git.matches_auto` ignore those files. They answer the question this
+experiment is about: did the two sides collide in the text? A changelog that
+both sides appended to did collide, whatever git was told to do about it.
+
+`git merge` in a checkout does read them. So the extractor runs each merge a
+second time with the attributes of the first parent, the commit a person
+would have had checked out. When the verdict, the tree or the conflicted
+paths differ, the record gains a block inside `git`:
+
+```json
+"git":{"clean":false,"conflict_files":["doc/notes.rst"],"auto_tree":"<oid>","merge_tree":"<oid>","matches_auto":false,
+       "attributes":{"clean":true,"conflict_files":[],"auto_tree":"<oid>","matches_auto":true}}
+```
+
+The four fields mean what they mean one level up, and `attributes.error`
+plays the part of `git.error`. No block means the two merges agree in
+all three respects, which is the case for almost every merge. To ask "what
+would `git merge` have done on the maintainer's machine", read
+`git.attributes` when it is there and `git` otherwise.
+
+Only attributes that are committed in the repository count. Merge drivers
+that someone configured on their own machine (`merge=<name>` with a matching
+`merge.<name>.driver` setting) are not available, and git falls back to the
+ordinary text merge for them.
 
 ### Details worth knowing before counting
 
@@ -225,10 +267,12 @@ conflict? It is not a record of what happened on the day of the merge.
 
 - The maintainer may have used another strategy or options (`-s subtree`,
   `-X ours`, an older merge algorithm) or `rerere`.
-- Attributes inside the repository (`.gitattributes` with `merge=union` or a
-  custom merge driver) are not applied, because the merge runs without a
-  working tree. A file that a union driver would merge silently is reported
-  as conflicted here.
+- `.gitattributes` files are not applied to this verdict. A file that
+  `merge=union` would join silently is reported as conflicted. The
+  `git.attributes` block described above holds the other answer.
+- A merge made with the merge button of a hosting service need not follow
+  the attributes either, so even `git.attributes` is what git does, not
+  proof of what the service did.
 - Merge results can change between git releases. Compare corpora only when
   `git_version` matches.
 
@@ -249,6 +293,8 @@ conflict? It is not a record of what happened on the day of the merge.
 | `counts.clean_hand_edited` | Clean records where `matches_auto` is `false`. |
 | `counts.with_both_changed` | Records with a non-empty `both`. |
 | `counts.lossy_paths` | Path strings that contain U+FFFD. |
+| `counts.with_attributes.differ` | Records that carry a `git.attributes` block. |
+| `counts.with_attributes.git_clean`, `.git_conflicted`, `.merge_tree_failed`, `.clean_hand_edited` | The same four counts for the merge with attributes applied. |
 | `extracted_at` | When the run finished, UTC. |
 | `command` | The exact command line. |
 | `extractor` | Commit of this repository the extractor was built from. |
@@ -272,6 +318,7 @@ the extractor uses and reports every field that disagrees:
 | `git log` for commits, dates and subjects | Reads the raw commit object (`git cat-file commit`) |
 | `git diff-tree --stdin`, one long-lived process | `git ls-tree -r` of each of the four trees, compared in Go |
 | `git merge-tree --stdin`, one long-lived process | One `git merge-tree` process per merge |
+| Stores `git.attributes` when the second merge differs | Runs both merges again and expects the block exactly when they differ |
 | `git rev-list --first-parent --merges` | `git log --first-parent` |
 | Order from `git log --topo-order --reverse` | Order from `git rev-list --topo-order --reverse` |
 
@@ -279,21 +326,29 @@ It also checks that the corpus lists the right commits in the right order.
 The sample is not random. It takes `--sample` records (20 by default),
 evenly spaced from oldest to newest, from each of these classes: all
 records, conflicted, clean but hand-edited, several merge bases, no merge
-base, off the mainline, and failed. Conflicted and hand-edited merges are
-rare, and they are where a mistake would hide.
+base, off the mainline, failed, and changed by attributes. Conflicted and
+hand-edited merges are rare, and they are where a mistake would hide.
+
+The merge with attributes is the one part the verifier cannot compute in a
+different way: `--attr-source` is the only way to apply attributes without
+a working tree. The test suite covers that gap with real merges, as
+described next.
 
 The test suite goes one step further on a synthetic repository that it
-builds in a temporary directory. That history has 20 two-parent merges and
+builds in a temporary directory. That history has 23 two-parent merges and
 one octopus merge: a clean merge, a conflict resolved by hand, a clean merge
 edited by hand before the commit, a criss-cross with two merge bases,
 add/add, delete/modify in both directions, unrelated histories, a merge that
 is not on the mainline, a merge that could have been a fast-forward, mode
 and type changes, a conflicted path with a newline in its name, a submodule
 pointer, a rename against an edit, identical changes on both sides, a binary
-conflict, and a merge where only two of three shared files conflict. Every
-field of every record is compared with one-shot git commands (`rev-parse`,
-`merge-base`, `diff --name-status`, `ls-tree`) and with a real `git merge`
-run in a scratch clone.
+conflict, a merge where only two of three shared files conflict, a file
+marked `merge=union`, a file marked `-merge`, and a file that only the
+second parent marks. Every field of every record is compared with one-shot
+git commands (`rev-parse`, `merge-base`, `diff --name-status`, `ls-tree`)
+and with two real `git merge` runs in a scratch clone: one with attributes
+overridden, which must agree with the plain verdict, and one as a person
+would run it, which must agree with the verdict with attributes.
 
 ## Code layout
 
@@ -309,5 +364,6 @@ Makefile               clone, extract and verify the repositories of the experim
 ```
 
 The extractor uses only the Go standard library and the `git` program. It
-needs a git with `merge-tree --stdin` (2.40 or later). Only git 2.54 has
-been tested.
+needs git 2.43 or later: `merge-tree --stdin` arrived in 2.39,
+`--attr-source` in 2.41, and 2.43 fixed a crash of `merge-tree` when it is
+given `--attr-source`. Only git 2.54 has been tested.
