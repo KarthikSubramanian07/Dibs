@@ -140,6 +140,9 @@ def export(run_dir: Path, dest: Path, simon: Path, transcripts: bool) -> dict:
     else:
         traces["events.jsonl"] = check_trace(simon, run_dir / "events.jsonl")
     row = cell_row(summary, meta, traces)
+    # A cell renamed after it ran (a pilot) keeps its original run_id; the
+    # directory says where its files are.
+    row["dir"] = f"cells/{run_dir.name}"
     (out / "row.json").write_text(json.dumps(row, indent=2) + "\n")
     return row
 
@@ -153,12 +156,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     rows_path = args.dest / "summary.json"
     doc = json.loads(rows_path.read_text()) if rows_path.exists() else {"cells": []}
-    rows = {r["run_id"]: r for r in doc.get("cells", [])}
+    rows = {r.get("dir", r["run_id"]): r for r in doc.get("cells", [])}
     for run in args.runs:
         row = export(run.resolve(), args.dest, args.simon, not args.no_transcripts)
-        rows[row["run_id"]] = row
+        rows[row["dir"]] = row
         bad = [k for k, v in row["check_trace"].items() if not v["ok"]]
-        print(f"{row['run_id']}: check-trace {'FAILED on ' + ', '.join(bad) if bad else 'ok'}", file=sys.stderr)
+        print(f"{row['dir']}: check-trace {'FAILED on ' + ', '.join(bad) if bad else 'ok'}", file=sys.stderr)
     order = {"none": 0, "claims": 1, "gate": 2, "both": 3}
     doc["cells"] = sorted(rows.values(), key=lambda r: (r["simulated"], r["agents"], r["seed"], order[r["arm"]], r["run_id"]))
     doc["note"] = ("One row per cell. Rows with simulated true come from dry runs with scripted agents and "
