@@ -44,9 +44,10 @@ type Options struct {
 	// Heartbeat is how often an idle event stream sends a comment line to
 	// keep proxies from closing it. Zero means 15 seconds.
 	Heartbeat time.Duration
-	// Static is a directory with a built web app to serve at /. Paths
-	// that are not files get index.html, so client-side routes work.
-	// Empty means no web app.
+	// Static is a directory with a built web app to serve at /. Files
+	// are served as they are, the routes in ClientRoutes get index.html,
+	// and any other path gets 404.html with status 404. Empty means no
+	// web app.
 	Static string
 	// Logger receives one line for every request the server itself failed
 	// on. Nil means none.
@@ -140,7 +141,7 @@ func (s *Server) Close() {
 
 // ServeHTTP routes a request.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/mcp" && !strings.HasPrefix(r.URL.Path, "/v1/") {
+	if r.URL.Path != "/mcp" && r.URL.Path != "/v1" && !strings.HasPrefix(r.URL.Path, "/v1/") {
 		s.static(w, r)
 		return
 	}
@@ -620,17 +621,58 @@ func (s *Server) static(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
-	if info, err := fs.Stat(root, name); err != nil || info.IsDir() {
-		// Not a file: a route of the single-page app. A missing asset
-		// with a file extension is a real 404, so a broken build does
-		// not answer every script request with HTML.
-		if path.Ext(name) != "" && name != "index.html" {
-			s.fail(w, r, http.StatusNotFound, "not_found", "no such file: "+r.URL.Path, nil)
-			return
-		}
-		name = "index.html"
+	info, err := fs.Stat(root, name)
+	if err == nil && info.IsDir() {
+		// The build writes a copy of the page shell at each route, as
+		// map/index.html and so on. A directory without one is not a page.
+		name = path.Join(name, "index.html")
+		info, err = fs.Stat(root, name)
 	}
-	http.ServeFileFS(w, r, root, name)
+	if err == nil && !info.IsDir() {
+		http.ServeFileFS(w, r, root, name)
+		return
+	}
+	if IsClientRoute(r.URL.Path) {
+		http.ServeFileFS(w, r, root, "index.html")
+		return
+	}
+	s.notFound(w, r, root)
+}
+
+// ClientRoutes are the paths the web app's router answers, from
+// web/src/routes.ts (ROUTES and ALIASES). Only these get index.html when
+// there is no file; any other path is a 404.
+var ClientRoutes = []string{"/", "/map", "/chart", "/compare", "/receipts", "/results", "/model"}
+
+// IsClientRoute says whether p is a route of the web app, ignoring
+// trailing slashes as the app's router does.
+func IsClientRoute(p string) bool {
+	p = strings.TrimRight(p, "/")
+	if p == "" {
+		p = "/"
+	}
+	for _, route := range ClientRoutes {
+		if p == route {
+			return true
+		}
+	}
+	return false
+}
+
+// notFound answers 404 with the web app's own 404.html when the build has
+// one, and with the JSON error otherwise.
+func (s *Server) notFound(w http.ResponseWriter, r *http.Request, root fs.FS) {
+	page, err := fs.ReadFile(root, "404.html")
+	if err != nil {
+		s.fail(w, r, http.StatusNotFound, "not_found", "no such page: "+r.URL.Path, nil)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Length", strconv.Itoa(len(page)))
+	w.WriteHeader(http.StatusNotFound)
+	if r.Method != http.MethodHead {
+		_, _ = w.Write(page)
+	}
 }
 
 // untilClosed returns a context for a long poll that ends with the request

@@ -64,7 +64,7 @@ in progress, and exits. A second Ctrl-C does not wait.
 | `--lease` | `120s` | How long a claim lasts without a request from its holder. |
 | `--listen` | `127.0.0.1:8080` | Address to serve on. Use `:8080` to accept other hosts. |
 | `--data` | `dibs/` in the Git directory | Where the event log, the ledger and the key live. |
-| `--static` | none | Directory with the built web app, served at `/`. Paths that are not files get `index.html`. |
+| `--static` | none | Directory with the built web app, served at `/`. The web app's routes get `index.html`; other paths that are not files get `404.html` with status 404. |
 | `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
 | `--merge-driver` | `dibs` | `dibs` for the entity merge, `git` for Git's line merge, or a merge driver command with `%O %A %B %P`. |
 | `--keep-scratch` | off | Reuse one scratch worktree for all landings, so an incremental build stays warm. |
@@ -133,7 +133,7 @@ bots. Nothing is kept: a restart begins from a fresh sandbox.
 | --- | --- | --- |
 | `--port` | none | Listen on this port on every interface. Takes precedence over `--listen`. |
 | `--listen` | `127.0.0.1:8080` | Address when `--port` is not given. |
-| `--web` | none | Built web app. Paths that are not files get `index.html`. |
+| `--web` | none | Built web app. The web app's routes get `index.html`; other paths that are not files get `404.html` with status 404. |
 | `--runs` | none | Directory of recorded runs. |
 | `--dibs` | `$DIBS_BIN`, then `dibs` on `PATH` | The `dibs` binary. |
 | `--bots` | `3` | Number of house bots, up to 6. |

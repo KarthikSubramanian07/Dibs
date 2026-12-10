@@ -38,7 +38,7 @@ func runHouse(ctx context.Context, args []string, logOut io.Writer, ready func(n
 	fs.SetOutput(logOut)
 	port := fs.String("port", "", "port to listen on, on every interface (the PORT a host gives)")
 	listen := fs.String("listen", "127.0.0.1:8080", "address to listen on when --port is not given")
-	web := fs.String("web", "", "directory with the built web app (index.html is the fallback for client routes)")
+	web := fs.String("web", "", "directory with the built web app (its routes get index.html, other unknown paths 404.html)")
 	runsDir := fs.String("runs", "", "directory of recorded runs, one subdirectory with events.jsonl and meta.json each")
 	dibs := fs.String("dibs", "", "path of the dibs binary (default: $DIBS_BIN, then dibs on PATH)")
 	bots := fs.Int("bots", 3, fmt.Sprintf("number of scripted house bots, at most %d", len(house.BotNames)))

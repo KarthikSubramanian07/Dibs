@@ -420,7 +420,7 @@ func TestStaticWebApp(t *testing.T) {
 	}
 	s := serve(t, api.Options{Static: dir})
 
-	for _, path := range []string{"/", "/runs/42", "/assets", "/a/deep/route"} {
+	for _, path := range []string{"/", "/map", "/map/", "/chart", "/compare", "/receipts", "/results", "/model"} {
 		a := s.want(s.call("GET", path, "", nil), 200)
 		if !strings.Contains(string(a.Raw), "<title>dibs</title>") || !strings.HasPrefix(a.Header.Get("Content-Type"), "text/html") {
 			t.Errorf("GET %s did not serve the app: %q", path, a.Raw)
@@ -429,8 +429,11 @@ func TestStaticWebApp(t *testing.T) {
 	if a := s.want(s.call("GET", "/assets/app.js", "", nil), 200); string(a.Raw) != "console.log('dibs')" {
 		t.Fatalf("the script: %q", a.Raw)
 	}
-	if a := s.call("GET", "/assets/missing.js", "", nil); a.Status != 404 || a.Code() != "not_found" {
-		t.Fatalf("a missing asset: %d %s", a.Status, a.Raw)
+	// Without a 404.html, anything else is the JSON 404.
+	for _, path := range []string{"/assets/missing.js", "/runs/42", "/assets", "/a/deep/route", "/wp-login.php"} {
+		if a := s.call("GET", path, "", nil); a.Status != 404 || a.Code() != "not_found" {
+			t.Errorf("GET %s: %d %s", path, a.Status, a.Raw)
+		}
 	}
 	if a := s.call("GET", "/../secret.txt", "", nil); strings.Contains(string(a.Raw), "secret") && !strings.Contains(string(a.Raw), "no such") {
 		t.Fatalf("a path outside the directory was served: %q", a.Raw)
@@ -438,8 +441,56 @@ func TestStaticWebApp(t *testing.T) {
 	if a := s.call("POST", "/", "", nil); a.Status != 405 {
 		t.Fatalf("POST /: %d", a.Status)
 	}
-	// The API still answers under the web app.
+	// The API still answers under the web app, and its unknown paths are
+	// JSON 404s, never a page.
 	s.want(s.call("GET", "/v1/healthz", "", nil), 200)
+	for _, path := range []string{"/v1/nope", "/v1"} {
+		if a := s.call("GET", path, "", nil); a.Status != 404 || a.Code() != "not_found" {
+			t.Errorf("GET %s: %d %s", path, a.Status, a.Raw)
+		}
+	}
+}
+
+// A build with its own 404 page and a page shell per route: unknown paths
+// get that page with status 404, and client routes still get the app.
+func TestStaticWebAppNotFoundPage(t *testing.T) {
+	dir := t.TempDir()
+	for path, content := range map[string]string{
+		"index.html":     "<!doctype html><title>dibs</title>",
+		"map/index.html": "<!doctype html><title>the map</title>",
+		"404.html":       "<!doctype html><title>Not found</title>",
+		"robots.txt":     "User-agent: *",
+	} {
+		full := filepath.Join(dir, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := serve(t, api.Options{Static: dir})
+	for path, title := range map[string]string{
+		"/": "dibs", "/model": "dibs", "/results/": "dibs", "/compare": "dibs", "/map": "the map", "/map/": "the map",
+	} {
+		a := s.want(s.call("GET", path, "", nil), 200)
+		if !strings.Contains(string(a.Raw), "<title>"+title+"</title>") {
+			t.Errorf("GET %s: %q", path, a.Raw)
+		}
+	}
+	s.want(s.call("GET", "/robots.txt", "", nil), 200)
+	for _, path := range []string{"/nope", "/map/extra", "/runs/42", "/assets/gone.js", "/.env"} {
+		a := s.call("GET", path, "", nil)
+		if a.Status != 404 || !strings.Contains(string(a.Raw), "<title>Not found</title>") || !strings.HasPrefix(a.Header.Get("Content-Type"), "text/html") {
+			t.Errorf("GET %s: %d %q", path, a.Status, a.Raw)
+		}
+	}
+	if a := s.call("HEAD", "/nope", "", nil); a.Status != 404 || len(a.Raw) != 0 {
+		t.Errorf("HEAD /nope: %d %q", a.Status, a.Raw)
+	}
+	if a := s.call("GET", "/v1/nope", "", nil); a.Status != 404 || a.Code() != "not_found" {
+		t.Errorf("GET /v1/nope: %d %s", a.Status, a.Raw)
+	}
 }
 
 // stream is an open event stream.

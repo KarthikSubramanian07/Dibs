@@ -52,8 +52,11 @@ func TestHouseStartsServesAndCleansUp(t *testing.T) {
 	if status, body := get("/v1/house"); status != 200 || !strings.Contains(body, `"house-ada"`) || !strings.Contains(body, `"house-lin"`) {
 		t.Fatalf("house: %d %s", status, body)
 	}
-	if status, body := get("/runs/some-run"); status != 200 || !strings.Contains(body, "<title>dibs</title>") {
+	if status, body := get("/map"); status != 200 || !strings.Contains(body, "<title>dibs</title>") {
 		t.Fatalf("a client route did not get index.html: %d %s", status, body)
+	}
+	if status, _ := get("/runs/some-run"); status != 404 {
+		t.Fatalf("a path that is neither a route nor a file: %d, want 404", status)
 	}
 	if status, body := get("/v1/runs"); status != 200 || !strings.Contains(body, `"runs":[]`) {
 		t.Fatalf("runs: %d %s", status, body)
