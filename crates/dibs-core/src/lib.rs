@@ -1,0 +1,15 @@
+//! The core of Dibs: the entity index, footprints and the entity merge.
+//!
+//! See `docs/PROTOCOL.md` in the repository for the contract this crate
+//! implements. Everything here is a pure function of its arguments. There is
+//! no global state and parsers are created per call, so every function can be
+//! called from many threads at once.
+
+pub mod entity;
+pub mod hash;
+pub mod index;
+pub mod lang;
+
+pub use entity::{Entity, EntityKind, entity_id, file_entity_id};
+pub use index::{Chunk, Edge, FileIndex, ParseReport, coupling_edges, index_file, resolve_refs};
+pub use lang::Language;
