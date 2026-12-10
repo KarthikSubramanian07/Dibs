@@ -1,0 +1,29 @@
+{
+  "schema": "dibs-collide/prereg-amendment/v1",
+  "label": "AMENDMENT to results/collide/prereg_run2.json, recorded after one run-2 cell and before any cell that counts. Not a measurement.",
+  "recorded_at": "2026-12-10T12:22:44Z",
+  "amends": {
+    "file": "results/collide/prereg_run2.json",
+    "commit": "faf664b"
+  },
+  "what_happened": "The first cell of the design order, none at N=8 seed 1 (run id r2-none-n8-sonnet-s1, harness version 2), ran to the end. Every agent ended on its own between 434 and 681 s of the 720 s budget, after Claude Code's own limit on consecutive Stop hook blocks. The Stop hook had sent the eight agents back to work 180 times in all (2 to 35 each). Agents with no idea left answered each nudge with a check or 'nothing to land' and ended the turn again. The cell landed 26 changes with 4 merge conflicts, and the ledger counted 2.67 of its 4.95 USD as wasted (share 0.538), of which 2.24 USD was spend after each agent's last landing. That tail is mostly the repeated nudges, a cost the harness created, not one of the arm.",
+  "the_second_cell": "The second cell, claims at N=8 seed 1, was stopped by hand partway through once the loop was understood. It produced no summary and is not reported.",
+  "set_aside": {
+    "r2-none-n8-sonnet-s1": "kept as a pilot: results/collide/pilots/cells/pilot-r2v1-none-n8-sonnet-s1-stophook-loop (raw run in runs/collide/pilot-r2v1-none-n8-sonnet-s1-stophook-loop), committed in 5e8a71d",
+    "r2-claims-n8-sonnet-s1": "stopped, not exported (raw run in runs/collide/invalid-r2v1-claims-n8-sonnet-s1-stopped)"
+  },
+  "change": {
+    "harness_version": 3,
+    "what": "The Stop hook still nudges, in the same words in every arm, while more than 60 s are left. It now lets an agent stop once two nudges in a row have brought no landing attempt from that agent. Attempts are counted in the same event logs the ledger reads (simon's land.landed and land.rejected, the harness's plain landings other than nothing_to_land, error and out_of_time). Each cell's summary records the nudges, and per agent when the hook let it stop.",
+    "code": "experiments/collide/harness/collide/stophook.py",
+    "replayed_on_the_pilot": "Applied to the pilot's recorded times, the rule would have sent 32 nudges instead of 180 and kept 23 of its 26 landings. This is a replay of one cell under the old behaviour, not a prediction of the new one.",
+    "commit": "ec59a94"
+  },
+  "unchanged": [
+    "The task text and the coordination sections (prompt version 2).",
+    "The dibs and simon binaries (dibs sha256 fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236, simon sha256 3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad), built from the sources at faf664b; crates/ and simon/ have not changed since.",
+    "The design: the same blocks in the same order, starting again from the first (seed 1 at N=8: none, claims, gate, both).",
+    "Every metric, prediction (P1 to P7), the one-build rule and the verdict rule."
+  ],
+  "rule_for_counting": "Only cells run with harness version 3 count toward run 2. A cell with any other harness version is reported as a pilot."
+}
