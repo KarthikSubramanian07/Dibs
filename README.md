@@ -1,6 +1,6 @@
 # dibs
 
-**What comes after Git.** A coordination protocol for teams of coding agents: call dibs on a function, land through a gate, get a signed receipt.
+**What comes after Git.** Git was built for teams of humans. Dibs is built for teams of agents.
 
 [![ci](https://github.com/KarthikSubramanian07/Dibs/actions/workflows/ci.yml/badge.svg)](https://github.com/KarthikSubramanian07/Dibs/actions/workflows/ci.yml)
 [![live demo](https://img.shields.io/badge/live-dibs--vc.replit.app-1f3bff)](https://dibs-vc.replit.app)
