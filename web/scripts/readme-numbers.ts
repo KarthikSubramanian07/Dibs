@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collideDigest, fleetDigest, taskSurfaceDigest } from './replay-digest.ts';
+import { collideDigest, collideRun2Digest, fleetDigest, taskSurfaceDigest } from './replay-digest.ts';
 
 type Json = Record<string, unknown>;
 
@@ -56,6 +56,8 @@ export interface Inputs {
   fleet: unknown;
   collide: unknown;
   vsPrereg: unknown;
+  /** The second team experiment's summary; a block with no file says so. */
+  collideRun2?: unknown;
   tasksurface: unknown;
   tasksurfacePrereg: unknown;
   model: unknown;
@@ -64,8 +66,8 @@ export interface Inputs {
   commits: Partial<Record<Block, string>>;
 }
 
-export type Block = 'fleet' | 'collide' | 'tasksurface' | 'model' | 'tla';
-export const BLOCKS: Block[] = ['fleet', 'collide', 'tasksurface', 'model', 'tla'];
+export type Block = 'fleet' | 'collide' | 'collide2' | 'tasksurface' | 'model' | 'tla';
+export const BLOCKS: Block[] = ['fleet', 'collide', 'collide2', 'tasksurface', 'model', 'tla'];
 
 /** The engines on every file the recorded merge left conflicted (git merge-tree), in the order they did best. */
 function engines(pool: Json): string {
@@ -174,7 +176,7 @@ export function collideBlock(input: Inputs, prefix: Prefix): string {
     );
   }
   lines.push(
-    '**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. ' +
+    '**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds; run 2 repeats every cell. ' +
       'Claims cost waiting: the blocked column is time agents spent held up by a claim' +
       (slower ? ', and every run with claims took longer end to end than plain Git at the same size and seed. ' : '. ') +
       (verdicts.length > 0 && noDifference === verdicts.length
@@ -184,6 +186,56 @@ export function collideBlock(input: Inputs, prefix: Prefix): string {
     '',
     stamp(prefix, ['results/collide/summary.json', 'results/collide/vs_prereg.json'], input.commits.collide ?? null),
   );
+  return lines.join('\n');
+}
+
+/** The second team experiment: every arm repeated at each team size, as means with the lowest and highest run. */
+export function collide2Block(input: Inputs, prefix: Prefix): string {
+  const digest = collideRun2Digest(input.collideRun2 ?? {}, { file: 'results/collide/run2/summary.json', sha256: '', bytes: 0 });
+  if (digest.arms.length === 0) return 'Run 2 is in progress.';
+  const whole = (fraction: number) => pct(fraction, 0);
+  const sizes = [...new Set(digest.arms.map((arm) => arm.agents))].sort((a, b) => a - b);
+  const order = ['none', 'claims', 'gate', 'both'].filter((arm) => digest.arms.some((cell) => cell.arm === arm));
+  const at = (arm: string, agents: number) => digest.arms.find((cell) => cell.arm === arm && cell.agents === agents);
+  const cell = (arm: string, agents: number): string => {
+    const found = at(arm, agents);
+    if (!found?.wasted_share) return '';
+    const share = found.wasted_share;
+    const mean = arm === 'both' ? `**${whole(share.mean)}**` : whole(share.mean);
+    return `${mean} (${whole(share.min)} to ${whole(share.max)})`;
+  };
+  const runs = [...new Set(digest.arms.map((arm) => arm.runs))];
+  const rows = order.map((arm) => `| ${ARMS[arm] ?? arm} | ${sizes.map((agents) => cell(arm, agents)).join(' | ')} |`);
+  const lines = [
+    `Every arm ran ${runs.length === 1 ? `${runs[0]} times` : 'several times'} at each team size, on one build, after the fixes that run 1 forced. ` +
+      `The predictions were recorded${digest.prereg_recorded_at ? ` at ${digest.prereg_recorded_at}` : ''}, before the first cell (${link(prefix, 'results/collide/prereg_run2.json', 'prereg_run2.json')})` +
+      (digest.verdict ? `, and the pre-registered verdict is "${digest.verdict}". ` : '. ') +
+      'Share of spend wasted: the mean over the runs, with the lowest and highest run.',
+    '',
+    `| Arm | ${sizes.map((agents) => `${agents} agents`).join(' | ')} |`,
+    `| --- | ${sizes.map(() => '---:').join(' | ')} |`,
+    ...rows,
+    '',
+  ];
+  const notes: string[] = [];
+  const largest = sizes[sizes.length - 1];
+  const on = largest === undefined ? undefined : at('both', largest)?.wasted_share;
+  const off = largest === undefined ? undefined : at('none', largest)?.wasted_share;
+  // Said only when the ranges do not touch.
+  if (on && off && on.max < off.min) {
+    notes.push(`At ${largest} agents the worst run with claims and the gate (${whole(on.max)}) wasted less than the best run of plain Git (${whole(off.min)}).`);
+  }
+  const speedups = Object.values(bag(bag(input.collideRun2)['by_arm_and_n']))
+    .map((stats) => num(bag(bag(stats)['speedup'])['mean']))
+    .filter((value): value is number => value !== null);
+  if (speedups.length > 0) {
+    notes.push(`No arm made the code faster: the mean measured speedup sits between ${Math.min(...speedups).toFixed(2)}x and ${Math.max(...speedups).toFixed(2)}x in every arm.`);
+  }
+  if (digest.left_out > 0) {
+    notes.push(`${digest.left_out} ${digest.left_out === 1 ? 'cell is' : 'cells are'} left out, each with its reason in the file.`);
+  }
+  notes.push('One task, one model, teams of four and eight: nothing larger has been run.');
+  lines.push(notes.join(' '), '', stamp(prefix, ['results/collide/run2/summary.json'], input.commits.collide2 ?? null));
   return lines.join('\n');
 }
 
@@ -295,6 +347,7 @@ export function tlaBlock(input: Inputs, prefix: Prefix): string {
 const RENDER: Record<Block, (input: Inputs, prefix: Prefix) => string> = {
   fleet: fleetBlock,
   collide: collideBlock,
+  collide2: collide2Block,
   tasksurface: tasksurfaceBlock,
   model: modelBlock,
   tla: tlaBlock,
@@ -323,6 +376,7 @@ export function fill(page: string, input: Inputs, prefix: Prefix): string {
 const FILES: Record<Block, string[]> = {
   fleet: ['results/replay/fleet/conflicts.json', 'results/replay/fleet/summary.json'],
   collide: ['results/collide/summary.json', 'results/collide/vs_prereg.json'],
+  collide2: ['results/collide/run2/summary.json'],
   tasksurface: ['results/tasksurface/summary.json', 'results/tasksurface/prereg.json'],
   model: ['results/model/summary.json'],
   tla: ['results/tla/summary.json'],
@@ -348,6 +402,7 @@ function main(): void {
     fleet: read('results/replay/fleet/summary.json'),
     collide: read('results/collide/summary.json'),
     vsPrereg: read('results/collide/vs_prereg.json'),
+    collideRun2: read('results/collide/run2/summary.json'),
     tasksurface: read('results/tasksurface/summary.json'),
     tasksurfacePrereg: read('results/tasksurface/prereg.json'),
     model: read('results/model/summary.json'),

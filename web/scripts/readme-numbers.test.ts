@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Inputs, collideBlock, fill, fleetBlock, modelBlock, tasksurfaceBlock, tlaBlock } from './readme-numbers.ts';
+import { type Inputs, collide2Block, collideBlock, fill, fleetBlock, modelBlock, tasksurfaceBlock, tlaBlock } from './readme-numbers.ts';
 
 const cell = (arm: string, agents: number, seed: number, landed: number, wasted: number, wall: number, blocked = 0) => ({
   run_id: `${arm}-n${agents}-sonnet-s${seed}`,
@@ -87,6 +87,28 @@ describe('the README numbers', () => {
     expect(block).toContain('every run with claims took longer end to end');
     expect(block).toContain('all 2 benchmark verdicts read "no difference shown"');
     expect(block).toContain('](../results/collide/README.md)');
+  });
+
+  it('gives run 2 as means with ranges, and says the ranges are apart only when they are', () => {
+    const spread = (mean: number, min: number, max: number) => ({ mean, min, max, n: 3 });
+    const arm = (wasted: [number, number, number], speedup: number) => ({ cells: ['a', 'b', 'c'], wasted_share: spread(...wasted), speedup: { mean: speedup } });
+    const run2 = {
+      verdict: 'supported',
+      prereg_recorded_at: '2026-12-10T11:56:15Z',
+      cells_left_out: [{ run_id: 'x' }, { run_id: 'y' }],
+      by_arm_and_n: { 'none N=8': arm([0.4789, 0.3888, 0.5401], 1.01), 'both N=8': arm([0.218, 0.1754, 0.2397], 0.98) },
+    };
+    const block = collide2Block({ ...INPUT, collideRun2: run2, commits: { collide2: 'def5678' } }, '');
+    expect(block).toContain('| Arm | 8 agents |');
+    expect(block).toContain('| Plain Git | 48% (39% to 54%) |');
+    expect(block).toContain('| Claims and the gate | **22%** (18% to 24%) |');
+    expect(block).toContain('the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%)');
+    expect(block).toContain('between 0.98x and 1.01x');
+    expect(block).toContain('2 cells are left out');
+    expect(block).toContain('as of commit `def5678`');
+    const close = { ...run2, by_arm_and_n: { 'none N=8': arm([0.3, 0.2, 0.4], 1), 'both N=8': arm([0.25, 0.1, 0.3], 1) } };
+    expect(collide2Block({ ...INPUT, collideRun2: close }, '')).not.toContain('wasted less than the best run');
+    expect(collide2Block(INPUT, '')).toBe('Run 2 is in progress.');
   });
 
   it('never rounds the cost ratio up to forty, and says when the naive guess wins', () => {

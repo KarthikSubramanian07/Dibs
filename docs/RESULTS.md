@@ -304,13 +304,31 @@ Each cell is one run of Claude Sonnet agents on the same task. Wasted spend is w
 
 Against the predictions written down before the first cell ([`vs_prereg.json`](../results/collide/vs_prereg.json)): 2 held, 1 failed, 3 could not be decided.
 
-**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](../results/collide/README.md), and these cells ran before the fixes.
+**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds; run 2 repeats every cell. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](../results/collide/README.md), and these cells ran before the fixes.
 
 <sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/summary.json`](../results/collide/summary.json), [`results/collide/vs_prereg.json`](../results/collide/vs_prereg.json) as of commit `2bf7524`. Do not edit by hand.</sub>
 <!-- numbers:collide:end -->
 
-A second run was preregistered before its first cell, in
-[`results/collide/prereg_run2.json`](../results/collide/prereg_run2.json).
+### Run 2
+
+**Files.** [`results/collide/run2/summary.json`](../results/collide/run2/summary.json)
+and its check against the plan,
+[`results/collide/run2/vs_prereg.json`](../results/collide/run2/vs_prereg.json).
+
+<!-- numbers:collide2:begin -->
+Every arm ran 3 times at each team size, on one build, after the fixes that run 1 forced. The predictions were recorded at 2026-12-10T11:56:15Z, before the first cell ([`prereg_run2.json`](../results/collide/prereg_run2.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run.
+
+| Arm | 4 agents | 8 agents |
+| --- | ---: | ---: |
+| Plain Git | 39% (32% to 46%) | 48% (39% to 54%) |
+| Claims only | 20% (16% to 27%) | 23% (20% to 25%) |
+| Gate only | 44% (38% to 53%) | 48% (43% to 54%) |
+| Claims and the gate | **20%** (13% to 25%) | **22%** (18% to 24%) |
+
+At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task, one model, teams of four and eight: nothing larger has been run.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run2/summary.json`](../results/collide/run2/summary.json) as of commit `c8c7543`. Do not edit by hand.</sub>
+<!-- numbers:collide2:end -->
 
 ## 8b. Task structure against the published speedups
 

@@ -27,10 +27,10 @@ sequenceDiagram
   S-->>B: yours, lease 2m
   A->>S: land
   S->>T: gate passes (claims, fresh, merges, check), move trunk
-  S-->>A: receipt #1, signed and chained
+  S-->>A: receipt 1, signed and chained
   B->>S: land
   S->>T: gate passes, move trunk
-  S-->>B: receipt #2, signed and chained
+  S-->>B: receipt 2, signed and chained
 ```
 
 Bob hears "no" before writing a line, not at merge time after the tokens are spent.
@@ -138,11 +138,10 @@ definitions and the commands that made each file are in
 Four arms on the same task: plain Git, claims only, the gate only, and
 claims with the gate.
 
-**Run 2** (the headline). Predictions were recorded before the first cell
-([`prereg_run2.json`](results/collide/prereg_run2.json)), then each arm ran
-three times at each team size. The pre-registered verdict is "supported".
-Share of spend wasted, mean over three runs, with the lowest and highest
-run:
+**Run 2** (the headline):
+
+<!-- numbers:collide2:begin -->
+Every arm ran 3 times at each team size, on one build, after the fixes that run 1 forced. The predictions were recorded at 2026-12-10T11:56:15Z, before the first cell ([`prereg_run2.json`](results/collide/prereg_run2.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run.
 
 | Arm | 4 agents | 8 agents |
 | --- | ---: | ---: |
@@ -151,10 +150,10 @@ run:
 | Gate only | 44% (38% to 53%) | 48% (43% to 54%) |
 | Claims and the gate | **20%** (13% to 25%) | **22%** (18% to 24%) |
 
-Claims do the work: the gate alone wastes as much as plain Git. No arm made
-the code faster. Two plain Git cells are left out because an agent ran
-`pkill -f check.sh` and stopped its teammates; the reason and both cells are
-in [`results/collide/run2/summary.json`](results/collide/run2/summary.json).
+At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task, one model, teams of four and eight: nothing larger has been run.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run2/summary.json`](results/collide/run2/summary.json) as of commit `c8c7543`. Do not edit by hand.</sub>
+<!-- numbers:collide2:end -->
 
 **Run 1** (the first attempt, one run per cell, kept as it was):
 
@@ -178,7 +177,7 @@ Each cell is one run of Claude Sonnet agents on the same task. Wasted spend is w
 
 Against the predictions written down before the first cell ([`vs_prereg.json`](results/collide/vs_prereg.json)): 2 held, 1 failed, 3 could not be decided.
 
-**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](results/collide/README.md), and these cells ran before the fixes.
+**Its limits.** One run per cell: a direction, not a size. At four agents the result flips between seeds; run 2 repeats every cell. Claims cost waiting: the blocked column is time agents spent held up by a claim, and every run with claims took longer end to end than plain Git at the same size and seed. No cell made the code measurably faster: all 12 benchmark verdicts read "no difference shown". What dibs changed is whether paid work landed, not how good it was. The run found bugs in dibs and confounds in the harness; they are listed in [`results/collide/README.md`](results/collide/README.md), and these cells ran before the fixes.
 
 <sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/summary.json`](results/collide/summary.json), [`results/collide/vs_prereg.json`](results/collide/vs_prereg.json) as of commit `2bf7524`. Do not edit by hand.</sub>
 <!-- numbers:collide:end -->
