@@ -104,9 +104,9 @@ test('the home page leads with the published bill, replays the real mechanism an
   await expect(page.locator('.share .share__measure')).toContainText('A different measure from the task table');
   // The team experiment, every arm, one run per cell, and no card above or below it that says it has not run.
   const collide = page.locator('.collide');
-  await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}\.\d% to \d{1,3}\.\d%$/);
+  await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}% to \d{1,3}%$/);
   await expect(collide.locator('.collide__table tbody tr')).toHaveCount(4);
-  await expect(collide).toContainText('a direction, not a size');
+  await expect(collide).toContainText('Run 2');
   await expect(page.locator('.results .cards > li')).toHaveCount(3);
   // The codebase count says exactly what was replayed, and names its file.
   await expect(scale.locator('.scale__item--codebases .scale__label')).toHaveText('codebases replayed');

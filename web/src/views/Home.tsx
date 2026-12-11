@@ -19,7 +19,7 @@ import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
 import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
-import type { CollideDigest, ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
+import type { CollideDigest, CollideRun2Digest, ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
 import {
   BILL,
   type ConflictFacts,
@@ -33,6 +33,7 @@ import {
   tlaHeadline,
 } from './landing/data';
 import { Collide } from './landing/Collide';
+import { CollideRun2 } from './landing/CollideRun2';
 import { Engines } from './landing/Engines';
 import { Mechanism } from './landing/Mechanism';
 import { ShareBody } from './landing/Share';
@@ -568,6 +569,8 @@ function Results() {
   const files = index.status === 'ok' ? index.data.files : [];
   const conflicts = conflictFacts(useDigest<ConflictsDigest>(files, CONFLICTS_PATH));
   const collide = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
+  // The repeated experiment leads when it has been built; the first run stays on the Results page.
+  const run2 = useDigest<CollideRun2Digest>(files, 'collide/run2-digest.json');
   return (
     <section className="wrap section results" aria-labelledby="results-title">
       <header className="section__head">
@@ -577,8 +580,8 @@ function Results() {
         </h2>
       </header>
       {conflicts && <ConflictFigure facts={conflicts} />}
-      {collide && <Collide table={collide} />}
-      {index.status === 'ok' ? <Measured files={files} teamShown={collide !== null} /> : <div className="cards cards--busy" aria-busy="true" />}
+      {run2 ? <CollideRun2 digest={run2} /> : collide && <Collide table={collide} />}
+      {index.status === 'ok' ? <Measured files={files} teamShown={collide !== null || run2 !== null} /> : <div className="cards cards--busy" aria-busy="true" />}
       <p className="results__more">
         <Link to="/results">All results, with methods and provenance</Link>
       </p>

@@ -67,7 +67,7 @@ export function Collide({ table }: { table: CollideTable }) {
         </table>
       </div>
       <p className="collide__note">
-        One run per cell: a direction, not a size. At four agents the result flips between seeds, so it says nothing yet about small teams. From{' '}
+        One run per cell: a direction, not a size. At four agents the result flips between seeds, which is why the second experiment repeats every cell three times. From{' '}
         <a href={`${MEASURED}/collide/digest.json`}>
           <code>results/collide/summary.json</code>
         </a>
