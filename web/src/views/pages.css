@@ -1,0 +1,131 @@
+/* The about, contact and privacy pages: one readable column of prose. */
+
+.doc .page__head,
+.doc__body {
+  max-width: 44rem;
+}
+
+.doc__lede {
+  font-size: var(--step-1);
+}
+
+.doc__body {
+  display: grid;
+  gap: 1rem;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.doc__h2 {
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--ink);
+  font-size: var(--step-2);
+}
+
+.doc__h3 {
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-size: var(--step-1);
+}
+
+.doc__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.doc__list li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.doc__list li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.7em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.doc code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--rule-soft);
+  color: var(--ink);
+}
+
+.doc__code {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.doc__code code {
+  padding: 0;
+  background: none;
+}
+
+.doc__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc__table caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+
+.doc__table th,
+.doc__table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+/* Long addresses and code break rather than push the page sideways on a phone. */
+.doc a,
+.doc code {
+  overflow-wrap: anywhere;
+}
+
+/* Wide screens: each heading takes the left column and its text the right, so the page is used edge to edge. */
+@media (min-width: 64rem) {
+  .doc .page__head,
+  .doc__body {
+    max-width: none;
+  }
+
+  .doc__lede {
+    max-width: 62rem;
+  }
+
+  .doc__body {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .doc__body > * {
+    grid-column: 2;
+  }
+
+  .doc__body > .doc__h2 {
+    grid-column: 1;
+  }
+
+  .doc__body > .doc__h2,
+  .doc__body > .doc__h2 + * {
+    margin-top: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+}

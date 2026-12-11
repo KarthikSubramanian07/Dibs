@@ -12,6 +12,7 @@ const Compare = lazy(() => import('./views/Compare').then((module) => ({ default
 const Receipts = lazy(() => import('./views/Receipts').then((module) => ({ default: module.Receipts })));
 const Results = lazy(() => import('./views/Results').then((module) => ({ default: module.Results })));
 const Model = lazy(() => import('./views/Model').then((module) => ({ default: module.Model })));
+const TrustPage = lazy(() => import('./views/TrustPage').then((module) => ({ default: module.TrustPage })));
 
 export function App() {
   const { pathname, search } = useLocation();
@@ -41,6 +42,7 @@ export function App() {
         {route?.id === 'receipts' && <Receipts />}
         {route?.id === 'results' && <Results />}
         {route?.id === 'model' && <Model />}
+        {(route?.id === 'about' || route?.id === 'contact' || route?.id === 'privacy') && <TrustPage page={route.id} />}
         {!route && (
           <div className="page page--padded">
             <div className="page__head">
