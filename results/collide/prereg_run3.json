@@ -1,0 +1,130 @@
+{
+  "schema": "dibs-collide/prereg/v3",
+  "label": "PREDICTION recorded before any run-3 cell ran. Not a measurement.",
+  "recorded_at": "2026-12-11T01:25:23Z",
+  "not_independent": "Run 3 is written after run 2 was scored (results/collide/run2/summary.json, verdict supported). It asks one new question: whether run 2's result holds at a team twice as large. Nothing about the product, the harness, the task or the measures changes, so run 3's cells can be read beside run 2's.",
+  "reference_from_run_2": {
+    "none_wasted_share_n8": 0.4789,
+    "both_wasted_share_n8": 0.218,
+    "claims_blocked_share_n8": 0.0801,
+    "both_blocked_share_n8": 0.0572,
+    "source": "results/collide/run2/summary.json, by_arm_and_n"
+  },
+  "design": {
+    "harness": "experiments/collide/harness at commit c7a24cb, HARNESS_VERSION 3, PROMPT_VERSION 2: the worktree run 2 ran from",
+    "binaries": "the run-2 binaries, unchanged: dibs sha256 fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236, simon sha256 3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad",
+    "lab": "experiments/collide/lab (Git xdiff, 15 editable files), the same lab and baseline commit as run 1",
+    "arms": [
+      "none",
+      "claims",
+      "gate",
+      "both"
+    ],
+    "team_size": 16,
+    "fallback_team_sizes": [
+      12
+    ],
+    "fallback_rule": "The laptop has 8 cores and 8 GB, and N=8 already reached critical memory pressure once in run 2. If the first two cells attempted at N=16 are both aborted by the harness for memory pressure, or the machine restarts during a cell at N=16, every arm runs at N=12 instead and the N=16 attempts are reported as pilots. If N=12 cannot run either, run 3 is reported as not run, with the evidence.",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "seed_meaning": "a replicate label; the model's sampling is not seeded, so seeds are repeated runs of the same cell, not controlled randomness",
+    "model": "sonnet, through headless Claude Code on the signed-in subscription, effort high, as in run 1",
+    "budget_minutes": 12,
+    "check_on_each_landing": "quick (scope, build, golden outputs)",
+    "final_trunk": "full check, then bench.sh with 3 runs",
+    "order": "one cell at a time, three blocks, arm order rotated: (1) seed 1: none, claims, gate, both; (2) seed 2: claims, gate, both, none; (3) seed 3: gate, both, none, claims. Blocks that do not fit in the evening are left out and said so; at least two usable cells per arm are needed for a verdict.",
+    "exclusions": "As in run 2: a cell is left out, and listed, when the harness aborts it for memory pressure, or when an agent fails on a usage limit or an API error before landing anything. Added before the run, from what run 2 taught: a cell is also left out when an agent runs kill, pkill or killall and another agent's process ends with a signal as a result (agents share one process table; the harness is unchanged so that run 3 stays comparable with run 2). A left-out cell is rerun with the next unused seed if time allows. Dry runs are never results."
+  },
+  "metrics": {
+    "landed_changes": "successful landings in the cell: land.landed from simon in the arms with a gate, land.plain with landed true from the harness in the others",
+    "failed_attempts": "landings turned down, by reason: stale, merge_conflict, check_failed, unclaimed (gate arms); merge_conflict, check_failed, unfinished_merge (plain arms). A request with nothing to land is not an attempt.",
+    "collision_failures": "failed attempts with reason merge_conflict or stale: the two ways another agent's landing in the same code turns a landing down",
+    "spend": "per agent, list prices (collide/prices.py) times the exact tokens of every model turn, summed over agents",
+    "wasted_spend": "per agent, the spend in the union of: the tail, from its last successful landing (or its start) to its end; and for each failed attempt, the stretch from that attempt to its next successful landing (or its end). Overlaps count once. Summed over agents. collide/ledger.py.",
+    "wasted_share": "wasted_spend / spend",
+    "usd_per_landed_change": "spend / landed_changes",
+    "landings_per_agent": "landed_changes / N",
+    "blocked_share": "blocked_ms_total / (N x budget): time agents spent between a claim denial or blocked edit and their next grant",
+    "trunk_broken": "plain landings whose merged trunk failed the quick check (then reverted)",
+    "how_arms_are_compared": "the mean over the cells of an (arm, N); a direction check holds when the means differ in the predicted direction (a tie holds for <= and >=). A check is also marked clear when the ranges over seeds do not overlap; clear is reported, it does not change a verdict."
+  },
+  "predictions": [
+    {
+      "id": "Q1",
+      "metric": "collision_failures",
+      "direction": "claims < none and both < gate",
+      "reasoning": "Same mechanism as run 2's P1, with more agents on the same hundred functions.",
+      "counts_against": "claims >= none while none averages at least 1, or both >= gate while gate averages at least 1"
+    },
+    {
+      "id": "Q2",
+      "metric": "wasted_share",
+      "direction": "claims <= none and both <= gate",
+      "reasoning": "Run 2 found it at 4 and 8 agents. Sixteen agents make four times the pairs of eight, so the arms without claims should waste at least as much.",
+      "counts_against": "claims > none + 0.05, or both > gate + 0.05"
+    },
+    {
+      "id": "Q3",
+      "metric": "usd_per_landed_change",
+      "direction": "claims <= none and both <= gate",
+      "reasoning": "As run 2's P3.",
+      "counts_against": "claims or both more than 20% above its counterpart"
+    },
+    {
+      "id": "Q4",
+      "metric": "landed_changes",
+      "direction": "claims >= none and both >= gate",
+      "reasoning": "As run 2's P4. This is the prediction I am least sure of: with sixteen agents on a task that holds about three, claims may turn collisions into waiting and land fewer changes.",
+      "counts_against": "claims or both more than 20% below its counterpart"
+    },
+    {
+      "id": "Q5",
+      "metric": "trunk_broken",
+      "direction": "0 in gate and both",
+      "reasoning": "The gate checks before the trunk moves.",
+      "counts_against": "any trunk_broken in gate or both"
+    },
+    {
+      "id": "Q6",
+      "metric": "blocked_share",
+      "direction": "claims and both average at most 0.30",
+      "reasoning": "Run 2 measured 8.0% and 5.7% at N=8. Twice the agents on the same functions means more denials, and I expect waiting to rise several fold but stay under a third of agent time.",
+      "counts_against": "claims or both above 0.45"
+    },
+    {
+      "id": "Q7",
+      "metric": "wasted_share",
+      "direction": "none at this team size is at least run 2's none at N=8 (reference_from_run_2.none_wasted_share_n8)",
+      "reasoning": "Waste without coordination should not fall as the team grows.",
+      "counts_against": "none more than 0.05 below that reference"
+    },
+    {
+      "id": "Q8",
+      "metric": "wasted_share",
+      "direction": "both averages at most 0.35",
+      "reasoning": "Run 2 measured 0.22 at N=8, much of it spend after an agent's last landing. I expect that tail to grow as free functions run out, but to stay well under plain Git.",
+      "counts_against": "both > none - 0.10"
+    }
+  ],
+  "no_prediction": [
+    "speedup of the final trunk: run 1's speedups were inside the bench noise floor, and 12 minutes of work is not expected to change that",
+    "stale rejections alone, check failures alone, claim denials, edits blocked: reported, not predicted",
+    "how run 3's shares compare with run 2's beyond Q7: reported, not predicted"
+  ],
+  "verdict_rule": {
+    "question": "Does run 2's result hold at twice the team size: do claims still cut the spend wasted per landed change?",
+    "supported": "the Q2 and Q3 direction checks hold for both pairs (claims vs none, both vs gate) and no counts_against rule of Q1 to Q4 fires",
+    "not_supported": "a counts_against rule of Q2 or Q3 fires",
+    "mixed": "anything else",
+    "inconclusive": "fewer than 2 usable cells in some arm"
+  },
+  "outputs": {
+    "cells": "results/collide/run3/cells/<run-id>/",
+    "summary": "results/collide/run3/summary.json",
+    "vs_prereg": "results/collide/run3/vs_prereg.json, written by collide.run3 from this file's rules",
+    "scorer": "experiments/collide/harness/collide/run3.py, committed with this file"
+  }
+}
