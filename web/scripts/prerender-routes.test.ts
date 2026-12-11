@@ -39,6 +39,7 @@ const DATA: SiteData = {
   tla: null,
   model: null,
   run2: null,
+  run3: null,
   bench: [],
   runs: null,
 };

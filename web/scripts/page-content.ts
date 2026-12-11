@@ -35,6 +35,7 @@ export interface SiteData {
   tla: unknown;
   model: unknown;
   run2: CollideRun2Digest | null;
+  run3: CollideRun2Digest | null;
   bench: unknown[];
   runs: unknown;
 }
@@ -60,6 +61,7 @@ export function loadSiteData(dist: string): SiteData {
     tla: measured('tla/summary.json'),
     model: measured('model/summary.json'),
     run2: measured('collide/run2-digest.json') as CollideRun2Digest | null,
+    run3: measured('collide/run3-digest.json') as CollideRun2Digest | null,
     bench,
     runs: readJson(join(dist, 'data', 'runs', 'index.json')),
   };
@@ -113,9 +115,8 @@ function conflictBlocks(data: SiteData): Block[] {
   ];
 }
 
-/** The second team experiment as a table of wasted spend, when its digest exists. */
-function run2Blocks(data: SiteData): Block[] {
-  const digest = data.run2;
+/** A repeated team experiment as a table of wasted spend, when its digest exists. */
+function runBlocks(digest: CollideRun2Digest | null, heading: string): Block[] {
   if (!digest || !Array.isArray(digest.arms) || digest.arms.length === 0) return [];
   const sizes = [...new Set(digest.arms.map((arm) => arm.agents))].sort((a, b) => a - b);
   const order = ['none', 'claims', 'gate', 'both'].filter((name) => digest.arms.some((arm) => arm.arm === name));
@@ -125,7 +126,7 @@ function run2Blocks(data: SiteData): Block[] {
   const none = find('none', largest)?.wasted_share;
   const both = find('both', largest)?.wasted_share;
   return [
-    h3('Real agents, with and without dibs'),
+    h3(heading),
     ...(none && both
       ? [
           p(
@@ -312,7 +313,8 @@ function results(data: SiteData): PageDoc {
     blocks: [
       h2('Measured so far'),
       ...(data.conflicts ? [h3('How often real merge conflicts sit in one function'), ...conflictBlocks(data)] : []),
-      ...run2Blocks(data),
+      ...runBlocks(data.run3, 'Real agents, with and without dibs: sixteen agents'),
+      ...runBlocks(data.run2, 'Real agents, with and without dibs: four and eight agents'),
       ...(tla ? [h3('The protocol, model checked'), p(`${tla.expected} of ${tla.total} TLC configurations of the TLA+ model of claims, the gate and leases came out as they must, within their bounds.`)] : []),
       ...(laws.length > 0
         ? [
