@@ -1,0 +1,30 @@
+{
+  "schema": "dibs-collide/prereg-amendment/v1",
+  "label": "AMENDMENT to results/collide/prereg_run3.json, recorded after one run-3 cell and before any cell that counts. Not a measurement.",
+  "recorded_at": "2026-12-11T01:37:54Z",
+  "amends": {
+    "file": "results/collide/prereg_run3.json",
+    "commit": "11e5146"
+  },
+  "what_happened": "The first cell of the design order, none at N=16 seed 1 (run id r3-none-n16-sonnet-s1, harness version 3), did not reach critical memory pressure (highest level 2, 2.6 GB of swap), so N=16 runs on this laptop. But 143 s into the 720 s budget agent a13 ran `pkill -f check.sh`, and the other fifteen agents' Claude Code processes ended with exit 143: their prompt, passed on the command line, names check.sh. This is the third cell in which that happened (two in run 2). With sixteen agents per cell it is likely to recur in most cells, so the exclusion rule alone would not leave a run.",
+  "the_second_cell": "The second cell, claims at N=16 seed 1, was stopped by hand while its worktrees were still being made, before any agent started. It produced no summary and is not reported.",
+  "set_aside": {
+    "r3-none-n16-sonnet-s1": "kept as a pilot: results/collide/pilots/cells/pilot-r3-none-n16-sonnet-s1-pkill (raw run in runs/collide/pilot-r3-none-n16-sonnet-s1-pkill)",
+    "r3-claims-n16-sonnet-s1": "stopped, not exported (raw run in runs/collide/invalid-r3-claims-n16-sonnet-s1-stopped)"
+  },
+  "change": {
+    "harness_version": 4,
+    "what": "The harness gives each agent its prompt on standard input instead of as a command-line argument. Nothing an agent sees changes: the same text, hooks, settings, tools and binaries. What changes is that `pkill -f check.sh` no longer matches the other agents' Claude Code processes.",
+    "code": "experiments/collide/harness/collide/cell.py (agent_command, launch)",
+    "what_it_does_not_fix": "Agents still share one process table. `pkill -f check.sh` still ends any check script running at that moment, another agent's or the harness's own check of a plain landing, and that attempt then fails as check_failed. Those failures are counted as they happen, in every arm alike."
+  },
+  "exclusion_rule_restated": "A cell is left out when an agent's Claude Code process is ended by a signal another agent sent (any agent with exit 143 or 137 before its budget, traced to another agent's kill, pkill or killall). A check script ended that way does not exclude the cell; each cell's count of kill, pkill and killall commands by agents is reported beside the results.",
+  "comparability": "Run 2 ran harness version 3. Run 3 now runs version 4, which differs only in how the prompt reaches the agent. I treat the two as comparable for Q7 and say so wherever they are shown together.",
+  "unchanged": [
+    "The task text and coordination sections (prompt version 2).",
+    "The dibs and simon binaries (the run-2 hashes).",
+    "The design, starting again from the first cell (seed 1: none, claims, gate, both).",
+    "Every metric, prediction (Q1 to Q8), the fallback rule and the verdict rule."
+  ],
+  "rule_for_counting": "Only cells run with harness version 4 count toward run 3."
+}

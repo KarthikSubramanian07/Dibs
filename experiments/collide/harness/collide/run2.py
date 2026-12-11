@@ -68,16 +68,16 @@ METRICS = {
 HARNESS_VERSION = 3
 
 
-def left_out_why(r: dict) -> str | None:
+def left_out_why(r: dict, version: int = HARNESS_VERSION) -> str | None:
     if r.get("aborted") or r.get("excluded"):
         return r.get("aborted") or r.get("excluded")
-    if r.get("harness_version") != HARNESS_VERSION:
-        return f"harness version {r.get('harness_version')}, not {HARNESS_VERSION}"
+    if r.get("harness_version") != version:
+        return f"harness version {r.get('harness_version')}, not {version}"
     return None
 
 
-def usable(r: dict) -> bool:
-    return not r.get("simulated") and left_out_why(r) is None
+def usable(r: dict, version: int = HARNESS_VERSION) -> bool:
+    return not r.get("simulated") and left_out_why(r, version) is None
 
 
 def one_build(rows: list[dict]) -> list[dict]:
@@ -103,10 +103,10 @@ def stats(vals: list) -> dict | None:
 
 
 class Table:
-    def __init__(self, rows: list[dict]):
-        self.rows = [r for r in rows if usable(r)]
-        self.left_out = [{"run_id": r["run_id"], "why": left_out_why(r)}
-                         for r in rows if not r.get("simulated") and not usable(r)]
+    def __init__(self, rows: list[dict], version: int = HARNESS_VERSION):
+        self.rows = [r for r in rows if usable(r, version)]
+        self.left_out = [{"run_id": r["run_id"], "why": left_out_why(r, version)}
+                         for r in rows if not r.get("simulated") and not usable(r, version)]
         self.ns = sorted({r["agents"] for r in self.rows})
 
     def cells(self, arm: str, n: int) -> list[dict]:

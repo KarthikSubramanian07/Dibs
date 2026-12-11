@@ -2,8 +2,12 @@
 
 import unittest
 
-from collide.run2 import HARNESS_VERSION, Table
-from collide.run3 import evaluate, verdict
+from collide.run2 import Table as Table2
+from collide.run3 import HARNESS_VERSION, evaluate, verdict
+
+
+def Table(rows):
+    return Table2(rows, HARNESS_VERSION)
 
 REF = {"none_wasted_share_n8": 0.4789}
 

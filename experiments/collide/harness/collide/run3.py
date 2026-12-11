@@ -16,7 +16,10 @@ import json
 from pathlib import Path
 
 from collide.cell import REPO
-from collide.run2 import ARMS, HARNESS_VERSION, PAIRS, Table, compare, fired, mean_of, one_build
+from collide.run2 import ARMS, PAIRS, Table, compare, fired, mean_of, one_build
+
+# Only cells run with this harness count (results/collide/prereg_run3_amendment1.json).
+HARNESS_VERSION = 4
 
 
 def evaluate(t: Table, n: int, ref: dict) -> list[dict]:
@@ -108,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     prereg = json.loads(args.prereg.read_text())
     rows = [json.loads(p.read_text()) for p in sorted((args.dir / "cells").glob("*/row.json"))]
-    t = Table(rows)
+    t = Table(rows, HARNESS_VERSION)
     # The team size scored is the largest one with usable cells among the sizes the plan allows.
     allowed = [prereg["design"]["team_size"], *prereg["design"]["fallback_team_sizes"]]
     ran = [n for n in allowed if n in t.ns]
@@ -124,7 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "schema": "dibs-collide/run3-summary/v1", "verdict": v, "one_line": line, "team_size_scored": n, "build": builds,
         "verdict_rule": prereg["verdict_rule"], "prereg": "results/collide/prereg_run3.json",
-        "prereg_recorded_at": prereg["recorded_at"], "harness_version": HARNESS_VERSION, "team_sizes_run": t.ns,
+        "prereg_recorded_at": prereg["recorded_at"],
+        "amendments": ["results/collide/prereg_run3_amendment1.json"], "harness_version": HARNESS_VERSION, "team_sizes_run": t.ns,
         "cells_used": [r["run_id"] for r in t.rows], "cells_left_out": t.left_out,
         "by_arm_and_n": {f"{arm} N={k}": t.block(arm, k) for k in t.ns for arm in ARMS},
         "metric_definitions": prereg["metrics"], "cells": rows,

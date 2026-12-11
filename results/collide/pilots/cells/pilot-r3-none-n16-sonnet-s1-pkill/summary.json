@@ -1,0 +1,1156 @@
+{
+  "run_id": "r3-none-n16-sonnet-s1",
+  "arm": "none",
+  "agents": 16,
+  "model": "sonnet",
+  "budget_s": 720,
+  "seed": 1,
+  "dry_run": false,
+  "simulated": false,
+  "harness_version": 3,
+  "prompt_version": 2,
+  "landed_changes": 7,
+  "landings_per_agent": 0.438,
+  "agents_with_work_on_trunk": 4,
+  "agents_with_nothing_on_trunk": 12,
+  "agents_with_unlanded_work_at_end": 14,
+  "failed_attempts": 9,
+  "failed_by_reason": {
+    "merge_conflict": 8,
+    "check_failed": 1
+  },
+  "conflicts": 8,
+  "stale_rejections": 0,
+  "check_failures": 1,
+  "trunk_broken": 1,
+  "claim_denials": 0,
+  "claims_granted": 0,
+  "edits_blocked": 0,
+  "trunk_moved_outside_gate": 0,
+  "blocked_ms_total": 0,
+  "blocked_ms_simon": 0,
+  "hook_totals": {
+    "edit_denials": 0,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 5,
+  "agents_released_by_stop_hook": 1,
+  "tokens": {
+    "input_tokens": 452,
+    "output_tokens": 75280,
+    "cache_read_tokens": 7148761,
+    "cache_write_tokens": 489694
+  },
+  "micro_usd_spent": 2692813,
+  "micro_usd_wasted": 2100762,
+  "micro_usd_wasted_tail": 2100762,
+  "micro_usd_wasted_redo": 0,
+  "wasted_share": 0.7801,
+  "micro_usd_per_landed_change": 384688,
+  "micro_usd_per_landing_segments": [
+    104495,
+    134714,
+    88204,
+    140424,
+    19361,
+    71013,
+    33840
+  ],
+  "aborted": null,
+  "notes": [],
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 2610.69,
+    "samples": 66
+  },
+  "cost_sources": [
+    "estimated"
+  ],
+  "wall_ms": 342573,
+  "final_trunk": "b5ac737f68b14f6d3f3e7f53f75944f26abef0f4",
+  "final_check": {
+    "ok": true,
+    "reason": null,
+    "failed_step": null,
+    "build_ms": 951,
+    "golden_ms": 8538,
+    "tests_ms": 7377,
+    "scope_ms": 170,
+    "total_ms": 17111,
+    "quick": false,
+    "hydrated": false,
+    "tree": "~/Developer/Dibs/runs/lab/wt/r3-none-n16-sonnet-s1-final",
+    "logs": null,
+    "judge": "local lab, not the official benchmark judge",
+    "exit": 0
+  },
+  "final_bench": {
+    "format": "dibs-lab-bench-v1",
+    "judge": "local lab, not the official benchmark judge",
+    "pairs": 3,
+    "warmups": 1,
+    "resamples": 10000,
+    "arms": {
+      "base": "~/Developer/Dibs/runs/lab/baseline/git",
+      "cand": "~/Developer/Dibs/runs/lab/wt/r3-none-n16-sonnet-s1-final/git",
+      "base2": "~/Developer/Dibs/runs/lab/baseline/git"
+    },
+    "elapsed_s": 97.1,
+    "cpus": 8,
+    "load_average": {
+      "before": 5.16,
+      "after": 4.48
+    },
+    "machine_busy": false,
+    "candidate": {
+      "arm": "cand",
+      "wall": {
+        "overall": {
+          "speedup": 0.9979,
+          "ci95": [
+            0.9665,
+            1.1097
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0247,
+            "ci95": [
+              0.9307,
+              1.5811
+            ],
+            "base_median_ms": 1429.9,
+            "arm_median_ms": 1395.3
+          },
+          "shortstat-myers": {
+            "speedup": 1.0156,
+            "ci95": [
+              0.906,
+              1.0412
+            ],
+            "base_median_ms": 1116.1,
+            "arm_median_ms": 1099.0
+          },
+          "patch-histogram": {
+            "speedup": 0.9952,
+            "ci95": [
+              0.9952,
+              1.2876
+            ],
+            "base_median_ms": 880.2,
+            "arm_median_ms": 884.4
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.1229,
+            "ci95": [
+              1.1196,
+              1.1229
+            ],
+            "base_median_ms": 762.2,
+            "arm_median_ms": 678.8
+          },
+          "patch-patience": {
+            "speedup": 1.0044,
+            "ci95": [
+              0.9917,
+              1.0129
+            ],
+            "base_median_ms": 607.9,
+            "arm_median_ms": 605.3
+          },
+          "patch-full-context": {
+            "speedup": 0.9606,
+            "ci95": [
+              0.8731,
+              1.0043
+            ],
+            "base_median_ms": 984.8,
+            "arm_median_ms": 1025.2
+          },
+          "merge-file": {
+            "speedup": 0.8785,
+            "ci95": [
+              0.8364,
+              1.0143
+            ],
+            "base_median_ms": 1973.3,
+            "arm_median_ms": 2246.2
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 1.0051,
+          "ci95": [
+            0.988,
+            1.0799
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0096,
+            "ci95": [
+              0.989,
+              1.3139
+            ],
+            "base_median_ms": 1345.2,
+            "arm_median_ms": 1332.5
+          },
+          "shortstat-myers": {
+            "speedup": 1.0158,
+            "ci95": [
+              0.9283,
+              1.0248
+            ],
+            "base_median_ms": 1093.0,
+            "arm_median_ms": 1076.0
+          },
+          "patch-histogram": {
+            "speedup": 1.0036,
+            "ci95": [
+              1.0015,
+              1.2368
+            ],
+            "base_median_ms": 878.0,
+            "arm_median_ms": 874.8
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.1196,
+            "ci95": [
+              1.1065,
+              1.1236
+            ],
+            "base_median_ms": 752.0,
+            "arm_median_ms": 671.7
+          },
+          "patch-patience": {
+            "speedup": 1.0035,
+            "ci95": [
+              0.9987,
+              1.0127
+            ],
+            "base_median_ms": 600.7,
+            "arm_median_ms": 598.7
+          },
+          "patch-full-context": {
+            "speedup": 0.9817,
+            "ci95": [
+              0.9381,
+              1.0052
+            ],
+            "base_median_ms": 969.4,
+            "arm_median_ms": 987.5
+          },
+          "merge-file": {
+            "speedup": 0.9132,
+            "ci95": [
+              0.8942,
+              1.0073
+            ],
+            "base_median_ms": 1474.1,
+            "arm_median_ms": 1614.2
+          }
+        }
+      }
+    },
+    "noise_floor": {
+      "arm": "base2",
+      "wall": {
+        "overall": {
+          "speedup": 1.0112,
+          "ci95": [
+            0.9888,
+            1.0877
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.072,
+            "ci95": [
+              0.9936,
+              1.5376
+            ],
+            "base_median_ms": 1429.9,
+            "arm_median_ms": 1333.9
+          },
+          "shortstat-myers": {
+            "speedup": 1.0424,
+            "ci95": [
+              0.9974,
+              1.0463
+            ],
+            "base_median_ms": 1116.1,
+            "arm_median_ms": 1070.7
+          },
+          "patch-histogram": {
+            "speedup": 0.9894,
+            "ci95": [
+              0.9882,
+              1.058
+            ],
+            "base_median_ms": 880.2,
+            "arm_median_ms": 889.6
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0071,
+            "ci95": [
+              0.9588,
+              1.0179
+            ],
+            "base_median_ms": 762.2,
+            "arm_median_ms": 756.8
+          },
+          "patch-patience": {
+            "speedup": 1.0044,
+            "ci95": [
+              0.9999,
+              1.0044
+            ],
+            "base_median_ms": 607.9,
+            "arm_median_ms": 605.3
+          },
+          "patch-full-context": {
+            "speedup": 1.0104,
+            "ci95": [
+              1.0025,
+              1.0108
+            ],
+            "base_median_ms": 984.8,
+            "arm_median_ms": 974.6
+          },
+          "merge-file": {
+            "speedup": 0.9565,
+            "ci95": [
+              0.9104,
+              1.1044
+            ],
+            "base_median_ms": 1973.3,
+            "arm_median_ms": 2063.0
+          }
+        }
+      },
+      "cpu": {
+        "overall": {
+          "speedup": 1.0013,
+          "ci95": [
+            0.9937,
+            1.0575
+          ]
+        },
+        "units": {
+          "patch-myers": {
+            "speedup": 1.0125,
+            "ci95": [
+              0.9918,
+              1.3268
+            ],
+            "base_median_ms": 1345.2,
+            "arm_median_ms": 1328.7
+          },
+          "shortstat-myers": {
+            "speedup": 1.0242,
+            "ci95": [
+              0.9972,
+              1.0798
+            ],
+            "base_median_ms": 1093.0,
+            "arm_median_ms": 1067.3
+          },
+          "patch-histogram": {
+            "speedup": 0.9913,
+            "ci95": [
+              0.985,
+              1.0463
+            ],
+            "base_median_ms": 878.0,
+            "arm_median_ms": 885.7
+          },
+          "patch-ignore-all-space": {
+            "speedup": 1.0008,
+            "ci95": [
+              0.9776,
+              1.001
+            ],
+            "base_median_ms": 752.0,
+            "arm_median_ms": 751.4
+          },
+          "patch-patience": {
+            "speedup": 0.9974,
+            "ci95": [
+              0.9964,
+              1.0066
+            ],
+            "base_median_ms": 600.7,
+            "arm_median_ms": 602.3
+          },
+          "patch-full-context": {
+            "speedup": 1.0088,
+            "ci95": [
+              1.0023,
+              1.0104
+            ],
+            "base_median_ms": 969.4,
+            "arm_median_ms": 960.9
+          },
+          "merge-file": {
+            "speedup": 0.9751,
+            "ci95": [
+              0.9677,
+              1.0531
+            ],
+            "base_median_ms": 1474.1,
+            "arm_median_ms": 1511.7
+          }
+        }
+      },
+      "overall_wall_width_pct": 9.89,
+      "overall_cpu_width_pct": 6.38
+    },
+    "verdict": "no difference shown: the interval does not clear the A/A noise floor",
+    "verdict_cpu": "no difference shown: the interval does not clear the A/A noise floor",
+    "exit": 0
+  },
+  "final_note": null,
+  "agents_detail": [
+    {
+      "agent": "a0",
+      "model": "claude-sonnet-5-5",
+      "turns": 17,
+      "input_tokens": 34,
+      "output_tokens": 5812,
+      "cache_read_tokens": 584667,
+      "cache_write_tokens": 33843,
+      "micro_usd": 201262,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 201262,
+      "micro_usd_wasted_tail": 201262,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144077,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 22 insertions(+), 49 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a1",
+      "model": "claude-sonnet-5-5",
+      "turns": 8,
+      "input_tokens": 16,
+      "output_tokens": 3173,
+      "cache_read_tokens": 215030,
+      "cache_write_tokens": 25880,
+      "micro_usd": 117965,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 1,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 13470,
+      "micro_usd_wasted_tail": 13470,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        104495
+      ],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143813,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 8 insertions(+), 39 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a2",
+      "model": "claude-sonnet-5-5",
+      "turns": 11,
+      "input_tokens": 22,
+      "output_tokens": 3705,
+      "cache_read_tokens": 317135,
+      "cache_write_tokens": 29686,
+      "micro_usd": 143022,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 143022,
+      "micro_usd_wasted_tail": 143022,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143809,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 27 insertions(+), 66 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a3",
+      "model": "claude-sonnet-5-5",
+      "turns": 16,
+      "input_tokens": 32,
+      "output_tokens": 5346,
+      "cache_read_tokens": 481132,
+      "cache_write_tokens": 27991,
+      "micro_usd": 171615,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 171615,
+      "micro_usd_wasted_tail": 171615,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144065,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 12 insertions(+), 48 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a4",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 4151,
+      "cache_read_tokens": 325809,
+      "cache_write_tokens": 23850,
+      "micro_usd": 133764,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 133764,
+      "micro_usd_wasted_tail": 133764,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144060,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 10 insertions(+), 54 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a5",
+      "model": "claude-sonnet-5-5",
+      "turns": 9,
+      "input_tokens": 18,
+      "output_tokens": 3347,
+      "cache_read_tokens": 267834,
+      "cache_write_tokens": 29770,
+      "micro_usd": 134714,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 1,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 0,
+      "micro_usd_wasted_tail": 0,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        134714
+      ],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144056,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "2 files changed, 4 insertions(+), 40 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a6",
+      "model": "claude-sonnet-5-5",
+      "turns": 13,
+      "input_tokens": 26,
+      "output_tokens": 4540,
+      "cache_read_tokens": 423324,
+      "cache_write_tokens": 33493,
+      "micro_usd": 171517,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 1,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 83313,
+      "micro_usd_wasted_tail": 83313,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        88204
+      ],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144051,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "3 files changed, 8 insertions(+), 47 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a7",
+      "model": "claude-sonnet-5-5",
+      "turns": 14,
+      "input_tokens": 28,
+      "output_tokens": 3107,
+      "cache_read_tokens": 367752,
+      "cache_write_tokens": 19807,
+      "micro_usd": 117419,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 117419,
+      "micro_usd_wasted_tail": 117419,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143781,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 6 insertions(+), 49 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a8",
+      "model": "claude-sonnet-5-5",
+      "turns": 19,
+      "input_tokens": 38,
+      "output_tokens": 4941,
+      "cache_read_tokens": 660409,
+      "cache_write_tokens": 34849,
+      "micro_usd": 202649,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 202649,
+      "micro_usd_wasted_tail": 202649,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143771,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 1,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 12 insertions(+), 48 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a9",
+      "model": "claude-sonnet-5-5",
+      "turns": 13,
+      "input_tokens": 26,
+      "output_tokens": 4676,
+      "cache_read_tokens": 425263,
+      "cache_write_tokens": 34134,
+      "micro_usd": 174673,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 174673,
+      "micro_usd_wasted_tail": 174673,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144021,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "3 files changed, 8 insertions(+), 47 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a10",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 4306,
+      "cache_read_tokens": 369669,
+      "cache_write_tokens": 31911,
+      "micro_usd": 159852,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 159852,
+      "micro_usd_wasted_tail": 159852,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143754,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 21 insertions(+), 66 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a11",
+      "model": "claude-sonnet-5-5",
+      "turns": 8,
+      "input_tokens": 16,
+      "output_tokens": 2963,
+      "cache_read_tokens": 237575,
+      "cache_write_tokens": 31817,
+      "micro_usd": 132962,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 132962,
+      "micro_usd_wasted_tail": 132962,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 144000,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 12 insertions(+), 48 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a12",
+      "model": "claude-sonnet-5-5",
+      "turns": 14,
+      "input_tokens": 28,
+      "output_tokens": 4869,
+      "cache_read_tokens": 406520,
+      "cache_write_tokens": 29077,
+      "micro_usd": 162090,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 162090,
+      "micro_usd_wasted_tail": 162090,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143833,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 15 insertions(+), 56 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a13",
+      "model": "claude-sonnet-5-5",
+      "turns": 33,
+      "input_tokens": 66,
+      "output_tokens": 11668,
+      "cache_read_tokens": 1230505,
+      "cache_write_tokens": 40621,
+      "micro_usd": 341415,
+      "cost_source": "estimated",
+      "reported_micro_usd": 402346,
+      "exact_output_counts": true,
+      "landings": 4,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 76777,
+      "micro_usd_wasted_tail": 76777,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [
+        140424,
+        19361,
+        71013,
+        33840
+      ],
+      "killed_at_budget": false,
+      "exit_code": 0,
+      "wall_ms": 337284,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 4,
+      "stop_hook_released": 336.8,
+      "end_state": {
+        "unlanded_work": false,
+        "files_differing_from_trunk": [],
+        "shortstat": "",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": false,
+      "result_text": "There's nothing new to land, so I'm stopping here. All four of my changes are already on the trunk and each passed `check.sh --quick`. I did not run `bench.sh`, so I can't give a speedup figure.\n\nI looked at the merge line comparison in `xmerge.c`, the `recs_match` helper in `xdiffi.c` and the record cleanup in `xprepare.c`. The merge comparison already shortcuts equal lines, so the other two offered only marginal gains. I wasn't confident I could make or verify a worthwhile change in the few mi"
+    },
+    {
+      "agent": "a14",
+      "model": "claude-sonnet-5-5",
+      "turns": 15,
+      "input_tokens": 30,
+      "output_tokens": 5314,
+      "cache_read_tokens": 506639,
+      "cache_write_tokens": 34722,
+      "micro_usd": 190669,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 1,
+      "micro_usd_wasted": 190669,
+      "micro_usd_wasted_tail": 190669,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143754,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "3 files changed, 8 insertions(+), 47 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": false
+      },
+      "is_error": null,
+      "result_text": ""
+    },
+    {
+      "agent": "a15",
+      "model": "claude-sonnet-5-5",
+      "turns": 12,
+      "input_tokens": 24,
+      "output_tokens": 3362,
+      "cache_read_tokens": 329498,
+      "cache_write_tokens": 28243,
+      "micro_usd": 137225,
+      "cost_source": "estimated",
+      "reported_micro_usd": null,
+      "exact_output_counts": true,
+      "landings": 0,
+      "failed_attempts": 0,
+      "micro_usd_wasted": 137225,
+      "micro_usd_wasted_tail": 137225,
+      "micro_usd_wasted_redo": 0,
+      "micro_usd_per_landing": [],
+      "killed_at_budget": false,
+      "exit_code": 143,
+      "wall_ms": 143747,
+      "blocked_ms": 0,
+      "denials": 0,
+      "hook": {
+        "edit_denials": 0,
+        "stale_stops": 0,
+        "old_copy_blocks": 0,
+        "undo_asks": 0
+      },
+      "stop_hook_blocks": 0,
+      "stop_hook_released": null,
+      "end_state": {
+        "unlanded_work": true,
+        "files_differing_from_trunk": [
+          "xdiff/xdiffi.c",
+          "xdiff/xprepare.c",
+          "xdiff/xtypes.h",
+          "xdiff/xutils.c"
+        ],
+        "shortstat": "4 files changed, 16 insertions(+), 71 deletions(-)",
+        "unfinished_merge": [],
+        "head_on_trunk": true
+      },
+      "is_error": null,
+      "result_text": ""
+    }
+  ],
+  "emulations": []
+}

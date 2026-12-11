@@ -55,7 +55,7 @@ ARMS = ("none", "claims", "gate", "both")
 # PROTOCOL section 8: the ablation each arm is, in simon's words.
 ABLATION = {"none": "no-claims,no-gate", "claims": "no-gate", "gate": "no-claims", "both": "none"}
 HERE = Path(__file__).resolve().parent
-HARNESS_VERSION = 3
+HARNESS_VERSION = 4
 # Requests that had nothing to land are not landing attempts.
 NOT_ATTEMPTS = {"nothing_to_land", "error", "out_of_time"}
 REPO = HERE.parents[3]
@@ -414,7 +414,11 @@ class Cell:
         # session. (--bare and --safe-mode would also drop the dibs hook.)
         # --include-partial-messages: the message_delta events carry each
         # turn's exact output count, which the cost of a stopped agent needs.
-        cmd = [cfg.claude, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+        # The prompt goes in on standard input (launch), not on the command
+        # line: it names check.sh, and an agent that ran `pkill -f check.sh`
+        # ended every other agent's Claude Code process in three cells
+        # (results/collide/prereg_run3_amendment1.json).
+        cmd = [cfg.claude, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                "--model", cfg.model, "--permission-mode", "bypassPermissions", "--setting-sources", "project,local",
                "--strict-mcp-config", "--no-session-persistence", "--effort", cfg.effort]
         if cfg.max_usd_per_agent:
@@ -450,8 +454,10 @@ class Cell:
         env = self.agent_env(a)
         if self.cfg.dry_run:
             env["PYTHONPATH"] = f"{HERE.parent}{os.pathsep}{env.get('PYTHONPATH', '')}"
+        prompt_file = adir / "prompt.txt"
+        stdin = prompt_file.open() if prompt_file.exists() and not self.cfg.dry_run else subprocess.DEVNULL
         a.proc = subprocess.Popen(cmd, cwd=a.tree, env=env, stdout=subprocess.PIPE, stderr=stderr,
-                                  stdin=subprocess.DEVNULL, text=True, start_new_session=True)
+                                  stdin=stdin, text=True, start_new_session=True)
         if not self.uses_simon:
             self.log.emit("agent.join", a.name, name=a.name, color=a.index, model=self.cfg.model, scripted=self.cfg.dry_run)
         a.series.append((a.started, 0))
