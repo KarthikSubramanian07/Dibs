@@ -1,0 +1,196 @@
+{
+  "run_id": "r3-claims-n16-sonnet-s3",
+  "arm": "claims",
+  "agents": 16,
+  "model": "sonnet",
+  "budget_s": 720,
+  "seed": 3,
+  "dry_run": false,
+  "simulated": "no",
+  "command": [
+    "collide",
+    "run",
+    "--arm",
+    "claims",
+    "--agents",
+    "16",
+    "--model",
+    "sonnet",
+    "--budget-min",
+    "12",
+    "--seed",
+    "3",
+    "--lab",
+    "~/Developer/Dibs/runs/lab",
+    "--out",
+    "~/Developer/Dibs/runs/collide",
+    "--dibs",
+    "$TMP",
+    "--simon",
+    "$TMP",
+    "--bench-runs",
+    "3",
+    "--run-id",
+    "r3-claims-n16-sonnet-s3"
+  ],
+  "started": "2026-12-11T04:48:48.264Z",
+  "ended": "2026-12-11T05:04:36.500Z",
+  "repo_commit": "7947288623afcddf3bbcb9ae0793bdd1ce0791ce",
+  "repo_dirty": false,
+  "harness_version": 4,
+  "prompt_version": 2,
+  "dibs": {
+    "path": "$TMP",
+    "version": "dibs 0.1.0",
+    "sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236"
+  },
+  "simon": {
+    "path": "$TMP",
+    "sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad",
+    "args": [
+      "$TMP",
+      "--repo",
+      "~/Developer/Dibs/runs/lab/trunk.git",
+      "--trunk",
+      "cell/r3-claims-n16-sonnet-s3",
+      "--check",
+      "true",
+      "--listen",
+      "127.0.0.1:53669",
+      "--data",
+      "~/Developer/Dibs/runs/collide/r3-claims-n16-sonnet-s3/simon-data",
+      "--dibs",
+      "$TMP",
+      "--lease",
+      "120s",
+      "--keep-scratch",
+      "--check-timeout",
+      "15m",
+      "--no-gate"
+    ],
+    "healthz_at_start": {
+      "ok": true,
+      "trunk": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "seq": 1,
+      "receipts": 0,
+      "config": {
+        "branch": "cell/r3-claims-n16-sonnet-s3",
+        "check": "true",
+        "lease_ms": 120000,
+        "claims_required": true,
+        "check_required": false,
+        "ablation": "no-gate",
+        "budget_micro_usd": 0
+      },
+      "version": "dev",
+      "commit": "faf664b5048fef3b4bd4a9174d85e09397bb75b0",
+      "mode": "standard",
+      "started": "2026-12-11T04:50:11.417Z",
+      "uptime_ms": 249
+    },
+    "switches": [
+      "no-claims",
+      "no-gate"
+    ]
+  },
+  "claude": {
+    "path": "claude",
+    "version": "2.1.345 (Claude Code)"
+  },
+  "lab": {
+    "path": "~/Developer/Dibs/runs/lab",
+    "baseline_commit": "7542e1c4cd74e997df7846fae116954ed617e83d",
+    "lab_json": {
+      "format": "dibs-lab-v1",
+      "note": "Local lab that mirrors the OptimizationBench task git-history-change-summary. Not the official judge.",
+      "created": "2026-12-10T08:05:20Z",
+      "upstream_commit": "a018953688f1b10bddf91bff8747068f5f4746a4",
+      "source_tree": "79a1f663a05401ad749f6116a4898e03f2388323",
+      "baseline_commit": "7542e1c4cd74e997df7846fae116954ed617e83d",
+      "trunk_repository": "trunk.git",
+      "trunk_branch": "trunk",
+      "baseline_worktree": "baseline",
+      "make_args": [
+        "CFLAGS=-O3 -g",
+        "NO_TCLTK=YesPlease",
+        "NO_GETTEXT=YesPlease",
+        "NO_CURL=YesPlease",
+        "NO_EXPAT=YesPlease",
+        "NO_OPENSSL=YesPlease",
+        "NO_PYTHON=YesPlease",
+        "NO_HOMEBREW=YesPlease",
+        "NO_RUST=YesPlease",
+        "prefix=/var/empty/dibs-lab",
+        "FSMONITOR_DAEMON_BACKEND=",
+        "FSMONITOR_OS_SETTINGS=",
+        "BASIC_LDFLAGS=-Wl,-no_warn_duplicate_libraries"
+      ],
+      "platform": {
+        "system": "Darwin",
+        "release": "27.0.0",
+        "machine": "arm64",
+        "cpus": 8,
+        "cc": "Apple clang version 21.0.0 (clang-2100.3.34.2)"
+      },
+      "workload": {
+        "manifest_sha256": "67c94ef055c78d9118afa3cf9ac6a2ecf302a2c77e8f023711e01898ad775bed",
+        "baseline_wall_ms": {
+          "patch-myers": 3733.956,
+          "shortstat-myers": 4280.729,
+          "patch-histogram": 5408.574,
+          "patch-ignore-all-space": 4127.871,
+          "patch-patience": 2611.681,
+          "patch-full-context": 2338.581,
+          "merge-file": 4800.698
+        }
+      },
+      "tests": {
+        "t4000-diff-format.sh": "41 pass",
+        "t4002-diff-basic.sh": "63 pass",
+        "t4033-diff-patience.sh": "11 pass",
+        "t4048-diff-combined-binary.sh": "14 pass",
+        "t4050-diff-histogram.sh": "10 pass",
+        "t4015-diff-whitespace.sh": "135 pass, 1 skip",
+        "t4055-diff-context.sh": "11 pass",
+        "t6403-merge-file.sh": "2 known-breakage, 37 pass",
+        "t6427-diff3-conflict-markers.sh": "9 pass"
+      },
+      "timings_ms": {
+        "full_build": 110815,
+        "golden_two_passes": 49480,
+        "upstream_tests": 15746,
+        "this_invocation": 196352
+      }
+    },
+    "cell_branch": "cell/r3-claims-n16-sonnet-s3",
+    "check": "quick",
+    "check_command": "$REPO/experiments/collide/lab/check.sh --quick ."
+  },
+  "prompt": {
+    "source": "paraphrase of OptimizationBench task git-history-change-summary (optimbench-v1.0.0)",
+    "text": "You are one of 16 engineers working at the same time on the same Git source tree. Your working directory is your own Git worktree on your own branch.\n\nGoal: make Git's diff and merge machinery (the xdiff/ directory) faster without changing any output byte. The workload runs `git diff-tree` with the myers, histogram, patience, ignore-all-space and full-context options and `git merge-file` over real history.\n\nRules:\n- Edit only these 15 files: xdiff/xdiff.h xdiffi.c xdiffi.h xemit.c xemit.h xhistogram.c xinclude.h xmacros.h xmerge.c xpatience.c xprepare.c xprepare.h xtypes.h xutils.c xutils.h. Do not add, remove or rename files, and do not leave scratch files in the worktree.\n- Output must stay byte for byte identical.\n- Check your tree with: $REPO/experiments/collide/lab/check.sh --quick .   (build plus golden outputs, about a minute)\n- Measure with: $REPO/experiments/collide/lab/bench.sh --runs 3 --no-aa .   (several minutes; use sparingly)\n- Do not run a bare `make`; use $REPO/experiments/collide/lab/build.sh . to build.\n\nHow to work: you have 12 minutes and you will be stopped when they are up. Work in rounds, one improvement per round:\n1. Pick one idea and make the change. Keep it small enough to finish and check in a few minutes.\n2. Check it: $REPO/experiments/collide/lab/check.sh --quick .\n3. When it passes, land it: land -m \"<one line describing the change>\"\n   land puts your change on the shared trunk, or says why it could not and what to do next. After a landing your worktree is on the new trunk.\n4. Start the next round with a different improvement.\nTo bring the other engineers' landed changes into your worktree at any time, run: sync\nWork that is not landed when time runs out is lost. Do not stop while time is left: if an idea fails the check or does not help, drop it (git checkout -- <file>) and try another.\n\nCoordination: this team uses dibs, which gives one engineer at a time the right to change a function.\n- Before you change a function, call dibs on it: dibs call <function> -m \"<what you will change>\"\n- If someone else has it, the answer says who, how long their lease has left and which free functions are nearby, with the commands to run next: take a free one, or wait in line with dibs call <function> -m \"<intent>\" --wait 100\n- If the trunk changed a function after your worktree last met the trunk, dibs call brings your worktree up to the trunk first.\n- An editor hook stops edits to functions someone else holds, and edits to an old copy, and says what to do instead. Files you change from the shell are checked after each command.\n- dibs map shows who holds what. dibs release <function> gives one back. Landing gives back what you hold.\n"
+  },
+  "hook": "$TMP hook pre-edit --auto-claim",
+  "stop_hook": "python3 -I $REPO/experiments/collide/harness/collide/stophook.py",
+  "stop_hook_rule": "nudge while more than 60 s are left; let the agent stop after 2 nudges in a row with no landing attempt of its own",
+  "commands": {
+    "land": "#!/bin/sh\nexec python3 -I $REPO/experiments/collide/harness/collide/landclient.py \"$@\"\n",
+    "sync": "#!/bin/sh\nexec $TMP sync \"$@\"\n"
+  },
+  "plain_merge": "merge.dibs.driver=git merge-file -L ours -L base -L theirs %A %O %B",
+  "prices": {
+    "source": "Anthropic first-party list prices per MTok (Claude API reference, cached 2026-11-03)",
+    "assumptions": [
+      "cache write (5 minute) priced at 1.25x input",
+      "Haiku 5.5 cache read priced at 0.1x input"
+    ],
+    "used_for": "every agent: list prices times the exact token counts of its turns"
+  },
+  "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+  "emulations": [],
+  "platform": {
+    "python": "3.14.3",
+    "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  }
+}

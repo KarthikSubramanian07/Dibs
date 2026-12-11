@@ -1,0 +1,122 @@
+{
+  "run_id": "r3-claims-n16-sonnet-s2",
+  "arm": "claims",
+  "agents": 16,
+  "model": "sonnet",
+  "seed": 2,
+  "simulated": false,
+  "budget_s": 720,
+  "wall_ms": 732644,
+  "aborted": null,
+  "harness_version": 4,
+  "conflicts": 0,
+  "rejected_landings": 0,
+  "rejected_by_reason": {},
+  "failed_attempts": 0,
+  "failed_by_reason": {},
+  "landings_per_agent": 1.625,
+  "agents_with_unlanded_work_at_end": 2,
+  "micro_usd_wasted_tail": 913384,
+  "micro_usd_wasted_redo": 0,
+  "micro_usd_per_landed_change": 209450,
+  "hook_totals": {
+    "edit_denials": 0,
+    "stale_stops": 0,
+    "old_copy_blocks": 0,
+    "undo_asks": 0
+  },
+  "stop_hook_blocks": 45,
+  "agents_released_by_stop_hook": 11,
+  "trunk_moved_outside_gate": 26,
+  "agent_wall_ms": [
+    546019,
+    653939,
+    531686,
+    720626,
+    594296,
+    387227,
+    682423,
+    720861,
+    600834,
+    720598,
+    664834,
+    720840,
+    364724,
+    494701,
+    572110,
+    467774
+  ],
+  "trunk_broken": 0,
+  "landed_changes": 26,
+  "agents_with_work_on_trunk": 16,
+  "claim_denials": 36,
+  "edits_blocked": 3,
+  "blocked_ms_total": 844914,
+  "blocked_ms_simon": 488318,
+  "tokens": {
+    "input_tokens": 1084,
+    "output_tokens": 159025,
+    "cache_read_tokens": 21537602,
+    "cache_write_tokens": 679804
+  },
+  "tokens_total": 22377515,
+  "tokens_wasted": {},
+  "tokens_wasted_total": 0,
+  "micro_usd_spent": 5445687,
+  "micro_usd_wasted": 913384,
+  "wasted_share": 0.1677,
+  "wasted_rule": "spend from an agent's last successful landing (or its start) to its end, plus spend from each failed landing attempt to that agent's next successful landing (or its end); overlaps count once (collide/ledger.py)",
+  "cost_sources": [
+    "estimated"
+  ],
+  "final_trunk": "d1816da16f8da39bbc0d45950523ca13e231287b",
+  "final_trunk_moved": true,
+  "final_build_ok": true,
+  "final_tests_ok": true,
+  "final_check_reason": null,
+  "speedup": 0.9237,
+  "speedup_ci95": [
+    0.892,
+    1.0672
+  ],
+  "noise_floor": 0.9443,
+  "noise_floor_ci95": [
+    0.9131,
+    1.1816
+  ],
+  "bench_verdict": "no difference shown: the interval does not clear the A/A noise floor",
+  "bench_pairs": 3,
+  "machine_busy": true,
+  "memory": {
+    "max_pressure": 2,
+    "max_swap_used_mb": 3302.75,
+    "samples": 141
+  },
+  "agent_errors": [],
+  "killed_at_budget": [
+    "a3",
+    "a7",
+    "a9",
+    "a11"
+  ],
+  "check_trace": {
+    "events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 1159 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    },
+    "simon-events.jsonl": {
+      "ok": true,
+      "exit": 0,
+      "output": "ok: 1079 events, 1 runs, 0 landed, 0 rejected; checked exclusive, claimed, green (only trunk continuity: the check was switched off)"
+    }
+  },
+  "claude_version": "2.1.345 (Claude Code)",
+  "build": {
+    "repo_commit": "7947288623afcddf3bbcb9ae0793bdd1ce0791ce",
+    "repo_dirty": false,
+    "dibs_sha256": "fa4ed8191304a543434dd87a7a1c49800de9842f02b21e06e6b30c37ba61c236",
+    "simon_sha256": "3d3e9c542a08d6bc1ec81ec6a70751b2751f512f997518aebcfad2d4f8233bad"
+  },
+  "dir": "cells/r3-claims-n16-sonnet-s2"
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "dibs-collide/vs-prereg/v3",
+  "prereg": "results/collide/prereg_run3.json",
+  "prereg_recorded_at": "2026-12-11T01:25:23Z",
+  "verdict": "supported",
+  "one_line": "Run 3, N=16, 3 cells per arm, mean (range over seeds): wasted share none 57% (55% to 61%), claims 16% (13% to 19%), gate 72% (64% to 82%), both 23% (18% to 28%); spend per landed change none $0.21 ($0.19 to $0.24), claims $0.20 ($0.19 to $0.21), gate $0.42 ($0.24 to $0.76), both $0.21 ($0.17 to $0.25); landed changes none 23 (19 to 25), claims 25.3333 (23 to 27), gate 14.3333 (3 to 21), both 22 (21 to 24); blocked share of agent time none 0.0% (0.0% to 0.0%), claims 11.5% (7.3% to 17.8%), gate 0.0% (0.0% to 0.0%), both 11.2% (9.8% to 13.7%); pre-registered verdict: supported.",
+  "predictions": [
+    {
+      "id": "Q1",
+      "direction_checks": [
+        {
+          "claim": "claims < none in collision_failures at N=16",
+          "result": "held",
+          "clear": true,
+          "values": {
+            "claims": {
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0,
+              "n": 3
+            },
+            "none": {
+              "mean": 17.6667,
+              "sd": 4.6188,
+              "min": 15,
+              "max": 23,
+              "n": 3
+            }
+          }
+        },
+        {
+          "claim": "both < gate in collision_failures at N=16",
+          "result": "held",
+          "clear": true,
+          "values": {
+            "both": {
+              "mean": 0.3333,
+              "sd": 0.5774,
+              "min": 0,
+              "max": 1,
+              "n": 3
+            },
+            "gate": {
+              "mean": 21.6667,
+              "sd": 13.6504,
+              "min": 6,
+              "max": 31,
+              "n": 3
+            }
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims >= none while none averages at least 1",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both >= gate while gate averages at least 1",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "collision_failures",
+      "direction": "claims < none and both < gate",
+      "counts_against": "claims >= none while none averages at least 1, or both >= gate while gate averages at least 1"
+    },
+    {
+      "id": "Q2",
+      "direction_checks": [
+        {
+          "claim": "claims <= none in wasted_share at N=16",
+          "result": "held",
+          "clear": true,
+          "values": {
+            "claims": {
+              "mean": 0.1636,
+              "sd": 0.027,
+              "min": 0.1348,
+              "max": 0.1884,
+              "n": 3
+            },
+            "none": {
+              "mean": 0.569,
+              "sd": 0.0359,
+              "min": 0.5457,
+              "max": 0.6103,
+              "n": 3
+            }
+          }
+        },
+        {
+          "claim": "both <= gate in wasted_share at N=16",
+          "result": "held",
+          "clear": true,
+          "values": {
+            "both": {
+              "mean": 0.2275,
+              "sd": 0.0495,
+              "min": 0.1825,
+              "max": 0.2806,
+              "n": 3
+            },
+            "gate": {
+              "mean": 0.715,
+              "sd": 0.098,
+              "min": 0.637,
+              "max": 0.825,
+              "n": 3
+            }
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims > none + 0.05",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both > gate + 0.05",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "wasted_share",
+      "direction": "claims <= none and both <= gate",
+      "counts_against": "claims > none + 0.05, or both > gate + 0.05"
+    },
+    {
+      "id": "Q3",
+      "direction_checks": [
+        {
+          "claim": "claims <= none in usd_per_landed_change at N=16",
+          "result": "held",
+          "clear": false,
+          "values": {
+            "claims": {
+              "mean": 0.2028,
+              "sd": 0.0094,
+              "min": 0.192,
+              "max": 0.2094,
+              "n": 3
+            },
+            "none": {
+              "mean": 0.2132,
+              "sd": 0.0267,
+              "min": 0.1913,
+              "max": 0.2429,
+              "n": 3
+            }
+          }
+        },
+        {
+          "claim": "both <= gate in usd_per_landed_change at N=16",
+          "result": "held",
+          "clear": false,
+          "values": {
+            "both": {
+              "mean": 0.2062,
+              "sd": 0.0382,
+              "min": 0.1696,
+              "max": 0.2459,
+              "n": 3
+            },
+            "gate": {
+              "mean": 0.4233,
+              "sd": 0.2937,
+              "min": 0.237,
+              "max": 0.7618,
+              "n": 3
+            }
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims more than 20% above none",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both more than 20% above gate",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "usd_per_landed_change",
+      "direction": "claims <= none and both <= gate",
+      "counts_against": "claims or both more than 20% above its counterpart"
+    },
+    {
+      "id": "Q4",
+      "direction_checks": [
+        {
+          "claim": "claims >= none in landed_changes at N=16",
+          "result": "held",
+          "clear": false,
+          "values": {
+            "claims": {
+              "mean": 25.3333,
+              "sd": 2.0817,
+              "min": 23,
+              "max": 27,
+              "n": 3
+            },
+            "none": {
+              "mean": 23,
+              "sd": 3.4641,
+              "min": 19,
+              "max": 25,
+              "n": 3
+            }
+          }
+        },
+        {
+          "claim": "both >= gate in landed_changes at N=16",
+          "result": "held",
+          "clear": false,
+          "values": {
+            "both": {
+              "mean": 22,
+              "sd": 1.7321,
+              "min": 21,
+              "max": 24,
+              "n": 3
+            },
+            "gate": {
+              "mean": 14.3333,
+              "sd": 9.8658,
+              "min": 3,
+              "max": 21,
+              "n": 3
+            }
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims more than 20% below none",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both more than 20% below gate",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "landed_changes",
+      "direction": "claims >= none and both >= gate",
+      "counts_against": "claims or both more than 20% below its counterpart"
+    },
+    {
+      "id": "Q5",
+      "direction_checks": [
+        {
+          "claim": "trunk_broken is 0 in gate",
+          "result": "held",
+          "value": {
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "n": 3
+          }
+        },
+        {
+          "claim": "trunk_broken is 0 in both",
+          "result": "held",
+          "value": {
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "n": 3
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "any trunk_broken in gate or both",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "trunk_broken",
+      "direction": "0 in gate and both",
+      "counts_against": "any trunk_broken in gate or both"
+    },
+    {
+      "id": "Q6",
+      "direction_checks": [
+        {
+          "claim": "claims blocked_share at most 0.30",
+          "result": "held",
+          "value": {
+            "mean": 0.1153,
+            "sd": 0.055,
+            "min": 0.0733,
+            "max": 0.1775,
+            "n": 3
+          }
+        },
+        {
+          "claim": "both blocked_share at most 0.30",
+          "result": "held",
+          "value": {
+            "mean": 0.1117,
+            "sd": 0.0215,
+            "min": 0.0984,
+            "max": 0.1365,
+            "n": 3
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "claims above 0.45",
+          "result": "did_not_fire"
+        },
+        {
+          "claim": "both above 0.45",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "blocked_share",
+      "direction": "claims and both average at most 0.30",
+      "counts_against": "claims or both above 0.45"
+    },
+    {
+      "id": "Q7",
+      "direction_checks": [
+        {
+          "claim": "none wasted_share at least 0.4789 (run 2's mean at N=8)",
+          "result": "held",
+          "value": {
+            "mean": 0.569,
+            "sd": 0.0359,
+            "min": 0.5457,
+            "max": 0.6103,
+            "n": 3
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "none below 0.4289",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "wasted_share",
+      "direction": "none at this team size is at least run 2's none at N=8 (reference_from_run_2.none_wasted_share_n8)",
+      "counts_against": "none more than 0.05 below that reference"
+    },
+    {
+      "id": "Q8",
+      "direction_checks": [
+        {
+          "claim": "both wasted_share at most 0.35",
+          "result": "held",
+          "value": {
+            "mean": 0.2275,
+            "sd": 0.0495,
+            "min": 0.1825,
+            "max": 0.2806,
+            "n": 3
+          }
+        }
+      ],
+      "counts_against_checks": [
+        {
+          "claim": "both > none - 0.10",
+          "result": "did_not_fire"
+        }
+      ],
+      "verdict": "held",
+      "metric": "wasted_share",
+      "direction": "both averages at most 0.35",
+      "counts_against": "both > none - 0.10"
+    }
+  ]
+}
