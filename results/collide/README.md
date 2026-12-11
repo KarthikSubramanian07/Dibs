@@ -16,8 +16,9 @@ The predictions these cells test were committed before any cell ran:
 comparison is `vs_prereg.json` in this directory.
 
 Everything down to [Run 2](#run-2) is run 1, kept as it was written. Run 2,
-on the fixed product and a reworked harness, is at the end, with what
-changed between the two runs and why.
+on the fixed product and a reworked harness, follows it, with what
+changed between the two runs and why. [Run 3](#run-3), the same design at
+sixteen agents, is at the end.
 
 ## What was run
 
@@ -730,3 +731,70 @@ none N=8 wasted 54.8% by the old rule and run 2's none N=8 wasted 52% by
 the new one, and the two figures count different things. What run 2 can
 say is how the four arms compare with each other on the fixed product,
 under one harness and one build, which is what its pre-registration asks.
+
+# Run 3
+
+Run 3 is run 2's design at sixteen agents: the same task, the same four
+arms, three seeds per arm, the same 12 minute budget, the same model, and
+the same `dibs` and `simon` binaries as run 2. Its predictions and scoring
+rule are in [`prereg_run3.json`](prereg_run3.json), recorded before any
+sixteen-agent cell ran. The scored result is
+[`run3/summary.json`](run3/summary.json) and
+[`run3/vs_prereg.json`](run3/vs_prereg.json).
+
+## Run 3 results at N=16
+
+Mean of three runs, with the lowest and highest run.
+
+| Arm | Wasted share | Spend per landed change | Landed changes | Blocked share of agent time |
+| --- | ---: | ---: | ---: | ---: |
+| Plain Git | 57% (55% to 61%) | $0.21 ($0.19 to $0.24) | 23 (19 to 25) | 0% |
+| Claims only | 16% (13% to 19%) | $0.20 ($0.19 to $0.21) | 25.3 (23 to 27) | 11.5% (7.3% to 17.8%) |
+| Gate only | 72% (64% to 83%) | $0.42 ($0.24 to $0.76) | 14.3 (3 to 21) | 0% |
+| Claims and the gate | 23% (18% to 28%) | $0.21 ($0.17 to $0.25) | 22 (21 to 24) | 11.2% (9.8% to 13.7%) |
+
+All eight predictions held and the verdict under the rule written down
+first is "supported". The trunk was never broken in any cell.
+
+### Reading run 3
+
+- The pattern of run 2 repeats at twice the team size. Claims cut the
+  wasted share; the gate without claims does not, because overlaps turn
+  into rejected landings that agents redo.
+- Plain Git wasted more at sixteen agents (57%) than at eight in run 2
+  (48%), which is what the plan predicted. With claims and the gate the
+  share stayed about where it was (23% against 22%).
+- No speedup showed. The mean measured speedup of the code sits between
+  0.93x and 1.01x in every arm.
+- Claims did not land more changes than plain Git by a clear margin, and
+  the cost of a landed change is about the same in three of the four arms.
+  What claims changed is how much of the spend went to work that was
+  thrown away.
+
+### What to hold against run 3
+
+- **One change from run 2's harness.** The pilot cell
+  (`pilots/cells/pilot-r3-none-n16-sonnet-s1-pkill`) ended when one agent
+  ran `pkill -f check.sh`, which matched the other agents' command lines
+  because the prompt was on them. Amendment 1
+  ([`prereg_run3_amendment1.json`](prereg_run3_amendment1.json)) moved the
+  prompt to standard input (harness version 4) before any counted cell
+  ran. Run 2 ran on harness version 3, so the two runs differ in that one
+  respect.
+- **One gate-only cell is an outlier.** `r3-gate-n16-sonnet-s2` landed 3
+  changes where the other two gate-only cells landed 21 and 19. Every
+  agent in it ran to its budget, so the rule keeps it. Two things were
+  unusual about it: one agent ran `pkill -f "until grep"`, which can end
+  other agents' waiting shell loops, and the laptop was also running a
+  browser test scan and a second coding agent for the site during that
+  cell. Without that cell the gate-only wasted share is 66% (64% and 68%),
+  spend per landed change is $0.25, and no prediction changes.
+- **The laptop was shared.** From the fourth cell on, the same 8 GB
+  laptop was also building and testing the website. Landed changes do not
+  drop in those cells apart from the one above, but the run was not on a
+  quiet machine and the write-up says so.
+- **Kill commands.** No agent's Claude Code process was ended by another
+  agent's signal in any counted cell. The other kill commands in the
+  transcripts are `kill -0` probes of an agent's own background process.
+- One task, one model, one machine. Three runs per arm is enough to see
+  ranges that do not touch; it is not enough for a confidence interval.

@@ -9,6 +9,7 @@
 | | |
 | --- | --- |
 | **48% to 22%** | Share of spend wasted by eight real agents on one task, without dibs and with it. Three runs per arm, predictions written down first, and the two ranges do not overlap (39% to 54% against 18% to 24%). [Run 2](results/collide/run2/summary.json) |
+| **57% to 23%** | The same experiment at sixteen agents: plain Git wasted 55% to 61% of the spend, claims with the gate 18% to 28%. Three runs per arm, predictions written down first. [Run 3](results/collide/run3/summary.json) |
 | **95.9%** | Of real merge conflicts were two changes to the same function, across 1,176,290 merges replayed from 113 open source codebases. [Replay](results/replay/fleet/summary.json) |
 | **955,818** | Distinct states explored by the model checker on a small-bounds version of the protocol, with every safety property holding and all 6 protocols broken on purpose caught. [TLA+](results/tla/summary.json) |
 | **In your browser** | Every receipt is signed and hash-chained, and the site verifies the ledger itself in WebAssembly. Change one number and it stops verifying. [Try it](https://dibs-vc.replit.app/receipts) |
@@ -150,10 +151,27 @@ Every arm ran 3 times at each team size, on one build, after the fixes that run 
 | Gate only | 44% (38% to 53%) | 48% (43% to 54%) |
 | Claims and the gate | **20%** (13% to 25%) | **22%** (18% to 24%) |
 
-At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task, one model, teams of four and eight: nothing larger has been run.
+At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task and one model, at teams of four and eight; run 3 repeats it at sixteen.
 
 <sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run2/summary.json`](results/collide/run2/summary.json) as of commit `c8c7543`. Do not edit by hand.</sub>
 <!-- numbers:collide2:end -->
+
+**Run 3** (the same design and binaries at sixteen agents):
+
+<!-- numbers:collide3:begin -->
+Every arm ran 3 times at each team size, on one build, the same binaries as run 2. The predictions were recorded at 2026-12-11T01:25:23Z, before the first cell ([`prereg_run3.json`](results/collide/prereg_run3.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing, the same measure as run 2.
+
+| Arm | 16 agents |
+| --- | ---: |
+| Plain Git | 57% (55% to 61%) |
+| Claims only | 16% (13% to 19%) |
+| Gate only | 72% (64% to 83%) |
+| Claims and the gate | **23%** (18% to 28%) |
+
+At 16 agents the worst run with claims and the gate (28%) wasted less than the best run of plain Git (55%). No arm made the code faster: the mean measured speedup sits between 0.93x and 1.01x in every arm. One task and one model. The harness passes each agent its prompt on standard input here, the one change from run 2, so one agent cannot end the others by name.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run3/summary.json`](results/collide/run3/summary.json). Do not edit by hand.</sub>
+<!-- numbers:collide3:end -->
 
 **Run 1** (the first attempt, one run per cell, kept as it was):
 
@@ -243,9 +261,10 @@ By BIC the simpler Amdahl fit is preferred (-212.2 against -209.3); the collisio
   better or faster code with dibs. In the live run, no cell's code got
   measurably faster, with or without it. What changed is how much paid
   work landed.
-- **Small teams, three runs.** Run 2 has three runs per arm at four and
-  eight agents on one task. Run 1, one run per cell, flipped between seeds
-  at four agents. Nothing larger has been run.
+- **One task, three runs per arm.** Runs 2 and 3 have three runs per arm at
+  four, eight and sixteen agents, all on one task, one model and one
+  laptop. Run 1, one run per cell, flipped between seeds at four agents.
+  No speedup has shown at any size.
 - **The task test failed.** How a task's code is wired did not predict the
   published speedups, and the team-size ordering that did match is a size
   effect.

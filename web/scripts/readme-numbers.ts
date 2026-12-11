@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collideDigest, collideRun2Digest, fleetDigest, taskSurfaceDigest } from './replay-digest.ts';
+import { collideDigest, collideRun2Digest as collideRunDigest, fleetDigest, taskSurfaceDigest } from './replay-digest.ts';
 
 type Json = Record<string, unknown>;
 
@@ -58,6 +58,7 @@ export interface Inputs {
   vsPrereg: unknown;
   /** The second team experiment's summary; a block with no file says so. */
   collideRun2?: unknown;
+  collideRun3?: unknown;
   tasksurface: unknown;
   tasksurfacePrereg: unknown;
   model: unknown;
@@ -66,8 +67,8 @@ export interface Inputs {
   commits: Partial<Record<Block, string>>;
 }
 
-export type Block = 'fleet' | 'collide' | 'collide2' | 'tasksurface' | 'model' | 'tla';
-export const BLOCKS: Block[] = ['fleet', 'collide', 'collide2', 'tasksurface', 'model', 'tla'];
+export type Block = 'fleet' | 'collide' | 'collide2' | 'collide3' | 'tasksurface' | 'model' | 'tla';
+export const BLOCKS: Block[] = ['fleet', 'collide', 'collide2', 'collide3', 'tasksurface', 'model', 'tla'];
 
 /** The engines on every file the recorded merge left conflicted (git merge-tree), in the order they did best. */
 function engines(pool: Json): string {
@@ -189,10 +190,11 @@ export function collideBlock(input: Inputs, prefix: Prefix): string {
   return lines.join('\n');
 }
 
-/** The second team experiment: every arm repeated at each team size, as means with the lowest and highest run. */
-export function collide2Block(input: Inputs, prefix: Prefix): string {
-  const digest = collideRun2Digest(input.collideRun2 ?? {}, { file: 'results/collide/run2/summary.json', sha256: '', bytes: 0 });
-  if (digest.arms.length === 0) return 'Run 2 is in progress.';
+/** A repeated team experiment (runs 2 and 3 share one file layout). */
+function repeatedBlock(run: 2 | 3, doc: unknown, commit: string | null, prefix: Prefix): string {
+  const file = `results/collide/run${run}/summary.json`;
+  const digest = collideRunDigest(doc ?? {}, { file, sha256: '', bytes: 0 });
+  if (digest.arms.length === 0) return `Run ${run} is in progress.`;
   const whole = (fraction: number) => pct(fraction, 0);
   const sizes = [...new Set(digest.arms.map((arm) => arm.agents))].sort((a, b) => a - b);
   const order = ['none', 'claims', 'gate', 'both'].filter((arm) => digest.arms.some((cell) => cell.arm === arm));
@@ -207,10 +209,11 @@ export function collide2Block(input: Inputs, prefix: Prefix): string {
   const runs = [...new Set(digest.arms.map((arm) => arm.runs))];
   const rows = order.map((arm) => `| ${ARMS[arm] ?? arm} | ${sizes.map((agents) => cell(arm, agents)).join(' | ')} |`);
   const lines = [
-    `Every arm ran ${runs.length === 1 ? `${runs[0]} times` : 'several times'} at each team size, on one build, after the fixes that run 1 forced. ` +
-      `The predictions were recorded${digest.prereg_recorded_at ? ` at ${digest.prereg_recorded_at}` : ''}, before the first cell (${link(prefix, 'results/collide/prereg_run2.json', 'prereg_run2.json')})` +
+    `Every arm ran ${runs.length === 1 ? `${runs[0]} times` : 'several times'} at each team size, on one build, ${run === 2 ? 'after the fixes that run 1 forced' : 'the same binaries as run 2'}. ` +
+      `The predictions were recorded${digest.prereg_recorded_at ? ` at ${digest.prereg_recorded_at}` : ''}, before the first cell (${link(prefix, `results/collide/prereg_run${run}.json`, `prereg_run${run}.json`)})` +
       (digest.verdict ? `, and the pre-registered verdict is "${digest.verdict}". ` : '. ') +
-      'Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing, so these shares are not comparable with run 1.',
+      'Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing' +
+      (run === 2 ? ', so these shares are not comparable with run 1.' : ', the same measure as run 2.'),
     '',
     `| Arm | ${sizes.map((agents) => `${agents} agents`).join(' | ')} |`,
     `| --- | ${sizes.map(() => '---:').join(' | ')} |`,
@@ -225,7 +228,7 @@ export function collide2Block(input: Inputs, prefix: Prefix): string {
   if (on && off && on.max < off.min) {
     notes.push(`At ${largest} agents the worst run with claims and the gate (${whole(on.max)}) wasted less than the best run of plain Git (${whole(off.min)}).`);
   }
-  const speedups = Object.values(bag(bag(input.collideRun2)['by_arm_and_n']))
+  const speedups = Object.values(bag(bag(doc)['by_arm_and_n']))
     .map((stats) => num(bag(bag(stats)['speedup'])['mean']))
     .filter((value): value is number => value !== null);
   if (speedups.length > 0) {
@@ -234,10 +237,26 @@ export function collide2Block(input: Inputs, prefix: Prefix): string {
   if (digest.left_out > 0) {
     notes.push(`${digest.left_out} ${digest.left_out === 1 ? 'cell is' : 'cells are'} left out, each with its reason in the file.`);
   }
-  notes.push('One task, one model, teams of four and eight: nothing larger has been run.');
-  lines.push(notes.join(' '), '', stamp(prefix, ['results/collide/run2/summary.json'], input.commits.collide2 ?? null));
+  notes.push(
+    run === 2
+      ? 'One task and one model, at teams of four and eight; run 3 repeats it at sixteen.'
+      : 'One task and one model. The harness passes each agent its prompt on standard input here, the one change from run 2, so one agent cannot end the others by name.',
+  );
+  lines.push(notes.join(' '), '', stamp(prefix, [file], commit));
   return lines.join('\n');
 }
+
+/** The second team experiment: every arm repeated at each team size, as means with the lowest and highest run. */
+export function collide2Block(input: Inputs, prefix: Prefix): string {
+  return repeatedBlock(2, input.collideRun2, input.commits.collide2 ?? null, prefix);
+}
+
+/** The third: the same design at sixteen agents. */
+export function collide3Block(input: Inputs, prefix: Prefix): string {
+  return repeatedBlock(3, input.collideRun3, input.commits.collide3 ?? null, prefix);
+}
+
+
 
 const TASKS: Record<string, string> = { git: 'Git', numpy: 'NumPy', sqlite: 'SQLite', sqlglot: 'SQLGlot' };
 
@@ -348,6 +367,7 @@ const RENDER: Record<Block, (input: Inputs, prefix: Prefix) => string> = {
   fleet: fleetBlock,
   collide: collideBlock,
   collide2: collide2Block,
+  collide3: collide3Block,
   tasksurface: tasksurfaceBlock,
   model: modelBlock,
   tla: tlaBlock,
@@ -377,6 +397,7 @@ const FILES: Record<Block, string[]> = {
   fleet: ['results/replay/fleet/conflicts.json', 'results/replay/fleet/summary.json'],
   collide: ['results/collide/summary.json', 'results/collide/vs_prereg.json'],
   collide2: ['results/collide/run2/summary.json'],
+  collide3: ['results/collide/run3/summary.json'],
   tasksurface: ['results/tasksurface/summary.json', 'results/tasksurface/prereg.json'],
   model: ['results/model/summary.json'],
   tla: ['results/tla/summary.json'],
@@ -403,6 +424,7 @@ function main(): void {
     collide: read('results/collide/summary.json'),
     vsPrereg: read('results/collide/vs_prereg.json'),
     collideRun2: read('results/collide/run2/summary.json'),
+    collideRun3: read('results/collide/run3/summary.json'),
     tasksurface: read('results/tasksurface/summary.json'),
     tasksurfacePrereg: read('results/tasksurface/prereg.json'),
     model: read('results/model/summary.json'),

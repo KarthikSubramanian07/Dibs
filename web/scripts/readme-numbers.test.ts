@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Inputs, collide2Block, collideBlock, fill, fleetBlock, modelBlock, tasksurfaceBlock, tlaBlock } from './readme-numbers.ts';
+import { type Inputs, collide2Block, collide3Block, collideBlock, fill, fleetBlock, modelBlock, tasksurfaceBlock, tlaBlock } from './readme-numbers.ts';
 
 const cell = (arm: string, agents: number, seed: number, landed: number, wasted: number, wall: number, blocked = 0) => ({
   run_id: `${arm}-n${agents}-sonnet-s${seed}`,
@@ -109,6 +109,12 @@ describe('the README numbers', () => {
     const close = { ...run2, by_arm_and_n: { 'none N=8': arm([0.3, 0.2, 0.4], 1), 'both N=8': arm([0.25, 0.1, 0.3], 1) } };
     expect(collide2Block({ ...INPUT, collideRun2: close }, '')).not.toContain('wasted less than the best run');
     expect(collide2Block(INPUT, '')).toBe('Run 2 is in progress.');
+    // Run 3 shares the layout: its own file, its own prediction file, and the same waste measure as run 2.
+    const third = collide3Block({ ...INPUT, collideRun3: { ...run2, by_arm_and_n: { 'none N=16': arm([0.569, 0.5457, 0.6103], 0.93), 'both N=16': arm([0.2275, 0.1825, 0.2806], 1.01) } } }, '');
+    expect(third).toContain('| Plain Git | 57% (55% to 61%) |');
+    expect(third).toContain('prereg_run3.json');
+    expect(third).toContain('the same measure as run 2');
+    expect(collide3Block(INPUT, '')).toBe('Run 3 is in progress.');
   });
 
   it('never rounds the cost ratio up to forty, and says when the naive guess wins', () => {

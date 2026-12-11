@@ -325,10 +325,36 @@ Every arm ran 3 times at each team size, on one build, after the fixes that run 
 | Gate only | 44% (38% to 53%) | 48% (43% to 54%) |
 | Claims and the gate | **20%** (13% to 25%) | **22%** (18% to 24%) |
 
-At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task, one model, teams of four and eight: nothing larger has been run.
+At 8 agents the worst run with claims and the gate (24%) wasted less than the best run of plain Git (39%). No arm made the code faster: the mean measured speedup sits between 0.96x and 1.06x in every arm. 2 cells are left out, each with its reason in the file. One task and one model, at teams of four and eight; run 3 repeats it at sixteen.
 
 <sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run2/summary.json`](../results/collide/run2/summary.json) as of commit `c8c7543`. Do not edit by hand.</sub>
 <!-- numbers:collide2:end -->
+
+### Run 3
+
+**Files.** [`results/collide/run3/summary.json`](../results/collide/run3/summary.json)
+and its check against the plan,
+[`results/collide/run3/vs_prereg.json`](../results/collide/run3/vs_prereg.json).
+The plan is [`prereg_run3.json`](../results/collide/prereg_run3.json), amended
+once after a pilot cell
+([`prereg_run3_amendment1.json`](../results/collide/prereg_run3_amendment1.json)).
+What to hold against it is in
+[`results/collide/README.md`](../results/collide/README.md#run-3).
+
+<!-- numbers:collide3:begin -->
+Every arm ran 3 times at each team size, on one build, the same binaries as run 2. The predictions were recorded at 2026-12-11T01:25:23Z, before the first cell ([`prereg_run3.json`](../results/collide/prereg_run3.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing, the same measure as run 2.
+
+| Arm | 16 agents |
+| --- | ---: |
+| Plain Git | 57% (55% to 61%) |
+| Claims only | 16% (13% to 19%) |
+| Gate only | 72% (64% to 83%) |
+| Claims and the gate | **23%** (18% to 28%) |
+
+At 16 agents the worst run with claims and the gate (28%) wasted less than the best run of plain Git (55%). No arm made the code faster: the mean measured speedup sits between 0.93x and 1.01x in every arm. One task and one model. The harness passes each agent its prompt on standard input here, the one change from run 2, so one agent cannot end the others by name.
+
+<sub>Written by `web/scripts/readme-numbers.ts` from [`results/collide/run3/summary.json`](../results/collide/run3/summary.json). Do not edit by hand.</sub>
+<!-- numbers:collide3:end -->
 
 ## 8b. Task structure against the published speedups
 
