@@ -28,6 +28,9 @@
 }
 
 .panel__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
   font-size: var(--step--1);
   font-weight: 700;
 }
@@ -557,4 +560,17 @@
 
 .ticker__list--clock .ticker__line {
   grid-template-columns: 4.4rem 1.2rem 1fr;
+}
+
+/* On a narrow phone the agents table gives up its tight padding and wraps the task, so it never widens the page. */
+@media (max-width: 24rem) {
+  .agents__table th,
+  .agents__table td {
+    padding-left: 0.4rem;
+  }
+
+  .agents__table tbody td:nth-child(2) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
