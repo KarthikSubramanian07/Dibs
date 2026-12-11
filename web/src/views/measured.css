@@ -193,6 +193,9 @@
 
 .measured__origin a,
 .bench__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
   color: inherit;
 }
 
@@ -401,4 +404,23 @@
 
 .measured__predictions dt {
   color: var(--ink-3);
+}
+
+/* Reflow at 320 pixels: a wide table scrolls inside its card and never widens the page. */
+.measured__card > *,
+.measured__files > * {
+  min-width: 0;
+}
+
+.measured__digest,
+.measured__text {
+  overflow-wrap: anywhere;
+}
+
+.measured__head > * {
+  min-width: 0;
+}
+
+.measured__title {
+  overflow-wrap: anywhere;
 }

@@ -164,7 +164,7 @@ function FactSheet({ data, file }: { data: Json; file: MeasuredFile }) {
         </dl>
       )}
       {table && (
-        <div className="measured__scroll">
+        <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
           <table className="measured__table">
             <caption>{humanKey(table.name)}</caption>
             <thead>
@@ -461,7 +461,7 @@ function CapacityView({ data, file }: { data: JsonObject; file: MeasuredFile }) 
         two agents share one stays at or under a half, or a tenth. It counts shared units, not failed merges.
       </p>
       {rows.length > 0 && (
-        <div className="measured__scroll">
+        <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
           <table className="measured__table">
             <caption>Agents a repository holds</caption>
             <thead>
@@ -548,7 +548,7 @@ function TlaView({ data, file }: { data: JsonObject & { configurations: Json[] }
         // The file points at its own key; the page shows that key as the notes below.
         <p className="measured__text">{data['note'].replace('(see run_notes)', '(see how it was run, below)')}</p>
       )}
-      <div className="measured__scroll">
+      <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="measured__table">
           <thead>
             <tr>
@@ -621,7 +621,7 @@ function EngineTable({ replay, fleet }: { replay: ReplayDigest | null; fleet: Fl
   if (rows.length === 0) return null;
   const names = rows[0]?.engines.map((engine) => engine.engine) ?? [];
   return (
-    <div className="measured__scroll">
+    <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
       <table className="measured__table">
         <caption>Files merged cleanly, of the files Git could not merge</caption>
         <thead>
@@ -673,7 +673,7 @@ function ReplayView({ data, file }: { data: Json; file: MeasuredFile }) {
     <>
       <DigestSource data={data} />
       <EngineTable replay={digest} fleet={null} />
-      <div className="measured__scroll">
+      <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="measured__table">
           <caption>Windows of N merges in a row in which two touched the same function (file in brackets)</caption>
           <thead>

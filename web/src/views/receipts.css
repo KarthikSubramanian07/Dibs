@@ -79,16 +79,10 @@
   border: 0;
   background: none;
   text-align: left;
-  opacity: 0.86;
   transition: transform 160ms var(--ease);
 }
 
-.roll__item:hover {
-  opacity: 1;
-}
-
 .roll__item[aria-current='true'] {
-  opacity: 1;
   transform: translateX(0.5rem);
   filter: drop-shadow(-0.5rem 0 0 var(--ink));
 }
@@ -164,8 +158,8 @@
 }
 
 .forge__toggle input {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.5rem;
+  height: 1.5rem;
   accent-color: var(--ink);
 }
 

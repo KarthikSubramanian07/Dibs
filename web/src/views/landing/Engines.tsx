@@ -79,7 +79,7 @@ export function Engines({ replay, fleet, compact = false }: { replay: ReplayDige
         </p>
       ) : (
         <>
-          <div className="share__scroll">
+          <div className="share__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
             <table className="share__table engines__table">
               <caption className="sr-only">Files merged cleanly by each engine, of the files Git could not merge</caption>
               <thead>

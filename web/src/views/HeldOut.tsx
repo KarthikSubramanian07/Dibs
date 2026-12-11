@@ -18,7 +18,7 @@ export function HeldOut({ scores, target = 32, train = [1, 8, 16] }: { scores: R
   const best = ranked[0];
   return (
     <div className="heldout">
-      <div className="measured__scroll">
+      <div className="measured__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="measured__table heldout__table">
           <caption>
             Predicting the {target}-agent point from the {train.join(', ')}-agent points

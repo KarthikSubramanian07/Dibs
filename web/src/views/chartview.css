@@ -2,18 +2,22 @@
 
 .chartview {
   display: grid;
+  /* The column may shrink below its widest child, so a phone at 320 pixels never scrolls sideways. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.6rem var(--gutter) 1.5rem;
 }
 
 .board {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   min-width: 0;
 }
 
 .board__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   min-width: 0;
   align-content: start;

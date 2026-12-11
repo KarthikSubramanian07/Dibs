@@ -10,15 +10,15 @@
 
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-import { Wordmark } from '../components/Wordmark';
 import { type LoadedRun, fetchJson, MEASURED, useMeasured, useMeasuredIndex, useRun } from '../data/load';
 import type { MeasuredFile } from '../data/schema';
+import type { ViewState } from '../state/reducer';
 import { formatCount, formatExact } from '../format';
 import { prefersReducedMotion, useClock } from '../playback/useClock';
 import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import { EFFECT_REAL_MS, effectClock, useReplayState } from '../playback/useReplay';
 import { Link } from '../router';
-import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, MODEL_DOC_URL, PROTOCOL_URL, REPO_URL } from '../site';
+import { ARCHITECTURE_URL, HONESTY_URL, LIVE_SITE_URL, PROTOCOL_URL, REPO_URL } from '../site';
 import type { CollideDigest, CollideRun2Digest, ConflictsDigest, FleetDigest, RepoDigest, ReplayDigest, TaskSurfaceDigest } from '../data/replay';
 import {
   BILL,
@@ -84,25 +84,39 @@ function liveNow(clock: number): number {
   return wall > clock && wall - clock < 60_000 ? wall : clock;
 }
 
+/**
+ * The live view of the hero. It updates by itself, so it carries a pause
+ * (WCAG 2.2.2): paused, it keeps showing the moment it was stopped on.
+ */
+function LiveStage({ state }: { state: ViewState }) {
+  const [held, setHeld] = useState<ViewState | null>(null);
+  const shown = held ?? state;
+  return (
+    <figure className="hero__stage">
+      <Mechanism state={shown} now={held ? held.clock : liveNow(state.clock)} effectMs={EFFECT_REAL_MS * 1.5} />
+      <figcaption className="hero__caption">
+        <span className="hero__source">
+          <i className={`hero__dot${held ? '' : ' hero__dot--live'}`} aria-hidden="true" />
+          {held ? 'Paused. ' : ''}Live from Simon, the coordinator, in its house sandbox: a small demo repository in Python, where the gate's check is
+          a parse check. The house bots are scripts; anyone else on the map is a visitor.
+        </span>
+        <button type="button" className="hero__play" onClick={() => setHeld(held ? null : state)} aria-label={held ? 'Resume the live view' : 'Pause the live view'}>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            {held ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
+          </svg>
+          {held ? 'Resume' : 'Pause'}
+        </button>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** The hero follows Simon when one answers here, and replays the recording otherwise. */
 function HeroStage() {
   const present = useCoordinatorPresent();
   const live = useLive(present === true);
   const run = useRun(present === false || live.status === 'absent' ? HOUSE_RUN : null);
-  if (present === true && live.state && (live.status === 'live' || live.status === 'connecting')) {
-    return (
-      <figure className="hero__stage">
-        <Mechanism state={live.state} now={liveNow(live.state.clock)} effectMs={EFFECT_REAL_MS * 1.5} />
-        <figcaption className="hero__caption">
-          <span className="hero__source">
-            <i className="hero__dot hero__dot--live" aria-hidden="true" />
-            Live from Simon, the coordinator, in its house sandbox: a small demo repository in Python, where the gate's check is a parse check. The
-            house bots are scripts; anyone else on the map is a visitor.
-          </span>
-        </figcaption>
-      </figure>
-    );
-  }
+  if (present === true && live.state && (live.status === 'live' || live.status === 'connecting')) return <LiveStage state={live.state} />;
   if (run.status === 'ok') return <RecordedStage run={run.data} />;
   return <div className="hero__stage hero__stage--empty" aria-busy={run.status === 'loading'} />;
 }
@@ -129,6 +143,7 @@ function Hero() {
       <div className="wrap hero__words">
         <p className="label hero__kicker">Multiplayer for agents</p>
         <h1 className="hero__title" id="hero-title">
+          <span className="sr-only">dibs, a coordination protocol for teams of coding agents. </span>
           One agent: {BILL.solo.cost}.
           <br />
           Thirty-two agents: {BILL.team.cost}.
@@ -470,8 +485,8 @@ function Share({ files }: { files: MeasuredFile[] }) {
 
 const LOSSES = [
   {
-    title: 'The core question is still open.',
-    body: 'Nothing here yet shows that a team of agents finishes more, wastes less or goes faster with dibs. The experiment that would show it is running, and its plan was written down before it ran.',
+    title: 'No speedup has shown.',
+    body: 'In the repeated experiment, claims cut the spend a team wasted, on one task. Nothing here shows that a team with dibs finishes more or goes faster, and one task is not a general result.',
   },
   {
     title: 'The bill is not explained here.',
@@ -705,24 +720,6 @@ function OnReplit() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="foot">
-      <div className="wrap foot__inner">
-        <Wordmark className="foot__mark" large />
-        <nav className="foot__links" aria-label="More">
-          <a href={REPO_URL}>Source on GitHub</a>
-          <a href={PROTOCOL_URL}>The protocol</a>
-          <a href={ARCHITECTURE_URL}>Architecture</a>
-          <a href={MODEL_DOC_URL}>The scaling model</a>
-          <Link to="/results">Results</Link>
-        </nav>
-        <p className="foot__by">Open source under the MIT license. Built by Karthik Subramanian.</p>
-      </div>
-    </footer>
-  );
-}
-
 export function Home() {
   return (
     <div className="page landing">
@@ -734,7 +731,6 @@ export function Home() {
       <Built />
       <Evidence />
       <Losses />
-      <Footer />
     </div>
   );
 }

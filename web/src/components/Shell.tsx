@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePresentMode } from '../present/flag';
 import { Link, ROUTES, type RouteInfo } from '../router';
 import { REPO_URL } from '../site';
+import { Footer } from './Footer';
 import { Wordmark } from './Wordmark';
 
 type Theme = 'light' | 'dark';
@@ -33,6 +34,9 @@ function ThemeToggle() {
   );
 }
 
+/** Pages reached from the foot of the page, not from the bar. */
+const OFF_BAR = new Set<string>(['home', 'about', 'contact', 'privacy']);
+
 interface ShellProps {
   current: RouteInfo['id'] | null;
   children: ReactNode;
@@ -60,7 +64,7 @@ export function Shell({ current, children }: ShellProps) {
           <Wordmark />
         </Link>
         <nav className="topbar__nav" aria-label="Main" ref={nav}>
-          {ROUTES.filter((route) => route.id !== 'home').map((route) => (
+          {ROUTES.filter((route) => !OFF_BAR.has(route.id)).map((route) => (
             <Link key={route.id} to={route.path} className="topbar__link" aria-current={current === route.id ? 'page' : undefined}>
               {route.label}
             </Link>
@@ -74,6 +78,8 @@ export function Shell({ current, children }: ShellProps) {
         </div>
       </header>
       <main id="main">{children}</main>
+      {/* The map fills the window, so it carries no foot. */}
+      {current !== 'chart' && <Footer />}
     </>
   );
 }

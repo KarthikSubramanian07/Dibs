@@ -57,7 +57,7 @@ function Both({ corrected, preregistered, format }: { corrected: number; preregi
 function TaskTable({ tasks }: { tasks: TaskSurfaceTask[] }) {
   const moved = tasks.some((task) => task.after_correction && task.after_correction.surface_functions !== task.surface_functions);
   return (
-    <div className="surface__tasks">
+    <div className="surface__tasks" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
       <table className="surface__table">
         <caption>Each task{moved ? ', after the correction, with the preregistered run beside it where they differ' : ''}</caption>
         <thead>

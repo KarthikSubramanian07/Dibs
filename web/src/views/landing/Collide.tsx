@@ -42,7 +42,7 @@ export function Collide({ table }: { table: CollideTable }) {
       <p className="collide__caption" id="collide-caption">
         Share of spend wasted, each cell one run{model ? ` of Claude ${model.charAt(0).toUpperCase()}${model.slice(1)} agents` : ''}
       </p>
-      <div className="collide__scroll">
+      <div className="collide__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="collide__table" aria-labelledby="collide-caption">
           <thead>
             <tr>

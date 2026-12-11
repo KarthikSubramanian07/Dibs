@@ -54,7 +54,7 @@ export function CollideRun2({ digest }: { digest: CollideRun2Digest }) {
       <p className="collide__caption" id="collide-run2-caption">
         Run 2: share of spend wasted, mean of {runs} runs, with the lowest and highest run
       </p>
-      <div className="collide__scroll">
+      <div className="collide__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="collide__table" aria-labelledby="collide-run2-caption">
           <thead>
             <tr>

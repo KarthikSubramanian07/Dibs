@@ -543,3 +543,110 @@ svg {
     transition: none;
   }
 }
+
+/* The page column, shared by every page and the foot. */
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-max);
+  /* Left and right only, so a section's own top margin always holds. */
+  margin-inline: auto;
+  padding: 0 var(--gutter);
+}
+
+/* Footer */
+
+.foot {
+  margin-top: clamp(5rem, 10vw, 9rem);
+  border-top: 1px solid var(--rule);
+}
+
+.foot__inner {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 3rem;
+}
+
+.foot__mark {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+.foot__links a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.foot__links a:hover {
+  color: var(--ink);
+}
+
+.foot__by {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.foot__by a {
+  color: var(--ink-2);
+}
+
+@media (min-width: 64rem) {
+  .foot__inner {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+  }
+
+  .foot__links {
+    justify-content: flex-end;
+  }
+
+  .foot__by {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Small links and controls still give a finger 24 pixels (WCAG 2.5.8). */
+.foot__links a,
+.topbar__source,
+.rules__link,
+.replit__file,
+.share__repo,
+.results__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+/* A long option never makes its menu, or the row it sits in, wider than the screen. */
+select {
+  max-width: 100%;
+}
+
+.runbar > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A sideways scroller also holds its hidden screen-reader labels, so they cannot widen the page. */
+.measured__scroll,
+.share__scroll,
+.collide__scroll,
+.surface__tasks {
+  position: relative;
+}
+
+/* Fields keep an edge that can be seen (WCAG 1.4.11). */
+:root .select,
+:root .share__search input,
+:root .tryit__input,
+:root .forge__fields input[type='text'],
+:root .forge__fields input[type='number'] {
+  border-color: var(--field-edge);
+}

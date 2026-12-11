@@ -179,7 +179,7 @@ export function ShareTable({
           ))}
         </div>
       </div>
-      <div className="share__scroll">
+      <div className="share__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
         <table className="share__table">
           <caption className="sr-only">
             Agents that fit before two are more likely than not, or one in ten, to share a function or a file, by repository
@@ -283,12 +283,14 @@ export function ShareBody({ files, open = false }: { files: MeasuredFile[]; open
   }
   return (
     <>
-      <p className="share__status">{fleetStatus(fleet, rows)}</p>
-      <p className="share__measure">
-        Measured from past human merges: how many changes can be in flight at once before two of them are more likely than not (1 in 2), or one
-        in ten, to touch the same function or file. A different measure from the task table, which counts the functions a benchmark task lets
-        agents edit.
-      </p>
+      <div className="share__intro">
+        <p className="share__status">{fleetStatus(fleet, rows)}</p>
+        <p className="share__measure">
+          Measured from past human merges: how many changes can be in flight at once before two of them are more likely than not (1 in 2), or one
+          in ten, to touch the same function or file. A different measure from the task table, which counts the functions a benchmark task lets
+          agents edit.
+        </p>
+      </div>
       <div className="share__grid">
         {fleet && fleet.repositories.length > 0 && (
           <div className="share__chart">

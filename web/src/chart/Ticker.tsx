@@ -36,15 +36,17 @@ export const Ticker = memo(function Ticker({ state, limit = 40 }: TickerProps) {
       {lines.length === 0 ? (
         <p className="panel__quiet">Nothing has happened yet.</p>
       ) : (
-        <ol className={`ticker__list${startedAt === null ? ' ticker__list--clock' : ''}`} role="log" aria-live="off" aria-labelledby="ticker-title">
-          {lines.map((line) => (
-            <li key={line.seq} className={`ticker__line ticker__line--${line.tone}`}>
-              <time className="num">{stamp(line.at)}</time>
-              {line.agent ? <AgentTag name={line.agent} color={state.agents[line.agent]?.color ?? 0} /> : <span className="ticker__none" />}
-              <span>{line.text}</span>
-            </li>
-          ))}
-        </ol>
+        <div role="log" aria-live="off" aria-labelledby="ticker-title">
+          <ol className={`ticker__list${startedAt === null ? ' ticker__list--clock' : ''}`}>
+            {lines.map((line) => (
+              <li key={line.seq} className={`ticker__line ticker__line--${line.tone}`}>
+                <time className="num">{stamp(line.at)}</time>
+                {line.agent ? <AgentTag name={line.agent} color={state.agents[line.agent]?.color ?? 0} /> : <span className="ticker__none" />}
+                <span>{line.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   );
