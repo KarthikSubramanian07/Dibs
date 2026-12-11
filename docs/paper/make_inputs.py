@@ -931,27 +931,27 @@ STATIC = [
 ]
 
 
-def do_collide2() -> None:
-    """Run 2: every arm repeated at each team size, as means with the range over seeds."""
-    S = ROOT / "results/collide/run2/summary.json"
-    TABLES["collide2_arms"] = []
+def do_collide_repeat(key: str, table: str) -> None:
+    """A repeated run: every arm at each team size, as means with the range over seeds."""
+    S = ROOT / f"results/collide/{key}/summary.json"
+    TABLES[table] = []
     if not S.exists():
-        N["run2.status"] = "in progress"
+        N[key + ".status"] = "in progress"
         return
     doc = read_json(S)
     by = doc.get("by_arm_and_n") or {}
     if not by:
-        N["run2.status"] = "in progress"
+        N[key + ".status"] = "in progress"
         return
     src = rel(S)
-    N["run2.status"] = "done"
-    put("run2.verdict", str(doc.get("verdict")), src, "verdict")
-    put("run2.cells", str(len(doc.get("cells_used") or [])), src, "cells_used (length)")
-    put("run2.left_out", str(len(doc.get("cells_left_out") or [])), src, "cells_left_out (length)")
-    put("run2.recorded", str(doc.get("prereg_recorded_at", "")).replace("T", " ").replace("Z", "")[:16] + " UTC", src, "prereg_recorded_at")
+    N[key + ".status"] = "done"
+    put(key + ".verdict", str(doc.get("verdict")), src, "verdict")
+    put(key + ".cells", str(len(doc.get("cells_used") or [])), src, "cells_used (length)")
+    put(key + ".left_out", str(len(doc.get("cells_left_out") or [])), src, "cells_left_out (length)")
+    put(key + ".recorded", str(doc.get("prereg_recorded_at", "")).replace("T", " ").replace("Z", "")[:16] + " UTC", src, "prereg_recorded_at")
     names = {"none": "none", "claims": "claims", "gate": "gate", "both": "both"}
     sizes = sorted({int(k.split("N=")[1]) for k in by})
-    put("run2.sizes", " and ".join(map(str, sizes)), src, "by_arm_and_n (keys)")
+    put(key + ".sizes", " and ".join(map(str, sizes)), src, "by_arm_and_n (keys)")
     whole = lambda x: pct(x, 0)
     spread = lambda v, fmt: f"{fmt(v['mean'])} ({fmt(v['min'])} to {fmt(v['max'])})"
     runs = set()
@@ -964,10 +964,10 @@ def do_collide2() -> None:
             runs.add(len(v["cells"]))
             speed.append(v["speedup"]["mean"])
             field = f"by_arm_and_n.{arm} N={n}"
-            put(f"run2.n{n}.{arm}.wasted", whole(v["wasted_share"]["mean"]), src, field + ".wasted_share.mean")
-            put(f"run2.n{n}.{arm}.wasted.min", whole(v["wasted_share"]["min"]), src, field + ".wasted_share.min")
-            put(f"run2.n{n}.{arm}.wasted.max", whole(v["wasted_share"]["max"]), src, field + ".wasted_share.max")
-            TABLES["collide2_arms"].append({
+            put(f"{key}.n{n}.{arm}.wasted", whole(v["wasted_share"]["mean"]), src, field + ".wasted_share.mean")
+            put(f"{key}.n{n}.{arm}.wasted.min", whole(v["wasted_share"]["min"]), src, field + ".wasted_share.min")
+            put(f"{key}.n{n}.{arm}.wasted.max", whole(v["wasted_share"]["max"]), src, field + ".wasted_share.max")
+            TABLES[table].append({
                 "arm": names[arm], "agents": str(n), "runs": str(len(v["cells"])),
                 "wasted": spread(v["wasted_share"], whole),
                 "per_change": spread(v["usd_per_landed_change"], lambda x: f"${x:.2f}"),
@@ -975,17 +975,26 @@ def do_collide2() -> None:
                 "blocked": spread(v["blocked_share"], lambda x: pct(x, 1)),
                 "speedup": f(v["speedup"]["mean"], 2) + "x",
             })
-    put("run2.runs", " or ".join(str(r) for r in sorted(runs)), src, "by_arm_and_n.*.cells (length)")
-    put("run2.speedup.min", f(min(speed), 2), src, "by_arm_and_n.*.speedup.mean (min)")
-    put("run2.speedup.max", f(max(speed), 2), src, "by_arm_and_n.*.speedup.mean (max)")
+    put(key + ".runs", " or ".join(str(r) for r in sorted(runs)), src, "by_arm_and_n.*.cells (length)")
+    put(key + ".speedup.min", f(min(speed), 2), src, "by_arm_and_n.*.speedup.mean (min)")
+    put(key + ".speedup.max", f(max(speed), 2), src, "by_arm_and_n.*.speedup.mean (max)")
     top = sizes[-1]
     on, off = by.get(f"both N={top}"), by.get(f"none N={top}")
     apart = bool(on and off and on["wasted_share"]["max"] < off["wasted_share"]["min"])
-    put("run2.top", str(top), src, "by_arm_and_n (largest N)")
-    put("run2.apart", "yes" if apart else "no", src, f"derived: both N={top} wasted_share.max < none N={top} wasted_share.min")
+    put(key + ".top", str(top), src, "by_arm_and_n (largest N)")
+    put(key + ".apart", "yes" if apart else "no", src, f"derived: both N={top} wasted_share.max < none N={top} wasted_share.min")
     g, nn = by.get(f"gate N={top}"), by.get(f"none N={top}")
-    put("run2.gate_no_better", "yes" if g and nn and g["wasted_share"]["mean"] >= nn["wasted_share"]["mean"] - 0.02 else "no", src,
+    put(key + ".gate_no_better", "yes" if g and nn and g["wasted_share"]["mean"] >= nn["wasted_share"]["mean"] - 0.02 else "no", src,
         f"derived: gate N={top} wasted_share.mean within 2 points of, or above, none")
+
+
+def do_collide2() -> None:
+    do_collide_repeat("run2", "collide2_arms")
+
+
+def do_collide3() -> None:
+    """Run 3: the same design at sixteen agents."""
+    do_collide_repeat("run3", "collide3_arms")
 
 
 def do_protocol() -> None:
@@ -1335,6 +1344,7 @@ def main() -> None:
     do_prereg()
     do_collide()
     do_collide2()
+    do_collide3()
     do_static()
     do_bench()
     do_protocol()
