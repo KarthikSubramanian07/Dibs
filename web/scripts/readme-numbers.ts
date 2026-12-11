@@ -210,7 +210,7 @@ export function collide2Block(input: Inputs, prefix: Prefix): string {
     `Every arm ran ${runs.length === 1 ? `${runs[0]} times` : 'several times'} at each team size, on one build, after the fixes that run 1 forced. ` +
       `The predictions were recorded${digest.prereg_recorded_at ? ` at ${digest.prereg_recorded_at}` : ''}, before the first cell (${link(prefix, 'results/collide/prereg_run2.json', 'prereg_run2.json')})` +
       (digest.verdict ? `, and the pre-registered verdict is "${digest.verdict}". ` : '. ') +
-      'Share of spend wasted: the mean over the runs, with the lowest and highest run.',
+      'Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing, so these shares are not comparable with run 1.',
     '',
     `| Arm | ${sizes.map((agents) => `${agents} agents`).join(' | ')} |`,
     `| --- | ${sizes.map(() => '---:').join(' | ')} |`,

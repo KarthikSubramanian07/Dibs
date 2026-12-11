@@ -316,7 +316,7 @@ and its check against the plan,
 [`results/collide/run2/vs_prereg.json`](../results/collide/run2/vs_prereg.json).
 
 <!-- numbers:collide2:begin -->
-Every arm ran 3 times at each team size, on one build, after the fixes that run 1 forced. The predictions were recorded at 2026-12-10T11:56:15Z, before the first cell ([`prereg_run2.json`](../results/collide/prereg_run2.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run.
+Every arm ran 3 times at each team size, on one build, after the fixes that run 1 forced. The predictions were recorded at 2026-12-10T11:56:15Z, before the first cell ([`prereg_run2.json`](../results/collide/prereg_run2.json)), and the pre-registered verdict is "supported". Share of spend wasted: the mean over the runs, with the lowest and highest run. Wasted here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent after its last landing, so these shares are not comparable with run 1.
 
 | Arm | 4 agents | 8 agents |
 | --- | ---: | ---: |
