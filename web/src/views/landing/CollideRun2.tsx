@@ -80,7 +80,8 @@ export function CollideRun2({ digest }: { digest: CollideRun2Digest }) {
       </div>
       <p className="collide__note">
         Claims are what cut the waste: the gate alone wastes as much as plain Git, because overlaps become rejected landings that agents redo. No
-        speedup showed.{' '}
+        speedup showed. Wasted spend here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent
+        after its last landing.{' '}
         {digest.left_out > 0 &&
           `${digest.left_out} plain Git runs are left out and were rerun with the next seed, because an agent in each ran a kill command that stopped the others; counting them changes no verdict. `}
         From{' '}
