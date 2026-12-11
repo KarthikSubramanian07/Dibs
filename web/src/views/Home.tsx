@@ -586,6 +586,8 @@ function Results() {
   const collide = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
   // The repeated experiment leads when it has been built; the first run stays on the Results page.
   const run2 = useDigest<CollideRun2Digest>(files, 'collide/run2-digest.json');
+  // The same design at sixteen agents, shown first when it has been built.
+  const run3 = useDigest<CollideRun2Digest>(files, 'collide/run3-digest.json');
   return (
     <section className="wrap section results" aria-labelledby="results-title">
       <header className="section__head">
@@ -595,6 +597,7 @@ function Results() {
         </h2>
       </header>
       {conflicts && <ConflictFigure facts={conflicts} />}
+      {run3 && <CollideRun2 digest={run3} run={3} />}
       {run2 ? <CollideRun2 digest={run2} /> : collide && <Collide table={collide} />}
       {index.status === 'ok' ? <Measured files={files} teamShown={collide !== null || run2 !== null} /> : <div className="cards cards--busy" aria-busy="true" />}
       <p className="results__more">

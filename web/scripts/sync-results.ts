@@ -21,6 +21,7 @@
  *   replay/fleet/conflicts.json  becomes replay/fleet/conflicts-digest.json
  *   collide/summary.json       becomes collide/digest.json
  *   collide/run2/summary.json  becomes collide/run2-digest.json
+ *   collide/run3/summary.json  becomes collide/run3-digest.json
  *   tasksurface/summary.json   becomes tasksurface/digest.json, with prereg.json
  *
  * It also turns the published table the scaling model reads,
@@ -182,6 +183,9 @@ export function digests(resultsDir: string, outDir: string, skipped: string[] = 
   if (collide) write('collide/digest.json', collideDigest(collide.doc, collide.source), collide.modified);
   const run2 = load('collide/run2/summary.json');
   if (run2) write('collide/run2-digest.json', collideRun2Digest(run2.doc, run2.source), run2.modified);
+  // Run 3 writes the same file layout as run 2.
+  const run3 = load('collide/run3/summary.json');
+  if (run3) write('collide/run3-digest.json', collideRun2Digest(run3.doc, run3.source), run3.modified);
   const summary = load('tasksurface/summary.json');
   const prereg = load('tasksurface/prereg.json');
   const surface = summary ?? prereg;

@@ -141,12 +141,14 @@ function EightAgents() {
   const files = index.status === 'ok' ? index.data.files : [];
   const table = collideTable(useDigest<CollideDigest>(files, 'collide/digest.json'));
   const run2 = useDigest<CollideRun2Digest>(files, 'collide/run2-digest.json');
-  if (!table && !run2) return null;
+  const run3 = useDigest<CollideRun2Digest>(files, 'collide/run3-digest.json');
+  if (!table && !run2 && !run3) return null;
   return (
     <section className="results__section" id="collide" aria-labelledby="collide-title">
       <h2 className="section-title" id="collide-title">
         Real agents, with and without dibs
       </h2>
+      {run3 && <CollideRun2 digest={run3} run={3} />}
       {run2 && <CollideRun2 digest={run2} />}
       {table && <Collide table={table} />}
     </section>

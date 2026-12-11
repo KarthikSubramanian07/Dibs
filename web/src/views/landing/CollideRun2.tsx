@@ -24,7 +24,7 @@ function Cell({ arm }: { arm: CollideRun2Arm | undefined }) {
   );
 }
 
-export function CollideRun2({ digest }: { digest: CollideRun2Digest }) {
+export function CollideRun2({ digest, run = 2 }: { digest: CollideRun2Digest; run?: 2 | 3 }) {
   const sizes = [...new Set(digest.arms.map((arm) => arm.agents))].sort((a, b) => a - b);
   const arms = ARM_ORDER.filter((name) => digest.arms.some((arm) => arm.arm === name));
   if (sizes.length === 0 || arms.length === 0) return null;
@@ -45,17 +45,20 @@ export function CollideRun2({ digest }: { digest: CollideRun2Digest }) {
               of the spend wasted by {largest} agents, plain Git against claims and the gate, averaged over {runs} runs each.
             </p>
             <p className="collide__detail">
-              The second run, on the build with the first run&rsquo;s defects fixed. Its predictions were written down before any agent started
+              {run === 2
+                ? 'The second run, on the build with the first run’s defects fixed.'
+                : 'The third run: the same design and the same binaries as the second, at twice the team size.'}{' '}
+              Its predictions were written down before any agent started
               {digest.verdict ? `, and the verdict under that rule is “${digest.verdict}”` : ''}.
             </p>
           </div>
         </div>
       )}
-      <p className="collide__caption" id="collide-run2-caption">
-        Run 2: share of spend wasted, mean of {runs} runs, with the lowest and highest run
+      <p className="collide__caption" id={`collide-run${run}-caption`}>
+        Run {run}: share of spend wasted, mean of {runs} runs, with the lowest and highest run
       </p>
       <div className="collide__scroll" tabIndex={0} role="group" aria-label="Table, scrolls sideways when it is wider than the screen">
-        <table className="collide__table" aria-labelledby="collide-run2-caption">
+        <table className="collide__table" aria-labelledby={`collide-run${run}-caption`}>
           <thead>
             <tr>
               <th scope="col">Arm</th>
@@ -79,14 +82,14 @@ export function CollideRun2({ digest }: { digest: CollideRun2Digest }) {
         </table>
       </div>
       <p className="collide__note">
-        Claims are what cut the waste: the gate alone wastes as much as plain Git, because overlaps become rejected landings that agents redo. No
+        Claims are what cut the waste: the gate alone wastes as much as plain Git or more, because overlaps become rejected landings that agents redo. No
         speedup showed. Wasted spend here is what an agent spent on attempts that were turned down, up to its next landing, plus what it spent
         after its last landing.{' '}
         {digest.left_out > 0 &&
           `${digest.left_out} plain Git runs are left out and were rerun with the next seed, because an agent in each ran a kill command that stopped the others; counting them changes no verdict. `}
         From{' '}
-        <a href={`${MEASURED}/collide/run2-digest.json`}>
-          <code>results/collide/run2/summary.json</code>
+        <a href={`${MEASURED}/collide/run${run}-digest.json`}>
+          <code>results/collide/run{run}/summary.json</code>
         </a>
         ; the full account is in the <a href={`${REPO_URL}/blob/main/results/collide/README.md`}>README</a>.
       </p>

@@ -103,10 +103,15 @@ test('the home page leads with the published bill, replays the real mechanism an
   // The repository table says it is a different measure.
   await expect(page.locator('.share .share__measure')).toContainText('A different measure from the task table');
   // The team experiment, every arm, one run per cell, and no card above or below it that says it has not run.
-  const collide = page.locator('.collide');
-  await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}% to \d{1,3}%$/);
-  await expect(collide.locator('.collide__table tbody tr')).toHaveCount(4);
-  await expect(collide).toContainText('Run 2');
+  // The sixteen-agent run leads and the eight-agent run follows it.
+  const collides = page.locator('.collide');
+  await expect(collides).toHaveCount(2);
+  for (const [i, name] of [[0, 'Run 3'], [1, 'Run 2']] as const) {
+    const collide = collides.nth(i);
+    await expect(collide.locator('.collide__value')).toHaveText(/^\d{1,3}% to \d{1,3}%$/);
+    await expect(collide.locator('.collide__table tbody tr')).toHaveCount(4);
+    await expect(collide).toContainText(name);
+  }
   await expect(page.locator('.results .cards > li')).toHaveCount(3);
   // The codebase count says exactly what was replayed, and names its file.
   await expect(scale.locator('.scale__item--codebases .scale__label')).toHaveText('codebases replayed');
@@ -364,9 +369,10 @@ test('results list every codebase, the table opened in full', async ({ page }) =
   await expect(section.getByRole('heading', { name: 'Every codebase' })).toBeVisible();
   await expect(section.getByRole('button', { name: 'Show the top 8' })).toBeVisible();
   // The eight-agent experiment has its own section, which the receipts page links to.
-  // Two tables of four arms each: the second run's means, then the first run's cells.
-  await expect(page.locator('#collide .collide__table')).toHaveCount(2);
-  await expect(page.locator('#collide .collide__table tbody tr')).toHaveCount(8);
+  // Three tables of four arms each: the third run's means, the second run's, then the first run's cells.
+  await expect(page.locator('#collide .collide__table')).toHaveCount(3);
+  await expect(page.locator('#collide .collide__table tbody tr')).toHaveCount(12);
+  await expect(page.locator('#collide-run3-caption')).toContainText('Run 3');
   await expect(page.locator('#collide-run2-caption')).toContainText('Run 2');
   expect(await section.locator('.share__table tbody tr').count()).toBeGreaterThan(8);
 });
