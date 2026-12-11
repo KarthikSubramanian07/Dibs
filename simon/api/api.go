@@ -641,20 +641,101 @@ func (s *Server) static(w http.ResponseWriter, r *http.Request) {
 		info, err = fs.Stat(root, name)
 	}
 	if err == nil && !info.IsDir() {
+		if name == "index.html" || strings.HasSuffix(name, "/index.html") {
+			s.page(w, r, root, name, markdownName(name))
+			return
+		}
+		if ctype, ok := textTypes[path.Ext(name)]; ok {
+			w.Header().Set("Content-Type", ctype)
+		}
 		http.ServeFileFS(w, r, root, name)
 		return
 	}
 	if IsClientRoute(r.URL.Path) {
-		http.ServeFileFS(w, r, root, "index.html")
+		route := strings.Trim(r.URL.Path, "/")
+		if route == "" {
+			route = "index"
+		}
+		s.page(w, r, root, "index.html", route+".md")
 		return
 	}
 	s.notFound(w, r, root)
 }
 
+// textTypes fixes the type of the text files the build writes, which Go's
+// own table does not list and which would otherwise depend on the host's
+// mime.types.
+var textTypes = map[string]string{
+	".md":  "text/markdown; charset=utf-8",
+	".txt": "text/plain; charset=utf-8",
+}
+
+// markdownName is the Markdown copy of a page shell: map/index.html has
+// map.md, and the home page's index.html has index.md.
+func markdownName(htmlName string) string {
+	dir := path.Dir(htmlName)
+	if dir == "." {
+		return "index.md"
+	}
+	return dir + ".md"
+}
+
+func isFile(root fs.FS, name string) bool {
+	info, err := fs.Stat(root, name)
+	return err == nil && !info.IsDir()
+}
+
+// page answers a request for a page with its HTML or its Markdown,
+// whichever the Accept header prefers (see negotiate.go), and 406 when it
+// accepts neither. Every answer carries Vary: Accept, so caches keep the
+// two apart, and a Link header names the Markdown copy and llms.txt.
+func (s *Server) page(w http.ResponseWriter, r *http.Request, root fs.FS, htmlName, mdName string) {
+	offers := []string{typeHTML}
+	hasMarkdown := isFile(root, mdName)
+	if hasMarkdown {
+		offers = pageOffers
+	}
+	w.Header().Add("Vary", "Accept")
+	// Links per https://llmstxt.org: the Markdown copy, and llms.txt, which
+	// describes every page.
+	var links []string
+	if hasMarkdown {
+		links = append(links, "</"+mdName+`>; rel="alternate"; type="text/markdown"`)
+	}
+	if isFile(root, "llms.txt") {
+		links = append(links, `</llms.txt>; rel="describedby"`)
+	}
+	switch chosen := negotiate(r.Header.Values("Accept"), offers); chosen {
+	case "":
+		var list strings.Builder
+		for _, offer := range offers {
+			list.WriteString("- " + offer + "\n")
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusNotAcceptable)
+		if r.Method != http.MethodHead {
+			_, _ = io.WriteString(w, "406 Not Acceptable. This page is available as:\n"+list.String())
+		}
+	case typeHTML:
+		if len(links) > 0 {
+			w.Header().Set("Link", strings.Join(links, ", "))
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		http.ServeFileFS(w, r, root, htmlName)
+	default:
+		if len(links) > 1 {
+			w.Header().Set("Link", links[1])
+		}
+		w.Header().Set("Content-Type", chosen+"; charset=utf-8")
+		http.ServeFileFS(w, r, root, mdName)
+	}
+}
+
 // ClientRoutes are the paths the web app's router answers, from
 // web/src/routes.ts (ROUTES and ALIASES). Only these get index.html when
 // there is no file; any other path is a 404.
-var ClientRoutes = []string{"/", "/map", "/chart", "/compare", "/receipts", "/results", "/model"}
+var ClientRoutes = []string{"/", "/map", "/chart", "/compare", "/receipts", "/results", "/model", "/about", "/contact", "/privacy"}
 
 // IsClientRoute says whether p is a route of the web app, ignoring
 // trailing slashes as the app's router does.
@@ -671,15 +752,35 @@ func IsClientRoute(p string) bool {
 	return false
 }
 
-// notFound answers 404 with the web app's own 404.html when the build has
-// one, and with the JSON error otherwise.
+// notFound answers 404 with the web app's own not found page when the
+// build has one, as HTML (404.html) or Markdown (404.md) by the Accept
+// header, and with the JSON error otherwise. An unknown address is a 404
+// whatever the client accepts, so a header that rules out both still gets
+// the HTML.
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request, root fs.FS) {
-	page, err := fs.ReadFile(root, "404.html")
-	if err != nil {
+	html, htmlErr := fs.ReadFile(root, "404.html")
+	markdown, markdownErr := fs.ReadFile(root, "404.md")
+	if htmlErr != nil && markdownErr != nil {
 		s.fail(w, r, http.StatusNotFound, "not_found", "no such page: "+r.URL.Path, nil)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	var offers []string
+	if htmlErr == nil {
+		offers = append(offers, typeHTML)
+	}
+	if markdownErr == nil {
+		offers = append(offers, typeMarkdown, typePlain)
+		w.Header().Add("Vary", "Accept")
+	}
+	chosen := negotiate(r.Header.Values("Accept"), offers)
+	if chosen == "" {
+		chosen = offers[0]
+	}
+	page := html
+	if chosen != typeHTML {
+		page = markdown
+	}
+	w.Header().Set("Content-Type", chosen+"; charset=utf-8")
 	w.Header().Set("Content-Length", strconv.Itoa(len(page)))
 	w.WriteHeader(http.StatusNotFound)
 	if r.Method != http.MethodHead {

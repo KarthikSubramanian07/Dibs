@@ -5,12 +5,18 @@
  * host, which is the point: if the site works here, it does not depend on a
  * host's routing tricks.
  *
+ * The one thing it adds is content negotiation: a page asked for with
+ * `Accept: text/markdown` answers with the Markdown copy the build wrote
+ * beside it (see negotiate.ts), the same way Simon does.
+ *
  *   node scripts/serve-static.ts [dist] [--port 4173]
  */
 
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, resolve } from 'node:path';
+
+import { answer } from './negotiate.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -23,6 +29,7 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
 };
@@ -32,32 +39,22 @@ const portFlag = args.indexOf('--port');
 const port = Number(portFlag >= 0 ? args[portFlag + 1] : (process.env['PORT'] ?? 4173));
 const root = resolve(args.find((arg, index) => !arg.startsWith('--') && index !== portFlag + 1) ?? 'dist');
 
-/** The file a URL path maps to, or null when there is none inside the root. */
-function fileFor(pathname: string): string | null {
-  const candidate = normalize(join(root, decodeURIComponent(pathname)));
-  if (candidate !== root && !candidate.startsWith(root + sep)) return null;
-  if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
-  const index = join(candidate, 'index.html');
-  return existsSync(index) ? index : null;
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
 }
 
 createServer((request, response) => {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-  let file: string | null;
-  try {
-    file = fileFor(pathname);
-  } catch {
-    // A path that cannot be decoded is not a file.
-    file = null;
-  }
-  const missing = file === null;
-  const target = file ?? join(root, '404.html');
-  if (!existsSync(target)) {
-    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found\n');
-    return;
-  }
-  response.writeHead(missing ? 404 : 200, { 'Content-Type': TYPES[extname(target)] ?? 'application/octet-stream' });
-  createReadStream(target).pipe(response);
+  const reply = answer(root, pathname, request.headers.accept, isFile);
+  const type = reply.type ?? (reply.file ? TYPES[extname(reply.file)] : undefined) ?? 'application/octet-stream';
+  response.writeHead(reply.status, { ...reply.headers, 'Content-Type': type });
+  if (request.method === 'HEAD') response.end();
+  else if (reply.file) createReadStream(reply.file).pipe(response);
+  else response.end(reply.body ?? '');
 }).listen(port, '127.0.0.1', () => {
   console.log(`serving ${root} at http://127.0.0.1:${port}`);
 });
