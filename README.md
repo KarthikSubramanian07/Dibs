@@ -413,4 +413,6 @@ combination, enforced, with receipts, and measured in the open.
 
 MIT. See [LICENSE](LICENSE).
 
+If dibs is useful to you, you can [buy me a coffee](https://buymeacoffee.com/winnerkarthik).
+
 `ai-agents` `coding-agents` `multi-agent` `collaboration-protocol` `git` `merge` `tree-sitter` `rust` `go` `typescript` `tla-plus` `mcp`
