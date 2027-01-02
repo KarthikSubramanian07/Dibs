@@ -16,9 +16,19 @@ import (
 type Ledger struct {
 	mu       sync.Mutex
 	signer   *Signer
-	file     *os.File
+	file     file
+	size     int64 // of the file, up to the end of the last receipt
+	broken   error // the file ends in something that is not a receipt
 	receipts []Receipt
 	lines    [][]byte
+}
+
+// file is what the ledger needs from its *os.File.
+type file interface {
+	io.Writer
+	Sync() error
+	Truncate(size int64) error
+	Close() error
 }
 
 // NewMemoryLedger returns a ledger that keeps receipts in memory only.
@@ -39,6 +49,10 @@ func OpenLedger(path string, signer *Signer) (*Ledger, error) {
 	if err := l.load(f); err != nil {
 		f.Close()
 		return nil, fmt.Errorf("ledger %s: %w", path, err)
+	}
+	if l.size, err = f.Seek(0, io.SeekEnd); err != nil {
+		f.Close()
+		return nil, err
 	}
 	return l, nil
 }
@@ -106,6 +120,9 @@ func (l *Ledger) Issue(d Draft) (Receipt, error) {
 func (l *Ledger) Prepare(d Draft) (Receipt, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.broken != nil {
+		return Receipt{}, l.broken
+	}
 
 	prev := ZeroHash
 	if n := len(l.receipts); n > 0 {
@@ -149,16 +166,34 @@ func (l *Ledger) Append(rec Receipt) error {
 		return err
 	}
 	if l.file != nil {
-		if _, err := l.file.Write(append(bytes.Clone(line), '\n')); err != nil {
-			return fmt.Errorf("append receipt %d: %w", rec.Seq, err)
-		}
-		if err := l.file.Sync(); err != nil {
-			return fmt.Errorf("sync receipt %d: %w", rec.Seq, err)
+		if err := l.store(append(bytes.Clone(line), '\n')); err != nil {
+			return fmt.Errorf("store receipt %d: %w", rec.Seq, err)
 		}
 	}
 	l.receipts = append(l.receipts, rec)
 	l.lines = append(l.lines, line)
 	return nil
+}
+
+// store appends one line to the file and syncs it. If that fails, the file
+// is cut back to the receipts it had, so that a later receipt does not
+// follow half a line.
+func (l *Ledger) store(line []byte) error {
+	if l.broken != nil {
+		return l.broken
+	}
+	_, err := l.file.Write(line)
+	if err == nil {
+		err = l.file.Sync()
+	}
+	if err == nil {
+		l.size += int64(len(line))
+		return nil
+	}
+	if cut := l.file.Truncate(l.size); cut != nil {
+		l.broken = fmt.Errorf("the ledger file may end in an incomplete receipt and could not be repaired: %w", cut)
+	}
+	return err
 }
 
 // After returns the receipts with a sequence number greater than seq.
