@@ -934,3 +934,72 @@ fn a_denial_ends_once_the_agent_holds_what_it_changed() {
     let out = bob.after_command(&["--auto-claim"]);
     assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
 }
+
+/// A claim the post-command hook made can end without the hook hearing of
+/// it, for example when the lease runs out during a long command.
+#[test]
+fn auto_claim_notices_a_claim_it_lost() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let holder = |id: &str| ann.run(&["who", id]).json()["holder"]["agent"].clone();
+
+    bob.replace("x - 1", "x - 9");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    assert_eq!(holder("a.c#fn:g"), "bob");
+
+    // Lost and free: the next change claims it again.
+    assert_eq!(bob.run(&["release", "a.c#fn:g"]).code, 0);
+    bob.replace("x - 9", "x - 8");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    assert_eq!(holder("a.c#fn:g"), "bob");
+
+    // Lost to ann: bob is told, also when the next change is elsewhere.
+    assert_eq!(bob.run(&["release", "a.c#fn:g"]).code, 0);
+    assert_eq!(ann.run(&["call", "a.c#fn:g", "-m", "seven"]).code, 0);
+    std::fs::write(bob.dir.join("new.txt"), "new\n").unwrap();
+    let out = bob.after_command(&["--auto-claim"]);
+    assert!(
+        out.stdout.contains("ann holds a.c#fn:g") && out.stdout.contains("seven"),
+        "{} {}",
+        out.stdout,
+        out.stderr
+    );
+    assert_eq!(holder("new.txt#file:*"), "bob");
+}
+
+/// simon takes at most 256 entities in one request.
+#[test]
+fn auto_claim_covers_a_command_that_changes_hundreds_of_functions() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let write = |value: &str| {
+        let text: String = (0..300)
+            .map(|i| format!("int f{i}(void)\n{{\n\treturn {value};\n}}\n\n"))
+            .collect();
+        std::fs::write(ann.dir.join("many.c"), text).unwrap();
+    };
+    write("1");
+    assert_eq!(ann.run(&["call", "many.c#file:*", "-m", "add"]).code, 0);
+    assert_eq!(ann.run(&["land", "-m", "Add"]).code, 0);
+    write("2");
+    let out = ann.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    for id in ["many.c#fn:f0", "many.c#fn:f299"] {
+        assert_eq!(ann.run(&["who", id]).json()["holder"]["agent"], "ann");
+    }
+}
