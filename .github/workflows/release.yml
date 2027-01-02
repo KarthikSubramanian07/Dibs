@@ -5,6 +5,8 @@ name: release
 #   - on every push to main: the rolling prerelease `edge`, whose tag is
 #     moved to the new commit and whose files are replaced.
 #
+# It has no trigger of its own: ci.yml calls it when every test has passed.
+#
 # Files, with the same names in every release so scripts can download them:
 #   dibs-linux-amd64          the CLI, static (musl)
 #   dibs-replay-linux-amd64   the replay tool, static (musl), when the crate exists
@@ -15,10 +17,7 @@ name: release
 # scripts/replit-build.sh downloads these and checks them against SHA256SUMS.
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

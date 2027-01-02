@@ -13,6 +13,9 @@ uv run python -m dibs_model.capacity  # agent capacity per repository
 uv run python -m dibs_model.prereg    # the xdiff pre-registration (no overwrite)
 ```
 
+`.python-version` names the exact Python the committed results were made with.
+A uv that says it cannot find it is older than that Python: update uv.
+
 | Module | What |
 | --- | --- |
 | `collisions.py` | Closed-form collision probabilities: pairs, teams, granularity. |

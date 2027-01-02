@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/KarthikSubramanian07/Dibs/simon/core"
+	"github.com/KarthikSubramanian07/Dibs/simon/entity"
 	"github.com/KarthikSubramanian07/Dibs/simon/gitx"
 )
 
@@ -85,7 +86,7 @@ var commentMarks = map[string]string{
 func bumpVariable(src []byte, e core.Entity) ([]byte, error) {
 	mark, ok := commentMarks[strings.ToLower(path.Ext(e.Path))]
 	if !ok && e.Path == "" {
-		mark, ok = commentMarks[strings.ToLower(path.Ext(strings.SplitN(e.ID, "#", 2)[0]))]
+		mark, ok = commentMarks[strings.ToLower(path.Ext(entity.Path(e.ID)))]
 	}
 	if !ok {
 		return nil, fmt.Errorf("%s: the house does not know the comment syntax of this file", e.ID)

@@ -197,6 +197,8 @@ export interface ViewState {
   landings: Landing[];
   merges: MergeRecord[];
   receipts: Receipt[];
+  /** How many receipts the ledger holds before the first one in `receipts`. A live board starts with the newest only. */
+  earlierReceipts: number;
   trunk: { commit: string | null; green: boolean };
   activity: Record<string, Activity>;
   counts: Counts;
@@ -302,6 +304,7 @@ export function initialState(map?: MapSnapshot): ViewState {
     landings: [],
     merges: [],
     receipts: [],
+    earlierReceipts: 0,
     trunk: { commit: map?.trunk ?? null, green: true },
     activity: {},
     counts: emptyCounts(),

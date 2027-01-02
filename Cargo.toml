@@ -13,3 +13,8 @@ opt-level = 3
 lto = "thin"
 codegen-units = 4
 strip = true
+
+# The receipt tests sign and verify thousands of times. This one crate without
+# optimization made them take 22 s; with it they take under 2 s.
+[profile.dev.package.curve25519-dalek]
+opt-level = 1

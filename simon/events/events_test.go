@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -163,6 +164,103 @@ func TestOpenIgnoresACutLine(t *testing.T) {
 	defer log.Close()
 	if log.Seq() != 1 {
 		t.Fatalf("Seq = %d, want 1 (the cut line is not an event)", log.Seq())
+	}
+}
+
+// TestSinceStartsAnywhereInTheFile reads from every position of a file that
+// is many marks long, as it was written and after a restart.
+func TestSinceStartsAnywhereInTheFile(t *testing.T) {
+	const n = 3*markEvery + 10
+	path := filepath.Join(t.TempDir(), "events.jsonl")
+	log, err := Open(path, 1, tick())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range n {
+		log.Append(Edit, "a", nil, map[string]string{"pad": strings.Repeat("x", i%40)})
+	}
+	check := func(log *Log) {
+		t.Helper()
+		if len(log.marks) != 4 {
+			t.Fatalf("%d marks for %d events, want 4", len(log.marks), n)
+		}
+		for after := range uint64(n - 3) {
+			recs, err := log.Since(after, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wantSeqs(t, recs, after+1, after+3)
+		}
+		// The reader does not go over what comes before the mark.
+		if err := os.WriteFile(path, append([]byte("broken"), mustRead(t, path)[6:]...), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		recs, err := log.Since(2*markEvery, 1)
+		if err != nil {
+			t.Fatalf("read past a broken first line: %v", err)
+		}
+		wantSeqs(t, recs, 2*markEvery+1, 2*markEvery+1)
+	}
+	whole := mustRead(t, path)
+	check(log)
+	log.Close()
+
+	if err := os.WriteFile(path, whole, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	again, err := Open(path, 1, tick())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	check(again)
+}
+
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+// TestOpenAfterACrash appends after a crash cut the last write short. The
+// event must not be glued to the torn line, or the next start fails.
+func TestOpenAfterACrash(t *testing.T) {
+	const one, two = `{"seq":1,"ts":"t","type":"edit","data":{}}`, `{"seq":2,"ts":"t","type":"edit","data":{}}`
+	for _, c := range []struct {
+		name, content string
+		last          uint64
+	}{
+		{"torn line", one + "\n" + two[:20], 1},
+		{"only a torn line", one[:20], 0},
+		// All of the event made it, only its newline did not. It stays.
+		{"no newline", one + "\n" + two, 2},
+		{"complete", one + "\n" + two + "\n", 2},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "events.jsonl")
+			if err := os.WriteFile(path, []byte(c.content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			for restart := range uint64(3) {
+				log, err := Open(path, 1, tick())
+				if err != nil {
+					t.Fatalf("start %d: %v", restart+1, err)
+				}
+				if log.Seq() != c.last+restart {
+					t.Fatalf("start %d: Seq = %d, want %d", restart+1, log.Seq(), c.last+restart)
+				}
+				log.Append(RunStart, "", nil, nil)
+				recs, err := log.Since(0, 100)
+				if err != nil {
+					t.Fatal(err)
+				}
+				wantSeqs(t, recs, 1, c.last+restart+1)
+				log.Close()
+			}
+		})
 	}
 }
 

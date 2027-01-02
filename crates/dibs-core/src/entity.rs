@@ -39,6 +39,13 @@ impl EntityKind {
             EntityKind::File => "file",
         }
     }
+
+    fn from_word(word: &str) -> Option<EntityKind> {
+        use EntityKind::*;
+        [Fn, Type, Macro, Var, Class, Method, Decl, File]
+            .into_iter()
+            .find(|kind| kind.as_str() == word)
+    }
 }
 
 /// One entity of one file, as defined in PROTOCOL.md section 2.
@@ -79,6 +86,19 @@ pub fn entity_id(path: &str, kind: EntityKind, name: &str) -> String {
     format!("{path}#{}:{name}", kind.as_str())
 }
 
+/// Split an entity id into path, kind and name. `None` when it is not one.
+///
+/// The split is at the first `#` that a known kind and a `:` follow, because
+/// both sides may contain `#`: a path (`notes#1.txt`), and the name of a
+/// private method in JavaScript (`method:A.#run`). Simon (`entity.Parse`)
+/// and the web app (`parseEntityId`) split the same way.
+pub fn split_entity_id(id: &str) -> Option<(&str, EntityKind, &str)> {
+    id.match_indices('#').find_map(|(hash, _)| {
+        let (word, name) = id[hash + 1..].split_once(':')?;
+        Some((&id[..hash], EntityKind::from_word(word)?, name))
+    })
+}
+
 /// The id of the whole-file entity of `path`.
 pub fn file_entity_id(path: &str) -> String {
     entity_id(path, EntityKind::File, "*")
@@ -99,6 +119,23 @@ mod tests {
             "xdiff/xmacros.h#macro:XDL_MIN"
         );
         assert_eq!(file_entity_id("a/b.txt"), "a/b.txt#file:*");
+    }
+
+    #[test]
+    fn ids_split_at_the_kind_and_not_at_another_hash() {
+        for (path, kind, name) in [
+            ("a.c", EntityKind::Fn, "f~2"),
+            ("a.cc", EntityKind::Fn, "ns::f"),
+            ("notes#1.txt", EntityKind::File, "*"),
+            ("p.js", EntityKind::Method, "A.#p"),
+            ("notes#1/p.js", EntityKind::Method, "A.#p"),
+        ] {
+            let id = entity_id(path, kind, name);
+            assert_eq!(split_entity_id(&id), Some((path, kind, name)), "{id}");
+        }
+        for id in ["", "a.c", "A.#p", "a.c#fn", "a.c#thing:f"] {
+            assert_eq!(split_entity_id(id), None, "{id}");
+        }
     }
 
     #[test]

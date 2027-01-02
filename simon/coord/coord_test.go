@@ -343,6 +343,56 @@ func TestLongPollEndsWhenTheEntityComesFree(t *testing.T) {
 	}
 }
 
+// TestLongPollEndsWhenTheAgentGivesUp ends a waiting claim with another
+// request of the same agent. The wait must not put the agent back in line.
+func TestLongPollEndsWhenTheAgentGivesUp(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		giveUp func(r *testrig.Rig) error
+		queue  []string
+	}{
+		{"leave", func(r *testrig.Rig) error { _, err := r.Coord.Leave("bob"); return err }, nil},
+		{"release", func(r *testrig.Rig) error { _, err := r.Coord.Release("bob", []string{alpha}); return err }, nil},
+		{"ask for something else", func(r *testrig.Rig) error {
+			_, err := r.Coord.Claim(ctx, "bob", []string{beta}, "", true, 0)
+			return err
+		}, []string{beta}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := testrig.New(t, nil, nil)
+			join(t, r, "ann")
+			join(t, r, "bob")
+			mustClaim(t, r, "ann", alpha, beta)
+			done := make(chan error, 1)
+			go func() {
+				_, err := r.Coord.Claim(ctx, "bob", []string{alpha}, "wait for it", true, time.Minute)
+				done <- err
+			}()
+			for len(r.Coord.Map("").Queue) == 0 {
+				time.Sleep(time.Millisecond)
+			}
+			if err := c.giveUp(r); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case err := <-done:
+				if code(err) != coord.RequestWithdrawn {
+					t.Errorf("the wait ended with %v, want %s", err, coord.RequestWithdrawn)
+				}
+			case <-time.After(30 * time.Second):
+				t.Fatal("the long poll did not return")
+			}
+			var queue []string
+			for _, w := range r.Coord.Map("").Queue {
+				queue = append(queue, w.Entities...)
+			}
+			if !slices.Equal(queue, c.queue) {
+				t.Errorf("in line after giving up: %v, want %v", queue, c.queue)
+			}
+		})
+	}
+}
+
 func TestLeaseExpiry(t *testing.T) {
 	r := testrig.New(t, nil, nil)
 	ann := join(t, r, "ann")

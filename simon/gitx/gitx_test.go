@@ -47,7 +47,7 @@ func TestRunInAWorktreeWithExtraEnvironment(t *testing.T) {
 	if err != nil || branch != "ann" {
 		t.Fatalf("branch of the worktree: %q, %v", branch, err)
 	}
-	name, err := git.RunIn(ctx, wt.Dir, []string{"GIT_AUTHOR_NAME=someone"}, "var", "GIT_AUTHOR_IDENT")
+	name, err := git.RunIn(ctx, wt.Dir, []string{"GIT_AUTHOR_NAME=someone", "GIT_AUTHOR_EMAIL=someone@localhost"}, "var", "GIT_AUTHOR_IDENT")
 	if err != nil || !strings.HasPrefix(name, "someone ") {
 		t.Fatalf("author from the extra environment: %q, %v", name, err)
 	}

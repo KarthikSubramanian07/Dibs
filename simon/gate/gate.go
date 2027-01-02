@@ -113,7 +113,8 @@ type Rejection struct {
 	Entities []Contested `json:"entities,omitempty"`
 	// Files lists the conflicted paths of a merge conflict.
 	Files []string `json:"files,omitempty"`
-	// Detail says more about a merge that went wrong without a conflict.
+	// Detail says more about a merge that went wrong without a conflict, or
+	// a check that failed without a failing exit status.
 	Detail string `json:"detail,omitempty"`
 	// LogTail is the end of the check log.
 	LogTail  string `json:"log_tail,omitempty"`
@@ -140,6 +141,9 @@ func (r *Rejection) Error() string {
 	case CheckFailed:
 		if r.TimedOut {
 			return "the check ran out of time on the merged tree"
+		}
+		if r.Detail != "" {
+			return r.Detail
 		}
 		return "the check failed on the merged tree"
 	}
@@ -411,7 +415,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		checked := ms(g.cfg.Now().Sub(started))
 		checkMS = &checked
 		if !res.passed {
-			return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
+			return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut, Detail: res.detail})
 		}
 		check = receipt.Check{Cmd: g.cfg.Check, Passed: true, DurationMS: uint64(checked), LogHash: res.logHash}
 	}
@@ -476,7 +480,12 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	frozen = false
 	out := &Landed{Receipt: rec, QueueWaitMS: queueWait, CheckMS: checkMS, GateMS: gateMS}
 	if !req.Keep {
-		if out.Released, err = g.claims.ReleaseAll(req.Agent); err != nil {
+		// Another landing of the same agent may be in line, judged
+		// against the same claims. Nothing is released then; that is left to
+		// the last one. This one has its receipt and is a success either
+		// way.
+		out.Released, err = g.claims.ReleaseAll(req.Agent)
+		if err != nil && !errors.Is(err, claims.ErrLanding) {
 			return nil, err
 		}
 	}
@@ -624,12 +633,12 @@ func (g *Gate) merge(ctx context.Context, tree, agent, intent, commit string) (m
 	if !errors.As(err, &gitErr) {
 		return "", nil, err
 	}
-	unmerged, listErr := g.git.RunIn(ctx, tree, nil, "diff", "--name-only", "--diff-filter=U")
+	unmerged, listErr := g.git.RunIn(ctx, tree, nil, "diff", "--name-only", "-z", "--diff-filter=U")
 	if listErr != nil || unmerged == "" {
 		// The merge failed for a reason other than a conflict.
 		return "", nil, err
 	}
-	return "", strings.Split(unmerged, "\n"), nil
+	return "", strings.Split(strings.TrimRight(unmerged, "\x00"), "\x00"), nil
 }
 
 // ms is a duration in whole milliseconds, never negative.

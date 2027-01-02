@@ -390,7 +390,8 @@ which spend model quota). Each result file records the command, the commit
 and the date it was made with.
 
 CI runs the Rust, Go, web and model tests and the fast TLA+ configurations
-on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), and
+publishes the binaries and the site only when all of them pass.
 
 ## Prior art and neighbours
 

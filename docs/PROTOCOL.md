@@ -54,6 +54,9 @@ Rules:
   function under two `#ifdef` branches), the second and later ones get a
   suffix `~2`, `~3` in source order.
 - `method` names are qualified by their container: `#method:Parser.parse`.
+- An id is split at the first `#` that is followed by a kind and a `:`. A path
+  may contain `#`, and so does the name of a private JavaScript method:
+  `p.js#method:A.#run`.
 - Every file also has a whole-file entity `<path>#file:*`. It is the fallback
   for languages without a grammar and for text outside any named entity
   (includes, file-level comments). A claim on `#file:*` covers every entity
@@ -119,6 +122,14 @@ A claim is `(agent, entity, intent, lease)`.
   contested entities. With `wait_ms` simon holds the request open up to
   that long (at most half a lease) and answers 200 if the claim comes
   through: when the holder lands, releases, or its lease runs out.
+  If the agent gives the request up in the meantime (it releases the
+  entities, asks for others or leaves), the answer is 409
+  `request_withdrawn` and the agent is not put back in line.
+- simon does not detect a deadlock. Two agents that each hold what the other
+  waits for both stay in line, and because asking again renews a lease,
+  neither claim runs out while they keep asking. To avoid it, ask for
+  everything a change needs in one request, which is all or nothing. To get
+  out of it, one of them stops waiting and releases what it holds.
 - When a claim is granted, the response carries a heads-up list: other
   agents who hold dibs on entities coupled to the granted ones. Those agents
   get a `claim.headsup` event too.
@@ -165,7 +176,10 @@ commit. `simon` processes one landing at a time, in order:
    time limit. A failure is rejected with `check_failed` and the tail of the
    log. The trunk does not move.
 5. **Advance.** Fast-forward the trunk, issue the receipt, release the
-   claims (unless the agent asked to keep them).
+   claims (unless the agent asked to keep them). If the same agent has
+   another landing in line, the claims stay for it and `released` is empty:
+   the last one in line releases them if it lands, and keeps them if it is
+   rejected, as after any rejection.
 
 Safety properties (model checked in `spec/tla/`):
 
@@ -391,7 +405,7 @@ Agent commands. They read `DIBS_URL`, `DIBS_AGENT` and `DIBS_TOKEN`.
 | `dibs call ENTITY... -m INTENT [--wait [SECONDS]] [--no-sync]` | Call dibs (`dibs claim` is the same command). A denial lists who holds what, the lease left, free entities nearby and the commands to run next. `--wait` gets in line and waits up to SECONDS (default 60) to be granted, printing how long it waited. A grant on an entity that is behind brings the worktree up to the trunk unless `--no-sync`. |
 | `dibs release ENTITY...` | Give it back. |
 | `dibs who ENTITY` | Who has it. |
-| `dibs sync` | Bring the worktree up to the trunk. |
+| `dibs sync` | Bring the worktree up to the trunk. Exits 1 with the files when the merge conflicts, or when the merge worked but uncommitted changes do not fit on top of it; those are also kept in `git stash`. |
 | `dibs land [-m MESSAGE] [--keep] [--no-sync]` | Commit if needed and land through the gate; after a landing, bring the worktree up to the new trunk unless `--no-sync`. |
 | `dibs hook pre-edit` | Editor hook: reads a tool call on stdin and blocks edits to entities the agent has no dibs on, and edits to entities that are behind the trunk (section 4). A denial says what to do next: the free entity to take, or the `--wait` command. |
 | `dibs hook post-command` | Shell hook: checks what a command changed in the worktree, the same way. A change to an entity another agent holds can be kept by waiting in line for it (then `dibs sync`) or undone. |

@@ -85,14 +85,14 @@ pub fn s<'a>(v: &'a Value, key: &str) -> &'a str {
     v.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-/// Resolve entity arguments to full ids. A full id contains `#` and is
+/// Resolve entity arguments to full ids. A full id (`path#kind:name`) is
 /// taken as it is, so that a new entity can be claimed by the id it will
 /// have. A short form `name` or `path:name` is looked up in the map and
 /// must match exactly one entity.
 pub fn resolve_entities(client: &Client, args: &[String]) -> anyhow::Result<Vec<String>> {
     args.iter()
         .map(|arg| {
-            if arg.contains('#') {
+            if dibs_core::split_entity_id(arg).is_some() {
                 return Ok(arg.clone());
             }
             // Ask simon for the entities with this name only: the whole map
@@ -116,7 +116,7 @@ pub fn resolve_entities(client: &Client, args: &[String]) -> anyhow::Result<Vec<
 }
 
 fn resolve_one(entities: &[Value], arg: &str) -> anyhow::Result<String> {
-    if arg.contains('#') {
+    if dibs_core::split_entity_id(arg).is_some() {
         return Ok(arg.to_string());
     }
     let (path, name) = match arg.rsplit_once(':') {
@@ -149,6 +149,11 @@ fn resolve_one(entities: &[Value], arg: &str) -> anyhow::Result<String> {
 
 /// Run Git in `dir` and return its standard output, trimmed.
 pub fn git(dir: &Path, args: &[&str]) -> anyhow::Result<String> {
+    let out = git_output(dir, args)?;
+    Ok(String::from_utf8_lossy(&out).trim().to_string())
+}
+
+fn git_output(dir: &Path, args: &[&str]) -> anyhow::Result<Vec<u8>> {
     let out = Command::new("git")
         .current_dir(dir)
         .args(args)
@@ -161,7 +166,23 @@ pub fn git(dir: &Path, args: &[&str]) -> anyhow::Result<String> {
             String::from_utf8_lossy(&out.stderr).trim()
         );
     }
-    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    Ok(out.stdout)
+}
+
+/// Run a Git command that lists paths and return them. `args` must ask for
+/// `-z`: without it Git quotes every name that is not plain ASCII.
+pub fn git_paths(dir: &Path, args: &[&str]) -> anyhow::Result<Vec<String>> {
+    let out = git_output(dir, args)?;
+    Ok(out
+        .split(|b| *b == 0)
+        .filter(|path| !path.is_empty())
+        .map(|path| String::from_utf8_lossy(path).into_owned())
+        .collect())
+}
+
+/// The files a merge left with unresolved conflicts.
+pub fn unmerged(dir: &Path) -> anyhow::Result<Vec<String>> {
+    git_paths(dir, &["diff", "--name-only", "-z", "--diff-filter=U"])
 }
 
 /// Run Git and report only whether it succeeded, with its output.
@@ -198,8 +219,8 @@ pub fn stale_entities(dir: &Path, trunk: &str, ids: &[String]) -> anyhow::Result
     let mut stale = Vec::new();
     let mut changed_in: std::collections::HashMap<String, Vec<String>> = Default::default();
     for id in ids {
-        let path = match id.rsplit_once('#') {
-            Some((p, _)) => p.to_string(),
+        let path = match dibs_core::split_entity_id(id) {
+            Some((p, _, _)) => p.to_string(),
             None => continue,
         };
         if !changed_in.contains_key(&path) {
@@ -266,6 +287,7 @@ mod tests {
             json!({"id": "y/a.c#fn:f", "path": "y/a.c", "kind": "fn", "name": "f"}),
             json!({"id": "x/a.c#fn:g", "path": "x/a.c", "kind": "fn", "name": "g"}),
             json!({"id": "p.py#method:P.run", "path": "p.py", "kind": "method", "name": "P.run"}),
+            json!({"id": "p.js#method:A.#p", "path": "p.js", "kind": "method", "name": "A.#p"}),
         ]
     }
 
@@ -277,6 +299,9 @@ mod tests {
         assert_eq!(resolve_one(&e, "a.c:g").unwrap(), "x/a.c#fn:g");
         assert_eq!(resolve_one(&e, "run").unwrap(), "p.py#method:P.run");
         assert_eq!(resolve_one(&e, "new.c#fn:h").unwrap(), "new.c#fn:h");
+        for private in ["#p", "A.#p", "p.js:A.#p", "p.js#method:A.#p"] {
+            assert_eq!(resolve_one(&e, private).unwrap(), "p.js#method:A.#p");
+        }
         assert!(
             resolve_one(&e, "f")
                 .unwrap_err()

@@ -314,16 +314,17 @@ fn post_command(call: &Value, client: &Client, args: &PreEditArgs) -> anyhow::Re
 /// The files of the worktree that differ from where it last met the trunk,
 /// committed or not, each with the entities it changes.
 pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
-    let mut paths: Vec<String> =
-        agent::git(root, &["diff", "--name-only", "--no-renames", base, "--"])?
-            .lines()
-            .map(str::to_string)
-            .collect();
-    paths.extend(
-        agent::git(root, &["ls-files", "--others", "--exclude-standard"])?
-            .lines()
-            .map(str::to_string),
-    );
+    let mut paths = agent::git_paths(
+        root,
+        &["diff", "--name-only", "-z", "--no-renames", base, "--"],
+    )?;
+    paths.extend(agent::git_paths(
+        root,
+        &["ls-files", "-z", "--others", "--exclude-standard"],
+    )?);
+    // An entity id is one line, so simon would refuse the whole request. The
+    // gate refuses to land such a file.
+    paths.retain(|path| !path.contains(['\n', '\r']));
     paths.sort();
     paths.dedup();
     let mut touches = Vec::new();
@@ -362,19 +363,16 @@ pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
 }
 
 /// What post-command remembers between commands, in the worktree's own Git
-/// directory: so each changed entity is claimed and recorded once, and an
-/// unchanged worktree gets the last answer again without asking simon.
+/// directory: so each changed entity is recorded once per content, and an
+/// unchanged worktree that was fine is not checked again. A denial is not
+/// remembered: the agent can end it without touching a file, by calling dibs.
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 struct PostState {
     /// Where the worktree last met the trunk. A new base (after a sync or a
     /// landing, which gives claims back) starts the state over.
     base: String,
-    /// Hash of every changed file's content, as last checked.
-    fingerprint: String,
-    /// The last answer, when it was to undo something.
-    reason: Option<String>,
-    /// Entities claimed by this hook and granted.
-    claimed: Vec<String>,
+    /// Hash of every changed file's content, when all of it was last allowed.
+    allowed: Option<String>,
     /// Entity and file content already recorded as an edit.
     recorded: Vec<String>,
 }
@@ -427,20 +425,19 @@ fn check_worktree(call: &Value, client: &Client, auto_claim: bool) -> anyhow::Re
         .map(|(p, h)| format!("{p}={h}"))
         .collect::<Vec<_>>()
         .join(";");
-    if fingerprint == state.fingerprint {
-        return Ok(state.reason.clone().map_or(Verdict::Allow, Verdict::Deny));
+    if state.allowed.as_ref() == Some(&fingerprint) {
+        return Ok(Verdict::Allow);
     }
     let verdict = judge(client, &touches, &hashes, &mut state, auto_claim)?;
-    state.fingerprint = fingerprint;
-    state.reason = match &verdict {
-        Verdict::Deny(r) => Some(r.clone()),
-        _ => None,
-    };
+    state.allowed = (verdict == Verdict::Allow).then_some(fingerprint);
     if let Some(path) = state_file {
         let _ = std::fs::write(path, serde_json::to_vec(&state)?);
     }
     Ok(verdict)
 }
+
+/// The most entities simon takes in one claim request.
+const CLAIM_LIMIT: usize = 256;
 
 fn judge(
     client: &Client,
@@ -462,41 +459,32 @@ fn judge(
             .ok()
             .filter(|i| !i.trim().is_empty())
             .unwrap_or_else(|| format!("editing {}", paths.join(", ")));
-        let wanted: Vec<String> = all
-            .iter()
-            .filter(|e| !state.claimed.contains(e))
-            .cloned()
-            .collect();
-        if !wanted.is_empty() {
-            match client.claim(&wanted, &intent, false, None)? {
-                Ok(Claim::Granted(_)) => state.claimed.extend(wanted),
+        // All of it, also what an earlier command claimed: that lease may
+        // have run out since. Claiming what one still holds only renews it.
+        for wanted in all.chunks(CLAIM_LIMIT) {
+            match client.claim(wanted, &intent, false, None)? {
+                Ok(Claim::Granted(_)) => {}
                 Ok(Claim::Denied(body) | Claim::Queued(body)) => {
-                    contested = body["error"]["holders"]
-                        .as_array()
-                        .cloned()
-                        .unwrap_or_default();
-                    suggestions = body["error"]["suggestions"]
-                        .as_array()
-                        .cloned()
-                        .unwrap_or_default();
+                    let list =
+                        |key: &str| body["error"][key].as_array().cloned().unwrap_or_default();
+                    let holders = list("holders");
                     // Held by someone else, directly or through a claim that
                     // covers it. The rest is free: claim that.
-                    taken = contested
-                        .iter()
-                        .flat_map(|h| [s(h, "entity").to_string(), s(h, "via").to_string()])
-                        .collect();
+                    taken.extend(
+                        holders
+                            .iter()
+                            .flat_map(|h| [s(h, "entity").to_string(), s(h, "via").to_string()]),
+                    );
+                    contested.extend(holders);
+                    suggestions.extend(list("suggestions"));
                     let free: Vec<String> = wanted
                         .iter()
                         .filter(|e| !taken.contains(*e))
                         .cloned()
                         .collect();
-                    if !free.is_empty()
-                        && matches!(
-                            client.claim(&free, &intent, false, None)?,
-                            Ok(Claim::Granted(_))
-                        )
-                    {
-                        state.claimed.extend(free);
+                    if !free.is_empty() && free.len() < wanted.len() {
+                        // What this does not get shows below, as unheld.
+                        let _ = client.claim(&free, &intent, false, None)?;
                     }
                 }
                 Err(reply) => return Err(agent::unexpected(&reply)),
@@ -517,7 +505,7 @@ fn judge(
                 Ok(Edit::Allowed) => state.recorded.push(key),
                 Ok(Edit::Blocked(body)) => {
                     match body["error"].get("holder").filter(|h| !h.is_null()) {
-                        Some(h) if !auto_claim => {
+                        Some(h) if !taken.contains(id) => {
                             let mut h = h.clone();
                             h["entity"] = json!(id);
                             contested.push(h);

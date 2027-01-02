@@ -202,12 +202,17 @@ export function mapSnapshot(raw: unknown): MapSnapshot {
   };
 }
 
+const KIND_MARK = /#(?:fn|type|macro|var|class|method|decl|file):/;
+
 /**
- * Splits `<path>#<kind>:<name>` (PROTOCOL section 2). An id that does not
- * follow the grammar is treated as a file-level entity so it still shows up.
+ * Splits `<path>#<kind>:<name>` (PROTOCOL section 2) at the first `#` that a
+ * known kind and a `:` follow: a path may contain `#`, and so does the name of
+ * a private method (`method:A.#run`). An id that does not follow the grammar
+ * is treated as a file-level entity so it still shows up.
  */
 export function parseEntityId(id: string): { path: string; kind: string; name: string } {
-  const hash = id.lastIndexOf('#');
+  const mark = id.search(KIND_MARK);
+  const hash = mark < 0 ? id.lastIndexOf('#') : mark;
   if (hash < 0) return { path: id, kind: 'file', name: '*' };
   const path = id.slice(0, hash);
   const rest = id.slice(hash + 1);

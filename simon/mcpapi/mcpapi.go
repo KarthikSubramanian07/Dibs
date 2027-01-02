@@ -115,8 +115,9 @@ func NewServer(c *coord.Coordinator, version string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "dibs_map",
 		Description: "Who holds which function: the trunk commit, every entity with its holder, the coupling edges, the queue and the agents.",
-	}, func(_ context.Context, _ *mcp.CallToolRequest, in MapIn) (*mcp.CallToolResult, coord.Map, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in MapIn) (*mcp.CallToolResult, coord.Map, error) {
 		c.Sweep()
+		c.Follow(ctx)
 		return nil, c.Map(in.Path), nil
 	})
 

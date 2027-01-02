@@ -9,10 +9,10 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"sync"
 	"time"
 )
@@ -80,6 +80,10 @@ type Log struct {
 	path string
 	file *os.File
 	seq  uint64
+	size int64 // of the file
+	// marks are the offsets of some events in the file, so that Since can
+	// start near the one it needs.
+	marks []mark
 
 	ring  []Record // circular, oldest at head
 	head  int
@@ -90,6 +94,15 @@ type Log struct {
 	scripted map[string]bool
 }
 
+// mark is where the line of one event starts in the file.
+type mark struct {
+	seq    uint64
+	offset int64
+}
+
+// markEvery is how many events apart two marks are at least.
+const markEvery = 256
+
 // NewMemory returns a log that keeps only the ring.
 func NewMemory(ringSize int, now func() time.Time) *Log {
 	if ringSize < 1 {
@@ -99,65 +112,94 @@ func NewMemory(ringSize int, now func() time.Time) *Log {
 }
 
 // Open returns a log that also appends to the file at path. If the file
-// already has events, numbering continues after the last one.
+// already has events, numbering continues after the last one. A last line
+// that a crash cut short is removed, so that the next event starts a line of
+// its own.
 func Open(path string, ringSize int, now func() time.Time) (*Log, error) {
-	last, err := lastSeq(path)
-	if err != nil {
-		return nil, fmt.Errorf("event log %s: %w", path, err)
-	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644)
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o644)
 	if err != nil {
 		return nil, err
 	}
 	l := NewMemory(ringSize, now)
-	l.path, l.file, l.seq = path, f, last
+	l.path, l.file = path, f
+	if err := l.load(); err != nil {
+		f.Close()
+		return nil, fmt.Errorf("event log %s: %w", path, err)
+	}
 	return l, nil
 }
 
-func lastSeq(path string) (uint64, error) {
-	var last uint64
-	err := scanFile(path, func(rec Record) bool {
-		last = rec.Seq
+// load finds the last event and the marks of an existing file and repairs
+// its end.
+func (l *Log) load() error {
+	end, tail, err := scan(l.file, func(rec Record, offset int64) bool {
+		l.seq = rec.Seq
+		l.addMark(rec.Seq, offset)
 		return true
 	})
-	if errors.Is(err, os.ErrNotExist) {
-		return 0, nil
-	}
-	return last, err
-}
-
-// scanFile calls visit for every event in the file until visit returns false.
-func scanFile(path string, visit func(Record) bool) error {
-	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	br := bufio.NewReader(f)
-	for {
-		line, err := br.ReadBytes('\n')
-		if err != nil && err != io.EOF {
+	l.size = end
+	if len(tail) == 0 {
+		return nil
+	}
+	if seq, err := seqOf(tail); err == nil && seq > l.seq {
+		// The whole event was written and only its newline is missing.
+		if _, err := l.file.Write([]byte{'\n'}); err != nil {
 			return err
 		}
-		// A line without a newline is a write still in flight (or cut
-		// short by a crash). It is not an event yet.
+		l.seq = seq
+		l.addMark(seq, end)
+		l.size = end + int64(len(tail)) + 1
+		return nil
+	}
+	return l.file.Truncate(end)
+}
+
+func (l *Log) addMark(seq uint64, offset int64) {
+	if n := len(l.marks); n == 0 || seq >= l.marks[n-1].seq+markEvery {
+		l.marks = append(l.marks, mark{seq, offset})
+	}
+}
+
+// scan calls visit for every event that r holds, with the offset of its
+// line from where r starts, until visit returns false. At the end of r it
+// returns the offset after the last complete line and what follows it: a
+// line without a newline is a write still in flight, or cut short by a
+// crash, and not an event yet.
+func scan(r io.Reader, visit func(rec Record, offset int64) bool) (end int64, tail []byte, err error) {
+	br := bufio.NewReader(r)
+	for {
+		line, err := br.ReadBytes('\n')
 		if err == io.EOF {
-			return nil
+			return end, line, nil
 		}
+		if err != nil {
+			return end, nil, err
+		}
+		offset := end
+		end += int64(len(line))
 		line = bytes.TrimRight(line, "\r\n")
 		if len(line) == 0 {
 			continue
 		}
-		var head struct {
-			Seq uint64 `json:"seq"`
+		seq, err := seqOf(line)
+		if err != nil {
+			return end, nil, fmt.Errorf("bad event line: %w", err)
 		}
-		if err := json.Unmarshal(line, &head); err != nil {
-			return fmt.Errorf("bad event line: %w", err)
-		}
-		if !visit(Record{Seq: head.Seq, JSON: bytes.Clone(line)}) {
-			return nil
+		if !visit(Record{Seq: seq, JSON: line}, offset) {
+			return end, nil, nil
 		}
 	}
+}
+
+func seqOf(line []byte) (uint64, error) {
+	var head struct {
+		Seq uint64 `json:"seq"`
+	}
+	err := json.Unmarshal(line, &head)
+	return head.Seq, err
 }
 
 // Append records an event and returns it with its sequence number and time.
@@ -186,9 +228,13 @@ func (l *Log) Append(typ, agent string, entities []string, data any) Event {
 		line, _ = encode(ev)
 	}
 	if l.file != nil && l.writeErr == nil {
-		if _, err := l.file.Write(append(bytes.Clone(line), '\n')); err != nil {
+		n, err := l.file.Write(append(bytes.Clone(line), '\n'))
+		if err != nil {
 			l.writeErr = err
+		} else {
+			l.addMark(ev.Seq, l.size)
 		}
+		l.size += int64(n)
 	}
 	l.push(Record{Seq: ev.Seq, JSON: line})
 	for ch := range l.subs {
@@ -250,14 +296,26 @@ func (l *Log) Since(after uint64, max int) ([]Record, error) {
 	l.mu.Lock()
 	out, covered := l.fromRing(after, max)
 	path := l.path
+	var start int64
+	if i := sort.Search(len(l.marks), func(i int) bool { return l.marks[i].seq > after+1 }); i > 0 {
+		start = l.marks[i-1].offset
+	}
 	l.mu.Unlock()
 	if covered || path == "" {
 		return out, nil
 	}
 
 	// The reader is behind the ring. The file has everything.
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if _, err := f.Seek(start, io.SeekStart); err != nil {
+		return nil, err
+	}
 	out = out[:0]
-	err := scanFile(path, func(rec Record) bool {
+	_, _, err = scan(f, func(rec Record, _ int64) bool {
 		if rec.Seq > after {
 			out = append(out, rec)
 		}

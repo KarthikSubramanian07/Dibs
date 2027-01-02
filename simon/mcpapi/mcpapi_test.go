@@ -119,3 +119,20 @@ func TestTools(t *testing.T) {
 		t.Fatalf("release: %v", rel)
 	}
 }
+
+// A push moves the trunk without the gate. The map tool must show the new
+// trunk, as GET /v1/map does.
+func TestMapFollowsATrunkMovedOutsideTheGate(t *testing.T) {
+	r := testrig.New(t, nil, nil)
+	server := httptest.NewServer(api.New(r.Coord, api.Options{Events: r.Log, MCP: mcpapi.Handler(r.Coord, "test")}))
+	t.Cleanup(server.Close)
+	wt := r.Repo.Worktree("pusher")
+	wt.Edit("lib.toy", "return 1", "return 7")
+	pushed := wt.Commit("Change alpha outside the gate")
+	r.Repo.Git("update-ref", "refs/heads/main", pushed, r.Repo.Trunk())
+
+	m, _ := call(t, connect(t, server.URL, ""), "dibs_map", map[string]any{})
+	if m["trunk"] != pushed || m["index_rev"] != pushed {
+		t.Fatalf("the map shows trunk %v (index %v), want %s", m["trunk"], m["index_rev"], pushed)
+	}
+}

@@ -4,7 +4,8 @@
 //! it on a free port over a bare repository with two agent worktrees, and
 //! plays two agents through join, call, a denial, the edit hook, landing,
 //! sync, a rejected landing and the receipt check. Without Go and without
-//! `SIMON_BIN` the test says so and passes without running.
+//! `SIMON_BIN` the tests say so and pass without running, except where `CI`
+//! is set: there they fail.
 
 use std::io::Write;
 use std::net::TcpListener;
@@ -61,25 +62,35 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The simon binary: `SIMON_BIN`, or built once from the repository.
+/// The simon binary: `SIMON_BIN`, or built once from the repository. `None`
+/// means the test has to be skipped, which CI must not do unseen.
 fn simon_bin() -> Option<PathBuf> {
     static BIN: OnceLock<Option<PathBuf>> = OnceLock::new();
-    BIN.get_or_init(|| {
-        if let Some(bin) = std::env::var_os("SIMON_BIN") {
-            return Some(PathBuf::from(bin));
-        }
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let out = root.join("target/simon-test/simon");
-        let built = Command::new("go")
-            .current_dir(root.join("simon"))
-            .args(["build", "-o"])
-            .arg(&out)
-            .arg("./cmd/simon")
-            .status()
-            .ok()?;
-        built.success().then_some(out)
-    })
-    .clone()
+    let bin = BIN
+        .get_or_init(|| {
+            if let Some(bin) = std::env::var_os("SIMON_BIN") {
+                return Some(PathBuf::from(bin));
+            }
+            let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+            let out = root.join("target/simon-test/simon");
+            let built = Command::new("go")
+                .current_dir(root.join("simon"))
+                .args(["build", "-o"])
+                .arg(&out)
+                .arg("./cmd/simon")
+                .status()
+                .ok()?;
+            built.success().then_some(out)
+        })
+        .clone();
+    if bin.is_none() {
+        assert!(
+            std::env::var_os("CI").is_none_or(|v| v.is_empty()),
+            "cannot build simon (install Go or set SIMON_BIN)"
+        );
+        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
+    }
+    bin
 }
 
 struct Simon {
@@ -217,6 +228,15 @@ impl Agent {
         dibs(&self.env, &self.dir, &args, Some(&call.to_string()))
     }
 
+    /// The post-command hook, as after a shell command in the worktree.
+    fn after_command(&self, extra: &[&str]) -> Out {
+        let mut args = vec!["hook", "post-command"];
+        args.extend_from_slice(extra);
+        let call = json!({"hook_event_name": "PostToolUse", "cwd": self.dir, "tool_name": "Bash",
+                          "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
+        dibs(&self.env, &self.dir, &args, Some(&call.to_string()))
+    }
+
     fn edit_call(&self, old: &str, new: &str) -> Value {
         json!({
             "hook_event_name": "PreToolUse",
@@ -264,7 +284,6 @@ fn setup(root: &Path) -> PathBuf {
 #[test]
 fn agents_call_hook_land_sync_and_verify() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
@@ -665,7 +684,6 @@ fn land_refuses_an_unfinished_merge() {
 #[test]
 fn shell_changes_are_checked_after_the_command() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
@@ -674,25 +692,18 @@ fn shell_changes_are_checked_after_the_command() {
     let simon = start_simon(&bin, &trunk, &root.join("data"));
     let ann = join(&simon.url, "ann", root.join("wt/ann"));
     let bob = join(&simon.url, "bob", root.join("wt/bob"));
-    let after = |agent: &Agent, extra: &[&str]| {
-        let mut args = vec!["hook", "post-command"];
-        args.extend_from_slice(extra);
-        let call = json!({"hook_event_name": "PostToolUse", "cwd": agent.dir, "tool_name": "Bash",
-                          "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
-        dibs(&agent.env, &agent.dir, &args, Some(&call.to_string()))
-    };
 
     let out = ann.run(&["call", "a.c#fn:f", "-m", "double faster"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
 
     // Nothing changed: nothing to say.
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
 
     // bob rewrites f from the shell. The hook cannot stop it, so it asks
     // for the change to be undone, naming ann and her intent.
     bob.replace("helper(x) * 2", "helper(x) << 1");
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     let doc = out.json();
     assert_eq!(doc["decision"], "block");
@@ -707,22 +718,25 @@ fn shell_changes_are_checked_after_the_command() {
         "{reason}"
     );
     // It says so again after the next command, until the change is gone.
-    assert_eq!(
-        after(&bob, &["--auto-claim"]).json()["reason"],
-        doc["reason"]
+    let again = bob.after_command(&["--auto-claim"]).json();
+    assert!(
+        again["reason"]
+            .as_str()
+            .is_some_and(|r| r.contains("ann holds a.c#fn:f") && r.contains("undo your change")),
+        "{again}"
     );
 
     // bob undoes f and changes g instead, which is free: the hook claims it.
     bob.replace("helper(x) << 1", "helper(x) * 2");
     bob.replace("x - 1", "x + -1");
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
     let who = bob.run(&["who", "a.c#fn:g"]).json();
     assert_eq!(who["holder"]["agent"], "bob", "{who}");
 
     // Without --auto-claim, an unclaimed change is reported, not claimed.
     bob.replace("x * x", "x * x + 0");
-    let out = after(&bob, &[]);
+    let out = bob.after_command(&[]);
     let reason = out.json()["reason"].as_str().unwrap().to_string();
     assert!(
         reason.contains("without dibs") && reason.contains("a.c#fn:h"),
@@ -738,7 +752,6 @@ fn shell_changes_are_checked_after_the_command() {
 #[test]
 fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
@@ -810,14 +823,7 @@ fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
         0
     );
     bob.replace("x * x", "x * x + 0");
-    let call = json!({"hook_event_name": "PostToolUse", "cwd": bob.dir, "tool_name": "Bash",
-                      "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
-    let out = dibs(
-        &bob.env,
-        &bob.dir,
-        &["hook", "post-command", "--auto-claim"],
-        Some(&call.to_string()),
-    );
+    let out = bob.after_command(&["--auto-claim"]);
     let reason = out.json()["reason"].as_str().unwrap().to_string();
     assert!(
         reason.contains("old copy") && reason.contains("dibs sync"),
@@ -869,4 +875,224 @@ fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
     let doc = out.json();
     assert_eq!(doc["outcome"], "granted");
     assert!(doc["waited_ms"].as_u64().unwrap() >= 1000, "{doc}");
+}
+
+/// The name of a private method in JavaScript starts with `#`, so its id
+/// has two.
+#[test]
+fn private_methods_can_be_claimed_go_stale_and_land() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let source = "class A {\n  #p() {\n    return 1;\n  }\n\n  q() {\n    return 2;\n  }\n}\n";
+    std::fs::write(ann.dir.join("p.js"), source).unwrap();
+    let out = ann.run(&["land", "--claim", "-m", "Add A"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    assert_eq!(bob.run(&["sync"]).code, 0);
+
+    let id = "p.js#method:A.#p";
+    let out = ann.run(&["call", id, "-m", "eleven"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    std::fs::write(ann.dir.join("p.js"), source.replace("1;", "11;")).unwrap();
+    let out = ann.run(&["land", "-m", "Eleven"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    let receipt = &out.json()["response"]["receipt"];
+    assert_eq!(receipt["entities"][0]["id"], id, "{receipt}");
+
+    // bob's copy is from before that landing.
+    let out = bob.run(&["call", id, "-m", "twelve", "--no-sync"]);
+    assert_eq!(out.json()["stale"], json!([id]), "{}", out.stdout);
+}
+
+/// The post-command hook must not repeat a denial that the agent has
+/// already acted on by taking the claim: the files are the same, the answer
+/// is not.
+#[test]
+fn a_denial_ends_once_the_agent_holds_what_it_changed() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    bob.replace("x - 1", "x - 9");
+    let out = bob.after_command(&[]);
+    assert!(out.stdout.contains("without dibs"), "{}", out.stdout);
+    assert_eq!(bob.run(&["call", "a.c#fn:g", "-m", "nine"]).code, 0);
+    let out = bob.after_command(&[]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+
+    // The same with --auto-claim, after waiting for the holder.
+    assert_eq!(ann.run(&["call", "a.c#fn:f", "-m", "shift"]).code, 0);
+    bob.replace("helper(x) * 2", "helper(x) << 1");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert!(out.stdout.contains("ann holds a.c#fn:f"), "{}", out.stdout);
+    assert_eq!(ann.run(&["release", "a.c#fn:f"]).code, 0);
+    assert_eq!(bob.run(&["call", "a.c#fn:f", "-m", "shift"]).code, 0);
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+}
+
+/// A claim the post-command hook made can end without the hook hearing of
+/// it, for example when the lease runs out during a long command.
+#[test]
+fn auto_claim_notices_a_claim_it_lost() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let holder = |id: &str| ann.run(&["who", id]).json()["holder"]["agent"].clone();
+
+    bob.replace("x - 1", "x - 9");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    assert_eq!(holder("a.c#fn:g"), "bob");
+
+    // Lost and free: the next change claims it again.
+    assert_eq!(bob.run(&["release", "a.c#fn:g"]).code, 0);
+    bob.replace("x - 9", "x - 8");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    assert_eq!(holder("a.c#fn:g"), "bob");
+
+    // Lost to ann: bob is told, also when the next change is elsewhere.
+    assert_eq!(bob.run(&["release", "a.c#fn:g"]).code, 0);
+    assert_eq!(ann.run(&["call", "a.c#fn:g", "-m", "seven"]).code, 0);
+    std::fs::write(bob.dir.join("new.txt"), "new\n").unwrap();
+    let out = bob.after_command(&["--auto-claim"]);
+    assert!(
+        out.stdout.contains("ann holds a.c#fn:g") && out.stdout.contains("seven"),
+        "{} {}",
+        out.stdout,
+        out.stderr
+    );
+    assert_eq!(holder("new.txt#file:*"), "bob");
+}
+
+/// simon takes at most 256 entities in one request.
+#[test]
+fn auto_claim_covers_a_command_that_changes_hundreds_of_functions() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let write = |value: &str| {
+        let text: String = (0..300)
+            .map(|i| format!("int f{i}(void)\n{{\n\treturn {value};\n}}\n\n"))
+            .collect();
+        std::fs::write(ann.dir.join("many.c"), text).unwrap();
+    };
+    write("1");
+    assert_eq!(ann.run(&["call", "many.c#file:*", "-m", "add"]).code, 0);
+    assert_eq!(ann.run(&["land", "-m", "Add"]).code, 0);
+    write("2");
+    let out = ann.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+    for id in ["many.c#fn:f0", "many.c#fn:f299"] {
+        assert_eq!(ann.run(&["who", id]).json()["holder"]["agent"], "ann");
+    }
+}
+
+/// Git quotes names that are not ASCII unless it is asked for `-z`.
+#[test]
+fn files_with_other_letters_in_their_names_are_checked_too() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    // Untracked, then tracked.
+    std::fs::write(ann.dir.join("é.c"), SOURCE).unwrap();
+    let out = ann.after_command(&[]);
+    assert!(out.stdout.contains("é.c#file:*"), "{}", out.stdout);
+    let out = ann.run(&["land", "--claim", "-m", "Add"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    assert_eq!(bob.run(&["sync"]).code, 0);
+    let edit = |agent: &Agent, new: &str| {
+        std::fs::write(agent.dir.join("é.c"), SOURCE.replace("x - 1", new)).unwrap();
+    };
+    edit(&ann, "x - 2");
+    let out = ann.after_command(&[]);
+    assert!(out.stdout.contains("é.c#fn:g"), "{}", out.stdout);
+
+    // A conflict names the file as it is, in the gate and in the worktree.
+    assert_eq!(ann.run(&["land", "--claim", "-m", "Two"]).code, 0);
+    edit(&bob, "x - 3");
+    git(&bob.dir, &["commit", "-qam", "three"]);
+    let out = bob.run(&["sync"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    assert_eq!(out.json()["conflicts"], json!(["é.c"]));
+    let out = bob.run(&["land"]);
+    let error = out.json()["error"].as_str().unwrap().to_string();
+    assert!(error.ends_with(": é.c"), "{error}");
+}
+
+/// Git exits 0 when a merge worked but the uncommitted changes it had
+/// stashed do not apply on top, and leaves conflict markers in the files.
+#[test]
+fn sync_reports_uncommitted_work_that_conflicts_with_the_trunk() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    ann.replace("helper(x) * 2", "helper(x) << 1");
+    assert_eq!(ann.run(&["land", "--claim", "-m", "Shift"]).code, 0);
+    bob.replace("helper(x) * 2", "helper(x) * 222");
+    let out = bob.run(&["sync"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    let doc = out.json();
+    assert_eq!(doc["status"], "conflict", "{doc}");
+    assert_eq!(doc["conflicts"], json!(["a.c"]), "{doc}");
+    // The edit as it was is where the document says.
+    let stash = doc["stash"].as_str().unwrap();
+    let kept = git(&bob.dir, &["show", &format!("{stash}:a.c")]);
+    assert!(kept.contains("helper(x) * 222"), "{kept}");
+
+    // Asking again does not turn it into a success, and the advice does not
+    // name a merge that is not there.
+    let human = dibs(&bob.env, &bob.dir, &["sync"], None);
+    assert_eq!(human.code, 1, "{}", human.stdout);
+    assert!(
+        human.stdout.contains("git add") && human.stdout.contains("git stash"),
+        "{}",
+        human.stdout
+    );
+    assert!(!human.stdout.contains("merge --abort"), "{}", human.stdout);
+    let out = bob.run(&["land", "-m", "Much more"]);
+    assert_eq!(out.code, 2, "{}", out.stdout);
+    let error = out.json()["error"].as_str().unwrap().to_string();
+    assert!(
+        error.contains("a.c") && error.contains("git stash") && !error.contains("merge --abort"),
+        "{error}"
+    );
 }

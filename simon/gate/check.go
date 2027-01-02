@@ -22,6 +22,7 @@ type checkResult struct {
 	timedOut bool
 	logHash  string // BLAKE3 of everything the check printed
 	tail     string // the end of the log
+	detail   string // why it did not pass, when neither exit nor log says
 	exit     int
 }
 
@@ -43,11 +44,15 @@ func runCheck(ctx context.Context, dir, command string, timeout time.Duration, t
 	cmd.Cancel = func() error {
 		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
-	// A grandchild that survives may keep the output pipe open. Do not
-	// wait for it forever.
+	// A process that the check left in the background may keep the output
+	// pipe open. Do not wait for it forever.
 	cmd.WaitDelay = 5 * time.Second
 
 	err := cmd.Run()
+	if cmd.Process != nil {
+		// The check is over, and so is everything it started.
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
 	var sum [32]byte
 	log.hash.Sum(sum[:0])
 	res := checkResult{logHash: receipt.HashString(sum), tail: log.tail.String()}
@@ -56,15 +61,16 @@ func runCheck(ctx context.Context, dir, command string, timeout time.Duration, t
 	switch {
 	case err == nil:
 		res.passed = true
+	case errors.Is(err, exec.ErrWaitDelay):
+		// The command itself succeeded but left a process holding the
+		// pipe. The log may be incomplete, so this is not a pass.
+		res.exit = -1
+		res.detail = "the check exited but left a background process running that holds its output open"
 	case ctx.Err() == context.DeadlineExceeded:
 		res.timedOut = true
 		res.exit = -1
 	case errors.As(err, &exit):
 		res.exit = exit.ExitCode()
-	case errors.Is(err, exec.ErrWaitDelay):
-		// The command itself succeeded but left a process holding the
-		// pipe. The log may be incomplete, so this is not a pass.
-		res.exit = -1
 	default:
 		return res, err
 	}

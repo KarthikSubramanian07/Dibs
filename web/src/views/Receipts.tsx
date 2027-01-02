@@ -7,7 +7,7 @@
  * visitor can change a field of any receipt and watch the check fail.
  */
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Ticket, type TicketCheck } from '../chart/Ticket';
 import { Empty } from '../components/Empty';
@@ -20,6 +20,7 @@ import { useCoordinatorPresent, useLive } from '../playback/useLive';
 import type { Receipt } from '../protocol/types';
 import { useQueryParam } from '../router';
 import type { AgentView } from '../state/reducer';
+import { useLedgerReport } from '../verify/useLedgerReport';
 import { useVerifier } from '../verify/useVerifier';
 import type { LedgerReport, ReceiptVerifier, Verdict, VerifierState } from '../verify/verifier';
 import { FAILURE_WORDS } from '../verify/words';
@@ -28,6 +29,8 @@ import { PresentReceipts } from '../present/PresentReceipts';
 import './receipts.css';
 
 const LIVE = 'live';
+/** How many receipts the roll shows at first, and how many more each time it is asked for more. */
+const ROLL = 60;
 
 function ledgerSentence(report: LedgerReport): string {
   if (report.ok) {
@@ -227,31 +230,39 @@ interface LedgerProps {
 
 function Ledger({ receipts, pubkey, agents, simulated, verifier }: LedgerProps) {
   const [picked, setPicked] = useState<string | null>(null);
-  const report = useMemo(
-    () => (verifier.status === 'ready' && pubkey ? verifier.verifier.verifyLedger(JSON.stringify(receipts), pubkey) : null),
-    [verifier, pubkey, receipts],
-  );
+  const [limit, setLimit] = useState(ROLL);
+  const check = useLedgerReport(verifier, pubkey, receipts);
+  const report = check?.report ?? null;
+  const unfinished = verifier.status === 'ready' && pubkey !== null && (check?.reach ?? 0) < receipts.length;
+  // Good news waits until every receipt has been checked. Bad news does not.
+  const answer = report && (!unfinished || !report.ok) ? report : null;
   const selected = receipts.find((receipt) => receipt.hash === picked) ?? receipts[receipts.length - 1];
   const total = receipts.reduce((sum, receipt) => sum + receipt.cost.micro_usd, 0);
   const colorOf = (agent: string) => agents[agent]?.color ?? 0;
   // The roll reads like paper off a printer: the newest receipt is at the top.
-  const newestFirst = receipts.map((receipt, index) => ({ receipt, index })).reverse();
+  const start = Math.max(0, receipts.length - limit);
+  const newestFirst = receipts.slice(start).map((receipt, offset) => ({ receipt, index: start + offset })).reverse();
 
   return (
     <>
-      <div className={`ledger__summary${report ? (report.ok ? ' is-ok' : ' is-bad') : ''}`}>
+      <div className={`ledger__summary${answer ? (answer.ok ? ' is-ok' : ' is-bad') : ''}`}>
         <p className="ledger__count">
           <b className="num">{receipts.length}</b> {receipts.length === 1 ? 'receipt' : 'receipts'}, <b className="num">{formatUsd(total)}</b> in all.
         </p>
-        {report && (
+        {(answer ?? unfinished) && (
           <p className="ledger__checked" role="status">
-            {ledgerSentence(report)}
+            {answer ? ledgerSentence(answer) : 'Checking the ledger.'}
           </p>
         )}
-        {report && (
+        {unfinished && (
+          <p className="ledger__how">
+            <b className="num">{check?.reach ?? 0}</b> of <b className="num">{receipts.length}</b> receipts checked so far.
+          </p>
+        )}
+        {answer && (
           <p className="ledger__how">
             Checked in your browser by the same Rust verifier the <code>dibs</code> command uses, compiled to WebAssembly, against key{' '}
-            <code>{shortHash(report.key_id, 16)}</code>.
+            <code>{shortHash(answer.key_id, 16)}</code>.
           </p>
         )}
       </div>
@@ -272,6 +283,13 @@ function Ledger({ receipts, pubkey, agents, simulated, verifier }: LedgerProps) 
                   </li>
                 );
               })}
+              {start > 0 && (
+                <li className="roll__more">
+                  <button type="button" className="button" onClick={() => setLimit(limit + ROLL)}>
+                    Show {Math.min(ROLL, start)} of {start} older
+                  </button>
+                </li>
+              )}
             </ol>
           </nav>
           <Forge key={selected.hash} receipt={selected} color={colorOf(selected.agent)} pubkey={pubkey} verifier={verifier} simulated={simulated} />
@@ -294,11 +312,11 @@ function LedgerView() {
   const runs = index.status === 'ok' ? index.data.runs.filter((run) => run.arm === 'dibs') : [];
   const wantsLive = runParam === LIVE || runParam === null;
   const showLive = wantsLive && coordinator === true;
-  const live = useLive(showLive);
+  const live = useLive(showLive, { wholeLedger: true });
   const recordedId = showLive ? null : runParam !== null && runParam !== LIVE ? runParam : (runs[0]?.id ?? null);
   const run = useRun(recordedId);
 
-  const waiting = (wantsLive && coordinator === null) || index.status === 'loading' || (!showLive && run.status === 'loading') || (showLive && !live.state);
+  const waiting = (wantsLive && coordinator === null) || index.status === 'loading' || (!showLive && run.status === 'loading') || (showLive && !live.state && !live.problem);
 
   let receipts: Receipt[] = [];
   let pubkey: string | null = null;
@@ -344,8 +362,19 @@ function LedgerView() {
         </div>
       )}
 
+      {showLive && live.state && live.status === 'lost' && (
+        <p className="ledger__state" role="status">
+          The connection to Simon is lost. Trying again. Receipts printed since then are not shown.
+        </p>
+      )}
       {waiting ? (
-        <div aria-busy="true" style={{ minHeight: '20rem' }} />
+        <div aria-busy="true" style={{ minHeight: '20rem' }}>
+          {showLive && <p className="ledger__state">Reading the ledger.</p>}
+        </div>
+      ) : showLive && !live.state ? (
+        <Empty title="The ledger could not be read.">
+          <p>{live.problem} Nothing has been checked. Trying again.</p>
+        </Empty>
       ) : receipts.length > 0 ? (
         <>
           <Ledger key={recordedId ?? LIVE} receipts={receipts} pubkey={pubkey} agents={agents} simulated={simulated} verifier={verifier} />

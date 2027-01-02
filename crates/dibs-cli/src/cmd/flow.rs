@@ -44,7 +44,7 @@ pub fn sync(args: SyncArgs, json: bool) -> anyhow::Result<ExitCode> {
                 for f in doc["conflicts"].as_array().into_iter().flatten() {
                     writeln!(out, "  {}", f.as_str().unwrap_or(""))?;
                 }
-                writeln!(out, "  resolve and git commit, or git merge --abort")
+                writeln!(out, "  {}", s(&doc, "next"))
             }
             other => writeln!(
                 out,
@@ -57,9 +57,31 @@ pub fn sync(args: SyncArgs, json: bool) -> anyhow::Result<ExitCode> {
     Ok(code)
 }
 
+/// What to do about the conflicts of a sync. A merge that stopped can be
+/// finished or aborted. When the merge went through and it was the uncommitted
+/// work that did not fit on top, there is nothing to abort. `stash` is the
+/// commit that has that work as it was, when known.
+fn conflict_advice(dir: &Path, stash: Option<&str>) -> String {
+    if merging(dir) {
+        return "resolve and git commit, or git merge --abort".to_string();
+    }
+    let kept = match stash {
+        None => "git stash list".to_string(),
+        Some(commit) => format!("git stash, as {}", &commit[..commit.len().min(12)]),
+    };
+    format!(
+        "these are your uncommitted changes against the new trunk: resolve and git add them (your version from before is in {kept})"
+    )
+}
+
+fn merging(dir: &Path) -> bool {
+    git(dir, &["rev-parse", "--verify", "--quiet", "MERGE_HEAD"]).is_ok()
+}
+
 /// Bring the worktree at `dir` up to `trunk` with the entity merge, as
 /// `dibs sync` does. Returns the sync document: `status` is `up_to_date`,
-/// `fast_forward`, `merged` or `conflict`.
+/// `fast_forward`, `merged` or `conflict`. With a conflict, `next` says what to
+/// do, and `stash` is the commit that keeps uncommitted work that did not fit.
 pub fn sync_worktree(dir: &Path, trunk: &str) -> anyhow::Result<Value> {
     agent::require_commit(dir, trunk)?;
     let before = git(dir, &["rev-parse", "HEAD"])?;
@@ -74,8 +96,20 @@ fn merge_trunk(
     before: &str,
     line_merge: bool,
 ) -> anyhow::Result<(Value, ExitCode)> {
+    let conflict = |after: &str, conflicts: Vec<String>, stash: Option<String>| {
+        let next = conflict_advice(dir, stash.as_deref());
+        (
+            json!({"status": "conflict", "trunk": trunk, "before": before, "after": after, "conflicts": conflicts, "stash": stash, "next": next}),
+            ExitCode::from(REFUSED),
+        )
+    };
     let (is_ancestor, _) = git_status(dir, &["merge-base", "--is-ancestor", trunk, "HEAD"])?;
     if is_ancestor {
+        // Left by a sync before this one.
+        let conflicts = agent::unmerged(dir)?;
+        if !conflicts.is_empty() {
+            return Ok(conflict(before, conflicts, None));
+        }
         return Ok((
             json!({"status": "up_to_date", "trunk": trunk, "before": before, "after": before, "conflicts": []}),
             ExitCode::SUCCESS,
@@ -104,6 +138,13 @@ fn merge_trunk(
     argv.extend(["merge", "--no-edit", "--autostash", "-m", &message, trunk]);
     let (merged, text) = git_status(dir, &argv)?;
     let after = git(dir, &["rev-parse", "HEAD"])?;
+    let conflicts = agent::unmerged(dir)?;
+    if merged && !conflicts.is_empty() {
+        // Git exits 0 when the merge is done but the changes it had stashed
+        // do not apply on top of it. It keeps them as the newest stash.
+        let stash = git(dir, &["rev-parse", "--verify", "--quiet", "refs/stash"]).ok();
+        return Ok(conflict(&after, conflicts, stash));
+    }
     if merged {
         let status = if after == trunk {
             "fast_forward"
@@ -115,18 +156,10 @@ fn merge_trunk(
             ExitCode::SUCCESS,
         ));
     }
-    let conflicts: Vec<String> = git(dir, &["diff", "--name-only", "--diff-filter=U"])
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_string)
-        .collect();
     if conflicts.is_empty() {
         anyhow::bail!("git merge failed: {text}");
     }
-    Ok((
-        json!({"status": "conflict", "trunk": trunk, "before": before, "after": after, "conflicts": conflicts}),
-        ExitCode::from(REFUSED),
-    ))
+    Ok(conflict(&after, conflicts, None))
 }
 
 fn tempfile_path(stem: &str) -> PathBuf {
@@ -259,11 +292,17 @@ fn commit_if_dirty(dir: &Path, agent: &str, message: Option<&str>) -> anyhow::Re
         return Ok(false);
     }
     // `git add -A` would stage conflict markers as if they were code.
-    let unmerged = git(dir, &["diff", "--name-only", "--diff-filter=U"])?;
+    let unmerged = agent::unmerged(dir)?;
+    if !unmerged.is_empty() && !merging(dir) {
+        bail!(
+            "these files have unresolved conflicts; resolve them and `git add` them (after a dibs sync, your version from before is in `git stash list`): {}",
+            unmerged.join(", ")
+        );
+    }
     if !unmerged.is_empty() {
         bail!(
             "a merge is not finished; resolve these files and `git add` them, or run `git merge --abort`: {}",
-            unmerged.lines().collect::<Vec<_>>().join(", ")
+            unmerged.join(", ")
         );
     }
     git(dir, &["add", "-A"])?;

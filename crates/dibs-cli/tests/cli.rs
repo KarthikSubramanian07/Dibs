@@ -496,3 +496,40 @@ fn the_driver_writes_over_ours_and_fails_loudly_when_it_cannot_read() {
     );
     assert_eq!(out.status.code(), Some(129));
 }
+
+/// Lines mean nothing in a binary file: two changes far apart still make a
+/// file that neither side wrote.
+#[test]
+fn the_driver_keeps_ours_and_reports_a_conflict_for_a_binary_file() {
+    let repo = Scratch::new();
+    repo.install_driver();
+    repo.write(".git/info/attributes", "* merge=dibs\n");
+    let image = |changes: &[usize]| -> Vec<u8> {
+        (0..20)
+            .flat_map(|i| [if changes.contains(&i) { 200 } else { i as u8 }, 0, b'\n'])
+            .collect()
+    };
+    let write = |changes: &[usize]| {
+        std::fs::write(repo.path().join("img.bin"), image(changes)).unwrap();
+    };
+    write(&[]);
+    repo.git(&["add", "-A"]);
+    repo.git(&["commit", "-q", "-m", "base"]);
+    repo.git(&["checkout", "-q", "-b", "theirs"]);
+    write(&[15]);
+    repo.git(&["commit", "-q", "-am", "theirs"]);
+    repo.git(&["checkout", "-q", "main"]);
+    write(&[2]);
+    repo.git(&["commit", "-q", "-am", "ours"]);
+
+    let out = repo.try_git(&["merge", "theirs"]);
+    assert_eq!(out.status.code(), Some(1), "git merge should conflict");
+    assert_eq!(
+        repo.git(&["diff", "--name-only", "--diff-filter=U"]),
+        "img.bin"
+    );
+    assert_eq!(
+        std::fs::read(repo.path().join("img.bin")).unwrap(),
+        image(&[2])
+    );
+}

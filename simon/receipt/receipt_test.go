@@ -280,6 +280,91 @@ func TestLedgerFile(t *testing.T) {
 	})
 }
 
+// flakyFile is a ledger file on a disk that fills up.
+type flakyFile struct {
+	*os.File
+	failWrite, failSync, failTruncate bool
+}
+
+func (f *flakyFile) Write(p []byte) (int, error) {
+	if f.failWrite {
+		n, _ := f.File.Write(p[:len(p)/2])
+		return n, errors.New("no space left on device")
+	}
+	return f.File.Write(p)
+}
+
+func (f *flakyFile) Sync() error {
+	if f.failSync {
+		return errors.New("input/output error")
+	}
+	return f.File.Sync()
+}
+
+func (f *flakyFile) Truncate(size int64) error {
+	if f.failTruncate {
+		return errors.New("input/output error")
+	}
+	return f.File.Truncate(size)
+}
+
+// A receipt that could not be stored leaves nothing behind in the file, so
+// the next one and the next start are not harmed by it.
+func TestLedgerAfterAFailedWrite(t *testing.T) {
+	for name, fail := range map[string]flakyFile{
+		"write": {failWrite: true},
+		"sync":  {failSync: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			signer := testSigner(t, 1)
+			path := filepath.Join(t.TempDir(), "receipts.jsonl")
+			ledger, err := OpenLedger(path, signer)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := ledger.Issue(sampleDraft(0)); err != nil {
+				t.Fatal(err)
+			}
+			disk := ledger.file.(*os.File)
+			fail.File = disk
+			ledger.file = &fail
+			if _, err := ledger.Issue(sampleDraft(1)); err == nil {
+				t.Fatal("a receipt that was not stored was issued")
+			}
+			ledger.file = disk
+			if rec, err := ledger.Issue(sampleDraft(2)); err != nil || rec.Seq != 2 {
+				t.Fatalf("issue after the failure: seq %d, %v", rec.Seq, err)
+			}
+			ledger.Close()
+			again, err := OpenLedger(path, signer)
+			if err != nil {
+				t.Fatalf("reopen: %v", err)
+			}
+			defer again.Close()
+			if n := len(again.After(0)); n != 2 {
+				t.Fatalf("%d receipts after reopening, want 2", n)
+			}
+		})
+	}
+
+	// If the file cannot be repaired either, no more receipts are made: the
+	// gate asks for one before it moves the trunk.
+	ledger, err := OpenLedger(filepath.Join(t.TempDir(), "receipts.jsonl"), testSigner(t, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ledger.Close()
+	disk := ledger.file.(*os.File)
+	ledger.file = &flakyFile{File: disk, failWrite: true, failTruncate: true}
+	if _, err := ledger.Issue(sampleDraft(0)); err == nil {
+		t.Fatal("a receipt that was not stored was issued")
+	}
+	ledger.file = disk
+	if _, err := ledger.Prepare(sampleDraft(0)); err == nil {
+		t.Fatal("prepared a receipt for a broken ledger file")
+	}
+}
+
 func TestKeyFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "signing.key")
 	first, err := LoadOrCreateKey(path)

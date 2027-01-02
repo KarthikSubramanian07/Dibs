@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -338,6 +340,51 @@ func TestCheckTimeout(t *testing.T) {
 	}
 }
 
+// TestCheckThatLeavesAProcessBehind runs checks that exit while a background
+// process of theirs still has the log open. The log may be incomplete, so the
+// landing is rejected, with the reason, and the process does not outlive it.
+func TestCheckThatLeavesAProcessBehind(t *testing.T) {
+	for _, c := range []struct {
+		name, exit string
+		detail     string
+	}{
+		{"exit 0", "exit 0", "the check exited but left a background process running that holds its output open"},
+		{"exit 1", "exit 1", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			pidFile := filepath.Join(t.TempDir(), "pid")
+			res, err := runCheck(context.Background(), t.TempDir(), "echo started; sleep 60 & echo $! > "+pidFile+"; "+c.exit, time.Minute, 1000)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.passed || res.timedOut || res.detail != c.detail || res.tail != "started\n" {
+				t.Errorf("result = %+v", res)
+			}
+			text, err := os.ReadFile(pidFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pid, err := strconv.Atoi(strings.TrimSpace(string(text)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for deadline := time.Now().Add(5 * time.Second); running(pid); time.Sleep(5 * time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Fatal("the background process is still running")
+				}
+			}
+		})
+	}
+}
+
+// running says whether a process exists and is not a zombie that its new
+// parent has yet to collect.
+func running(pid int) bool {
+	out, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
+	return err == nil && !strings.HasPrefix(strings.TrimSpace(string(out)), "Z")
+}
+
 func TestLogTailIsBounded(t *testing.T) {
 	r := newRig(t, nil, func(cfg *Config) {
 		cfg.Check = `i=0; while [ $i -lt 300 ]; do echo "line $i of the log"; i=$((i+1)); done; exit 3`
@@ -375,6 +422,22 @@ func TestLineMergeConflictIsRejected(t *testing.T) {
 	}
 	if !r.scratchIsEmpty() {
 		t.Fatal("a conflicted merge left its worktree behind")
+	}
+}
+
+// Git quotes a name that is not plain ASCII unless it is asked not to.
+func TestConflictNamesAFileAsItIs(t *testing.T) {
+	r := newRig(t, map[string]string{"é.toy": testrepo.Lib}, nil)
+	ann, bob := r.repo.Worktree("ann"), r.repo.Worktree("bob")
+	r.claim("ann", "é.toy#fn:delta")
+	r.claim("bob", "é.toy#fn:epsilon")
+	ann.Write("é.toy", testrepo.Lib+"func delta() {\n  return 4\n}\n")
+	bob.Write("é.toy", testrepo.Lib+"func epsilon() {\n  return 5\n}\n")
+	first, second := ann.Commit("add delta"), bob.Commit("add epsilon")
+	r.mustLand("ann", first)
+	rej := r.mustReject("bob", second, MergeConflict)
+	if !reflect.DeepEqual(rej.Files, []string{"é.toy"}) {
+		t.Fatalf("conflicted files = %q", rej.Files)
 	}
 }
 
@@ -564,6 +627,59 @@ func TestClaimsArePinnedDuringALanding(t *testing.T) {
 	}
 	if len(r.table.Snapshot()) != 0 {
 		t.Fatal("claims were not released after the landing")
+	}
+}
+
+// TestTwoLandingsInLineFromOneAgent queues a second landing behind the first.
+// The first has landed and has its receipt, so it must say so, even though
+// the second still needs the claims.
+func TestTwoLandingsInLineFromOneAgent(t *testing.T) {
+	dir := t.TempDir()
+	started, proceed := filepath.Join(dir, "started"), filepath.Join(dir, "proceed")
+	r := newRig(t, nil, func(cfg *Config) {
+		cfg.Check = "touch " + started + "; while [ ! -e " + proceed + " ]; do sleep 0.01; done"
+	})
+	ann := r.repo.Worktree("ann")
+	r.claim("ann", alpha, beta)
+	ann.Edit("lib.toy", "return 1", "return 10")
+	first := ann.Commit("change alpha")
+	ann.Edit("lib.toy", "return alpha()", "return alpha() + 1")
+	second := ann.Commit("change beta")
+
+	type answer struct {
+		landed *Landed
+		err    error
+	}
+	land := func(commit string) chan answer {
+		ch := make(chan answer, 1)
+		go func() {
+			landed, err := r.land("ann", commit)
+			ch <- answer{landed, err}
+		}()
+		return ch
+	}
+	one := land(first)
+	waitForFile(t, started)
+	two := land(second)
+	for inLine := 0; inLine == 0; time.Sleep(time.Millisecond) {
+		r.gate.turn.mu.Lock()
+		inLine = len(r.gate.turn.waiting)
+		r.gate.turn.mu.Unlock()
+	}
+	if err := os.WriteFile(proceed, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	got := <-one
+	if got.err != nil || got.landed.Receipt.Seq != 1 || len(got.landed.Released) != 0 {
+		t.Fatalf("first landing: %+v, %v", got.landed, got.err)
+	}
+	got = <-two
+	if got.err != nil || got.landed.Receipt.Seq != 2 || len(got.landed.Released) != 2 {
+		t.Fatalf("second landing: %+v, %v", got.landed, got.err)
+	}
+	if held := r.table.Snapshot(); len(held) != 0 {
+		t.Fatalf("still held after the last landing: %v", held)
 	}
 }
 
