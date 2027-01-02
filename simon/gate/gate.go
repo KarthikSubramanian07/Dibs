@@ -624,12 +624,12 @@ func (g *Gate) merge(ctx context.Context, tree, agent, intent, commit string) (m
 	if !errors.As(err, &gitErr) {
 		return "", nil, err
 	}
-	unmerged, listErr := g.git.RunIn(ctx, tree, nil, "diff", "--name-only", "--diff-filter=U")
+	unmerged, listErr := g.git.RunIn(ctx, tree, nil, "diff", "--name-only", "-z", "--diff-filter=U")
 	if listErr != nil || unmerged == "" {
 		// The merge failed for a reason other than a conflict.
 		return "", nil, err
 	}
-	return "", strings.Split(unmerged, "\n"), nil
+	return "", strings.Split(strings.TrimRight(unmerged, "\x00"), "\x00"), nil
 }
 
 // ms is a duration in whole milliseconds, never negative.

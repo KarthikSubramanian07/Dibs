@@ -149,6 +149,11 @@ fn resolve_one(entities: &[Value], arg: &str) -> anyhow::Result<String> {
 
 /// Run Git in `dir` and return its standard output, trimmed.
 pub fn git(dir: &Path, args: &[&str]) -> anyhow::Result<String> {
+    let out = git_output(dir, args)?;
+    Ok(String::from_utf8_lossy(&out).trim().to_string())
+}
+
+fn git_output(dir: &Path, args: &[&str]) -> anyhow::Result<Vec<u8>> {
     let out = Command::new("git")
         .current_dir(dir)
         .args(args)
@@ -161,7 +166,23 @@ pub fn git(dir: &Path, args: &[&str]) -> anyhow::Result<String> {
             String::from_utf8_lossy(&out.stderr).trim()
         );
     }
-    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    Ok(out.stdout)
+}
+
+/// Run a Git command that lists paths and return them. `args` must ask for
+/// `-z`: without it Git quotes every name that is not plain ASCII.
+pub fn git_paths(dir: &Path, args: &[&str]) -> anyhow::Result<Vec<String>> {
+    let out = git_output(dir, args)?;
+    Ok(out
+        .split(|b| *b == 0)
+        .filter(|path| !path.is_empty())
+        .map(|path| String::from_utf8_lossy(path).into_owned())
+        .collect())
+}
+
+/// The files a merge left with unresolved conflicts.
+pub fn unmerged(dir: &Path) -> anyhow::Result<Vec<String>> {
+    git_paths(dir, &["diff", "--name-only", "-z", "--diff-filter=U"])
 }
 
 /// Run Git and report only whether it succeeded, with its output.

@@ -115,11 +115,7 @@ fn merge_trunk(
             ExitCode::SUCCESS,
         ));
     }
-    let conflicts: Vec<String> = git(dir, &["diff", "--name-only", "--diff-filter=U"])
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_string)
-        .collect();
+    let conflicts = agent::unmerged(dir).unwrap_or_default();
     if conflicts.is_empty() {
         anyhow::bail!("git merge failed: {text}");
     }
@@ -259,11 +255,11 @@ fn commit_if_dirty(dir: &Path, agent: &str, message: Option<&str>) -> anyhow::Re
         return Ok(false);
     }
     // `git add -A` would stage conflict markers as if they were code.
-    let unmerged = git(dir, &["diff", "--name-only", "--diff-filter=U"])?;
+    let unmerged = agent::unmerged(dir)?;
     if !unmerged.is_empty() {
         bail!(
             "a merge is not finished; resolve these files and `git add` them, or run `git merge --abort`: {}",
-            unmerged.lines().collect::<Vec<_>>().join(", ")
+            unmerged.join(", ")
         );
     }
     git(dir, &["add", "-A"])?;

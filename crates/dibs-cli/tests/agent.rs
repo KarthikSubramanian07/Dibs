@@ -1003,3 +1003,42 @@ fn auto_claim_covers_a_command_that_changes_hundreds_of_functions() {
         assert_eq!(ann.run(&["who", id]).json()["holder"]["agent"], "ann");
     }
 }
+
+/// Git quotes names that are not ASCII unless it is asked for `-z`.
+#[test]
+fn files_with_other_letters_in_their_names_are_checked_too() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    // Untracked, then tracked.
+    std::fs::write(ann.dir.join("é.c"), SOURCE).unwrap();
+    let out = ann.after_command(&[]);
+    assert!(out.stdout.contains("é.c#file:*"), "{}", out.stdout);
+    let out = ann.run(&["land", "--claim", "-m", "Add"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    assert_eq!(bob.run(&["sync"]).code, 0);
+    let edit = |agent: &Agent, new: &str| {
+        std::fs::write(agent.dir.join("é.c"), SOURCE.replace("x - 1", new)).unwrap();
+    };
+    edit(&ann, "x - 2");
+    let out = ann.after_command(&[]);
+    assert!(out.stdout.contains("é.c#fn:g"), "{}", out.stdout);
+
+    // A conflict names the file as it is, in the gate and in the worktree.
+    assert_eq!(ann.run(&["land", "--claim", "-m", "Two"]).code, 0);
+    edit(&bob, "x - 3");
+    git(&bob.dir, &["commit", "-qam", "three"]);
+    let out = bob.run(&["sync"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    assert_eq!(out.json()["conflicts"], json!(["é.c"]));
+    let out = bob.run(&["land"]);
+    let error = out.json()["error"].as_str().unwrap().to_string();
+    assert!(error.ends_with(": é.c"), "{error}");
+}

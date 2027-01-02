@@ -314,16 +314,17 @@ fn post_command(call: &Value, client: &Client, args: &PreEditArgs) -> anyhow::Re
 /// The files of the worktree that differ from where it last met the trunk,
 /// committed or not, each with the entities it changes.
 pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
-    let mut paths: Vec<String> =
-        agent::git(root, &["diff", "--name-only", "--no-renames", base, "--"])?
-            .lines()
-            .map(str::to_string)
-            .collect();
-    paths.extend(
-        agent::git(root, &["ls-files", "--others", "--exclude-standard"])?
-            .lines()
-            .map(str::to_string),
-    );
+    let mut paths = agent::git_paths(
+        root,
+        &["diff", "--name-only", "-z", "--no-renames", base, "--"],
+    )?;
+    paths.extend(agent::git_paths(
+        root,
+        &["ls-files", "-z", "--others", "--exclude-standard"],
+    )?);
+    // An entity id is one line, so simon would refuse the whole request. The
+    // gate refuses to land such a file.
+    paths.retain(|path| !path.contains(['\n', '\r']));
     paths.sort();
     paths.dedup();
     let mut touches = Vec::new();

@@ -378,6 +378,22 @@ func TestLineMergeConflictIsRejected(t *testing.T) {
 	}
 }
 
+// Git quotes a name that is not plain ASCII unless it is asked not to.
+func TestConflictNamesAFileAsItIs(t *testing.T) {
+	r := newRig(t, map[string]string{"é.toy": testrepo.Lib}, nil)
+	ann, bob := r.repo.Worktree("ann"), r.repo.Worktree("bob")
+	r.claim("ann", "é.toy#fn:delta")
+	r.claim("bob", "é.toy#fn:epsilon")
+	ann.Write("é.toy", testrepo.Lib+"func delta() {\n  return 4\n}\n")
+	bob.Write("é.toy", testrepo.Lib+"func epsilon() {\n  return 5\n}\n")
+	first, second := ann.Commit("add delta"), bob.Commit("add epsilon")
+	r.mustLand("ann", first)
+	rej := r.mustReject("bob", second, MergeConflict)
+	if !reflect.DeepEqual(rej.Files, []string{"é.toy"}) {
+		t.Fatalf("conflicted files = %q", rej.Files)
+	}
+}
+
 // TestMergeDriverIsUsed registers a stand-in merge driver and checks that
 // the gate's merge goes through it. The stand-in handles the one case of
 // this test, two sides that both append to a file: it adds to ours what
