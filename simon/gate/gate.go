@@ -476,7 +476,12 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 	frozen = false
 	out := &Landed{Receipt: rec, QueueWaitMS: queueWait, CheckMS: checkMS, GateMS: gateMS}
 	if !req.Keep {
-		if out.Released, err = g.claims.ReleaseAll(req.Agent); err != nil {
+		// Another landing of the same agent may be in line, judged
+		// against the same claims. Nothing is released then; that is left to
+		// the last one. This one has its receipt and is a success either
+		// way.
+		out.Released, err = g.claims.ReleaseAll(req.Agent)
+		if err != nil && !errors.Is(err, claims.ErrLanding) {
 			return nil, err
 		}
 	}

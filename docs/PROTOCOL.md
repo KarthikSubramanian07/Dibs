@@ -168,7 +168,10 @@ commit. `simon` processes one landing at a time, in order:
    time limit. A failure is rejected with `check_failed` and the tail of the
    log. The trunk does not move.
 5. **Advance.** Fast-forward the trunk, issue the receipt, release the
-   claims (unless the agent asked to keep them).
+   claims (unless the agent asked to keep them). If the same agent has
+   another landing in line, the claims stay for it and `released` is empty:
+   the last one in line releases them if it lands, and keeps them if it is
+   rejected, as after any rejection.
 
 Safety properties (model checked in `spec/tla/`):
 

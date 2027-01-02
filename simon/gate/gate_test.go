@@ -583,6 +583,59 @@ func TestClaimsArePinnedDuringALanding(t *testing.T) {
 	}
 }
 
+// TestTwoLandingsInLineFromOneAgent queues a second landing behind the first.
+// The first has landed and has its receipt, so it must say so, even though
+// the second still needs the claims.
+func TestTwoLandingsInLineFromOneAgent(t *testing.T) {
+	dir := t.TempDir()
+	started, proceed := filepath.Join(dir, "started"), filepath.Join(dir, "proceed")
+	r := newRig(t, nil, func(cfg *Config) {
+		cfg.Check = "touch " + started + "; while [ ! -e " + proceed + " ]; do sleep 0.01; done"
+	})
+	ann := r.repo.Worktree("ann")
+	r.claim("ann", alpha, beta)
+	ann.Edit("lib.toy", "return 1", "return 10")
+	first := ann.Commit("change alpha")
+	ann.Edit("lib.toy", "return alpha()", "return alpha() + 1")
+	second := ann.Commit("change beta")
+
+	type answer struct {
+		landed *Landed
+		err    error
+	}
+	land := func(commit string) chan answer {
+		ch := make(chan answer, 1)
+		go func() {
+			landed, err := r.land("ann", commit)
+			ch <- answer{landed, err}
+		}()
+		return ch
+	}
+	one := land(first)
+	waitForFile(t, started)
+	two := land(second)
+	for inLine := 0; inLine == 0; time.Sleep(time.Millisecond) {
+		r.gate.turn.mu.Lock()
+		inLine = len(r.gate.turn.waiting)
+		r.gate.turn.mu.Unlock()
+	}
+	if err := os.WriteFile(proceed, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	got := <-one
+	if got.err != nil || got.landed.Receipt.Seq != 1 || len(got.landed.Released) != 0 {
+		t.Fatalf("first landing: %+v, %v", got.landed, got.err)
+	}
+	got = <-two
+	if got.err != nil || got.landed.Receipt.Seq != 2 || len(got.landed.Released) != 2 {
+		t.Fatalf("second landing: %+v, %v", got.landed, got.err)
+	}
+	if held := r.table.Snapshot(); len(held) != 0 {
+		t.Fatalf("still held after the last landing: %v", held)
+	}
+}
+
 func waitForFile(t *testing.T, path string) {
 	t.Helper()
 	deadline := time.Now().Add(20 * time.Second)
