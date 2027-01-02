@@ -294,11 +294,11 @@ function LedgerView() {
   const runs = index.status === 'ok' ? index.data.runs.filter((run) => run.arm === 'dibs') : [];
   const wantsLive = runParam === LIVE || runParam === null;
   const showLive = wantsLive && coordinator === true;
-  const live = useLive(showLive);
+  const live = useLive(showLive, { wholeLedger: true });
   const recordedId = showLive ? null : runParam !== null && runParam !== LIVE ? runParam : (runs[0]?.id ?? null);
   const run = useRun(recordedId);
 
-  const waiting = (wantsLive && coordinator === null) || index.status === 'loading' || (!showLive && run.status === 'loading') || (showLive && !live.state);
+  const waiting = (wantsLive && coordinator === null) || index.status === 'loading' || (!showLive && run.status === 'loading') || (showLive && !live.state && !live.problem);
 
   let receipts: Receipt[] = [];
   let pubkey: string | null = null;
@@ -344,8 +344,19 @@ function LedgerView() {
         </div>
       )}
 
+      {showLive && live.state && live.status === 'lost' && (
+        <p className="ledger__state" role="status">
+          The connection to Simon is lost. Trying again. Receipts printed since then are not shown.
+        </p>
+      )}
       {waiting ? (
-        <div aria-busy="true" style={{ minHeight: '20rem' }} />
+        <div aria-busy="true" style={{ minHeight: '20rem' }}>
+          {showLive && <p className="ledger__state">Reading the ledger.</p>}
+        </div>
+      ) : showLive && !live.state ? (
+        <Empty title="The ledger could not be read.">
+          <p>{live.problem} Nothing has been checked. Trying again.</p>
+        </Empty>
       ) : receipts.length > 0 ? (
         <>
           <Ledger key={recordedId ?? LIVE} receipts={receipts} pubkey={pubkey} agents={agents} simulated={simulated} verifier={verifier} />

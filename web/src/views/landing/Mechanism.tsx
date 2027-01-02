@@ -205,7 +205,7 @@ export const Mechanism = memo(function Mechanism({ state, now, effectMs, side = 
       <p className="mech__now" aria-live="off">
         <span className="mech__line">{lastLine(state)}</span>
         <span className="mech__counts num">
-          {held} held, {state.counts.denied} refused, {state.counts.landed} landed, {state.receipts.length} receipts
+          {held} held, {state.counts.denied} refused, {state.counts.landed} landed, {state.earlierReceipts + state.receipts.length} receipts
         </span>
       </p>
     </div>
