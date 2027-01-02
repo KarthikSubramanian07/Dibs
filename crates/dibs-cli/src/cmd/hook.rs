@@ -363,16 +363,15 @@ pub fn worktree_touches(root: &Path, base: &str) -> anyhow::Result<Vec<Touch>> {
 
 /// What post-command remembers between commands, in the worktree's own Git
 /// directory: so each changed entity is claimed and recorded once, and an
-/// unchanged worktree gets the last answer again without asking simon.
+/// unchanged worktree that was fine is not checked again. A denial is not
+/// remembered: the agent can end it without touching a file, by calling dibs.
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 struct PostState {
     /// Where the worktree last met the trunk. A new base (after a sync or a
     /// landing, which gives claims back) starts the state over.
     base: String,
-    /// Hash of every changed file's content, as last checked.
-    fingerprint: String,
-    /// The last answer, when it was to undo something.
-    reason: Option<String>,
+    /// Hash of every changed file's content, when all of it was last allowed.
+    allowed: Option<String>,
     /// Entities claimed by this hook and granted.
     claimed: Vec<String>,
     /// Entity and file content already recorded as an edit.
@@ -427,15 +426,11 @@ fn check_worktree(call: &Value, client: &Client, auto_claim: bool) -> anyhow::Re
         .map(|(p, h)| format!("{p}={h}"))
         .collect::<Vec<_>>()
         .join(";");
-    if fingerprint == state.fingerprint {
-        return Ok(state.reason.clone().map_or(Verdict::Allow, Verdict::Deny));
+    if state.allowed.as_ref() == Some(&fingerprint) {
+        return Ok(Verdict::Allow);
     }
     let verdict = judge(client, &touches, &hashes, &mut state, auto_claim)?;
-    state.fingerprint = fingerprint;
-    state.reason = match &verdict {
-        Verdict::Deny(r) => Some(r.clone()),
-        _ => None,
-    };
+    state.allowed = (verdict == Verdict::Allow).then_some(fingerprint);
     if let Some(path) = state_file {
         let _ = std::fs::write(path, serde_json::to_vec(&state)?);
     }

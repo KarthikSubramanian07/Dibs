@@ -217,6 +217,15 @@ impl Agent {
         dibs(&self.env, &self.dir, &args, Some(&call.to_string()))
     }
 
+    /// The post-command hook, as after a shell command in the worktree.
+    fn after_command(&self, extra: &[&str]) -> Out {
+        let mut args = vec!["hook", "post-command"];
+        args.extend_from_slice(extra);
+        let call = json!({"hook_event_name": "PostToolUse", "cwd": self.dir, "tool_name": "Bash",
+                          "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
+        dibs(&self.env, &self.dir, &args, Some(&call.to_string()))
+    }
+
     fn edit_call(&self, old: &str, new: &str) -> Value {
         json!({
             "hook_event_name": "PreToolUse",
@@ -674,25 +683,18 @@ fn shell_changes_are_checked_after_the_command() {
     let simon = start_simon(&bin, &trunk, &root.join("data"));
     let ann = join(&simon.url, "ann", root.join("wt/ann"));
     let bob = join(&simon.url, "bob", root.join("wt/bob"));
-    let after = |agent: &Agent, extra: &[&str]| {
-        let mut args = vec!["hook", "post-command"];
-        args.extend_from_slice(extra);
-        let call = json!({"hook_event_name": "PostToolUse", "cwd": agent.dir, "tool_name": "Bash",
-                          "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
-        dibs(&agent.env, &agent.dir, &args, Some(&call.to_string()))
-    };
 
     let out = ann.run(&["call", "a.c#fn:f", "-m", "double faster"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
 
     // Nothing changed: nothing to say.
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
 
     // bob rewrites f from the shell. The hook cannot stop it, so it asks
     // for the change to be undone, naming ann and her intent.
     bob.replace("helper(x) * 2", "helper(x) << 1");
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     let doc = out.json();
     assert_eq!(doc["decision"], "block");
@@ -707,22 +709,25 @@ fn shell_changes_are_checked_after_the_command() {
         "{reason}"
     );
     // It says so again after the next command, until the change is gone.
-    assert_eq!(
-        after(&bob, &["--auto-claim"]).json()["reason"],
-        doc["reason"]
+    let again = bob.after_command(&["--auto-claim"]).json();
+    assert!(
+        again["reason"]
+            .as_str()
+            .is_some_and(|r| r.contains("ann holds a.c#fn:f") && r.contains("undo your change")),
+        "{again}"
     );
 
     // bob undoes f and changes g instead, which is free: the hook claims it.
     bob.replace("helper(x) << 1", "helper(x) * 2");
     bob.replace("x - 1", "x + -1");
-    let out = after(&bob, &["--auto-claim"]);
+    let out = bob.after_command(&["--auto-claim"]);
     assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
     let who = bob.run(&["who", "a.c#fn:g"]).json();
     assert_eq!(who["holder"]["agent"], "bob", "{who}");
 
     // Without --auto-claim, an unclaimed change is reported, not claimed.
     bob.replace("x * x", "x * x + 0");
-    let out = after(&bob, &[]);
+    let out = bob.after_command(&[]);
     let reason = out.json()["reason"].as_str().unwrap().to_string();
     assert!(
         reason.contains("without dibs") && reason.contains("a.c#fn:h"),
@@ -810,14 +815,7 @@ fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
         0
     );
     bob.replace("x * x", "x * x + 0");
-    let call = json!({"hook_event_name": "PostToolUse", "cwd": bob.dir, "tool_name": "Bash",
-                      "tool_input": {"command": "sed -i ..."}, "tool_response": {}});
-    let out = dibs(
-        &bob.env,
-        &bob.dir,
-        &["hook", "post-command", "--auto-claim"],
-        Some(&call.to_string()),
-    );
+    let out = bob.after_command(&["--auto-claim"]);
     let reason = out.json()["reason"].as_str().unwrap().to_string();
     assert!(
         reason.contains("old copy") && reason.contains("dibs sync"),
@@ -902,4 +900,37 @@ fn private_methods_can_be_claimed_go_stale_and_land() {
     // bob's copy is from before that landing.
     let out = bob.run(&["call", id, "-m", "twelve", "--no-sync"]);
     assert_eq!(out.json()["stale"], json!([id]), "{}", out.stdout);
+}
+
+/// The post-command hook must not repeat a denial that the agent has
+/// already acted on by taking the claim: the files are the same, the answer
+/// is not.
+#[test]
+fn a_denial_ends_once_the_agent_holds_what_it_changed() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    bob.replace("x - 1", "x - 9");
+    let out = bob.after_command(&[]);
+    assert!(out.stdout.contains("without dibs"), "{}", out.stdout);
+    assert_eq!(bob.run(&["call", "a.c#fn:g", "-m", "nine"]).code, 0);
+    let out = bob.after_command(&[]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
+
+    // The same with --auto-claim, after waiting for the holder.
+    assert_eq!(ann.run(&["call", "a.c#fn:f", "-m", "shift"]).code, 0);
+    bob.replace("helper(x) * 2", "helper(x) << 1");
+    let out = bob.after_command(&["--auto-claim"]);
+    assert!(out.stdout.contains("ann holds a.c#fn:f"), "{}", out.stdout);
+    assert_eq!(ann.run(&["release", "a.c#fn:f"]).code, 0);
+    assert_eq!(bob.run(&["call", "a.c#fn:f", "-m", "shift"]).code, 0);
+    let out = bob.after_command(&["--auto-claim"]);
+    assert_eq!((out.code, out.stdout.trim()), (0, ""), "{}", out.stderr);
 }
