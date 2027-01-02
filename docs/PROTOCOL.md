@@ -394,7 +394,7 @@ Agent commands. They read `DIBS_URL`, `DIBS_AGENT` and `DIBS_TOKEN`.
 | `dibs call ENTITY... -m INTENT [--wait [SECONDS]] [--no-sync]` | Call dibs (`dibs claim` is the same command). A denial lists who holds what, the lease left, free entities nearby and the commands to run next. `--wait` gets in line and waits up to SECONDS (default 60) to be granted, printing how long it waited. A grant on an entity that is behind brings the worktree up to the trunk unless `--no-sync`. |
 | `dibs release ENTITY...` | Give it back. |
 | `dibs who ENTITY` | Who has it. |
-| `dibs sync` | Bring the worktree up to the trunk. |
+| `dibs sync` | Bring the worktree up to the trunk. Exits 1 with the files when the merge conflicts, or when the merge worked but uncommitted changes do not fit on top of it; those are also kept in `git stash`. |
 | `dibs land [-m MESSAGE] [--keep] [--no-sync]` | Commit if needed and land through the gate; after a landing, bring the worktree up to the new trunk unless `--no-sync`. |
 | `dibs hook pre-edit` | Editor hook: reads a tool call on stdin and blocks edits to entities the agent has no dibs on, and edits to entities that are behind the trunk (section 4). A denial says what to do next: the free entity to take, or the `--wait` command. |
 | `dibs hook post-command` | Shell hook: checks what a command changed in the worktree, the same way. A change to an entity another agent holds can be kept by waiting in line for it (then `dibs sync`) or undone. |

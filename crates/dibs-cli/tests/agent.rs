@@ -1042,3 +1042,49 @@ fn files_with_other_letters_in_their_names_are_checked_too() {
     let error = out.json()["error"].as_str().unwrap().to_string();
     assert!(error.ends_with(": é.c"), "{error}");
 }
+
+/// Git exits 0 when a merge worked but the uncommitted changes it had
+/// stashed do not apply on top, and leaves conflict markers in the files.
+#[test]
+fn sync_reports_uncommitted_work_that_conflicts_with_the_trunk() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    ann.replace("helper(x) * 2", "helper(x) << 1");
+    assert_eq!(ann.run(&["land", "--claim", "-m", "Shift"]).code, 0);
+    bob.replace("helper(x) * 2", "helper(x) * 222");
+    let out = bob.run(&["sync"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    let doc = out.json();
+    assert_eq!(doc["status"], "conflict", "{doc}");
+    assert_eq!(doc["conflicts"], json!(["a.c"]), "{doc}");
+    // The edit as it was is where the document says.
+    let stash = doc["stash"].as_str().unwrap();
+    let kept = git(&bob.dir, &["show", &format!("{stash}:a.c")]);
+    assert!(kept.contains("helper(x) * 222"), "{kept}");
+
+    // Asking again does not turn it into a success, and the advice does not
+    // name a merge that is not there.
+    let human = dibs(&bob.env, &bob.dir, &["sync"], None);
+    assert_eq!(human.code, 1, "{}", human.stdout);
+    assert!(
+        human.stdout.contains("git add") && human.stdout.contains("git stash"),
+        "{}",
+        human.stdout
+    );
+    assert!(!human.stdout.contains("merge --abort"), "{}", human.stdout);
+    let out = bob.run(&["land", "-m", "Much more"]);
+    assert_eq!(out.code, 2, "{}", out.stdout);
+    let error = out.json()["error"].as_str().unwrap().to_string();
+    assert!(
+        error.contains("a.c") && error.contains("git stash") && !error.contains("merge --abort"),
+        "{error}"
+    );
+}

@@ -272,7 +272,7 @@ pub fn call(args: CallArgs, json: bool) -> anyhow::Result<ExitCode> {
                     for f in synced["conflicts"].as_array().into_iter().flatten() {
                         writeln!(out, "    {}", f.as_str().unwrap_or(""))?;
                     }
-                    writeln!(out, "  resolve them and git commit, or git merge --abort")?;
+                    writeln!(out, "  {}", s(&synced, "next"))?;
                 }
                 (false, "error") => writeln!(
                     out,
