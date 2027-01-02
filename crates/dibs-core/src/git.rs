@@ -46,7 +46,14 @@ pub struct ChangedPath {
     pub status: char,
     /// Repository-relative path.
     pub path: String,
+    /// The file mode before the change, 0 when the path did not exist.
+    pub old_mode: u32,
+    /// The file mode after the change, 0 when the path no longer exists.
+    pub new_mode: u32,
 }
+
+/// The mode of a submodule: the path names a commit, not a file.
+pub const SUBMODULE: u32 = 0o160000;
 
 impl Repo {
     /// Find the repository that contains `dir`.
@@ -92,9 +99,11 @@ impl Repo {
     ) -> Result<Vec<ChangedPath>, GitError> {
         let mut args = vec![
             "diff",
-            "--name-status",
+            "--raw",
             "-z",
             "--no-renames",
+            // Overrides `ignore` in .gitmodules, which can hide a new commit.
+            "--ignore-submodules=dirty",
             "--end-of-options",
             base,
         ];
@@ -105,13 +114,17 @@ impl Repo {
         let out = run(&self.root, &args)?;
         let mut fields = out.split(|&b| b == 0).filter(|f| !f.is_empty());
         let mut changed = Vec::new();
-        while let Some(status) = fields.next() {
+        while let Some(record) = fields.next() {
             let path = fields
                 .next()
                 .ok_or_else(|| GitError::Protocol("status without a path".to_string()))?;
+            let (old_mode, new_mode, status) = raw_record(record)
+                .ok_or_else(|| GitError::Protocol(String::from_utf8_lossy(record).into_owned()))?;
             changed.push(ChangedPath {
-                status: status[0] as char,
+                status,
                 path: utf8_path(path)?,
+                old_mode,
+                new_mode,
             });
         }
         if head.is_none() {
@@ -123,6 +136,8 @@ impl Repo {
                 changed.push(ChangedPath {
                     status: 'A',
                     path: utf8_path(path)?,
+                    old_mode: 0,
+                    new_mode: 0o100644,
                 });
             }
         }
@@ -272,6 +287,16 @@ fn run(dir: &Path, args: &[&str]) -> Result<Vec<u8>, GitError> {
             stderr: String::from_utf8_lossy(&output.stderr).trim().to_string(),
         })
     }
+}
+
+/// The modes and the status letter of one `git diff --raw` record:
+/// `:<old mode> <new mode> <old id> <new id> <status>`.
+fn raw_record(record: &[u8]) -> Option<(u32, u32, char)> {
+    let text = std::str::from_utf8(record).ok()?.strip_prefix(':')?;
+    let mut parts = text.split(' ');
+    let mut mode = || u32::from_str_radix(parts.next()?, 8).ok();
+    let (old, new) = (mode()?, mode()?);
+    Some((old, new, parts.nth(2)?.chars().next()?))
 }
 
 fn utf8_path(bytes: &[u8]) -> Result<String, GitError> {

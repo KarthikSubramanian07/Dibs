@@ -96,6 +96,8 @@ The footprint of a change from tree `base` to tree `head` is a list of
 - `sig`: the signature changed.
 - `add` / `del`: the entity exists on only one side.
 - A change outside every named entity is reported on `<path>#file:*`.
+- So are a new file mode (`chmod +x`) and a submodule that moves to another
+  commit, which change what lands but no text.
 - A file in a language with no grammar is reported as one `#file:*` entry.
 
 ## 4. Claims
