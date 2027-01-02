@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 
 use crate::entity::{Entity, file_entity_id};
-use crate::git::{ChangedPath, GitError, Repo};
+use crate::git::{ChangedPath, GitError, Repo, SUBMODULE};
 use crate::index::scan;
 
 /// How a change touches one entity.
@@ -141,8 +141,21 @@ pub struct FileStatus {
     pub status: char,
 }
 
+/// What a change does to a path besides its text: a new file mode, or a
+/// submodule that appears, goes or moves to another commit.
+fn whole_file_change(changed: &ChangedPath) -> Option<Change> {
+    match (changed.old_mode, changed.new_mode) {
+        (0, SUBMODULE) => Some(Change::Add),
+        (SUBMODULE, 0) => Some(Change::Del),
+        (SUBMODULE, _) | (_, SUBMODULE) => Some(Change::Body),
+        (0, _) | (_, 0) => None,
+        (old, new) => (old != new).then_some(Change::Body),
+    }
+}
+
 /// The footprint of the change from `base` to `head`, or from `base` to the
-/// working tree when `head` is `None`.
+/// working tree when `head` is `None`. A new file mode and a submodule that
+/// moves to another commit are changes to the file entity.
 pub fn footprint_between(
     repo: &Repo,
     base: &str,
@@ -153,13 +166,25 @@ pub fn footprint_between(
     let changed = repo.changed_paths(&base_id, head_id.as_deref())?;
     let mut blobs = repo.blobs()?;
     let mut entities = Vec::new();
-    for ChangedPath { path, .. } in &changed {
-        let old = blobs.read(&base_id, path)?;
+    for change in &changed {
+        let path = &change.path;
+        let old = match change.old_mode {
+            SUBMODULE => None,
+            _ => blobs.read(&base_id, path)?,
+        };
         let new = match &head_id {
+            _ if change.new_mode == SUBMODULE => None,
             Some(head) => blobs.read(head, path)?,
             None => repo.read_worktree(path)?,
         };
-        entities.extend(footprint_of_files(path, old.as_deref(), new.as_deref()));
+        let mut entries = footprint_of_files(path, old.as_deref(), new.as_deref());
+        let id = file_entity_id(path);
+        if let Some(change) = whole_file_change(change)
+            && entries.iter().all(|e| e.id != id)
+        {
+            entries.insert(0, FootprintEntry { id, change });
+        }
+        entities.extend(entries);
     }
     Ok(TreeFootprint {
         base: base_id,

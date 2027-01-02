@@ -153,3 +153,91 @@ fn no_changes_means_an_empty_footprint() {
     let fp = footprint_between(&repo, &base, None).unwrap();
     assert!(fp.files.is_empty() && fp.entities.is_empty());
 }
+
+/// A new mode, or a new commit in a submodule, changes what lands without
+/// changing the text of any file.
+#[test]
+fn modes_and_submodules_are_changes_to_the_whole_file() {
+    let (dir, base) = scratch();
+    let root = dir.path();
+    let gitlink = |path: &str, commit: &str| {
+        let entry = format!("160000,{commit},{path}");
+        git(root, &["update-index", "--add", "--cacheinfo", &entry]);
+    };
+    let whole = |path: &str, change| [(format!("{path}#file:*"), change)];
+    let repo = Repo::discover(root).unwrap();
+    let between = |from: &str, to: &str| -> Vec<(String, Change)> {
+        footprint_between(&repo, from, Some(to))
+            .unwrap()
+            .entities
+            .into_iter()
+            .map(|e| (e.id, e.change))
+            .collect()
+    };
+
+    git(root, &["update-index", "--chmod=+x", "src/lib.c"]);
+    git(root, &["commit", "-q", "-m", "Executable"]);
+    let chmod = git(root, &["rev-parse", "HEAD"]);
+    assert_eq!(between(&base, &chmod), whole("src/lib.c", Change::Body));
+    assert_eq!(between(&chmod, &base), whole("src/lib.c", Change::Body));
+
+    // Next to a change of the text, the file comes first and once.
+    std::fs::write(
+        root.join("src/lib.c"),
+        LIB.replace("return 2;", "return 3;"),
+    )
+    .unwrap();
+    git(root, &["commit", "-q", "-am", "Change g, not executable"]);
+    let both = git(root, &["rev-parse", "HEAD"]);
+    assert_eq!(
+        between(&chmod, &both),
+        [
+            ("src/lib.c#file:*".to_string(), Change::Body),
+            ("src/lib.c#fn:g".to_string(), Change::Body)
+        ]
+    );
+
+    // `ignore = all` in .gitmodules hides a submodule from a plain git diff.
+    std::fs::write(
+        root.join(".gitmodules"),
+        "[submodule \"dep\"]\n\tpath = dep\n\turl = ./dep\n\tignore = all\n",
+    )
+    .unwrap();
+    let modules = commit(root, "Modules");
+    gitlink("dep", &base);
+    git(root, &["commit", "-q", "-m", "Add dep"]);
+    let added = git(root, &["rev-parse", "HEAD"]);
+    gitlink("dep", &chmod);
+    git(root, &["commit", "-q", "-m", "Move dep"]);
+    let moved = git(root, &["rev-parse", "HEAD"]);
+    assert_eq!(between(&modules, &added), whole("dep", Change::Add));
+    assert_eq!(between(&added, &moved), whole("dep", Change::Body));
+    assert_eq!(between(&moved, &modules), whole("dep", Change::Del));
+}
+
+#[test]
+fn blank_lines_alone_are_still_no_footprint() {
+    let (dir, base) = scratch();
+    let root = dir.path();
+    std::fs::write(root.join("src/lib.c"), LIB.replace("}\n\n", "}\n\n\n")).unwrap();
+    commit(root, "Space");
+    let repo = Repo::discover(root).unwrap();
+    let fp = footprint_between(&repo, &base, Some("HEAD")).unwrap();
+    assert_eq!((fp.files.len(), fp.entities.len()), (1, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn the_working_tree_footprint_sees_a_mode_change() {
+    use std::os::unix::fs::PermissionsExt;
+    let (dir, base) = scratch();
+    let root = dir.path();
+    std::fs::set_permissions(
+        root.join("notes.txt"),
+        std::fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    let repo = Repo::discover(root).unwrap();
+    let fp = footprint_between(&repo, &base, None).unwrap();
+    assert_eq!(short(&fp.entities), [("notes.txt#file:*", Change::Body)]);
+}

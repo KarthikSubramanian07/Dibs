@@ -535,6 +535,49 @@ fn agents_call_hook_land_sync_and_verify() {
     assert_eq!(ann.run(&["who", "a.c#fn:h"]).json()["holder"], Value::Null);
 }
 
+/// Making a file executable changes what lands, so the gate asks for dibs on
+/// the file, and the receipt says so.
+#[test]
+fn a_mode_change_needs_dibs_on_the_file() {
+    let Some(bin) = simon_bin() else {
+        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+
+    // On its own it used to be refused as nothing to land.
+    git(&ann.dir, &["update-index", "--chmod=+x", "a.c"]);
+    git(&ann.dir, &["commit", "-qm", "Executable"]);
+    git(&ann.dir, &["reset", "-q", "--hard"]);
+    let out = ann.run(&["land"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    assert_eq!(out.json()["reason"], "unclaimed");
+    assert_eq!(ann.run(&["call", "a.c#file:*", "-m", "+x"]).code, 0);
+    let out = ann.run(&["land"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    assert_eq!(
+        out.json()["response"]["receipt"]["entities"],
+        json!([{"id": "a.c#file:*", "change": "body"}])
+    );
+
+    // Next to a change that is claimed it used to land unseen.
+    assert_eq!(bob.run(&["sync"]).code, 0);
+    assert_eq!(bob.run(&["call", "a.c#fn:g", "-m", "two"]).code, 0);
+    bob.replace("x - 1", "x - 2");
+    git(&bob.dir, &["add", "a.c"]);
+    git(&bob.dir, &["update-index", "--chmod=-x", "a.c"]);
+    git(&bob.dir, &["commit", "-qm", "Two"]);
+    git(&bob.dir, &["reset", "-q", "--hard"]);
+    let out = bob.run(&["land"]);
+    assert_eq!(out.code, 1, "{} {}", out.stdout, out.stderr);
+    assert_eq!(out.json()["reason"], "unclaimed");
+}
+
 #[test]
 fn unknown_subcommands_run_dibs_name() {
     let tmp = tempfile::tempdir().unwrap();
