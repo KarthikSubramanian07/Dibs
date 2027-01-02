@@ -1,6 +1,7 @@
 package api_test
 
 import (
+	"compress/gzip"
 	"io"
 	"net/http"
 	"os"
@@ -129,5 +130,125 @@ func TestStaticMarkdownNegotiation(t *testing.T) {
 		if res, _ := get(t, s, "GET", "/v1/nope", accept); res.StatusCode != 404 || !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
 			t.Errorf("GET /v1/nope, Accept %q: %d %q", accept, res.StatusCode, res.Header.Get("Content-Type"))
 		}
+	}
+}
+
+// The files of a build are compressed for clients that take it, and only the
+// ones named after their content may be kept without asking again.
+func TestStaticCompressionAndCaching(t *testing.T) {
+	dir := t.TempDir()
+	script := strings.Repeat("console.log('dibs');\n", 200)
+	page := "<!doctype html><title>dibs</title>" + strings.Repeat("<p>text</p>", 200)
+	for name, content := range map[string]string{
+		"index.html":                 page,
+		"index.md":                   strings.Repeat("# dibs\n", 300),
+		"assets/index-Bx7H-Dv_.js":   script,
+		"assets/index.js":            script,
+		"assets/small-Bx7HaDvk.css":  "a{}",
+		"assets/photo-Bx7HaDvk.png":  strings.Repeat("png", 1000),
+		"data/runs/one/events.jsonl": strings.Repeat("{}\n", 1000),
+	} {
+		full := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := serve(t, api.Options{Static: dir})
+	request := func(path string, header map[string]string) (*http.Response, string) {
+		t.Helper()
+		req, err := http.NewRequest("GET", s.url+path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Naming the encodings keeps the transport from adding its own.
+		req.Header.Set("Accept-Encoding", "identity")
+		for k, v := range header {
+			req.Header.Set(k, v)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		body, err := io.ReadAll(res.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res, string(body)
+	}
+
+	const immutable, ask = "public, max-age=31536000, immutable", "no-cache"
+	const hashed = "/assets/index-Bx7H-Dv_.js"
+	for _, c := range []struct {
+		path, accept, encoding, cache string
+		vary                          string
+	}{
+		{hashed, "gzip, deflate, br, zstd", "gzip", immutable, "Accept-Encoding"},
+		{hashed, "br, *;q=0.1", "gzip", immutable, "Accept-Encoding"},
+		{hashed, "gzip;q=0, *", "", immutable, "Accept-Encoding"},
+		{hashed, "identity", "", immutable, "Accept-Encoding"},
+		{"/assets/index.js", "gzip", "gzip", ask, "Accept-Encoding"},
+		{"/assets/small-Bx7HaDvk.css", "gzip", "", immutable, ""},
+		{"/assets/photo-Bx7HaDvk.png", "gzip", "", immutable, ""},
+		{"/data/runs/one/events.jsonl", "gzip", "gzip", ask, "Accept-Encoding"},
+		{"/", "gzip", "gzip", ask, "Accept, Accept-Encoding"},
+	} {
+		res, body := request(c.path, map[string]string{"Accept-Encoding": c.accept})
+		plain, want := request(c.path, nil)
+		if res.Header.Get("Content-Encoding") == "gzip" {
+			if res.ContentLength != int64(len(body)) || len(body) >= len(want) {
+				t.Errorf("GET %s: %d bytes of %d, Content-Length %d", c.path, len(body), len(want), res.ContentLength)
+			}
+			zr, err := gzip.NewReader(strings.NewReader(body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err := io.ReadAll(zr)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body = string(data)
+		}
+		if res.StatusCode != 200 || body != want {
+			t.Errorf("GET %s, Accept-Encoding %q: %d, %d bytes, want %d", c.path, c.accept, res.StatusCode, len(body), len(want))
+		}
+		if got := res.Header.Get("Content-Encoding"); got != c.encoding {
+			t.Errorf("GET %s, Accept-Encoding %q: Content-Encoding %q, want %q", c.path, c.accept, got, c.encoding)
+		}
+		if got := res.Header.Get("Cache-Control"); got != c.cache {
+			t.Errorf("GET %s: Cache-Control %q, want %q", c.path, got, c.cache)
+		}
+		if got := strings.Join(res.Header.Values("Vary"), ", "); got != c.vary {
+			t.Errorf("GET %s: Vary %q, want %q", c.path, got, c.vary)
+		}
+		if a, b := res.Header.Get("Content-Type"), plain.Header.Get("Content-Type"); a != b {
+			t.Errorf("GET %s: Content-Type %q compressed, %q not", c.path, a, b)
+		}
+		// The two forms are different bytes and need different tags.
+		if a, b := res.Header.Get("ETag"), plain.Header.Get("ETag"); a == "" || (a == b) != (c.encoding == "") {
+			t.Errorf("GET %s: ETag %s compressed, %s not", c.path, a, b)
+		}
+		if res, body := request(c.path, map[string]string{"Accept-Encoding": c.accept, "If-None-Match": res.Header.Get("ETag")}); res.StatusCode != 304 || body != "" {
+			t.Errorf("GET %s again: %d, %d bytes", c.path, res.StatusCode, len(body))
+		}
+	}
+
+	// A range counts bytes of the file, not of its compressed form.
+	if res, body := request(hashed, map[string]string{"Accept-Encoding": "gzip", "Range": "bytes=0-6"}); res.StatusCode != 206 || body != "console" {
+		t.Errorf("range: %d %q", res.StatusCode, body)
+	}
+	// A file that changed is compressed again.
+	if err := os.WriteFile(filepath.Join(dir, "assets/index.js"), []byte(script+"new"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, body := get(t, s, "GET", "/assets/index.js", ""); body != script+"new" {
+		t.Errorf("after a change: %d bytes, want %d", len(body), len(script)+3)
+	}
+	// An address that is gone is not kept as if it were the asset.
+	if res, _ := request("/assets/index-AAAAAAAA.js", nil); res.StatusCode != 404 || res.Header.Get("Cache-Control") != "" {
+		t.Errorf("missing asset: %d, Cache-Control %q", res.StatusCode, res.Header.Get("Cache-Control"))
 	}
 }

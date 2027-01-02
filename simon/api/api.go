@@ -83,6 +83,8 @@ type Server struct {
 	closeOnce sync.Once
 	closed    chan struct{}
 	started   time.Time
+
+	zipped sync.Map // file name to *gzipped
 }
 
 type handler func(w http.ResponseWriter, r *http.Request, agent string)
@@ -649,7 +651,7 @@ func (s *Server) static(w http.ResponseWriter, r *http.Request) {
 		if ctype, ok := textTypes[path.Ext(name)]; ok {
 			w.Header().Set("Content-Type", ctype)
 		}
-		http.ServeFileFS(w, r, root, name)
+		s.file(w, r, root, name)
 		return
 	}
 	if IsClientRoute(r.URL.Path) {
@@ -723,13 +725,13 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, root fs.FS, htmlNa
 			w.Header().Set("Link", strings.Join(links, ", "))
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		http.ServeFileFS(w, r, root, htmlName)
+		s.file(w, r, root, htmlName)
 	default:
 		if len(links) > 1 {
 			w.Header().Set("Link", links[1])
 		}
 		w.Header().Set("Content-Type", chosen+"; charset=utf-8")
-		http.ServeFileFS(w, r, root, mdName)
+		s.file(w, r, root, mdName)
 	}
 }
 
