@@ -85,14 +85,14 @@ pub fn s<'a>(v: &'a Value, key: &str) -> &'a str {
     v.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-/// Resolve entity arguments to full ids. A full id contains `#` and is
+/// Resolve entity arguments to full ids. A full id (`path#kind:name`) is
 /// taken as it is, so that a new entity can be claimed by the id it will
 /// have. A short form `name` or `path:name` is looked up in the map and
 /// must match exactly one entity.
 pub fn resolve_entities(client: &Client, args: &[String]) -> anyhow::Result<Vec<String>> {
     args.iter()
         .map(|arg| {
-            if arg.contains('#') {
+            if dibs_core::split_entity_id(arg).is_some() {
                 return Ok(arg.clone());
             }
             // Ask simon for the entities with this name only: the whole map
@@ -116,7 +116,7 @@ pub fn resolve_entities(client: &Client, args: &[String]) -> anyhow::Result<Vec<
 }
 
 fn resolve_one(entities: &[Value], arg: &str) -> anyhow::Result<String> {
-    if arg.contains('#') {
+    if dibs_core::split_entity_id(arg).is_some() {
         return Ok(arg.to_string());
     }
     let (path, name) = match arg.rsplit_once(':') {
@@ -198,8 +198,8 @@ pub fn stale_entities(dir: &Path, trunk: &str, ids: &[String]) -> anyhow::Result
     let mut stale = Vec::new();
     let mut changed_in: std::collections::HashMap<String, Vec<String>> = Default::default();
     for id in ids {
-        let path = match id.rsplit_once('#') {
-            Some((p, _)) => p.to_string(),
+        let path = match dibs_core::split_entity_id(id) {
+            Some((p, _, _)) => p.to_string(),
             None => continue,
         };
         if !changed_in.contains_key(&path) {
@@ -266,6 +266,7 @@ mod tests {
             json!({"id": "y/a.c#fn:f", "path": "y/a.c", "kind": "fn", "name": "f"}),
             json!({"id": "x/a.c#fn:g", "path": "x/a.c", "kind": "fn", "name": "g"}),
             json!({"id": "p.py#method:P.run", "path": "p.py", "kind": "method", "name": "P.run"}),
+            json!({"id": "p.js#method:A.#p", "path": "p.js", "kind": "method", "name": "A.#p"}),
         ]
     }
 
@@ -277,6 +278,9 @@ mod tests {
         assert_eq!(resolve_one(&e, "a.c:g").unwrap(), "x/a.c#fn:g");
         assert_eq!(resolve_one(&e, "run").unwrap(), "p.py#method:P.run");
         assert_eq!(resolve_one(&e, "new.c#fn:h").unwrap(), "new.c#fn:h");
+        for private in ["#p", "A.#p", "p.js:A.#p", "p.js#method:A.#p"] {
+            assert_eq!(resolve_one(&e, private).unwrap(), "p.js#method:A.#p");
+        }
         assert!(
             resolve_one(&e, "f")
                 .unwrap_err()

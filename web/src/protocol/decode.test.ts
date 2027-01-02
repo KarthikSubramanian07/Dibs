@@ -75,6 +75,12 @@ describe('parseEntityId', () => {
     expect(parseEntityId('src/a.c#file:*')).toEqual({ path: 'src/a.c', kind: 'file', name: '*' });
     expect(parseEntityId('README.md')).toEqual({ path: 'README.md', kind: 'file', name: '*' });
   });
+
+  it('splits at the kind when the path or the name contains a hash', () => {
+    expect(parseEntityId('p.js#method:A.#p')).toEqual({ path: 'p.js', kind: 'method', name: 'A.#p' });
+    expect(parseEntityId('notes#1.txt#file:*')).toEqual({ path: 'notes#1.txt', kind: 'file', name: '*' });
+    expect(parseEntityId('notes#1/p.js#method:A.#p')).toEqual({ path: 'notes#1/p.js', kind: 'method', name: 'A.#p' });
+  });
 });
 
 describe('parseEventLine', () => {

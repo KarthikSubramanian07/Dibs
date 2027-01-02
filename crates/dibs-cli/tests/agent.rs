@@ -870,3 +870,36 @@ fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
     assert_eq!(doc["outcome"], "granted");
     assert!(doc["waited_ms"].as_u64().unwrap() >= 1000, "{doc}");
 }
+
+/// The name of a private method in JavaScript starts with `#`, so its id
+/// has two.
+#[test]
+fn private_methods_can_be_claimed_go_stale_and_land() {
+    let Some(bin) = simon_bin() else {
+        return;
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().canonicalize().unwrap();
+    let trunk = setup(&root);
+    let simon = start_simon(&bin, &trunk, &root.join("data"));
+    let ann = join(&simon.url, "ann", root.join("wt/ann"));
+    let bob = join(&simon.url, "bob", root.join("wt/bob"));
+    let source = "class A {\n  #p() {\n    return 1;\n  }\n\n  q() {\n    return 2;\n  }\n}\n";
+    std::fs::write(ann.dir.join("p.js"), source).unwrap();
+    let out = ann.run(&["land", "--claim", "-m", "Add A"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    assert_eq!(bob.run(&["sync"]).code, 0);
+
+    let id = "p.js#method:A.#p";
+    let out = ann.run(&["call", id, "-m", "eleven"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    std::fs::write(ann.dir.join("p.js"), source.replace("1;", "11;")).unwrap();
+    let out = ann.run(&["land", "-m", "Eleven"]);
+    assert_eq!(out.code, 0, "{} {}", out.stdout, out.stderr);
+    let receipt = &out.json()["response"]["receipt"];
+    assert_eq!(receipt["entities"][0]["id"], id, "{receipt}");
+
+    // bob's copy is from before that landing.
+    let out = bob.run(&["call", id, "-m", "twelve", "--no-sync"]);
+    assert_eq!(out.json()["stale"], json!([id]), "{}", out.stdout);
+}

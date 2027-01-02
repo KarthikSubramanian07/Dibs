@@ -54,6 +54,9 @@ Rules:
   function under two `#ifdef` branches), the second and later ones get a
   suffix `~2`, `~3` in source order.
 - `method` names are qualified by their container: `#method:Parser.parse`.
+- An id is split at the first `#` that is followed by a kind and a `:`. A path
+  may contain `#`, and so does the name of a private JavaScript method:
+  `p.js#method:A.#run`.
 - Every file also has a whole-file entity `<path>#file:*`. It is the fallback
   for languages without a grammar and for text outside any named entity
   (includes, file-level comments). A claim on `#file:*` covers every entity

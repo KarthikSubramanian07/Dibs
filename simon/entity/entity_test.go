@@ -12,6 +12,9 @@ func TestParse(t *testing.T) {
 		{"README.md#file:*", "README.md", "file", "*"},
 		{"notes#1.txt#var:x", "notes#1.txt", "var", "x"},
 		{"a.cc#fn:ns::f", "a.cc", "fn", "ns::f"},
+		{"p.js#method:A.#p", "p.js", "method", "A.#p"},
+		{"p.js#method:A.#p~2", "p.js", "method", "A.#p~2"},
+		{"notes#1/p.js#method:A.#p", "notes#1/p.js", "method", "A.#p"},
 	}
 	for _, tc := range good {
 		path, kind, name, err := Parse(tc.id)
@@ -49,6 +52,7 @@ func TestFileAndConflict(t *testing.T) {
 		{"a.c#fn:f", "a.c#fn:g", false},
 		{"a.c#fn:f", "b.c#fn:f", false},
 		{"a.c#file:*", "a.c#fn:f", true},
+		{"p.js#file:*", "p.js#method:A.#p", true},
 		{"a.c#file:*", "a.c#file:*", true},
 		{"a.c#file:*", "b.c#fn:f", false},
 		{"a.c#file:*", "b.c#file:*", false},
