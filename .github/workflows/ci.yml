@@ -43,6 +43,12 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # The CLI tests build simon and run against it.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: simon/go.mod
+          cache-dependency-path: simon/go.*
+
       # The CLI tests drive real git merges, which need a committer identity.
       - name: Give git an identity for the tests
         run: |

@@ -4,7 +4,8 @@
 //! it on a free port over a bare repository with two agent worktrees, and
 //! plays two agents through join, call, a denial, the edit hook, landing,
 //! sync, a rejected landing and the receipt check. Without Go and without
-//! `SIMON_BIN` the test says so and passes without running.
+//! `SIMON_BIN` the tests say so and pass without running, except where `CI`
+//! is set: there they fail.
 
 use std::io::Write;
 use std::net::TcpListener;
@@ -61,25 +62,35 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The simon binary: `SIMON_BIN`, or built once from the repository.
+/// The simon binary: `SIMON_BIN`, or built once from the repository. `None`
+/// means the test has to be skipped, which CI must not do unseen.
 fn simon_bin() -> Option<PathBuf> {
     static BIN: OnceLock<Option<PathBuf>> = OnceLock::new();
-    BIN.get_or_init(|| {
-        if let Some(bin) = std::env::var_os("SIMON_BIN") {
-            return Some(PathBuf::from(bin));
-        }
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let out = root.join("target/simon-test/simon");
-        let built = Command::new("go")
-            .current_dir(root.join("simon"))
-            .args(["build", "-o"])
-            .arg(&out)
-            .arg("./cmd/simon")
-            .status()
-            .ok()?;
-        built.success().then_some(out)
-    })
-    .clone()
+    let bin = BIN
+        .get_or_init(|| {
+            if let Some(bin) = std::env::var_os("SIMON_BIN") {
+                return Some(PathBuf::from(bin));
+            }
+            let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+            let out = root.join("target/simon-test/simon");
+            let built = Command::new("go")
+                .current_dir(root.join("simon"))
+                .args(["build", "-o"])
+                .arg(&out)
+                .arg("./cmd/simon")
+                .status()
+                .ok()?;
+            built.success().then_some(out)
+        })
+        .clone();
+    if bin.is_none() {
+        assert!(
+            std::env::var_os("CI").is_none_or(|v| v.is_empty()),
+            "cannot build simon (install Go or set SIMON_BIN)"
+        );
+        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
+    }
+    bin
 }
 
 struct Simon {
@@ -273,7 +284,6 @@ fn setup(root: &Path) -> PathBuf {
 #[test]
 fn agents_call_hook_land_sync_and_verify() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
@@ -674,7 +684,6 @@ fn land_refuses_an_unfinished_merge() {
 #[test]
 fn shell_changes_are_checked_after_the_command() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
@@ -743,7 +752,6 @@ fn shell_changes_are_checked_after_the_command() {
 #[test]
 fn stale_grants_sync_hooks_stop_old_copies_and_waits_are_granted() {
     let Some(bin) = simon_bin() else {
-        eprintln!("skipped: no simon (install Go or set SIMON_BIN)");
         return;
     };
     let tmp = tempfile::tempdir().unwrap();
