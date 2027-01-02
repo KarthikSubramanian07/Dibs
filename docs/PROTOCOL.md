@@ -125,6 +125,11 @@ A claim is `(agent, entity, intent, lease)`.
   If the agent gives the request up in the meantime (it releases the
   entities, asks for others or leaves), the answer is 409
   `request_withdrawn` and the agent is not put back in line.
+- simon does not detect a deadlock. Two agents that each hold what the other
+  waits for both stay in line, and because asking again renews a lease,
+  neither claim runs out while they keep asking. To avoid it, ask for
+  everything a change needs in one request, which is all or nothing. To get
+  out of it, one of them stops waiting and releases what it holds.
 - When a claim is granted, the response carries a heads-up list: other
   agents who hold dibs on entities coupled to the granted ones. Those agents
   get a `claim.headsup` event too.
