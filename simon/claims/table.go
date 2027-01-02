@@ -95,6 +95,8 @@ type Result struct {
 	// is closed when the request leaves the queue for any reason.
 	Position int
 	Done     <-chan struct{}
+
+	waiter *waiter
 }
 
 // Kind names a change of state.
@@ -133,7 +135,22 @@ type waiter struct {
 	intent   string
 	since    time.Time
 	done     chan struct{}
+	ended    ending // set before done is closed
 }
+
+// ending is why a request is no longer in the queue.
+type ending int
+
+const (
+	inLine ending = iota
+	// granted: the agent got what it asked for.
+	granted
+	// lapsed: the place in line was lost, not given up. The lease ran out,
+	// or the agent landed, which clears everything it has.
+	lapsed
+	// withdrawn: the agent released the request, replaced it or left.
+	withdrawn
+)
 
 // Table is the claim table.
 type Table struct {
@@ -197,14 +214,33 @@ func (t *Table) Request(agent string, entities []string, intent string, wait boo
 	defer t.mu.Unlock()
 	now := t.now()
 	t.sweep(now)
-	entities = unique(entities)
+	return t.request(agent, unique(entities), intent, wait, now)
+}
+
+// Resume asks again for a request that Request queued, after the caller has
+// waited on Done for as long as it wants. It reports false, and changes
+// nothing, when the agent gave the request up in the meantime: asking again
+// would put an agent that released the entities or left back in line.
+func (t *Table) Resume(agent string, queued Result, intent string) (Result, bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	now := t.now()
+	t.sweep(now)
+	w := queued.waiter
+	if w.ended == withdrawn || (w.ended == granted && !t.holdsAll(agent, w.entities)) {
+		return Result{}, false
+	}
+	return t.request(agent, w.entities, intent, true, now), true
+}
+
+func (t *Table) request(agent string, entities []string, intent string, wait bool, now time.Time) Result {
 	if _, known := t.seen[agent]; known {
 		t.seen[agent] = now
 	}
 
 	own := t.waiterIndex(agent)
 	if own >= 0 && wait && !sameSet(t.queue[own].entities, entities) {
-		t.dropWaiter(own, ReleasedKind)
+		t.dropWaiter(own, ReleasedKind, withdrawn)
 		t.promote(now)
 		own = -1
 	}
@@ -217,7 +253,7 @@ func (t *Table) Request(agent string, entities []string, intent string, wait boo
 	if len(blockers) == 0 {
 		res := t.grant(agent, entities, intent, now, false)
 		if own = t.waiterIndex(agent); own >= 0 && t.holdsAll(agent, t.queue[own].entities) {
-			t.dropWaiter(own, GrantedKind)
+			t.dropWaiter(own, GrantedKind, granted)
 			t.promote(now)
 		}
 		return res
@@ -234,7 +270,7 @@ func (t *Table) Request(agent string, entities []string, intent string, wait boo
 	} else {
 		t.queue[own].intent = intent
 	}
-	return Result{Outcome: Queued, Blockers: blockers, Position: own + 1, Done: t.queue[own].done}
+	return Result{Outcome: Queued, Blockers: blockers, Position: own + 1, Done: t.queue[own].done, waiter: t.queue[own]}
 }
 
 // Release gives back the listed entities. Entities the agent does not hold
@@ -259,7 +295,7 @@ func (t *Table) Release(agent string, entities []string) ([]string, error) {
 	}
 	t.remove(agent, held, ReleasedKind)
 	if own := t.waiterIndex(agent); own >= 0 && overlaps(t.queue[own].entities, entities) {
-		t.dropWaiter(own, ReleasedKind)
+		t.dropWaiter(own, ReleasedKind, withdrawn)
 	}
 	t.promote(now)
 	return held, nil
@@ -268,6 +304,16 @@ func (t *Table) Release(agent string, entities []string) ([]string, error) {
 // ReleaseAll gives back everything the agent holds and cancels its queued
 // request. It returns the released entities.
 func (t *Table) ReleaseAll(agent string) ([]string, error) {
+	return t.releaseAll(agent, lapsed)
+}
+
+// Leave is ReleaseAll for an agent that is going away. A request of it that
+// is being waited on is over for good.
+func (t *Table) Leave(agent string) ([]string, error) {
+	return t.releaseAll(agent, withdrawn)
+}
+
+func (t *Table) releaseAll(agent string, why ending) ([]string, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := t.now()
@@ -278,7 +324,7 @@ func (t *Table) ReleaseAll(agent string) ([]string, error) {
 	held := sortedKeys(t.byAgent[agent])
 	t.remove(agent, held, ReleasedKind)
 	if own := t.waiterIndex(agent); own >= 0 {
-		t.dropWaiter(own, ReleasedKind)
+		t.dropWaiter(own, ReleasedKind, why)
 	}
 	delete(t.seen, agent)
 	t.promote(now)
@@ -440,7 +486,7 @@ func (t *Table) sweep(now time.Time) {
 		}
 		t.remove(agent, sortedKeys(t.byAgent[agent]), ExpiredKind)
 		if own := t.waiterIndex(agent); own >= 0 {
-			t.dropWaiter(own, ExpiredKind)
+			t.dropWaiter(own, ExpiredKind, lapsed)
 		}
 		delete(t.seen, agent)
 		expired = true
@@ -461,6 +507,7 @@ func (t *Table) promote(now time.Time) {
 		}
 		t.queue = append(t.queue[:i], t.queue[i+1:]...)
 		t.grant(w.agent, w.entities, w.intent, now, true)
+		w.ended = granted
 		close(w.done)
 	}
 }
@@ -516,11 +563,13 @@ func (t *Table) remove(agent string, entities []string, kind Kind) {
 	t.observe(Transition{Kind: kind, Agent: agent, Entities: entities})
 }
 
-// dropWaiter takes a request out of the queue. The kind says why. A request
-// that was satisfied by a direct grant needs no report of its own.
-func (t *Table) dropWaiter(i int, kind Kind) {
+// dropWaiter takes a request out of the queue. kind is what the observer is
+// told and why what the caller waiting on it is. A request that was
+// satisfied by a direct grant needs no report of its own.
+func (t *Table) dropWaiter(i int, kind Kind, why ending) {
 	w := t.queue[i]
 	t.queue = append(t.queue[:i], t.queue[i+1:]...)
+	w.ended = why
 	close(w.done)
 	if kind != GrantedKind {
 		t.observe(Transition{Kind: kind, Agent: w.agent, Entities: w.entities, Intent: w.intent, Waiting: true})

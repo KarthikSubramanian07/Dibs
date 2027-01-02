@@ -419,6 +419,48 @@ func TestQueuedRequestsExpireToo(t *testing.T) {
 	wantHolders(t, tab, map[string]string{fA: "cy"})
 }
 
+// TestResume covers the ways a request can leave the queue while its caller
+// waits. Only a request the agent gave up is not asked again.
+func TestResume(t *testing.T) {
+	for _, c := range []struct {
+		name    string
+		then    func(tab *Table, clk *clock)
+		ok      bool
+		outcome Outcome
+	}{
+		{"nothing happened", func(*Table, *clock) {}, true, Queued},
+		{"granted", func(tab *Table, _ *clock) { tab.ReleaseAll("ann") }, true, Granted},
+		{"lease ran out", func(tab *Table, clk *clock) {
+			clk.Advance(lease / 2)
+			tab.Touch("ann")
+			clk.Advance(lease / 2)
+		}, true, Queued},
+		{"landed something else", func(tab *Table, _ *clock) { tab.ReleaseAll("bob") }, true, Queued},
+		{"released", func(tab *Table, _ *clock) { tab.Release("bob", []string{"a.c#fn:f"}) }, false, 0},
+		{"replaced", func(tab *Table, _ *clock) { tab.Request("bob", []string{"b.c#fn:g"}, "", true) }, false, 0},
+		{"left", func(tab *Table, _ *clock) { tab.Leave("bob") }, false, 0},
+		{"granted, then left", func(tab *Table, _ *clock) { tab.ReleaseAll("ann"); tab.Leave("bob") }, false, 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			tab, clk, _ := newTable()
+			mustGrant(t, tab, "ann", "a.c#fn:f", "b.c#fn:g")
+			queued := tab.Request("bob", []string{"a.c#fn:f"}, "", true)
+			if queued.Outcome != Queued {
+				t.Fatalf("bob's request: %+v", queued)
+			}
+			c.then(tab, clk)
+			before := len(tab.Queue())
+			res, ok := tab.Resume("bob", queued, "")
+			if ok != c.ok || res.Outcome != c.outcome {
+				t.Fatalf("Resume = %+v, %v", res, ok)
+			}
+			if !ok && len(tab.Queue()) != before {
+				t.Fatalf("Resume put bob back in line: %+v", tab.Queue())
+			}
+		})
+	}
+}
+
 func TestFreezeHoldsClaimsThroughALanding(t *testing.T) {
 	tab, clk, _ := newTable()
 	mustGrant(t, tab, "ann", fA)

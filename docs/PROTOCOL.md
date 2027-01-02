@@ -122,6 +122,9 @@ A claim is `(agent, entity, intent, lease)`.
   contested entities. With `wait_ms` simon holds the request open up to
   that long (at most half a lease) and answers 200 if the claim comes
   through: when the holder lands, releases, or its lease runs out.
+  If the agent gives the request up in the meantime (it releases the
+  entities, asks for others or leaves), the answer is 409
+  `request_withdrawn` and the agent is not put back in line.
 - When a claim is granted, the response carries a heads-up list: other
   agents who hold dibs on entities coupled to the granted ones. Those agents
   get a `claim.headsup` event too.

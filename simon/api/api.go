@@ -254,7 +254,8 @@ func (s *Server) failWith(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.As(err, &refused):
 		status := http.StatusBadRequest
-		if refused.Code == coord.AgentExists || refused.Code == coord.LandingInProgress {
+		switch refused.Code {
+		case coord.AgentExists, coord.LandingInProgress, coord.RequestWithdrawn:
 			status = http.StatusConflict
 		}
 		s.fail(w, r, status, refused.Code, refused.Message, nil)

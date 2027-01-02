@@ -36,6 +36,9 @@ const (
 	BadRequest        = "bad_request"
 	AgentExists       = "agent_exists"
 	LandingInProgress = "landing_in_progress"
+	// RequestWithdrawn answers a claim that was waiting in the queue when
+	// its agent gave it up in another request.
+	RequestWithdrawn = "request_withdrawn"
 )
 
 // Error is a request the coordinator refuses for a reason the caller can
@@ -468,7 +471,7 @@ func (c *Coordinator) Agents() []Agent {
 
 // Leave removes an agent and releases everything it holds.
 func (c *Coordinator) Leave(name string) ([]string, error) {
-	released, err := c.table.ReleaseAll(name)
+	released, err := c.table.Leave(name)
 	if err != nil {
 		return nil, landingError(err)
 	}
@@ -746,7 +749,10 @@ func (c *Coordinator) Claim(ctx context.Context, agent string, entities []string
 		case <-timer.C:
 		case <-ctx.Done():
 		}
-		res = c.table.Request(agent, entities, intent, wait)
+		var ok bool
+		if res, ok = c.table.Resume(agent, res, intent); !ok {
+			return Claimed{}, &Error{Code: RequestWithdrawn, Message: "the request was given up while it waited: the agent released it, asked for something else or left"}
+		}
 	}
 
 	out := Claimed{Outcome: res.Outcome, LeaseMS: c.lease.Milliseconds()}
