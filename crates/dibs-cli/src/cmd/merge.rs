@@ -25,12 +25,13 @@
 //! the result over `%A` and exits 0 when the merge is clean. It exits 1
 //! when it left conflict markers, and Git then records the conflict as it
 //! does for its own merges. A file without a grammar gets a plain line
-//! merge, so the attribute can also be set for `*`.
+//! merge, so the attribute can also be set for `*`. In a binary file lines
+//! mean nothing: the driver keeps `%A` and reports a conflict, as Git does.
 
 use std::process::ExitCode;
 
 use anyhow::{Context, bail};
-use dibs_core::{Conflict, MergeOptions, MergeOutcome, MergeStats, merge_files};
+use dibs_core::{Conflict, MergeOptions, MergeOutcome, MergeStats, file_entity_id, merge_files};
 use serde::Serialize;
 
 use crate::output;
@@ -145,14 +146,30 @@ pub fn run(args: Args, json: bool) -> anyhow::Result<ExitCode> {
     Ok(code)
 }
 
+/// Git's own test for a binary file: a NUL byte near the start.
+fn is_binary(bytes: &[u8]) -> bool {
+    bytes[..bytes.len().min(8000)].contains(&0)
+}
+
 pub fn run_driver(args: DriverArgs, json: bool) -> anyhow::Result<ExitCode> {
-    let outcome = merge_files(
-        &args.path,
-        &read(&args.base)?,
-        &read(&args.ours)?,
-        &read(&args.theirs)?,
-        &MergeOptions::default(),
-    );
+    let (base, ours, theirs) = (read(&args.base)?, read(&args.ours)?, read(&args.theirs)?);
+    let outcome = if [&base, &ours, &theirs].into_iter().any(|v| is_binary(v)) {
+        MergeOutcome {
+            merged: ours,
+            clean: false,
+            conflicts: vec![Conflict {
+                entity: file_entity_id(&args.path),
+                reason: "binary file".to_string(),
+            }],
+            stats: MergeStats {
+                conflicted: 1,
+                fallback_whole_file: true,
+                ..MergeStats::default()
+            },
+        }
+    } else {
+        merge_files(&args.path, &base, &ours, &theirs, &MergeOptions::default())
+    };
     std::fs::write(&args.ours, &outcome.merged)
         .with_context(|| format!("cannot write {}", args.ours))?;
     let code = exit_code(&outcome);
