@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -336,6 +338,51 @@ func TestCheckTimeout(t *testing.T) {
 	if elapsed := time.Since(start); elapsed > 20*time.Second {
 		t.Fatalf("the timeout took %s to take effect", elapsed)
 	}
+}
+
+// TestCheckThatLeavesAProcessBehind runs checks that exit while a background
+// process of theirs still has the log open. The log may be incomplete, so the
+// landing is rejected, with the reason, and the process does not outlive it.
+func TestCheckThatLeavesAProcessBehind(t *testing.T) {
+	for _, c := range []struct {
+		name, exit string
+		detail     string
+	}{
+		{"exit 0", "exit 0", "the check exited but left a background process running that holds its output open"},
+		{"exit 1", "exit 1", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			pidFile := filepath.Join(t.TempDir(), "pid")
+			res, err := runCheck(context.Background(), t.TempDir(), "echo started; sleep 60 & echo $! > "+pidFile+"; "+c.exit, time.Minute, 1000)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.passed || res.timedOut || res.detail != c.detail || res.tail != "started\n" {
+				t.Errorf("result = %+v", res)
+			}
+			text, err := os.ReadFile(pidFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pid, err := strconv.Atoi(strings.TrimSpace(string(text)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for deadline := time.Now().Add(5 * time.Second); running(pid); time.Sleep(5 * time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Fatal("the background process is still running")
+				}
+			}
+		})
+	}
+}
+
+// running says whether a process exists and is not a zombie that its new
+// parent has yet to collect.
+func running(pid int) bool {
+	out, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
+	return err == nil && !strings.HasPrefix(strings.TrimSpace(string(out)), "Z")
 }
 
 func TestLogTailIsBounded(t *testing.T) {

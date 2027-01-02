@@ -113,7 +113,8 @@ type Rejection struct {
 	Entities []Contested `json:"entities,omitempty"`
 	// Files lists the conflicted paths of a merge conflict.
 	Files []string `json:"files,omitempty"`
-	// Detail says more about a merge that went wrong without a conflict.
+	// Detail says more about a merge that went wrong without a conflict, or
+	// a check that failed without a failing exit status.
 	Detail string `json:"detail,omitempty"`
 	// LogTail is the end of the check log.
 	LogTail  string `json:"log_tail,omitempty"`
@@ -140,6 +141,9 @@ func (r *Rejection) Error() string {
 	case CheckFailed:
 		if r.TimedOut {
 			return "the check ran out of time on the merged tree"
+		}
+		if r.Detail != "" {
+			return r.Detail
 		}
 		return "the check failed on the merged tree"
 	}
@@ -411,7 +415,7 @@ func (g *Gate) Land(ctx context.Context, req Request) (*Landed, error) {
 		checked := ms(g.cfg.Now().Sub(started))
 		checkMS = &checked
 		if !res.passed {
-			return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut})
+			return nil, reject(&Rejection{Reason: CheckFailed, Commit: commit, LogTail: res.tail, TimedOut: res.timedOut, Detail: res.detail})
 		}
 		check = receipt.Check{Cmd: g.cfg.Check, Passed: true, DurationMS: uint64(checked), LogHash: res.logHash}
 	}
